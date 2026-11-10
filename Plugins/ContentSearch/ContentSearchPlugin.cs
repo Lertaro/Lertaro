@@ -99,13 +99,13 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
             new()
             {
                 Key = "TriggerKeyword",
-                IsTriggerWord = true,
                 LabelKey = "ContentSearch_Config_TriggerLabel",
                 DescriptionKey = "ContentSearch_Config_TriggerDesc",
                 SearchAliasesKey = "ContentSearch_Alias_Trigger",
                 FieldType = ConfigFieldType.Text,
                 DefaultValue = "cs",
-                RequireNonEmpty = true
+                RequireNonEmpty = true,
+                Validation = ConfigFieldValidation.TriggerKeyword
             },
             new()
             {
