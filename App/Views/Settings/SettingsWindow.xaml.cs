@@ -47,6 +47,7 @@ public partial class SettingsWindow : Window
     private PluginManagementSettingsPage? _pagePlugins;
     private AppearanceSettingsPage? _pageAppearance;
     private SystemSettingsPage? _pageSystem;
+    private SearchSyntaxSettingsPage? _pageSearchSyntax;
     private FrameworkElement? _currentPage;
     private readonly SettingsPagePrewarmer _pagePrewarmer;
 
@@ -60,6 +61,7 @@ public partial class SettingsWindow : Window
     internal PluginManagementSettingsPage PagePlugins => _pagePlugins ??= AddPage(new PluginManagementSettingsPage { DataContext = ((SettingsViewModel)DataContext).Plugins });
     internal AppearanceSettingsPage PageAppearance => _pageAppearance ??= AddPage(new AppearanceSettingsPage());
     internal SystemSettingsPage PageSystem => _pageSystem ??= AddPage(new SystemSettingsPage());
+    internal SearchSyntaxSettingsPage PageSearchSyntax => _pageSearchSyntax ??= AddPage(new SearchSyntaxSettingsPage());
 
     private T AddPage<T>(T page) where T : FrameworkElement
     {
@@ -185,10 +187,8 @@ public partial class SettingsWindow : Window
         else
             _validationErrorCount--;
 
-        if (DataContext is SettingsViewModel vm)
-        {
-            vm.CanApply = _validationErrorCount == 0;
-        }
+        // The view model combines binding errors with its in-flight save guard.
+        (DataContext as SettingsViewModel)?.SetBindingErrorCount(_validationErrorCount);
     }
 
     // Case-insensitive: callers may provide a section name, "Section/SubTab", or a legacy section

@@ -317,6 +317,9 @@ public static class SettingsSearchIndex
         new("Plugins_TabManagement", "Plugins", vm => vm.Plugins.IsRuntimeStatusTab = false, "TabManagement"),
         new("Plugins_TabRuntimeStatus", "Plugins", vm => vm.Plugins.IsRuntimeStatusTab = true, "TabRuntimeStatus"),
 
+        // Search syntax help
+        new("Settings_SearchSyntax", "SearchSyntax"),
+
         // Appearance & Language
         new("Settings_Appearance", "Appearance", DescriptionKey: "Appearance_Hint", AliasKey: "SettingsAlias_Appearance"),
         new("General_LangSelect", "Appearance", TargetElementName: "RowLangSelect", AliasKey: "SettingsAlias_Language"),
