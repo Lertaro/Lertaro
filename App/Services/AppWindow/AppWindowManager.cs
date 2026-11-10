@@ -34,6 +34,17 @@ public static class AppWindowManager
                                                                            _ = ShowSettingsEntryAsync(BeginSettingsRequest(), entryIndex);
                                                                        });
 
+    // The quick search window's launch-panel tab menu: open settings on that tab's data-source row.
+    public static void ShowSettingsQuickLaunchSource(string sourceId)
+    {
+        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+        {
+            var window = BeginSettingsRequest();
+            window.ShowQuickLaunchSource(sourceId);
+            ShowAndActivateSettings(window);
+        });
+    }
+
     private static SettingsWindow BeginSettingsRequest()
     {
         ++_settingsRequest;
@@ -80,7 +91,6 @@ public static class AppWindowManager
 
     public static void ShowQuickLaunchItemEditor(string path)
         => QuickLaunchItemEditor.Show(path);
-
     public static void ShowSearchWindow()
     {
         if (System.Windows.Application.Current == null) return;
