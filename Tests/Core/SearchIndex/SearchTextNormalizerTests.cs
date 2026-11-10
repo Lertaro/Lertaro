@@ -69,10 +69,23 @@ public sealed class SearchTextNormalizerTests
         Assert.AreEqual(@"c:\fast", parsed.PathPatternLower);
     }
 
+    // A query of nothing but exclusions answers nothing (FzfPatternExclusionTests
+    // .TryMatch_ExclusionOnly_MatchesNothing), so the rank has to agree with the matcher instead of handing
+    // back a synthetic rank for a name that was never required to contain anything.
     [TestMethod]
-    public void InverseOnlyQuery_ProducesARankRatherThanNoMatch()
+    public void ExclusionOnlyQuery_RanksAsNoMatch()
     {
-        var rank = FuzzyMatcher.ComputeMatchRank("abc.txt", "!zzz");
+        var rank = FuzzyMatcher.ComputeMatchRank("abc.txt", ":zzz");
+
+        Assert.IsFalse(rank.IsMatch);
+    }
+
+    // The query shape that really does match without a paintable term is a regex clause: it is answered from
+    // the name, but no term of it can be highlighted, so it ranks rather than reporting no match.
+    [TestMethod]
+    public void RegexOnlyQuery_ProducesARankRatherThanNoMatch()
+    {
+        var rank = FuzzyMatcher.ComputeMatchRank("abc.exe", @"/\.exe$/");
 
         Assert.IsTrue(rank.IsMatch);
         Assert.IsFalse(rank.IsLeftContiguous);
@@ -81,7 +94,7 @@ public sealed class SearchTextNormalizerTests
     [TestMethod]
     public void ExcludedName_IsNotARankMatch()
     {
-        var rank = FuzzyMatcher.ComputeMatchRank("code-atlas.txt", "atlas !code");
+        var rank = FuzzyMatcher.ComputeMatchRank("code-atlas.txt", "atlas :code");
 
         Assert.IsFalse(rank.IsMatch);
     }
