@@ -20,10 +20,17 @@ public class PluginManagementViewModel : ViewModelBase
     private readonly UserSettings _userSettings;
     private readonly ProjectedPluginStore? _projectedStore;
 
-    public PluginManagementViewModel(UserSettings userSettings, ProjectedPluginStore? projectedStore = null)
+    private readonly Func<char>? _getTokenPrefix;
+
+    /// <summary>Every trigger error in this page's config fields, for the Settings window's Apply gate.</summary>
+    internal IEnumerable<string> ValidationErrors => Plugins.SelectMany(p => p.ConfigFields).SelectMany(f => f.Validation.Errors);
+    internal IEnumerable<PluginConfigFieldViewModel> LoadedFields => Plugins.SelectMany(p => p.ConfigFields).SelectMany(f => f.Validation.LoadedFields());
+
+    public PluginManagementViewModel(UserSettings userSettings, ProjectedPluginStore? projectedStore = null, Func<char>? getTokenPrefix = null)
     {
         _userSettings = userSettings;
         _projectedStore = projectedStore;
+        _getTokenPrefix = getTokenPrefix;
         // Filled by LoadAsync, not here. Building the list is a reflection scan -- AppDomain.GetAssemblies plus
         // two GetTypes() passes per plugin DLL, then a component and a config-field view model for each -- and
         // doing it in the constructor put that whole cost on the UI thread the moment the page opened, which is
@@ -42,7 +49,10 @@ public class PluginManagementViewModel : ViewModelBase
             RestoreEnablementEdits(Plugins, newList);
             Plugins.Clear();
             foreach (var p in newList)
+            {
+                AttachTokenPrefix(p);
                 Plugins.Add(p);
+            }
             // Rebuild only if the runtime tab has actually been opened (see EnsureRuntimeStatusesBuilt);
             // otherwise the next time it is shown rebuilds from the new list anyway.
             if (_runtimeStatusesBuilt) RebuildRuntimeStatuses();
@@ -70,7 +80,10 @@ public class PluginManagementViewModel : ViewModelBase
             list = _projectedStore.MergeIntoLoadedList(list);
 
         foreach (var plugin in list)
+        {
+            AttachTokenPrefix(plugin);
             Plugins.Add(plugin);
+        }
 
         // The default sort splits enabled from disabled, so reconcile the freshly built list to it once here --
         // BuildPluginList only returns plain name order. Selecting happens after the sort, so the initial
@@ -79,6 +92,13 @@ public class PluginManagementViewModel : ViewModelBase
         _selectedPlugin = Plugins.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedPlugin));
         OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    private void AttachTokenPrefix(PluginInfoViewModel plugin)
+    {
+        if (_getTokenPrefix == null) return;
+        foreach (var field in plugin.ConfigFields)
+            field.GetTokenPrefix = _getTokenPrefix;
     }
     private readonly List<PluginRuntimeStatusItemViewModel> _allRuntimeStatuses = new();
     public ObservableCollection<PluginRuntimeStatusItemViewModel> RuntimeStatuses { get; } = new();
@@ -310,14 +330,15 @@ public class PluginManagementViewModel : ViewModelBase
                 disabled.Add(c.ComponentId);
         }
 
-        // A plugin whose every component the user has just switched off stops reaching the user with it: its
-        // notifications go, and whoever is waiting on one learns why through CancelledByPluginUnload. A plugin
-        // that owns no components cannot be "fully disabled" this way, so its notifications are left alone.
+        // Close admission before clearing requests or stopping producers: a worker already delivering can
+        // still call Show during the later component refresh. Re-enabling reopens admission before restart.
+        // A plugin with no components cannot be fully disabled here.
         foreach (var plugin in Plugins)
         {
             var componentIds = plugin.RawComponents.Select(component => component.ComponentId).ToList();
-            if (componentIds.Count == 0 || !componentIds.All(disabled.Contains)) continue;
-            Services.Notifications.NotificationService.CancelPlugin(plugin.DllFileName);
+            if (componentIds.Count == 0) continue;
+            Services.Notifications.NotificationService.SetPluginEnabled(
+                plugin.DllFileName, !componentIds.All(disabled.Contains));
         }
 
         _userSettings.DisabledPluginComponents = disabled.ToList();
