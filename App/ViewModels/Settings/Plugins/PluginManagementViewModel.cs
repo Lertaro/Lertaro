@@ -61,14 +61,19 @@ public class PluginManagementViewModel : ViewModelBase
 
     // The page and an SDK settings jump can race to request the same scan. Both need the
     // populated collection and initial selection before they can use the result.
+    // The constructor already fills the list synchronously, so the scan below is skipped when rows exist --
+    // adding a second copy would show every plugin twice.
     public Task LoadAsync() => _loadTask ??= LoadPluginsAsync();
 
     private async Task LoadPluginsAsync()
     {
-        var list = await Task.Run(() => PluginLoaderHelper.BuildPluginList(_userSettings)).ConfigureAwait(true);
+        if (Plugins.Count == 0)
+        {
+            var list = await Task.Run(() => PluginLoaderHelper.BuildPluginList(_userSettings)).ConfigureAwait(true);
 
-        foreach (var plugin in list)
-            Plugins.Add(plugin);
+            foreach (var plugin in list)
+                Plugins.Add(plugin);
+        }
 
         // The default sort splits enabled from disabled, so reconcile the freshly built list to it once here --
         // BuildPluginList only returns plain name order. Selecting happens after the sort, so the initial
