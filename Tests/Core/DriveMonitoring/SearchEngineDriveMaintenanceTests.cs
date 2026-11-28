@@ -18,6 +18,7 @@ namespace Lertaro.Core.Tests.DriveMonitoring;
 public sealed class SearchEngineDriveMaintenanceTests
 {
     private static readonly TimeSpan FirstRetryDelay = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromMinutes(10);
 
     private static string FreeDriveLetter() =>
         Enumerable.Range('A', 26).Select(c => ((char)c).ToString()).First(l => !VolumeHelper.DetectIndexableLocalDrives().Contains(l));
@@ -157,7 +158,7 @@ public sealed class SearchEngineDriveMaintenanceTests
     private static MachineSettings Selecting(string drive) => new() { LocalDrives = { VolumeHelper.GetVolumeId(drive)! } };
 
     // ReachWaitingRetry for a mounted drive: its one walk is stopped before it runs, and the request it was
-    // asked for meanwhile survives the Stop as a waiting retry.
+    // asked for meanwhile survives the Stop as a waiting retry. No index is loaded, so it keeps the first wait.
     private static void ReachWaitingRetryWithoutReadingTheVolume(Rig rig, string drive)
     {
         Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false));
@@ -388,6 +389,106 @@ public sealed class SearchEngineDriveMaintenanceTests
         Assert.IsTrue(rig.Maintenance.HasDelayedRebuild(drive), "the Stop discharged the loss the stopped walk was recovering");
     }
 
+    // A Stop means "not now": the loss the stopped walk owed waits the longest back-off, not the first 30 s, so
+    // the walk the user just stopped does not come back half a minute later while the drive serves its index.
+    [TestMethod]
+    public void Stop_DuringARecoveryWalk_RetriesOnlyAfterTheLongestWait()
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            rig.Indexer._recordIndexes[drive] = fixture.Index;
+            rig.Maintenance.QueueDriveRebuild(drive);                 // a monitor's loss, drive idle: the recovery walk
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // the user's Stop
+            rig.Work.Run(0);
+
+            rig.Time.Advance(MaxRetryDelay - TimeSpan.FromMilliseconds(1));
+            Assert.AreEqual(1, CountAfterSettling(rig, 2), "the stopped walk came back before the longest wait");
+            rig.Time.Advance(TimeSpan.FromMilliseconds(1));
+            rig.Work.WaitForCount(2);
+        }
+        finally
+        {
+            rig.Indexer._recordIndexes.Remove(drive);
+            fixture.Dispose();
+        }
+    }
+
+    // A Stop delays the retry without moving the drive up the back-off: the walk after the 10-min wait gets the
+    // follow-up wait it would have had without the Stop (60 s after a first retry), not the 10-min maximum. The
+    // index is dropped before the second Stop, so that retry's timer shows the step instead of the long wait.
+    [TestMethod]
+    public void Stop_DuringARecoveryWalk_TheLongWaitDoesNotRaiseTheBackOff()
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            rig.Indexer._recordIndexes[drive] = fixture.Index;
+            rig.Maintenance.QueueDriveRebuild(drive);                 // a monitor's loss, drive idle: the recovery walk
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // the user's Stop: a 10-min retry
+            rig.Work.Run(0);
+            rig.Time.Advance(MaxRetryDelay);
+            rig.Work.WaitForCount(2);                                 // the retry's walk
+
+            rig.Indexer._recordIndexes.Remove(drive);                 // the drive now serves nothing
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // stopped again: the retry waits one step
+            rig.Work.Run(1);
+            rig.Time.Advance(FirstRetryDelay * 2 - TimeSpan.FromMilliseconds(1));
+            Assert.AreEqual(2, CountAfterSettling(rig, 3), "the retry came back before one step up the back-off");
+            rig.Time.Advance(TimeSpan.FromMilliseconds(1));
+            rig.Work.WaitForCount(3);
+        }
+        finally
+        {
+            rig.Indexer._recordIndexes.Remove(drive);
+            fixture.Dispose();
+        }
+    }
+
+    // A removal request (here a volume lock) stops the walk too, but it also drops the drive's index, so the
+    // drive serves nothing while the retry waits: that retry keeps the first wait. Its own recovery, the unlock's
+    // forced rebuild, only comes through the registration that heard the request, which a status refresh can
+    // replace while the volume is locked; the retry is then all that is left.
+    // The lock row's "volume" is a missing directory, whose stopped walk parks the drive; the query-remove row is
+    // a mounted drive, whose stopped walk settles as "cached", so only the removal drops its index.
+    [TestMethod]
+    [DataRow("lock")]
+    [DataRow("query-remove")]
+    public void RemovalRequest_DuringARecoveryWalk_LeavesNoIndex_RetriesAfterTheFirstWait(string kind)
+    {
+        var root = Directory.CreateTempSubdirectory("lertaro-lock-").FullName;
+        var drive = kind == "lock" ? DriveMaintenanceHelper.NormalizeDrive(Path.Combine(root, "vol")) : MountedDrive();
+        using var rig = kind == "lock" ? new Rig() : new Rig(() => Selecting(drive));
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            rig.Indexer._recordIndexes[drive] = fixture.Index;
+            var removal = AttachLiveRemovalMonitor(rig, drive);
+            rig.Maintenance.QueueDriveRebuild(drive);             // a monitor's loss, drive idle: the recovery walk
+            if (kind == "lock")
+                CustomEvent(removal, VolumeLock);                 // stops the walk and drops the index
+            else
+                Notify(removal, DeviceNotificationNative.DeviceQueryRemove);
+            Assert.IsFalse(rig.Indexer._recordIndexes.ContainsKey(drive), "precondition: the lock dropped the index");
+            Assert.IsTrue(rig.Indexer.RemoveDriveMonitor(drive)); // RefreshDrivesInStatus while locked
+            rig.Work.Run(0);
+
+            rig.Time.Advance(FirstRetryDelay);
+            rig.Work.WaitForCount(2);
+        }
+        finally
+        {
+            rig.Lifetime.Cancel();
+            rig.Indexer._recordIndexes.Remove(drive);
+            try { fixture.Dispose(); } catch { }
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     // A failed removal's recovery (query-remove-failed -> QueueDriveRebuildAfterRemoval) is a forced rebuild,
     // on an idle drive or as the forced follow-up of the rebuild the query-remove cancelled. The query-remove
     // already released the monitor and dropped the index, so this walk is the drive's only recovery: a Stop
@@ -424,7 +525,8 @@ public sealed class SearchEngineDriveMaintenanceTests
 
     // A manual rebuild of an idle drive, and a status refresh's restore of a drive not indexed yet (its first
     // index, a re-selected or "pending" drive), recover no loss. So once the user stops one nothing is owed: no
-    // retry walks the drive again behind their back, and a second Stop is never needed.
+    // retry walks the drive again behind their back, and a second Stop is never needed. (With no index loaded
+    // here, the journal drive's catch-up below is not owed either.)
     [TestMethod]
     [DataRow("manual")]
     [DataRow("status")]
@@ -442,6 +544,82 @@ public sealed class SearchEngineDriveMaintenanceTests
 
         Assert.IsFalse(rig.Maintenance.HasPendingRebuilds);
         Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive), "a Stop of a walk that recovers no loss left a retry");
+    }
+
+    // A journal drive's walk releases its watcher before it starts. Stopped before it handed over, a walk that
+    // recovers no loss leaves the drive serving its old index with nothing applying changes to it. It is owed the
+    // cache-and-journal catch-up a startup makes, soon, and only for a complete journal index: an incomplete one
+    // (a ReFS walk's checkpoint) would resume the walk that was stopped, and a FAT32/exFAT drive has no journal.
+    [TestMethod]
+    [DataRow("NTFS", true, true)]
+    [DataRow("ReFS", true, true)]
+    [DataRow("ReFS", false, false)]
+    [DataRow("exFAT", true, false)]
+    public void Stop_DuringAJournalDrivesWalkThatRecoversNoLoss_OwesACatchUp(string fileSystem, bool complete, bool owed)
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            lock (rig.Indexer.LockObj)
+            {
+                rig.Indexer._recordIndexes[drive] = fixture.Index;
+                rig.Indexer._driveMetadata[drive] = new UsnIndexer.DriveRuntimeMetadata { FileSystemType = fileSystem, IsComplete = complete };
+            }
+            Assert.IsTrue(rig.Maintenance.RebuildDriveIndex(drive));  // a manual rebuild of an idle drive
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // the user's Stop
+            rig.Work.Run(0);
+
+            Assert.AreEqual(owed, rig.Maintenance.HasDelayedRebuild(drive), owed
+                ? "the stopped walk left the journal drive with no watcher and nothing owed"
+                : "a Stop of a walk that recovers no loss left a retry");
+            if (!owed)
+                return;
+            rig.Time.Advance(FirstRetryDelay);
+            rig.Work.WaitForCount(2);
+        }
+        finally
+        {
+            rig.Indexer._recordIndexes.Remove(drive);
+            fixture.Dispose();
+        }
+    }
+
+    // A removal request (here a volume lock) during a journal drive's walk that recovers no loss drops the
+    // drive's index and leaves the drive to the lock's own recovery: no catch-up is owed, and the unlock's
+    // forced rebuild is the one walk.
+    [TestMethod]
+    public void RemovalRequest_DuringAJournalDrivesWalkThatRecoversNoLoss_OwesNoCatchUp_TheUnlockRebuilds()
+    {
+        var root = Directory.CreateTempSubdirectory("lertaro-lock-").FullName;
+        var drive = DriveMaintenanceHelper.NormalizeDrive(Path.Combine(root, "vol"));
+        using var rig = new Rig();
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            lock (rig.Indexer.LockObj)
+            {
+                rig.Indexer._recordIndexes[drive] = fixture.Index;
+                rig.Indexer._driveMetadata[drive] = new UsnIndexer.DriveRuntimeMetadata { FileSystemType = "NTFS", IsComplete = true };
+            }
+            var removal = AttachLiveRemovalMonitor(rig, drive);
+            Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: true)); // a manual rebuild of an idle drive
+            CustomEvent(removal, VolumeLock);
+            rig.Work.Run(0);
+            Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive), "a catch-up was owed for an index the lock dropped");
+
+            Directory.CreateDirectory(drive); // the unlock: the root is readable again
+            rig.Work.WaitForCount(2);         // the probe's forced recovery
+            Assert.AreEqual(2, CountAfterSettling(rig, 3), "the unlock cost more than the one walk");
+        }
+        finally
+        {
+            rig.Lifetime.Cancel();
+            rig.Indexer._recordIndexes.Remove(drive);
+            try { fixture.Dispose(); } catch { }
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     // A recovery walk stopped by a volume lock (chkdsk /f, a format or imaging tool) keeps what it owed as a
