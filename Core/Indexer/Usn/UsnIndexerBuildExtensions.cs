@@ -135,12 +135,23 @@ public static class UsnIndexerBuildExtensions
     // List<FileRecord> before mapping the file back in -- same "don't hold both the raw scan AND the
     // loaded index in memory at once" shape the old engine's LoadFromCacheDirect round-trip had, now
     // free (mmap opening is O(1), not a parse) instead of merely cheaper.
-    private static void OnDriveCompleted(UsnIndexer indexer, string cacheDir, string drive, FileRecordStore store, int progress)
+    internal static void OnDriveCompleted(UsnIndexer indexer, string cacheDir, string drive, FileRecordStore store, int progress)
     {
-        indexer.DropDriveFromRuntime(drive);
+        // Dropped before the write: the old index maps this same file, and the write replaces it. Whether there
+        // was one is read by the same drop, so an index installed just before it (a startup's load) is not
+        // dropped unseen and left out of the reopen below.
+        var hadIndex = indexer.DropDriveFromRuntime(drive);
 
         var path = LocalDriveCacheLocator.GetCachePath(cacheDir, drive);
-        SnapshotWriter.Write(store, path);
+        try
+        {
+            SnapshotWriter.Write(store, path);
+        }
+        catch (Exception ex)
+        {
+            FailHandIn(indexer, drive, path, hadIndex, "writing", ex);
+            throw;
+        }
         var metadata = UsnIndexer.CreateMetadata(store);
         store.Records.Clear();
         store.Records.TrimExcess();
@@ -148,17 +159,72 @@ public static class UsnIndexerBuildExtensions
         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         Win32Api.TrimWorkingSet();
 
-        var live = new LiveIndex(Snapshot.Open(path));
+        LiveIndex live;
+        try
+        {
+            live = new LiveIndex(Snapshot.Open(path));
+        }
+        catch (Exception ex)
+        {
+            FailHandIn(indexer, drive, path, hadIndex, "opening", ex);
+            throw;
+        }
 
         lock (indexer.LockObj)
         {
             indexer._driveMetadata[drive] = metadata;
             indexer._recordIndexes[drive] = live;
-            var totals = indexer._recordIndexes.Values.Select(r => r.GetCounts()).ToList();
-            indexer.Status.TotalFiles = totals.Sum(t => t.Files);
-            indexer.Status.TotalDirs = totals.Sum(t => t.Dirs);
+            indexer.UpdateTotalsFromRuntime();
             indexer.Status.Progress = progress;
             indexer.UpdateDriveCounts(drive, markReady: true);
         }
+    }
+
+    // A write or open failure that persists (a full disk, a read-only cache file) left the drive with no index
+    // at all. SnapshotWriter replaces the file all-or-nothing, so after a failed write the snapshot the dropped
+    // index served is still there: serve it again, and let the build report this drive as failed
+    // (IndexBuilder). It still misses what the dropped index held beyond that file, which only a re-index
+    // recovers (a journal drive's catches up from the file's own stamp), so the drive is flagged for the
+    // build's settle to ask for one. Under a failure that persists, that re-index fails the same way and
+    // backs off like any repeated request (SearchEngineDriveMaintenance), down to one per 10 minutes.
+    private static void FailHandIn(UsnIndexer indexer, string drive, string path, bool hadIndex, string step, Exception ex)
+    {
+        Logger.Log($"[UsnIndexer] Drive {drive}: {step} its new index failed; serving the snapshot on disk, if it opens, until the drive is re-indexed. {ex.Message}", LogLevel.Error);
+        lock (indexer.LockObj)
+            indexer._failedHandIns.Add(drive);
+        if (hadIndex)
+            ReopenAfterFailedWrite(indexer, drive, path);
+    }
+
+    // Metadata from the file's own header, not the dropped index's: on a journal drive that one may stamp
+    // changes the file does not hold. Installed only if nothing has taken the drive since the drop.
+    private static void ReopenAfterFailedWrite(UsnIndexer indexer, string drive, string path)
+    {
+        LiveIndex live;
+        Snapshot snapshot;
+        try
+        {
+            snapshot = Snapshot.Open(path);
+            live = new LiveIndex(snapshot);
+        }
+        catch (Exception ex)
+        {
+            Logger.Log($"[UsnIndexer] Drive {drive}: reopening its previous index failed too; it serves nothing until it is re-indexed. {ex.Message}", LogLevel.Error);
+            return;
+        }
+        bool installed;
+        lock (indexer.LockObj)
+        {
+            installed = indexer._recordIndexes.TryAdd(drive, live);
+            if (installed)
+            {
+                indexer._driveMetadata[drive] = UsnIndexerCacheExtensions.MetadataOf(snapshot);
+                if (!indexer.Status.ActiveDrives.Contains(drive, StringComparer.OrdinalIgnoreCase))
+                    indexer.Status.ActiveDrives.Add(drive);
+                indexer.UpdateTotalsFromRuntime();
+            }
+        }
+        if (!installed)
+            live.Dispose();
     }
 }

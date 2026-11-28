@@ -212,7 +212,17 @@ internal sealed class FolderWalkRecorder : IDisposable
 
         try
         {
+            // True when the hand-over still owes a re-walk: no usable index to reconcile into, or a path it could
+            // not read. An empty recording never looks for the index, but a re-walk left to this recording
+            // (RequestFolderReindex) needs one too: a failed idle save may have dropped the index this walk built
+            // and asked (CompactIdleDeltas). Read without the lock: Take removed this recorder from _walkRecorders
+            // under it, and only that entry is ever deferred to.
             lost |= indexer.ReconcileFolderPaths(drive, paths.Values);
+            if (!lost && recorder._reindexDeferred && !indexer.HasUsableIndex(drive))
+            {
+                Logger.Log($"[FolderWalkRecorder] Drive {drive}: the index this walk built is no longer there to hand over to; requesting a re-walk.", LogLevel.Warn);
+                lost = true;
+            }
         }
         catch (Exception ex)
         {

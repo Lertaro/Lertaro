@@ -1,5 +1,8 @@
 using Lertaro.Core.DriveMonitoring;
 using Lertaro.Core.Indexer.Usn;
+using Lertaro.Core.IndexV2;
+using Lertaro.Core.IndexV2.Delta;
+using Lertaro.Core.Tests.IndexV2;
 
 namespace Lertaro.Core.Tests.DriveMonitoring;
 
@@ -616,6 +619,214 @@ public sealed class SearchEngineDriveMaintenanceTests
             generation.Cancel();
         }
     }
+
+    // A rebuild of the drive that starts after its index was dropped as unusable is the rebuild the drop asked
+    // for: the flag does not outlive it and let a later, unrelated request skip its backoff.
+    [TestMethod]
+    public void DroppedUnusable_ARebuildThatStartedSince_KeepsTheNextRequestsBackoff()
+    {
+        using var rig = new Rig();
+        var drive = FreeDriveLetter();
+        lock (rig.Indexer.LockObj)
+            rig.Indexer._leftUnusable.Add(drive);                                // the compactor dropped it
+        Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: true)); // a rebuild of it ran first
+        rig.Work.Run(0);                                                             // and ended quietly
+
+        rig.Maintenance.QueueDriveRebuild(drive); // a monitor's loss within that rebuild's wait
+
+        Assert.AreEqual(1, rig.Work.Count, "a stale flag skipped the quiet-window backoff");
+    }
+
+    // A drive whose index the idle compactor just dropped as unusable serves nothing, so its rebuild does not
+    // wait out a backoff meant for a drive that keeps losing changes while it serves: a waiting retry, or the
+    // quiet window after its last rebuild. It starts now. (The compactor's side: UsnIndexerDurabilityExtensionsTests.)
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void QueueDriveRebuild_IndexDroppedAsUnusable_IsNotMadeToWaitOutTheBackoff(bool retryWaiting)
+    {
+        using var rig = new Rig();
+        var drive = FreeDriveLetter();
+        if (retryWaiting)
+            ReachWaitingRetry(rig, drive);
+        else
+        {
+            rig.Maintenance.QueueDriveRebuild(drive);
+            rig.Work.Run(0); // ends quietly: a request within its wait would wait
+        }
+        var before = rig.Work.Count;
+        lock (rig.Indexer.LockObj)
+            rig.Indexer._leftUnusable.Add(drive); // CompactIdleDeltas dropped it
+
+        rig.Maintenance.QueueDriveRebuild(drive); // and asked for its rebuild
+
+        Assert.AreEqual(before + 1, rig.Work.Count, "the drive serves nothing and its rebuild waits");
+        Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive));
+    }
+
+    // The idle compactor drops the drive's index while a follow-up rebuild of it walks (after that rebuild
+    // consumed any earlier drop) and asks for its rebuild, which is parked behind the running one. The drive
+    // serves nothing, so that request neither uses up the flag nor waits out a backoff: the next rebuild runs
+    // as soon as this one ends.
+    [TestMethod]
+    public void DroppedUnusableDuringAFollowUpsWalk_TheNextRebuildRunsAtOnce()
+    {
+        var drive = FreeDriveLetter();
+        var duringTheWalk = false;
+        Rig? self = null;
+        using var rig = new Rig(token: () =>
+        {
+            if (duringTheWalk) // RebuildDrive reads the token for the walk, after its start
+            {
+                duringTheWalk = false;
+                lock (self!.Indexer.LockObj)
+                    self.Indexer._leftUnusable.Add(drive); // CompactIdleDeltas drops the index
+                self.Maintenance.QueueDriveRebuild(drive);    // and asks for its rebuild
+            }
+            return self!.Lifetime.Token;
+        });
+        self = rig;
+        Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false));
+        rig.Maintenance.QueueDriveRebuild(drive);
+        rig.Work.Run(0);
+        Assert.AreEqual(2, rig.Work.Count, "precondition: the first follow-up runs at once");
+
+        duringTheWalk = true;
+        rig.Work.Run(1); // the follow-up, whose own follow-up would wait
+
+        Assert.AreEqual(3, rig.Work.Count, "the drive serves nothing, and its rebuild was made to wait");
+        Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive));
+    }
+
+    // The same, with the drop and its request landing at the rebuild's end, after the walk. The end decides
+    // under _pendingDriveRebuilds; it used to read the unusable flag under LockObj just before, so a request
+    // parked between the two reads was decided with the stale flag and waited out the backoff. Staged by
+    // holding _pendingDriveRebuilds while the follow-up runs to its end on another thread. If it is blocked
+    // anywhere else instead, the test still passes on the fixed code and cannot fail falsely.
+    [TestMethod]
+    public void DroppedUnusableAsAFollowUpEnds_TheNextRebuildRunsAtOnce()
+    {
+        using var rig = new Rig();
+        var drive = FreeDriveLetter();
+        Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false));
+        rig.Maintenance.QueueDriveRebuild(drive);
+        rig.Work.Run(0);
+        Assert.AreEqual(2, rig.Work.Count, "precondition: the first follow-up runs at once");
+
+        Thread worker;
+        Monitor.Enter(rig.Maintenance._pendingDriveRebuilds);
+        try
+        {
+            worker = new Thread(() => rig.Work.Run(1)) { IsBackground = true };
+            worker.Start();
+            var settled = 0;
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(20);
+            while (settled < 20 && DateTime.UtcNow < deadline)
+            {
+                settled = (worker.ThreadState & ThreadState.WaitSleepJoin) != 0 ? settled + 1 : 0;
+                Thread.Sleep(25);
+            }
+            Assert.AreEqual(20, settled, "precondition: the follow-up reached its end's decision");
+
+            lock (rig.Indexer.LockObj)
+                rig.Indexer._leftUnusable.Add(drive); // CompactIdleDeltas drops the index
+            rig.Maintenance.QueueDriveRebuild(drive);  // and asks for its rebuild: parked behind the running one
+        }
+        finally
+        {
+            Monitor.Exit(rig.Maintenance._pendingDriveRebuilds);
+        }
+        Assert.IsTrue(worker.Join(TimeSpan.FromSeconds(20)));
+
+        Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive), "the drive serves nothing, and its rebuild waits out the backoff");
+        Assert.AreEqual(3, rig.Work.Count, "the parked rebuild did not run as soon as the running one ended");
+    }
+
+    // The same, end to end: the idle compaction that leaves the index unusable, while a retry waits.
+    [TestMethod]
+    public void CompactIdleDeltas_LeftUnusableWhileARetryWaits_RebuildsTheDriveNow()
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        ReachWaitingRetryWithoutReadingTheVolume(rig, drive);
+        var cacheDir = Directory.CreateTempSubdirectory("lertaro-tests-").FullName;
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            rig.Indexer._recordIndexes[drive] = fixture.Index;
+            rig.Indexer._driveMetadata[drive] = new UsnIndexer.DriveRuntimeMetadata { FileSystemType = "exFAT" };
+            var path = LocalDriveCacheLocator.GetCachePath(cacheDir, drive);
+            AddChurn(fixture.Index, 0);
+            Assert.AreEqual(1, rig.Indexer.CompactIdleDeltas(cacheDir, rig.Maintenance.QueueDriveRebuild), "precondition: the first write lands");
+            File.Delete(path);               // a directory where the cache file was: the write cannot replace it,
+            Directory.CreateDirectory(path); // and the reopen cannot open it
+            AddChurn(fixture.Index, 100_000);
+
+            rig.Indexer.CompactIdleDeltas(cacheDir, rig.Maintenance.QueueDriveRebuild);
+
+            Assert.IsFalse(rig.Indexer._recordIndexes.ContainsKey(drive), "precondition: the unusable index was dropped");
+            Assert.AreEqual(2, rig.Work.Count, "the drive has no index, and its rebuild waits on the retry's backoff");
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // so it never reads the volume
+        }
+        finally
+        {
+            rig.Indexer._recordIndexes.Remove(drive);
+            try { fixture.Dispose(); } catch { }
+            try { Directory.Delete(cacheDir, recursive: true); } catch { }
+        }
+    }
+
+    // The catch-up save (#573's recovery) that leaves a journal drive's index unusable asks for its recovery
+    // itself, and the idle pass then stays silent (the claim is spent). That request skips the backoff too: the
+    // drive serves nothing, here inside the quiet window of its last rebuild.
+    [TestMethod]
+    public void CatchUpSaveLeavesTheIndexUnusable_ItsRebuildSkipsTheBackoff()
+    {
+        var cacheDir = Directory.CreateTempSubdirectory("lertaro-tests-").FullName;
+        using var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var rig = new Rig(() => Selecting("C"));
+        try
+        {
+            // The drive's last rebuild ended a moment ago: a plain request now would wait out its quiet window.
+            Assert.IsTrue(rig.Maintenance.QueueDriveRebuild("C", forceRebuild: false));
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild("C"));
+            rig.Work.Run(0);
+            Assert.IsFalse(rig.Maintenance.HasDelayedRebuild("C"), "precondition: nothing owed");
+
+            lock (rig.Indexer.LockObj)
+            {
+                rig.Indexer._recordIndexes["C"] = fixture.Index;
+                rig.Indexer._driveMetadata["C"] = new UsnIndexer.DriveRuntimeMetadata
+                {
+                    SourceKind = FileRecordSourceKind.LocalMft, IdKind = FileRecordIdKind.MftFrn,
+                    FileSystemType = "NTFS", JournalId = 7, NextUsn = 100,
+                };
+            }
+            Directory.CreateDirectory(LocalDriveCacheLocator.GetCachePath(cacheDir, "C")); // write and reopen both fail
+            Assert.ThrowsExactly<ObjectDisposedException>(() =>
+                rig.Indexer.SaveDrivesToCache(cacheDir, new() { ("C", 7UL, 150L) }, rig.Maintenance.QueueDriveRebuild),
+                "precondition: the catch-up save left the index unusable");
+            rig.Indexer.CompactIdleDeltas(cacheDir, rig.Maintenance.QueueDriveRebuild); // the next idle pass
+
+            Assert.IsFalse(rig.Maintenance.HasDelayedRebuild("C"), "the drive serves nothing, and its rebuild waits out the backoff");
+            Assert.AreEqual(2, rig.Work.Count, "the unusable index's rebuild did not start at once");
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild("C")); // so it never reads the volume
+        }
+        finally
+        {
+            lock (rig.Indexer.LockObj)
+            {
+                rig.Indexer._recordIndexes.Clear();
+                rig.Indexer._driveMetadata.Clear();
+            }
+            try { Directory.Delete(cacheDir, recursive: true); } catch { }
+        }
+    }
+    private static void AddChurn(LiveIndex index, int first) => index.Mutate((_, delta) =>
+    {
+        for (var i = first; i < first + UsnIndexerDurabilityExtensions.IdleCompactPendingThreshold; i++)
+            DeltaLinkOps.AddLink(delta, (ulong)(i + 2), 1, $"churn{i}.txt", FileRecordFlags.None);
+    });
 
     // A full rebuild walked the drive afresh, so the wait left by its last per-drive rebuild no longer applies:
     // the first request after the startup (the initializer's own recovery, say) runs at once.

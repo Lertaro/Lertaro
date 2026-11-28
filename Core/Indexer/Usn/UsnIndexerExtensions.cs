@@ -265,6 +265,29 @@ public static class UsnIndexerExtensions
         return false;
     }
 
+    // Whether the drive has an index a hand-over can reconcile into: registered, and not left unusable by a
+    // failed save (LiveIndex.Compact, which leaves no snapshot behind). Read through the LiveIndex's own lock,
+    // outside LockObj: a compaction writing it has no snapshot until the write ends, and must not be taken
+    // for an unusable index, nor hold up everything that takes LockObj while it writes.
+    internal static bool HasUsableIndex(this UsnIndexer indexer, string drive)
+    {
+        LiveIndex? live;
+        lock (indexer.LockObj)
+        {
+            if (!indexer._recordIndexes.TryGetValue(drive, out live))
+                return false;
+        }
+        try
+        {
+            _ = live.PendingChangeCount;
+            return true;
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
+        }
+    }
+
     // Runs `mutate` against the drive's LiveIndex and returns the delta's pending-change count after it, or
     // null when there was no index to apply it to (flagged as missed instead if the drive is mid-rebuild).
     private static int? MutateFolderDrive(UsnIndexer indexer, string drive, Action<DeltaOverlay> mutate)

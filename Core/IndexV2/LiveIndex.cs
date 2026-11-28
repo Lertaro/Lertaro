@@ -53,6 +53,26 @@ public sealed class LiveIndex : IDisposable
         }
     }
 
+    private int _unusableReported;
+
+    // Whether a loss found on this index still needs a recovery request. Always for a usable one: each
+    // failed save of a reopened snapshot is reported by its own caller. Once for an unusable one: it never
+    // changes again, so the first recovery asked for it covers every later reader that finds it unusable
+    // (another idle pass, the catch-up save). A disposed index counts as unusable.
+    internal bool ClaimRecoveryReport()
+    {
+        try
+        {
+            _lock.EnterReadLock();
+        }
+        catch (ObjectDisposedException)
+        {
+            return Interlocked.Exchange(ref _unusableReported, 1) == 0;
+        }
+        try { return _snapshot != null || Interlocked.Exchange(ref _unusableReported, 1) == 0; }
+        finally { _lock.ExitReadLock(); }
+    }
+
     // The scan-completeness marker recorded when this snapshot was written. DeltaOverlay never changes
     // it, so this reads straight off the base snapshot rather than merging through ToStore().
     public bool IsComplete => Read((snapshot, _) => snapshot.IsComplete);
@@ -207,7 +227,14 @@ public sealed class LiveIndex : IDisposable
 
     public void Dispose()
     {
-        _lock.EnterWriteLock();
+        try
+        {
+            _lock.EnterWriteLock();
+        }
+        catch (ObjectDisposedException)
+        {
+            return; // disposed already: a second Dispose must not throw either, see below
+        }
         try
         {
             _snapshot?.Dispose();
