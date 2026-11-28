@@ -158,7 +158,7 @@ public sealed class SearchEngineDriveMaintenanceTests
     private static void ReachWaitingRetryWithoutReadingTheVolume(Rig rig, string drive)
     {
         Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false));
-        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // Stop
         rig.Maintenance.QueueDriveRebuild(drive);
         rig.Work.Run(0);
         Assert.AreEqual(1, rig.Work.Count, "precondition: a follow-up of a stopped walk does not run at once");
@@ -321,18 +321,401 @@ public sealed class SearchEngineDriveMaintenanceTests
         Assert.AreEqual(3, rig.Work.Count);
     }
 
+    // A removal request keeps the waiting retry, like a Stop. The removal's own forced rebuild only comes through
+    // the registration that heard the request, which a status refresh or a hand-over can replace first (see the
+    // two tests after the lock test below). Driven through the production removal monitor.
     [TestMethod]
-    public void CancelDriveRebuild_WhileARetryWaits_CancelsIt()
+    [DataRow("lock")]
+    [DataRow("removal")]
+    public void RemovalRequest_WhileARetryWaits_KeepsIt(string kind)
+    {
+        using var rig = new Rig();
+        var drive = FreeDriveLetter(); // never answers: a volume still locked, or a drive still out
+        ReachWaitingRetry(rig, drive);
+        var removal = AttachLiveRemovalMonitor(rig, drive);
+        if (kind == "lock")
+            CustomEvent(removal, VolumeLock);
+        else
+        {
+            Notify(removal, DeviceNotificationNative.DeviceQueryRemove);
+            Notify(removal, DeviceNotificationNative.DeviceRemoveComplete);
+        }
+
+        Assert.IsTrue(rig.Maintenance.HasDelayedRebuild(drive), "the removal request discharged what the drive owed");
+        rig.Lifetime.Cancel();
+    }
+
+    // The request a walk was started FOR is used up when it starts: by a waiting retry's own walk, by a manual
+    // rebuild or a status refresh's restore that superseded the retry, or by a monitor's request that found the
+    // drive idle. A Stop of that walk used to leave nothing owed, and the drive kept serving an index missing
+    // what the monitor lost, or nothing at all.
+    [TestMethod]
+    [DataRow("retry")]
+    [DataRow("forced")]
+    [DataRow("status")]
+    [DataRow("idle")]
+    public void Stop_DuringTheWalkThatRecoversALoss_KeepsTheLossOwed(string walk)
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        int index;
+        if (walk == "idle")
+        {
+            rig.Maintenance.QueueDriveRebuild(drive); // a monitor's loss, drive idle: walked at once
+            Assert.AreEqual(1, rig.Work.Count, "precondition: the recovery walk started");
+            index = 0;
+        }
+        else
+        {
+            ReachWaitingRetryWithoutReadingTheVolume(rig, drive);
+            if (walk == "retry")
+                rig.Time.Advance(FirstRetryDelay); // the retry's own walk starts
+            else if (walk == "forced")
+                Assert.IsTrue(rig.Maintenance.RebuildDriveIndex(drive)); // a manual rebuild supersedes it
+            else
+                Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false)); // so does RefreshDrivesInStatus
+            rig.Work.WaitForCount(2);
+            index = 1;
+        }
+
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // the user's Stop
+        rig.Work.Run(index);
+
+        Assert.IsFalse(rig.Maintenance.HasPendingRebuilds);
+        Assert.IsTrue(rig.Maintenance.HasDelayedRebuild(drive), "the Stop discharged the loss the stopped walk was recovering");
+    }
+
+    // A failed removal's recovery (query-remove-failed -> QueueDriveRebuildAfterRemoval) is a forced rebuild,
+    // on an idle drive or as the forced follow-up of the rebuild the query-remove cancelled. The query-remove
+    // already released the monitor and dropped the index, so this walk is the drive's only recovery: a Stop
+    // of it owes it again, like any other recovery walk.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Stop_DuringAFailedRemovalsForcedRecovery_KeepsTheLossOwed(bool asFollowUp)
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        var index = 0;
+        if (asFollowUp)
+        {
+            Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false)); // a status refresh's restore
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));                     // the query-remove cancels it
+            rig.Maintenance.QueueDriveRebuildAfterRemoval(drive);                         // the removal failed
+            rig.Work.Run(0);
+            Assert.AreEqual(2, rig.Work.Count, "precondition: the forced recovery runs after the cancelled rebuild");
+            index = 1;
+        }
+        else
+        {
+            rig.Maintenance.QueueDriveRebuildAfterRemoval(drive); // the removal failed, drive idle
+            Assert.AreEqual(1, rig.Work.Count, "precondition: the forced recovery started");
+        }
+
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // the user's Stop
+        rig.Work.Run(index);
+
+        Assert.IsFalse(rig.Maintenance.HasPendingRebuilds);
+        Assert.IsTrue(rig.Maintenance.HasDelayedRebuild(drive), "the Stop discharged a failed removal's recovery");
+    }
+
+    // A manual rebuild of an idle drive, and a status refresh's restore of a drive not indexed yet (its first
+    // index, a re-selected or "pending" drive), recover no loss. So once the user stops one nothing is owed: no
+    // retry walks the drive again behind their back, and a second Stop is never needed.
+    [TestMethod]
+    [DataRow("manual")]
+    [DataRow("status")]
+    public void Stop_DuringAWalkThatRecoversNoLoss_LeavesNoRetry(string walk)
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        Assert.IsTrue(walk == "manual"
+            ? rig.Maintenance.RebuildDriveIndex(drive)
+            : rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false)); // RefreshDrivesInStatus
+        Assert.AreEqual(1, rig.Work.Count, "precondition: the walk started");
+
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        rig.Work.Run(0);
+
+        Assert.IsFalse(rig.Maintenance.HasPendingRebuilds);
+        Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive), "a Stop of a walk that recovers no loss left a retry");
+    }
+
+    // A recovery walk stopped by a volume lock (chkdsk /f, a format or imaging tool) keeps what it owed as a
+    // waiting retry. The lock's own recovery, the removal monitor's access probe, queues a forced rebuild once
+    // the volume is readable, and that supersedes the retry: one walk after the unlock. The "volume" is a
+    // directory that does not exist until the unlock, so the production probe is released deterministically.
+    [TestMethod]
+    public void VolumeLock_DuringARecoveryWalk_KeepsTheLossOwedUntilTheUnlocksRebuild()
+    {
+        var root = Directory.CreateTempSubdirectory("lertaro-lock-").FullName;
+        var drive = DriveMaintenanceHelper.NormalizeDrive(Path.Combine(root, "vol"));
+        using var rig = new Rig();
+        try
+        {
+            var removal = AttachLiveRemovalMonitor(rig, drive);
+            rig.Maintenance.QueueDriveRebuild(drive); // a monitor's loss, drive idle: the recovery walk
+            Assert.AreEqual(1, rig.Work.Count, "precondition: the recovery walk started");
+            CustomEvent(removal, VolumeLock);         // the walk is stopped, the probe starts
+            rig.Work.Run(0);                          // the stopped walk settles while the volume is locked
+            Assert.IsTrue(rig.Maintenance.HasDelayedRebuild(drive), "the lock discharged the loss the walk was recovering");
+
+            Directory.CreateDirectory(drive);          // the unlock: the root is readable again
+            rig.Work.WaitForCount(2);                  // the probe's forced recovery
+            Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive), "the unlock's rebuild did not supersede the retry");
+            Assert.AreEqual(2, CountAfterSettling(rig, 3), "the unlock cost more than the one recovery walk");
+        }
+        finally
+        {
+            rig.Lifetime.Cancel();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    // Why a removal request keeps what the drive owes: the removal's own forced rebuild only comes through the
+    // registration that heard the request, and a status refresh that sees the drive absent (any status poll, or
+    // another volume's arrival; a locked volume is not ready either) removes that registration. The re-insertion
+    // waiter (TryRecoverDriveMonitor) and the unlock's access probe then bring nothing. The drive's only walk is
+    // the refresh's restore on its return, which supersedes the kept retry, so a Stop of it keeps the loss owed.
+    [TestMethod]
+    [DataRow("removal")]
+    [DataRow("lock")]
+    public void RemovalAndAStatusRefreshWhileTheDriveIsAway_AStopOfTheReturnRestoreKeepsTheLoss(string kind)
+    {
+        var root = Directory.CreateTempSubdirectory("lertaro-away-").FullName;
+        var drive = kind == "lock" ? DriveMaintenanceHelper.NormalizeDrive(Path.Combine(root, "vol")) : MountedDrive();
+        using var rig = kind == "lock" ? new Rig() : new Rig(() => Selecting(drive));
+        try
+        {
+            ReachWaitingRetryWithoutReadingTheVolume(rig, drive); // the drive owes a re-walk
+            var removal = AttachLiveRemovalMonitor(rig, drive);
+            if (kind == "lock")
+            {
+                CustomEvent(removal, VolumeLock);
+                Assert.IsTrue(rig.Indexer.RemoveDriveMonitor(drive)); // RefreshDrivesInStatus while locked
+                Directory.CreateDirectory(drive);                     // the unlock
+            }
+            else
+            {
+                Notify(removal, DeviceNotificationNative.DeviceQueryRemove);
+                lock (rig.Indexer.LockObj) // the waiter checks under it
+                {
+                    Notify(removal, DeviceNotificationNative.DeviceRemoveComplete);
+                    Assert.IsTrue(rig.Indexer.RemoveDriveMonitor(drive)); // RefreshDrivesInStatus: absent, cached
+                }
+            }
+            Assert.AreEqual(1, CountAfterSettling(rig, 2), "precondition: the removal's own rebuild never comes");
+
+            Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false)); // back: the refresh's restore
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));                     // the user's Stop
+            rig.Work.Run(1);
+
+            Assert.IsTrue(rig.Maintenance.HasDelayedRebuild(drive),
+                "the removal took over the drive's owed re-walk, and a Stop of the only walk that recovers it discharged it");
+        }
+        finally
+        {
+            rig.Lifetime.Cancel();
+            try { Directory.Delete(root, recursive: true); } catch { }
+        }
+    }
+
+    // The other way the registration is replaced: a query-remove reaches a FAT32/exFAT drive's re-walk between
+    // "built" and its hand-over, so the cancel stops nothing. The hand-over installs a new registration, which
+    // never saw the request, and Replay asks for a re-walk for the recording the query-remove abandoned, parked
+    // behind the still-pending rebuild. The removal then fails: the old registration is invalidated, so its
+    // failure brings no forced rebuild, and the new one restores nothing. The parked re-walk is the only
+    // recovery left, so the cancel keeps it.
+    [TestMethod]
+    public void RemovalFailsAfterTheCancelledRebuildHandedOver_TheReWalkIsStillOwed()
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        var first = AttachLiveRemovalMonitor(rig, drive);
+        rig.Maintenance.QueueDriveRebuild(drive);                 // a monitor's loss: the re-walk starts
+        Assert.AreEqual(1, rig.Work.Count, "precondition: the re-walk started");
+
+        Notify(first, DeviceNotificationNative.DeviceQueryRemove); // Safely remove: cancels it, past its last check
+        var second = AttachLiveRemovalMonitor(rig, drive);         // its hand-over: EnsureMonitor installs a new one
+        rig.Maintenance.QueueDriveRebuild(drive);                  // Replay: the recording was abandoned
+        rig.Work.Run(0);                                           // the re-walk settles (here: before reading the volume)
+
+        Notify(first, DeviceNotificationNative.DeviceQueryRemoveFailed); // the removal is vetoed
+        Notify(second, DeviceNotificationNative.DeviceQueryRemoveFailed);
+
+        Assert.IsTrue(rig.Work.Count > 1 || rig.Maintenance.HasDelayedRebuild(drive),
+            "the re-walk owed for the abandoned recording was dropped, and the failed removal brought no rebuild either");
+        rig.Lifetime.Cancel();
+    }
+    // The drive's live registration with the production removal monitor, wired as EnsureDriveMonitor wires it.
+    private static DriveDeviceRemovalMonitor AttachLiveRemovalMonitor(Rig rig, string drive)
+    {
+        var registration = new DriveMonitorRegistration(new Nothing(), null);
+        var removal = DriveMonitorFactory.CreateRemovalMonitor(rig.Indexer, drive, registration, rig.Lifetime.Token,
+            rig.Maintenance.QueueDriveRebuild, d => rig.Maintenance.CancelDriveRebuild(d),
+            d => rig.Maintenance.QueueDriveRebuildAfterRemoval(d));
+        Assert.IsTrue(registration.ReplaceRemovalMonitor(removal));
+        rig.Indexer.RegisterDriveMonitor(drive, registration);
+        return removal;
+    }
+
+    private static void Notify(DriveDeviceRemovalMonitor monitor, int action) =>
+        monitor.HandleNotification(IntPtr.Zero, IntPtr.Zero, action, IntPtr.Zero, 0);
+
+    // Gives a timer continuation on the pool the chance to queue a rebuild, then reports the count.
+    private static int CountAfterSettling(Rig rig, int unexpected)
+    {
+        SpinWait.SpinUntil(() => rig.Work.Count >= unexpected, TimeSpan.FromSeconds(2));
+        return rig.Work.Count;
+    }
+
+    private static readonly Guid VolumeLock = new("50708874-c9af-11d1-8fef-00a0c9a06d32");   // GUID_IO_VOLUME_LOCK
+    private static readonly Guid VolumeUnlock = new("9a8c3d68-d0cb-11d1-8fef-00a0c9a06d32"); // GUID_IO_VOLUME_UNLOCK
+
+    private static void CustomEvent(DriveDeviceRemovalMonitor monitor, Guid guid)
+    {
+        var data = System.Runtime.InteropServices.Marshal.AllocHGlobal(24);
+        try
+        {
+            System.Runtime.InteropServices.Marshal.StructureToPtr(guid, IntPtr.Add(data, 8), false);
+            monitor.HandleNotification(IntPtr.Zero, IntPtr.Zero, DeviceNotificationNative.DeviceCustomEvent, data, 24u);
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(data);
+        }
+    }
+
+    private sealed class Nothing : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    // A per-drive rebuild that a full rebuild cancelled settles after the full rebuild installed its new
+    // lifetime token. Its quiet window is stamped with the token it started under, so it ends with that full
+    // rebuild too.
+    [TestMethod]
+    public void QueueDriveRebuild_AfterAFullRebuildThatCancelledTheLastRebuild_DoesNotInheritTheQuietWindow()
+    {
+        var drive = FreeDriveLetter();
+        var generation = new CancellationTokenSource();
+        using var rig = new Rig(token: () => generation.Token);
+        try
+        {
+            rig.Maintenance.QueueDriveRebuild(drive);   // per-drive rebuild, generation 1
+            generation.Cancel();                        // a full rebuild starts, cancelling it...
+            generation = new CancellationTokenSource(); // ...under a new lifetime token
+            rig.Work.Run(0);                            // the cancelled rebuild settles
+
+            rig.Maintenance.QueueDriveRebuild(drive);   // the full rebuild's request for the drive
+
+            Assert.AreEqual(2, rig.Work.Count, "the request waited out a backoff from before the full rebuild");
+        }
+        finally
+        {
+            generation.Cancel();
+        }
+    }
+
+    // A full rebuild walked the drive afresh, so the wait left by its last per-drive rebuild no longer applies:
+    // the first request after the startup (the initializer's own recovery, say) runs at once.
+    [TestMethod]
+    public void QueueDriveRebuild_AfterAFullRebuild_DoesNotInheritTheQuietWindow()
+    {
+        var drive = FreeDriveLetter();
+        var generation = new CancellationTokenSource();
+        using var rig = new Rig(token: () => generation.Token);
+        try
+        {
+            rig.Maintenance.QueueDriveRebuild(drive);
+            rig.Work.Run(0); // ends quietly
+            generation.Cancel();
+            generation = new CancellationTokenSource(); // a full rebuild ran
+
+            rig.Maintenance.QueueDriveRebuild(drive);
+
+            Assert.AreEqual(2, rig.Work.Count, "the request waited out a backoff from before the full rebuild");
+        }
+        finally
+        {
+            generation.Cancel();
+        }
+    }
+
+    // A plain request raised before a Stop is a recovery obligation, so it survives as a waiting retry, but it
+    // never restarts the walk the user stopped at once, even behind a forced rebuild.
+    [TestMethod]
+    public void QueueDriveRebuild_RequestedBeforeAStop_DoesNotRerun()
     {
         using var rig = new Rig();
         var drive = FreeDriveLetter();
-        ReachWaitingRetry(rig, drive);
 
+        Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: true));
+        rig.Maintenance.QueueDriveRebuild(drive);
         Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
-        rig.Time.Advance(FirstRetryDelay);
+        rig.Work.Run(0);
 
-        Assert.AreEqual(2, rig.Work.Count);
-        Assert.IsFalse(IsWaiting(rig, drive));
+        Assert.AreEqual(1, rig.Work.Count);
+        Assert.IsFalse(rig.Maintenance.HasPendingRebuilds);
+    }
+
+    // A busy FAT32/exFAT drive keeps asking during each follow-up walk. A user's Stop landing while that walk
+    // runs keeps the loss as a waiting retry (QueueDriveRebuild_RaisedAroundAStop_IsKeptAsAWaitingRetry); the
+    // same click landing a moment after the walk ended found the waiting retry instead, and discarded it.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Stop_JustBeforeOrJustAfterTheWalkEnded_KeepsTheLossAsAWaitingRetry(bool stopAfterTheWalkEnded)
+    {
+        using var rig = new Rig();
+        var drive = FreeDriveLetter();
+        Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false));
+        rig.Maintenance.QueueDriveRebuild(drive); // the monitor loses events during walk 0
+        rig.Work.Run(0);
+        Assert.AreEqual(2, rig.Work.Count, "precondition: the first follow-up runs at once");
+        rig.Maintenance.QueueDriveRebuild(drive); // and again during walk 1
+
+        if (!stopAfterTheWalkEnded)
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        rig.Work.Run(1);
+        if (stopAfterTheWalkEnded)
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+
+        Assert.AreEqual(2, rig.Work.Count, "the walk the user stopped started over at once");
+        Assert.IsTrue(IsWaiting(rig, drive), "the Stop discarded the loss the waiting retry owed");
+        rig.Time.Advance(FirstRetryDelay * 2);
+        rig.Work.WaitForCount(3);
+    }
+
+    // A startup (a settings save, a client's InitializeOrLoadIndex) cancels the lifetime token and publishes a
+    // new one, then walks every drive. A per-drive rebuild that carried a follow-up for a loss raised BEFORE
+    // the startup unwinds once the new token is published, and its retry, linked to the new token, survived
+    // the startup to walk the drive again. A loss raised after the startup began must keep its retry:
+    // QueueDriveRebuild_RaisedAfterAFullRebuildWhileTheCancelledRebuildUnwinds_IsNotDropped.
+    [TestMethod]
+    public void StartupInterruptsARebuildCarryingAnOlderLoss_LeavesNoRetryForTheStartupToRepeat()
+    {
+        var drive = FreeDriveLetter();
+        var generation = new CancellationTokenSource();
+        var rebuilding = false;
+        using var rig = new Rig(isRebuilding: () => rebuilding, token: () => generation.Token);
+        try
+        {
+            Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false)); // per-drive rebuild
+            rig.Maintenance.QueueDriveRebuild(drive);                                     // a loss before the startup
+            rebuilding = true;                                                            // InitializeOrLoadIndex
+            generation.Cancel();
+            generation = new CancellationTokenSource();
+            rig.Work.Run(0);                                                              // the stale rebuild unwinds
+            rebuilding = false;                                                           // the startup walked the drive
+
+            Assert.IsFalse(rig.Maintenance.HasDelayedRebuild(drive),
+                "a retry survived the startup for a loss raised before it: one more whole-drive walk after the startup's own");
+        }
+        finally
+        {
+            generation.Cancel();
+        }
     }
 
     // The engine's lifetime token is cancelled by a full rebuild (which covers the drive) and by Dispose.
@@ -455,7 +838,7 @@ public sealed class SearchEngineDriveMaintenanceTests
         var selected = true;
         using var rig = new Rig(() => selected ? Selecting(drive) : new MachineSettings());
         Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: false));
-        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // Stop
         rig.Maintenance.QueueDriveRebuild(drive);
         selected = false;
         rig.Maintenance.RefreshDrivesInStatus(); // deselected: no retry exists yet
@@ -619,7 +1002,7 @@ public sealed class SearchEngineDriveMaintenanceTests
 
         DriveArrivalRecovery.SettleFailedBuild(rig.Indexer, drive, wasCancelled: false, build.Token, rig.Lifetime.Token,
             null, rig.Maintenance.QueueDriveRebuild);
-        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // Stop
         rig.Work.Run(0);
 
         Assert.AreEqual(1, rig.Work.Count);

@@ -5,14 +5,22 @@ namespace Lertaro.Core.DriveMonitoring;
 // Cancels pending drive-maintenance operations.
 internal static class SearchEngineDriveMaintenanceCancellationExtensions
 {
-    // Mirrors NetworkIndexer.CancelDrive for a local drive's own rebuild, or for the delayed retry it is
-    // waiting on. A no-op (returns false) if neither exists for this drive right now.
+    // Mirrors NetworkIndexer.CancelDrive for a local drive's own rebuild: the user's Stop, and a removal
+    // request (a query-remove, or a volume lock or dismount, whose volume the walk must let go of). True if the
+    // drive has a rebuild running or a delayed retry waiting. Neither caller discharges what the drive owes. A
+    // waiting retry is the recovery a stopped or lost walk still owes: a cancel during the walk turns it into
+    // exactly this retry (see RebuildDrive), so a cancel a moment after the walk ended keeps it too, and it is
+    // already "not now". A removal does not hand the obligation to its own recovery either: that forced
+    // rebuild only comes through the registration that heard the request (DriveMonitorFactory), and a status
+    // refresh that finds the drive absent, or a walk's hand-over, replaces that registration first. A retry
+    // that fires while the volume is still locked or gone fails fast and parks the drive, so the drive's
+    // return can cost one extra walk.
     public static bool CancelDriveRebuild(this SearchEngineDriveMaintenance maintenance, string drive)
     {
         drive = DriveMaintenanceHelper.NormalizeDrive(drive);
         lock (maintenance._pendingDriveRebuilds)
         {
-            if (maintenance.CancelDelayedRebuild(drive))
+            if (maintenance.HasDelayedRebuild(drive))
                 return true;
             if (!maintenance._activeRebuildCts.TryGetValue(drive, out var cts) || cts is null)
                 return false;

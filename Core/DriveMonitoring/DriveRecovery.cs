@@ -4,7 +4,8 @@ namespace Lertaro.Core.DriveMonitoring;
 
 internal static class DriveRecovery
 {
-    public static void RestoreOrRebuild(
+    // True once the drive's index is handed over to a monitor, restored or rebuilt.
+    public static bool RestoreOrRebuild(
         UsnIndexer indexer,
         string cacheDir,
         string drive,
@@ -15,8 +16,9 @@ internal static class DriveRecovery
         Action<string>? onReindexAfterRemoval = null)
     {
         Logger.Log($"[SearchEngine] Restoring newly available drive {drive} from cache if possible.");
-        // A FAT32/exFAT drive whose index is still loaded -- a re-walk for a lost watcher, a follow-up, a
-        // manual rebuild -- keeps serving it while the walk runs, and the walk diffs against it. Reloading the
+        // A FAT32/exFAT drive whose index is still loaded -- a re-walk for a lost watcher, a follow-up --
+        // keeps serving it while the walk runs, and the walk diffs against it. (A manual rebuild does not come
+        // here: it also keeps serving the index, but walks in full.) Reloading the
         // cache here rolled search back to the last compaction (that drive's whole uncompacted delta, since
         // changes are no longer persisted one by one) for as long as the walk took. A drive that returned
         // after a removal has none loaded (DropDriveFromRuntime), so it still restores from its cache.
@@ -45,7 +47,7 @@ internal static class DriveRecovery
                     TrySaveDriveCache(indexer, cacheDir, new() { (drive, cached.Value.JournalId, nextUsn) }, drive, "USN catch-up", onReindexRequired);
                     DriveMonitorFactory.EnsureMonitor(indexer, drive, cached.Value.JournalId, nextUsn, token, rebuildToken, onReindexRequired, onRemovalRequested, onReindexAfterRemoval);
                     Logger.Log($"[SearchEngine] Restored drive {drive} from cache and USN catch-up.");
-                    return;
+                    return true;
                 }
 
                 // Catch-up failed (journal mismatch/error) -- this cache can't be trusted even as a diff
@@ -68,7 +70,7 @@ internal static class DriveRecovery
             // mounted any more -- a drive parked for re-insertion. See DriveArrivalRecovery for why the
             // last one must not end here.
             DriveArrivalRecovery.SettleFailedBuild(indexer, drive, wasCancelled, rebuildToken, token, onReindexRequired, onReindexRequired);
-            return;
+            return false;
         }
 
         // No cancellation check from here on: the build has already swapped its new index in, so stopping now
@@ -83,6 +85,7 @@ internal static class DriveRecovery
         // FAT32/exFAT drive's hand-over has already cleared the flag, since its recording covered the walk.
         if (indexer.ConsumeMissedFolderChangeDuringRebuild(drive))
             onReindexRequired?.Invoke(drive);
+        return true;
     }
 
     private static void TrySaveDriveCache(

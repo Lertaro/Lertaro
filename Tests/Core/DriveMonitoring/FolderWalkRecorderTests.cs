@@ -469,24 +469,26 @@ public sealed class FolderWalkRecorderTests
     }
 
     // Keep hands the recorder to EnsureMonitor, which on a cold start runs only after every other drive's
-    // walk. A Stop or removal request in that window still arrives as the walk token's cancel, and must
-    // release the watcher then, not when the hand-over finally comes.
+    // walk. Once the walk has built its index the build hands over whatever happens, so a cancel in that
+    // window (a Stop, or a full rebuild) stops nothing, and the recording goes on until the hand-over.
     [TestMethod]
-    public void Record_CancelledAfterWalkBeforeHandOver_ReleasesTheWatcherAndMarksItLost()
+    public void Record_CancelledAfterTheWalkBuiltItsIndex_KeepsRecordingUntilTheHandOver()
     {
+        using var tempDir = new TempDirectory();
+        var drive = tempDir.Path; // a real, quiet root, so the watcher starts and loses nothing by itself
         using var indexer = new UsnIndexer();
         using var cts = new CancellationTokenSource();
 
-        FolderWalkRecorder.Record(indexer, "Q", cts.Token, () => new FileRecordStore());
+        FolderWalkRecorder.Record(indexer, drive, cts.Token, () => new FileRecordStore());
         cts.Cancel(); // after the walk, before EnsureMonitor's Replay
         FolderWalkRecorder recorder;
         lock (indexer.LockObj)
-            recorder = indexer._walkRecorders["Q"];
-        recorder.Monitor.Schedule(WatcherChangeTypes.Created, @"Q:\after-cancel.txt");
+            recorder = indexer._walkRecorders[drive];
+        recorder.Monitor.Schedule(WatcherChangeTypes.Created, Path.Combine(drive, "after-cancel.txt"));
         var (changes, lost) = recorder.Stop();
 
-        Assert.HasCount(0, changes, "still recording after the walk's token was cancelled");
-        Assert.IsTrue(lost);
+        Assert.HasCount(1, changes, "the cancel abandoned a recording whose build still hands over");
+        Assert.IsFalse(lost);
     }
 
     // "Safely remove" of a drive whose walk is done while other drives are still walking: the walk's removal
@@ -517,33 +519,48 @@ public sealed class FolderWalkRecorderTests
         CollectionAssert.AreEqual(new[] { "Q" }, requested, "the watcher was released, so exactly one re-walk is owed");
     }
 
-    // Cold start: the walk runs on its DriveIndexRemovalScope's token, whose source IndexBuilder disposes --
-    // unlinking it from the startup's -- when that drive's walk ends. The recorder is registered on the
-    // startup's own token instead, so a full rebuild or shutdown cancelling it before the hand-over still
-    // releases the watcher.
+    // The cancel no longer releases the watcher once the walk has built its index, so after a Stop in that
+    // window "Safely remove" still has to be answered by the recorder's own listener.
     [TestMethod]
-    public void Record_ParentCancelledAfterTheWalksRemovalScopeEnded_ReleasesTheKeptRecorder()
+    public void Record_CancelledAfterTheWalkBuiltItsIndex_ARemovalRequestStillReleasesTheWatcher()
     {
         Assert.IsFalse(Directory.Exists(@"Q:\"), "precondition: Q: must not be mounted");
         using var indexer = new UsnIndexer();
-        using var startup = new CancellationTokenSource();
-        var scope = DriveIndexRemovalScope.Register("Q", startup.Token, () => { }, _ => { });
-        FolderWalkRecorder.Record(indexer, "Q", startup.Token, () =>
-        {
-            scope.Token.ThrowIfCancellationRequested(); // the walk itself runs on the scope's token
-            return new FileRecordStore();
-        });
-        scope.Dispose(); // IndexBuilder's `using var removalScope` ends with this drive's iteration
+        using var rebuild = new CancellationTokenSource();
+        FolderWalkRecorder.Record(indexer, "Q", rebuild.Token, () => new FileRecordStore());
         FolderWalkRecorder recorder;
         lock (indexer.LockObj)
             recorder = indexer._walkRecorders["Q"];
 
-        startup.Cancel();
-        recorder.Monitor.Schedule(WatcherChangeTypes.Created, @"Q:\after-cancel.txt");
+        rebuild.Cancel();
+        recorder.Removal.HandleNotification(IntPtr.Zero, IntPtr.Zero, DeviceNotificationNative.DeviceQueryRemove, IntPtr.Zero, 0);
+        recorder.Monitor.Schedule(WatcherChangeTypes.Created, @"Q:\after-removal-request.txt");
         var (changes, lost) = recorder.Stop();
 
-        Assert.HasCount(0, changes, "still recording after the startup's token was cancelled");
+        Assert.HasCount(0, changes, "still recording after the removal request");
         Assert.IsTrue(lost);
+    }
+
+    // A removal that completes without a request first (surprise removal) reaches the recorder's listener only
+    // as remove-complete. It must lose the recording too: if the volume is back by the hand-over (a cold start,
+    // other drives still walking), nothing else re-walks what changed while it was out.
+    [TestMethod]
+    public void RemovalCompletedWithoutARequest_BeforeTheHandOver_OwesAReWalk()
+    {
+        using var tempDir = new TempDirectory();
+        var drive = tempDir.Path; // a real, quiet root, so the watcher starts and loses nothing by itself
+        using var indexer = new UsnIndexer();
+        using var startup = new CancellationTokenSource();
+        FolderWalkRecorder.Record(indexer, drive, startup.Token, () => new FileRecordStore());
+        FolderWalkRecorder recorder;
+        lock (indexer.LockObj)
+            recorder = indexer._walkRecorders[drive];
+
+        recorder.Removal.HandleNotification(IntPtr.Zero, IntPtr.Zero, DeviceNotificationNative.DeviceRemoveComplete, IntPtr.Zero, 0);
+        var requests = new List<string>();
+        FolderWalkRecorder.Replay(indexer, drive, startup.Token, requests.Add); // the volume is back by now
+
+        CollectionAssert.AreEqual(new[] { drive }, requests, "a completed removal left the recording 'complete'");
     }
 
     // A full rebuild starts while a per-drive rebuild of the same drive is past its walk but has not handed
@@ -738,30 +755,28 @@ public sealed class FolderWalkRecorderTests
         CollectionAssert.AreEqual(new[] { drive }, requests);
     }
 
-    // A Stop that lands after the walk, once the build has swapped the walked index in (typically while
-    // OnDriveCompleted writes the snapshot of a large drive), stops nothing any more: the build still hands
-    // over. The cancel abandoned the recorder, so the hand-over applies what it recorded until then and asks
-    // for the walk that recovers the rest.
+    // A Stop that lands after the walk, once the build has its index (typically while OnDriveCompleted writes
+    // the snapshot of a large drive, with the UI still showing "indexing"), stops nothing: the build still
+    // hands over. It used to abandon the recording anyway, and the hand-over then asked for a whole-drive
+    // re-walk that no change needed.
     [TestMethod]
-    public void Replay_AfterAStopThatCameOnceTheIndexWasSwappedIn_AppliesTheRecordingAndAsksForAReWalk()
+    public void Replay_AfterAStopThatCameOnceTheWalkBuiltItsIndex_AsksForNoReWalk()
     {
         using var tempDir = new TempDirectory();
-        var file = Path.Combine(tempDir.Path, "made-during-walk.txt");
-        File.WriteAllText(file, "x");
-        var (indexer, fixture) = CreateIndexer();
+        var drive = tempDir.Path; // a real, quiet root, so the watcher starts and loses nothing by itself
+        using var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes[drive] = fixture.Index; // the index the walk built
         using var rebuild = new CancellationTokenSource();
-        var recorder = new FolderWalkRecorder("C", rebuild.Token);
-        FolderWalkRecorder.Keep(indexer, "C", recorder);
-        recorder.Monitor.Schedule(WatcherChangeTypes.Created, file); // made behind the walker
-        recorder.Monitor.FlushPending();
+        FolderWalkRecorder.Record(indexer, drive, rebuild.Token, () => new FileRecordStore());
         rebuild.Cancel(); // Stop, after BuildDrives returned the drive's metadata
         var requests = new List<string>();
 
-        FolderWalkRecorder.Replay(indexer, "C", rebuild.Token, requests.Add); // EnsureMonitor, unconditionally
+        FolderWalkRecorder.Replay(indexer, drive, rebuild.Token, requests.Add); // EnsureMonitor, unconditionally
 
-        Assert.IsTrue(InIndex(fixture.Index, file, isDirectory: false));
-        CollectionAssert.AreEqual(new[] { "C" }, requests);
-        Dispose(indexer, fixture);
+        indexer._recordIndexes.Clear();
+        indexer.Dispose();
+        Assert.IsEmpty(requests, "a Stop that stopped nothing cost a whole-drive re-walk");
     }
 
     // A watcher that cannot start (root missing, or the start threw) raises no Error, and DriveWatcherHost only

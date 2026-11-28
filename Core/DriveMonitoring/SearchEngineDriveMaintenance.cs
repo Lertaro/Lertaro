@@ -22,9 +22,20 @@ internal sealed class SearchEngineDriveMaintenance
     // Drives owed a forced rebuild once their running one ends. Two requests land here: a failed removal's
     // recovery, and a rebuild asked for while the drive was unplugged, which is replayed on its return.
     private readonly HashSet<string> _rebuildAfterRemoval = new(StringComparer.OrdinalIgnoreCase);
-    // Drives asked to re-index while their own rebuild was still running -- see QueueDriveRebuild(string).
-    // A cancellation of that rebuild does not discard them: see RebuildDrive.
-    private readonly HashSet<string> _rebuildAgain = new(StringComparer.OrdinalIgnoreCase);
+    // Drives asked to re-index while their own rebuild was still running -- see QueueDriveRebuild(string) --
+    // each with the lifetime token the latest such request was raised under. A cancellation of that rebuild
+    // does not discard them (see RebuildDrive), unless that token was cancelled: a full rebuild started after
+    // the request, and it walks the drive after the loss.
+    private readonly Dictionary<string, CancellationToken> _rebuildAgain = new(StringComparer.OrdinalIgnoreCase);
+    // Each running rebuild's lifetime token at its start, and whether it is itself the recovery of a loss:
+    // every rebuild a monitor or recovery asked for (a monitor's request, a failed removal's forced one, a
+    // re-insertion replay), and a manual rebuild or a status refresh's restore too if it superseded a waiting
+    // retry. That request was used up when the walk started, so if the walk is cancelled (a Stop, a removal
+    // request) before it hands over, the loss is owed again (see RebuildDrive). A status refresh's restore
+    // that supersedes no retry (a first index, a re-selected or "pending" drive, a drive back from a removal
+    // with nothing owed) recovers no loss, so a Stop of it sticks, like one of a manual rebuild. Guarded by the
+    // _pendingDriveRebuilds lock, with the same lifetime as an entry there.
+    private readonly Dictionary<string, (CancellationToken Lifetime, bool Recovering)> _started = new(StringComparer.OrdinalIgnoreCase);
     // A drive keeps asking when it loses changes faster than it can be walked: a FAT32/exFAT card filled by
     // a copy or a camera, whose watchers overflow (the walk's own recording, or the live monitor right after
     // each hand-over), or a journal drive whose monitor keeps failing. Walking it again at once would only
@@ -40,14 +51,15 @@ internal sealed class SearchEngineDriveMaintenance
     // The one delayed retry each drive is waiting on, and how long it waited. Guarded by the
     // _pendingDriveRebuilds lock. A drive is never both here and pending: any rebuild that starts
     // supersedes its wait (see TryBeginRebuild). A monitor's or recovery's request that arrives during the
-    // wait collapses into it. The retry is cancelled by a Stop or a removal request (CancelDriveRebuild), and
-    // by the drive being removed from configuration (RefreshDrivesInStatus). The lifetime token it is linked
-    // to also cancels it (a full rebuild, or Dispose). If the drive was deselected without that refresh, the
-    // retry finds it deselected when it fires and does nothing.
+    // wait collapses into it. A Stop or a removal request keeps it (CancelDriveRebuild); it is cancelled by
+    // the drive being removed from configuration (RefreshDrivesInStatus). The
+    // lifetime token it is linked to also cancels it (a full rebuild, or Dispose); a follow-up raised before a
+    // full rebuild began never becomes one (see _rebuildAgain). If the drive was deselected without that
+    // refresh, the retry finds it deselected when it fires and does nothing.
     private readonly Dictionary<string, (CancellationTokenSource Retry, TimeSpan Delay)> _delayedRebuilds = new(StringComparer.OrdinalIgnoreCase);
     // When each drive's last rebuild chain ended, as the end of the wait a request arriving before then still
     // gets (see TryBeginRebuild), and that wait. Guarded by the _pendingDriveRebuilds lock.
-    private readonly Dictionary<string, (DateTimeOffset Until, TimeSpan Delay)> _quietUntil = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (DateTimeOffset Until, TimeSpan Delay, CancellationToken EndedUnder)> _quietUntil = new(StringComparer.OrdinalIgnoreCase);
     public bool HasPendingRebuilds { get { lock (_pendingDriveRebuilds) return _pendingDriveRebuilds.Count > 0; } }
 
     // False only for a mounted drive whose volume is not selected. An unmounted drive cannot name its volume,
@@ -225,8 +237,8 @@ internal sealed class SearchEngineDriveMaintenance
         if (_isRebuilding())
         {
             // Dropped on purpose, not parked: the startup initializer owns its own deferred set for
-            // the requests it makes, and every caller that matters (a status poll for a pending
-            // drive, a re-insertion waiter) asks again. Parking here as well duplicated the whole
+            // the requests it makes, and the startup indexes every selected drive it detected (a journal drive by a
+            // catch-up from its cache). Parking here as well duplicated the whole
             // startup build -- one flush of five parked drives re-ran every $MFT scan after the
             // initial build had just finished.
             Logger.Log($"[SearchEngine] Ignored rebuild request for drive {drive}: a full rebuild is running.", LogLevel.Debug);
@@ -239,7 +251,7 @@ internal sealed class SearchEngineDriveMaintenance
             else if (forceRebuild)
                 _rebuildAfterRemoval.Add(drive);
             else
-                _rebuildAgain.Add(drive);
+                _rebuildAgain[drive] = _token();
             return null;
         }
         // A monitor's or recovery's plain request while a retry waits joins it: the walk that retry runs
@@ -253,17 +265,26 @@ internal sealed class SearchEngineDriveMaintenance
         // rebuild's wait) is the drive asking again, as if it had asked during the walk: it waits, and the wait
         // keeps doubling. Without this, a FAT32/exFAT drive whose live monitor overflows right after every
         // hand-over -- the walk's own recording absorbs what happens during the walk -- restarted an immediate
-        // whole-drive walk every time.
-        if (_quietUntil.Remove(drive, out var quiet) && !forceRebuild && followUpIfBusy && _time.GetUtcNow() < quiet.Until)
+        // whole-drive walk every time. A full rebuild since then walked the drive afresh, so its wait is gone.
+        if (_quietUntil.Remove(drive, out var quiet) && !forceRebuild && followUpIfBusy &&
+            !quiet.EndedUnder.IsCancellationRequested && _time.GetUtcNow() < quiet.Until)
         {
             ScheduleDelayedRebuild(drive, quiet.Delay);
             return null;
         }
-        CancelDelayedRebuild(drive);
+        var superseded = CancelDelayedRebuild(drive);
+        var lifetime = _token();
+        _started[drive] = (lifetime, followUpIfBusy || superseded);
         _pendingDriveRebuilds.Add(drive);
-        var cts = CancellationTokenSource.CreateLinkedTokenSource(_token());
+        var cts = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         _activeRebuildCts[drive] = cts;
         return cts;
+    }
+
+    internal bool HasDelayedRebuild(string drive)
+    {
+        lock (_pendingDriveRebuilds)
+            return _delayedRebuilds.ContainsKey(drive);
     }
 
     // Removes and cancels the drive's waiting retry; false when there is none. Cancel only: the retry's own
@@ -282,7 +303,7 @@ internal sealed class SearchEngineDriveMaintenance
     // The caller holds _pendingDriveRebuilds, and the drive is neither pending nor waiting.
     private void ScheduleDelayedRebuild(string drive, TimeSpan delay)
     {
-        Logger.Log($"[SearchEngine] Drive {drive} asked to re-index again soon after its last rebuild; retrying in {delay.TotalSeconds:0} s.", LogLevel.Warn);
+        Logger.Log($"[SearchEngine] Drive {drive} still owes a re-index (it asked again soon after its last rebuild, or that rebuild was stopped); retrying in {delay.TotalSeconds:0} s.", LogLevel.Warn);
         var retry = CancellationTokenSource.CreateLinkedTokenSource(_token());
         _delayedRebuilds[drive] = (retry, delay);
         // Not ExecuteSynchronously, so a Cancel() made under the lock never runs this continuation inline.
@@ -299,8 +320,8 @@ internal sealed class SearchEngineDriveMaintenance
         var selected = !retry.IsCancellationRequested && IsSelected(drive);
         lock (_pendingDriveRebuilds)
         {
-            // Not ours any more: whoever removed the entry also cancelled it. That is a Stop, a removal
-            // request, the drive being deselected, or a rebuild that has started and supersedes the retry.
+            // Not ours any more: whoever removed the entry also cancelled it. That is the drive being
+            // deselected, or a rebuild that has started and supersedes the retry.
             if (_delayedRebuilds.TryGetValue(drive, out var waiting) && ReferenceEquals(waiting.Retry, retry))
             {
                 _delayedRebuilds.Remove(drive);
@@ -330,13 +351,13 @@ internal sealed class SearchEngineDriveMaintenance
         CancellationTokenSource? next = null;
         var nextForced = false;
         TimeSpan? nextFollowUpDelay = null;
+        var handedOver = false;
         try
         {
             cts.Token.ThrowIfCancellationRequested();
-            if (forceRebuild)
-                ForceRebuildDrive(drive, cts.Token);
-            else
-                DriveRecovery.RestoreOrRebuild(_indexer, IndexCacheDir, drive, _token(), QueueDriveRebuild, cts.Token,
+            handedOver = forceRebuild
+                ? ForceRebuildDrive(drive, cts.Token)
+                : DriveRecovery.RestoreOrRebuild(_indexer, IndexCacheDir, drive, _token(), QueueDriveRebuild, cts.Token,
                     driveName => this.CancelDriveRebuild(driveName), driveName => this.QueueDriveRebuildAfterRemoval(driveName));
         }
         // ObjectDisposedException joins the cancellation branch for the same reason it does in
@@ -364,11 +385,19 @@ internal sealed class SearchEngineDriveMaintenance
                 // A plain request is a recovery obligation (a monitor's loss, a lost recording, a failed walk's
                 // owed re-walk), and cancelling this walk does not discharge it: only a walk that starts after
                 // the loss does. So a cancelled rebuild keeps it too, as a waiting retry rather than an
-                // immediate walk: a Stop means "not now", and 30 s or more is not now. A removal's or a full
-                // rebuild's cancellation leaves it to the walk those start; if theirs comes first, the retry
-                // finds the drive rebuilding, unselected or gone, and folds in or fails fast.
-                var rebuildAgain = _rebuildAgain.Remove(drive);
+                // immediate walk: a Stop means "not now", and 30 s or more is not now. A full rebuild that
+                // began after the request walks the drive after the loss, so a request raised under the
+                // lifetime token it cancelled is dropped here; one raised after it began (under the new
+                // token) is not. A removal request's cancellation keeps it the same way (see
+                // CancelDriveRebuild); a failed removal's forced follow-up runs below and answers it too.
                 var cancelled = cts.IsCancellationRequested;
+                _started.Remove(drive, out var started);
+                var rebuildAgain = _rebuildAgain.Remove(drive, out var raisedUnder) && !raisedUnder.IsCancellationRequested;
+                // A stopped walk that was itself recovering a loss owes it again, by the same rule: the
+                // request it was started for was used up when it started. Not once it has handed over: the
+                // build ignores a cancel from then on, so that walk did recover it.
+                if (cancelled && started.Recovering && !handedOver && !started.Lifetime.IsCancellationRequested)
+                    rebuildAgain = true;
                 _pendingDriveRebuilds.Remove(drive);
                 if (_activeRebuildCts.Remove(drive, out var current) && ReferenceEquals(current, cts))
                     cts.Dispose();
@@ -400,7 +429,9 @@ internal sealed class SearchEngineDriveMaintenance
                 else
                 {
                     var wait = followUpDelay ?? FirstRetryDelay;
-                    _quietUntil[drive] = (_time.GetUtcNow() + wait, wait);
+                    // Stamped with the lifetime this rebuild started under: a full rebuild that cancelled it
+                    // installed a new token before it settled, and walks the drive afresh.
+                    _quietUntil[drive] = (_time.GetUtcNow() + wait, wait, started.Lifetime);
                 }
             }
             UpdateMaintenanceBusyState();
@@ -410,7 +441,8 @@ internal sealed class SearchEngineDriveMaintenance
             StartRebuild(drive, nextForced, next, nextFollowUpDelay);
     }
 
-    private void ForceRebuildDrive(string drive, CancellationToken token)
+    // True once the new index is handed over to a monitor.
+    private bool ForceRebuildDrive(string drive, CancellationToken token)
     {
         Logger.Log($"[SearchEngine] Rebuilding drive {drive} by client request.");
         lock (_indexer.LockObj)
@@ -433,7 +465,7 @@ internal sealed class SearchEngineDriveMaintenance
             // against this one drive. See DriveRecovery.RestoreOrRebuild for the same three-way settle.
             DriveArrivalRecovery.SettleFailedBuild(_indexer, drive, wasCancelled, token, _token(),
                 name => RebuildDriveIndex(name, followUpIfBusy: true), QueueDriveRebuild);
-            return;
+            return false;
         }
 
         // Always handed over once the new index is in: see DriveRecovery.RestoreOrRebuild.
@@ -441,6 +473,7 @@ internal sealed class SearchEngineDriveMaintenance
         // Same missed-folder-change check as DriveRecovery.RestoreOrRebuild -- queue a rebuild for it.
         if (_indexer.ConsumeMissedFolderChangeDuringRebuild(drive))
             QueueDriveRebuild(drive);
+        return true;
     }
 
     private void EnsureDriveMonitor(string drive, ulong journalId, long nextUsn, CancellationToken buildToken) =>
