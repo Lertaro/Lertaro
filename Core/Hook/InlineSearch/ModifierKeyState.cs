@@ -32,14 +32,37 @@ internal sealed class ModifierKeyState
         if (IsShiftKey(vkCode) && !_pressedKeys.Contains(0xA0) && !_pressedKeys.Contains(0xA1)) _pressedKeys.Remove(0x10);
     }
 
-    // Some applications leave high function keys held (#576). Ignore them only for tap purity;
-    // explicit shortcuts still receive these keys, whether physical or injected.
-    internal static bool IsIgnoredForDoubleTap(int vkCode) => vkCode is >= 0x7C and <= 0x87; // F13-F24
+    // Software can leave a key held with no key-up, and every later modifier press then looks like a
+    // chord. Some applications do it with F13-F24 (#576), and something left the reserved 0x07 held,
+    // silently disabling double-tap Ctrl. So ignore, for tap purity only, the unnamed codes that
+    // Microsoft's virtual-key table lists as reserved, unassigned or undefined, 0xFF (what a keyboard
+    // layout reports for a scan code it has no key for), and the gamepad codes (0xC3-0xDA), which only
+    // controller input or remapping software produces. Not ignored: 0xC1-0xC2 (Brazilian ABNT keys) and
+    // the OEM-specific codes, which real keyboards send. Explicit shortcuts still receive all of these
+    // keys, whether physical or injected; of them, only F13-F24 can be configured as one.
+    internal static bool IsIgnoredForDoubleTap(int vkCode) => vkCode is 0x07 or 0x0A or 0x0B or 0x0E or 0x0F
+        or (>= 0x3A and <= 0x40) or 0x5E
+        or (>= 0x7C and <= 0x8F) // F13-F24, then 0x88-0x8F reserved (winuser.h: UI navigation)
+        or (>= 0x97 and <= 0x9F) or 0xB8 or 0xB9
+        or (>= 0xC3 and <= 0xDA) // Gamepad
+        or 0xE0 or 0xE8 or 0xFF;
 
-    internal bool HasOtherKeyDown(int vkCode) => _pressedKeys.Any(key => !IsIgnoredForDoubleTap(key) && key != vkCode
+    /// <summary>A held key that makes a press of <paramref name="vkCode"/> a chord, or -1. Allocation-free.</summary>
+    internal int FirstOtherKeyDown(int vkCode)
+    {
+        foreach (var key in _pressedKeys)
+            if (IsOtherKey(key, vkCode)) return key;
+        return -1;
+    }
+
+    /// <summary>Every such key, as sorted hex. Allocates: only for Debug logging.</summary>
+    internal string DescribeOtherKeysDown(int vkCode) =>
+        string.Join(", ", _pressedKeys.Where(key => IsOtherKey(key, vkCode)).Order().Select(key => $"0x{key:X2}"));
+
+    private static bool IsOtherKey(int key, int vkCode) => !IsIgnoredForDoubleTap(key) && key != vkCode
         && !(key == 0x11 && IsControlKey(vkCode))
         && !(key == 0x12 && IsAltKey(vkCode))
-        && !(key == 0x10 && IsShiftKey(vkCode)));
+        && !(key == 0x10 && IsShiftKey(vkCode));
 
     internal void Synchronize(Func<int, bool> isKeyDown, bool includeAllKeys = false)
     {

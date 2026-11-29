@@ -188,6 +188,7 @@ public sealed class HookCommandHandler
                     // Own process, own handle, so this is the only place hook.log can be truncated. What
                     // the App learns is that the write arrived; a failed truncation stays in this log.
                     Logger.ClearCurrentLog();
+                    _process.KeyboardHook?.NotifyLogCleared();
                     break;
                 case IpcMessageId.KillProcess:
                     {

@@ -8,6 +8,7 @@ public sealed class GlobalHotkeyDetector
     private readonly ModifierDoubleTapDetector _toggleWindowTapDetector = new();
     private readonly ModifierDoubleTapDetector _quickSwitchTapDetector = new();
     private readonly ModifierKeyState _modifierKeyState = new();
+    private string? _loggedBlockingKeys; // See LogBlockingKeys.
 
     /// <summary>
     /// Where a recognized Quick Switch is handed off. The hook cannot do the work itself: deciding needs the
@@ -215,9 +216,41 @@ public sealed class GlobalHotkeyDetector
     {
         if (isKeyUp) return detector.OnModifierKeyUp(vkCode, time);
         detector.OnModifierKeyDown(vkCode, time);
-        if (_modifierKeyState.HasOtherKeyDown(vkCode)) detector.ResetOnOtherKey();
+        var blockingKey = _modifierKeyState.FirstOtherKeyDown(vkCode);
+        if (blockingKey >= 0) detector.ResetOnOtherKey();
+        LogBlockingKeys(vkCode, blockingKey);
         return false;
     }
+
+    // A key left held with no key-up cancels every tap, so the hotkey just looks dead. Record at Debug
+    // which keys were held when a tap-key press was blocked -- a stuck key, but also an ordinary chord
+    // such as Shift then Ctrl+T. This runs inside the low-level hook, which Windows removes when it
+    // overruns LowLevelHooksTimeout. With Debug off it costs a comparison, a level check and a store.
+    // With Debug on, a line is queued only when the held set differs from the last one logged, so a
+    // stuck key logs once rather than on every press, and the file write runs on the thread pool, not
+    // the hook thread.
+    private void LogBlockingKeys(int vkCode, int blockingKey)
+    {
+        if (blockingKey < 0)
+        {
+            _loggedBlockingKeys = null; // A clean press: the next block is news again.
+            return;
+        }
+        if (!Logger.IsEnabled(LogLevel.Debug))
+        {
+            _loggedBlockingKeys = null; // Turning Debug back on logs a key that is still stuck.
+            return;
+        }
+        var keys = _modifierKeyState.DescribeOtherKeysDown(vkCode);
+        if (keys == _loggedBlockingKeys) return;
+        _loggedBlockingKeys = keys;
+        ThreadPool.QueueUserWorkItem(static m => Logger.Log(m, LogLevel.Debug),
+            $"[GlobalHotkeyDetector] Modifier tap blocked: {keys} held", preferLocal: false);
+    }
+
+    /// <summary>After hook.log is cleared, a key still held is news again. Called from the IPC thread; a
+    /// reference write is atomic, and losing a race only logs the same set once more.</summary>
+    internal void ForgetLoggedBlockingKeys() => Volatile.Write(ref _loggedBlockingKeys, null);
 
     // Quick Switch's trigger doesn't just toggle a window like the other hotkey does -- it re-navigates
     // the active (dialog) Explorer-like window back to the last folder that was active outside it. Kept as

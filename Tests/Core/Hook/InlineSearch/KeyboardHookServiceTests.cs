@@ -85,6 +85,9 @@ public sealed class KeyboardHookServiceTests
     [DataRow(0xA0)]
     [DataRow(0x5B)]
     [DataRow(0xA3)]
+    [DataRow(0x08)]
+    [DataRow(0x92)]
+    [DataRow(0xC1)]
     public void HookCallbackCore_OtherKeyAlreadyHeld_CancelsBothTaps(int otherKey)
     {
         using var service = CreateService("Ctrl");
@@ -213,16 +216,16 @@ public sealed class KeyboardHookServiceTests
         Assert.AreEqual(1, requests);
     }
 
-    public static IEnumerable<(int Key, string Position, uint Flags, bool QuickSwitch)> HighFunctionInterferenceCases =>
-        from key in Enumerable.Range(0x7C, 12)
+    public static IEnumerable<(int Key, string Position, uint Flags, bool QuickSwitch)> IgnoredKeyInterferenceCases =>
+        from key in Enumerable.Range(0x7C, 12).Concat(ModifierKeyStateTests.UnassignedKeys)
         from position in new[] { "held", "first", "between", "second" }
         from flags in new[] { 0u, 0x10u }
         from quickSwitch in new[] { false, true }
         select (key, position, flags, quickSwitch);
 
     [TestMethod]
-    [DynamicData(nameof(HighFunctionInterferenceCases))]
-    public void HookCallbackCore_HighFunctionInterference_TriggersOnlyOnSecondRelease(
+    [DynamicData(nameof(IgnoredKeyInterferenceCases))]
+    public void HookCallbackCore_IgnoredKeyInterference_TriggersOnlyOnSecondRelease(
         int key, string position, uint flags, bool quickSwitch)
     {
         using var service = CreateService(quickSwitch ? "Alt+F9" : "Ctrl");
@@ -254,6 +257,119 @@ public sealed class KeyboardHookServiceTests
         Assert.AreEqual(0, activations);
         Assert.AreEqual(IntPtr.Zero, Feed(service, 0xA2, 0x101, 1160));
         Assert.AreEqual(1, activations);
+    }
+
+    [TestMethod]
+    public void HookCallbackCore_StuckUnassignedKey_KeepsChordsWorking()
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        var panels = 0;
+        service.OnDoubleCtrl += () => summons++;
+        service.OnQuickPanelHotkey += () => panels++;
+        Feed(service, 0x07, 0x100, 900); // Never released.
+
+        CtrlTap(service, 1000);
+        Feed(service, 0xA2, 0x100, 1150);
+        Feed(service, 0x56, 0x100, 1155);
+        Feed(service, 0x56, 0x101, 1160);
+        Feed(service, 0xA2, 0x101, 1170);
+        Assert.AreEqual(0, summons, "Ctrl+V must still cancel the tap.");
+
+        Feed(service, 0xA2, 0x100, 1300);
+        Assert.AreEqual((IntPtr)1, Feed(service, 0x71, 0x100, 1305));
+        Feed(service, 0x71, 0x101, 1310);
+        Feed(service, 0xA2, 0x101, 1315);
+        Assert.AreEqual(1, panels, "Ctrl+F2 must still fire.");
+
+        CtrlTap(service, 1450);
+        CtrlTap(service, 1600);
+        Assert.AreEqual(1, summons);
+    }
+
+    [TestMethod]
+    public void HookCallbackCore_HeldKeyBlocksTap_LogsEachNewHeldSetOnceAtDebug()
+    {
+        var baseDir = Path.Combine(Path.GetTempPath(), "LertaroTapLog_" + Guid.NewGuid().ToString("N"));
+        var logPath = Path.Combine(baseDir, "logs", "hook.log");
+        var level = Logger.MinimumLevel;
+        Logger.Initialize("hook.log", baseDir);
+        try
+        {
+            using var service = CreateService("Ctrl");
+            var summons = 0;
+            service.OnDoubleCtrl += () => summons++;
+            void Tap(uint time) { CtrlTap(service, time); CtrlTap(service, time + 150); }
+            string[] Logged() => Logger.ReadLogLines(logPath)
+                .Where(line => line.Contains("[GlobalHotkeyDetector]") || line.Contains("marker"))
+                .Select(line => line[(line.IndexOf("] ") + 2)..]).ToArray();
+            // The write is queued off the hook thread, so wait for each line before the next step.
+            string[] WaitForLines(int count)
+            {
+                var deadline = DateTime.UtcNow.AddSeconds(10);
+                while (Logged().Length < count && DateTime.UtcNow < deadline) Thread.Sleep(10);
+                return Logged();
+            }
+
+            Logger.MinimumLevel = LogLevel.Debug;
+            Tap(1000);
+            Feed(service, 0x07, 0x100, 1300); // Ignored, so neither blocks nor logs.
+            Tap(1500);
+            Feed(service, 0x07, 0x101, 1800);
+            Assert.AreEqual(2, summons);
+
+            Logger.MinimumLevel = LogLevel.Info;
+            Feed(service, 0x92, 0x100, 2000);
+            CtrlTap(service, 2100); // Not logged at Info, and still logged once Debug is turned on.
+            Logger.MinimumLevel = LogLevel.Debug;
+            for (var i = 0u; i < 12; i++) CtrlTap(service, 2500 + i * 400);
+            WaitForLines(1);
+
+            Feed(service, 0xA0, 0x100, 7400); // A change in the held set is a new line.
+            CtrlTap(service, 7500);
+            CtrlTap(service, 7900);
+            WaitForLines(2);
+
+            Feed(service, 0xA0, 0x101, 8300);
+            Feed(service, 0x92, 0x101, 8310);
+            Tap(8500);
+            Assert.AreEqual(3, summons);
+            // Logger folds identical consecutive lines, so a marker shows the same set is logged again.
+            Logger.Log("marker", LogLevel.Debug);
+            Feed(service, 0x92, 0x100, 9000);
+            Feed(service, 0xA0, 0x100, 9010);
+            CtrlTap(service, 9100);
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "[Debug] [GlobalHotkeyDetector] Modifier tap blocked: 0x92 held",
+                "[Debug] [GlobalHotkeyDetector] Modifier tap blocked: 0x92, 0xA0 held",
+                "[Debug] marker",
+                "[Debug] [GlobalHotkeyDetector] Modifier tap blocked: 0x92, 0xA0 held",
+            }, WaitForLines(4), string.Join(" | ", Logged()));
+
+            // A Debug -> Info -> Debug flip forgets what was logged, so a set still held is logged again.
+            Logger.MinimumLevel = LogLevel.Info;
+            CtrlTap(service, 9500);
+            Logger.MinimumLevel = LogLevel.Debug;
+            Logger.Log("marker", LogLevel.Debug);
+            CtrlTap(service, 9900);
+            Assert.AreEqual("[Debug] [GlobalHotkeyDetector] Modifier tap blocked: 0x92, 0xA0 held", WaitForLines(6).Last(),
+                string.Join(" | ", Logged()));
+
+            // So does clearing hook.log, which is what the ClearHookLog command does next.
+            Logger.ClearCurrentLog();
+            service.NotifyLogCleared();
+            CtrlTap(service, 10300);
+            CollectionAssert.AreEqual(new[] { "[Debug] [GlobalHotkeyDetector] Modifier tap blocked: 0x92, 0xA0 held" },
+                WaitForLines(1), string.Join(" | ", Logged()));
+        }
+        finally
+        {
+            Logger.MinimumLevel = level;
+            Logger.Initialize("release.log", Path.Combine(Path.GetTempPath(), "LertaroLoggerRelease"));
+            try { Directory.Delete(baseDir, recursive: true); } catch { }
+        }
     }
 
     private sealed class DialogAdapter : IFileDialogAdapter

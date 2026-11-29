@@ -92,6 +92,9 @@ public class KeyboardHookService : IDisposable
 
     public void NotifyMouseButtonOrWheel() => _hotkeyDetector.CancelDoubleTaps();
 
+    /// <summary>hook.log was just cleared: let a key that is still held be logged again.</summary>
+    public void NotifyLogCleared() => _hotkeyDetector.ForgetLoggedBlockingKeys();
+
     private void MarkPendingContextMenuTrigger(uint time)
     {
         _hasPendingContextMenuTrigger = true;
