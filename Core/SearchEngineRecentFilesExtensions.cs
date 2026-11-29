@@ -38,7 +38,15 @@ public static class SearchEngineRecentFilesExtensions
             if (!drives.TryGetValue(drive, out var live))
                 continue;
 
-            IndexV2Searcher.GetRecentFiles(live, dir.ToLowerInvariant(), cutoffUtc, candidates);
+            try
+            {
+                IndexV2Searcher.GetRecentFiles(live, dir.ToLowerInvariant(), cutoffUtc, candidates);
+            }
+            catch (ObjectDisposedException)
+            {
+                // Unusable or swapped out (see SearchCoordinator.SearchStreaming): it adds nothing, and the
+                // other directories still answer, as NetworkIndex.CollectRecentFiles does.
+            }
         }
 
         // limit <= 0 means "unlimited" -- still bounded by RecentFilesV2.MaxScannedPerDirectory and

@@ -961,6 +961,121 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         try { unusable.Dispose(); } catch { }
     }
 
+    // The unusable journal index stays registered, watermark pinned, until its catch-up replaces it -- often by
+    // a full $MFT rebuild, since the catch-up first tries the same cache file Compact could not reopen. Meanwhile
+    // every reader skips it and keeps serving the other drives. Each test asks for C first, so a reader that
+    // reads the drives in turn and does not skip C fails before it reaches Q.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_BrowsingAFolder_SkipsItAndListsTheOtherDrive()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+
+        var rows = new List<SearchResult>();
+        Assert.IsTrue(indexer.EnumerateDirectory(@"Q:\", recursive: false, null, 100, rows.Add));
+        Assert.IsFalse(indexer.EnumerateDirectory(@"C:\", recursive: false, null, 100, rows.Add), "C serves nothing: \"not indexed\", which the index-only listing clients show as empty");
+
+        CollectionAssert.AreEqual(new[] { "docs" }, rows.Select(r => r.Name).ToList());
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    [TestMethod]
+    [DataRow(100)]
+    [DataRow(int.MaxValue)] // the Full Window's unbounded search
+    public void JournalDriveLeftUnusable_Search_SkipsItAndFindsTheOtherDrive(int limit)
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+
+        var rows = new List<SearchResult>();
+        indexer.SearchStreaming("report", limit, row => { lock (rows) rows.Add(row); });
+
+        CollectionAssert.AreEqual(new[] { "report.txt" }, rows.Select(r => r.Name).ToList());
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    // One drive takes the single-drive shortcut, which the bounded search's per-drive catch does not cover.
+    [TestMethod]
+    [DataRow(100)]
+    [DataRow(int.MaxValue)]
+    public void JournalDriveLeftUnusable_OnlyDrive_SearchFindsNothingInsteadOfThrowing(int limit)
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(c, "NTFS");
+        LeaveUnusable(tempDir.Path, c.Index, () => indexer.CompactIdleDeltas(tempDir.Path, _ => { }));
+        Assert.IsTrue(indexer._recordIndexes.ContainsKey("C"), "precondition: kept registered for its catch-up");
+
+        var rows = new List<SearchResult>();
+        indexer.SearchStreaming("churn", limit, rows.Add);
+
+        Assert.AreEqual(0, rows.Count);
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    // A path on the unusable drive is left out, as an unindexed one is, so the client stats it itself.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_MetadataBatch_LeavesItsPathOutAndAnswersTheOtherDrive()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+
+        var metadata = indexer.GetFileMetadataBatch(new[] { @"C:\", @"Q:\docs" });
+
+        CollectionAssert.AreEqual(new[] { @"Q:\docs" }, metadata.Keys.ToList());
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    [TestMethod]
+    public void JournalDriveLeftUnusable_RecentFiles_SkipsItAndAnswersTheOtherDrive()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+
+        var recent = indexer.GetRecentFiles(new[] { @"C:\", @"Q:\docs\" }, limit: 0, maxAgeMinutes: 0);
+
+        CollectionAssert.AreEqual(new[] { "report.txt" }, recent.Select(r => r.Name).ToList());
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    // The bounded multi-drive path already left the drive out on main, but logged an Error for it on every
+    // keystroke. Logger is process-wide, hence [DoNotParallelize] and the hand-back, as in LoggerTests.
+    [TestMethod]
+    [DoNotParallelize]
+    public void JournalDriveLeftUnusable_BoundedSearch_LogsNoErrorForIt()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+        var logDir = Path.Combine(tempDir.Path, "log");
+        Logger.Initialize("test.log", baseDirectory: logDir);
+        try
+        {
+            indexer.SearchStreaming("report", 100, _ => { });
+            Assert.IsFalse(Logger.ReadLogLines(Path.Combine(logDir, "logs", "test.log")).Any(line => line.Contains("[SearchCoordinator]", StringComparison.Ordinal)));
+        }
+        finally
+        {
+            Logger.Initialize("release.log", baseDirectory: Path.Combine(Path.GetTempPath(), "LertaroLoggerRelease"));
+        }
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
     private static LiveIndexFixture OtherDrive() => LiveIndexFixture.Build("Q", new[]
     {
         LiveIndexFixture.Root(),
@@ -1047,3 +1162,4 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         public void Dispose() { try { Directory.Delete(Path, recursive: true); } catch { } }
     }
 }
+

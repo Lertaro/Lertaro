@@ -41,15 +41,25 @@ public static class SearchEngineFileMetadataExtensions
                 continue;
 
             var pathLower = path.ToLowerInvariant();
-            var entry = live.Read((snapshot, delta) =>
+            FileMetadataEntry? entry;
+            try
             {
-                if (!DirectoryFilterResolver.TryResolve(snapshot, delta, pathLower, forceLastSegmentAsQuery: false, out var row, out var remainder) || remainder.Length > 0)
-                    return (FileMetadataEntry?)null;
-                var (size, creation, lastWrite, lastAccess) = row < snapshot.Count
-                    ? delta.MetadataOf(row)
-                    : GetAddedMetadata(delta.Added[row - snapshot.Count]);
-                return new FileMetadataEntry(size, creation, lastWrite, lastAccess);
-            });
+                entry = live.Read((snapshot, delta) =>
+                {
+                    if (!DirectoryFilterResolver.TryResolve(snapshot, delta, pathLower, forceLastSegmentAsQuery: false, out var row, out var remainder) || remainder.Length > 0)
+                        return (FileMetadataEntry?)null;
+                    var (size, creation, lastWrite, lastAccess) = row < snapshot.Count
+                        ? delta.MetadataOf(row)
+                        : GetAddedMetadata(delta.Added[row - snapshot.Count]);
+                    return new FileMetadataEntry(size, creation, lastWrite, lastAccess);
+                });
+            }
+            catch (ObjectDisposedException)
+            {
+                // Unusable or swapped out (see SearchCoordinator.SearchStreaming): omitted like any path not
+                // found, so the client stats it itself, rather than failing every other path in the batch.
+                continue;
+            }
 
             if (entry.HasValue)
                 result[path] = entry.Value;
