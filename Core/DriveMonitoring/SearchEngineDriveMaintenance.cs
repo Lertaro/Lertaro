@@ -38,7 +38,7 @@ internal sealed class SearchEngineDriveMaintenance
     // drive still serving a complete index owes the catch-up that gives it back its watcher, see RebuildDrive;
     // a removal request drops the index and owes none). Guarded by the
     // _pendingDriveRebuilds lock, with the same lifetime as an entry there.
-    private readonly Dictionary<string, (CancellationToken Lifetime, bool Recovering)> _started = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (CancellationToken Lifetime, bool Recovering, bool Removing)> _started = new(StringComparer.OrdinalIgnoreCase);
     // A drive keeps asking when it loses changes faster than it can be walked: a FAT32/exFAT card filled by
     // a copy or a camera, whose watchers overflow (the walk's own recording, or the live monitor right after
     // each hand-over), or a journal drive whose monitor keeps failing. Walking it again at once would only
@@ -62,12 +62,13 @@ internal sealed class SearchEngineDriveMaintenance
     // FirstRetryDelay). Guarded by the
     // _pendingDriveRebuilds lock. A drive is never both here and pending: any rebuild that starts
     // supersedes its wait (see TryBeginRebuild). A monitor's or recovery's request that arrives during the
-    // wait collapses into it. A Stop or a removal request keeps it (CancelDriveRebuild); it is cancelled by
+    // wait collapses into it. A Stop keeps it; removal can shorten its grace period (CancelDriveRebuild).
+    // It is cancelled by
     // the drive being removed from configuration (RefreshDrivesInStatus). The
     // lifetime token it is linked to also cancels it (a full rebuild, or Dispose); a follow-up raised before a
     // full rebuild began never becomes one (see _rebuildAgain). If the drive was deselected without that
     // refresh, the retry finds it deselected when it fires and does nothing.
-    private readonly Dictionary<string, (CancellationTokenSource Retry, TimeSpan Step)> _delayedRebuilds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (CancellationTokenSource Retry, TimeSpan Step, DateTimeOffset Due)> _delayedRebuilds = new(StringComparer.OrdinalIgnoreCase);
     // When each drive's last rebuild chain ended, as the end of the wait a request arriving before then still
     // gets (see TryBeginRebuild), and that wait. Guarded by the _pendingDriveRebuilds lock.
     private readonly Dictionary<string, (DateTimeOffset Until, TimeSpan Delay, CancellationToken EndedUnder)> _quietUntil = new(StringComparer.OrdinalIgnoreCase);
@@ -292,7 +293,7 @@ internal sealed class SearchEngineDriveMaintenance
         }
         var superseded = CancelDelayedRebuild(drive);
         var lifetime = _token();
-        _started[drive] = (lifetime, followUpIfBusy || superseded);
+        _started[drive] = (lifetime, followUpIfBusy || superseded, false);
         _pendingDriveRebuilds.Add(drive);
         var cts = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         _activeRebuildCts[drive] = cts;
@@ -303,6 +304,24 @@ internal sealed class SearchEngineDriveMaintenance
     {
         lock (_pendingDriveRebuilds)
             return _delayedRebuilds.ContainsKey(drive);
+    }
+
+    // Caller holds _pendingDriveRebuilds. Removal will drop the index after cancelling the scan, so record
+    // that intent before the scan can settle. A waiting recovery loses the long, serving-index grace period;
+    // repeated requests never postpone its existing deadline or advance its back-off step.
+    internal bool PrepareCancellation(string drive, bool removalRequested)
+    {
+        if (removalRequested && _started.TryGetValue(drive, out var started))
+            _started[drive] = (started.Lifetime, started.Recovering, true);
+        if (!_delayedRebuilds.TryGetValue(drive, out var waiting))
+            return false;
+        if (removalRequested && !waiting.Retry.IsCancellationRequested &&
+            _time.GetUtcNow() + waiting.Step < waiting.Due)
+        {
+            CancelDelayedRebuild(drive);
+            ScheduleDelayedRebuild(drive, waiting.Step);
+        }
+        return true;
     }
 
     // Removes and cancels the drive's waiting retry; false when there is none. Cancel only: the retry's own
@@ -324,7 +343,7 @@ internal sealed class SearchEngineDriveMaintenance
     {
         Logger.Log($"[SearchEngine] Drive {drive} still owes a re-index (it asked again soon after its last rebuild, or that rebuild was stopped); retrying in {delay.TotalSeconds:0} s.", LogLevel.Warn);
         var retry = CancellationTokenSource.CreateLinkedTokenSource(_token());
-        _delayedRebuilds[drive] = (retry, step ?? delay);
+        _delayedRebuilds[drive] = (retry, step ?? delay, _time.GetUtcNow() + delay);
         // Not ExecuteSynchronously, so a Cancel() made under the lock never runs this continuation inline.
         _ = Task.Delay(delay, _time, retry.Token).ContinueWith(_ => RunDelayedRebuild(drive, retry), TaskScheduler.Default);
     }
@@ -367,9 +386,6 @@ internal sealed class SearchEngineDriveMaintenance
 
     private void RebuildDrive(string drive, bool forceRebuild, CancellationTokenSource cts, TimeSpan? followUpDelay)
     {
-        CancellationTokenSource? next = null;
-        var nextForced = false;
-        TimeSpan? nextFollowUpDelay = null;
         var handedOver = false;
         // Any rebuild of the drive that runs after its index was left unusable is the rebuild that index asked
         // for, so a later request does not skip the backoff for it (see TryBeginRebuild's `serving`). Consumed
@@ -382,7 +398,7 @@ internal sealed class SearchEngineDriveMaintenance
             handedOver = forceRebuild
                 ? ForceRebuildDrive(drive, cts.Token)
                 : DriveRecovery.RestoreOrRebuild(_indexer, IndexCacheDir, drive, _token(), QueueDriveRebuild, cts.Token,
-                    driveName => this.CancelDriveRebuild(driveName), driveName => this.QueueDriveRebuildAfterRemoval(driveName));
+                    driveName => this.CancelDriveRebuild(driveName, removalRequested: true), driveName => this.QueueDriveRebuildAfterRemoval(driveName));
         }
         // ObjectDisposedException joins the cancellation branch for the same reason it does in
         // IndexBuilder.BuildDrives: cancelling disposes the volume handle, a SafeHandle cannot abort the
@@ -400,106 +416,116 @@ internal sealed class SearchEngineDriveMaintenance
         }
         finally
         {
-            // Read before the lock, since it queries the volume. A drive deselected while it rebuilt gets no
-            // follow-up: the status refresh has dropped (or is about to drop) its index and monitor, and
-            // re-selecting it restores it through ShouldRestoreAfterEnable.
-            var selected = IsSelected(drive);
-            // Also read before the lock, since it takes LockObj. A check-then-act: an index dropped in between
-            // (a removal request racing this unwind, a deleted cache) costs a needless catch-up, or leaves the
-            // drive serving nothing on the longer wait unless the removal's own recovery comes first; one loaded
-            // in between costs a missed catch-up, which the next rebuild or startup makes up for (or, if it
-            // replaced and disposed the index just read, the shorter wait).
-            var (servesIndex, servesJournalIndex) = cts.IsCancellationRequested && !handedOver
-                ? ServedIndex(drive)
-                : (false, false);
-            lock (_pendingDriveRebuilds)
-            {
-                // A plain request is a recovery obligation (a monitor's loss, a lost recording, a failed walk's
-                // owed re-walk), and cancelling this walk does not discharge it: only a walk that starts after
-                // the loss does. So a cancelled rebuild keeps it too, as a waiting retry rather than an
-                // immediate walk, and a stopped one that still serves a usable index at the longest wait (see
-                // FirstRetryDelay). A full rebuild that
-                // began after the request walks the drive after the loss, so a request raised under the
-                // lifetime token it cancelled is dropped here; one raised after it began (under the new
-                // token) is not. A removal request's cancellation keeps it the same way (see
-                // CancelDriveRebuild); a failed removal's forced follow-up runs below and answers it too.
-                var cancelled = cts.IsCancellationRequested;
-                _started.Remove(drive, out var started);
-                var rebuildAgain = _rebuildAgain.Remove(drive, out var again) && !again.RaisedUnder.IsCancellationRequested;
-                // Asked for after the index was left unusable (this rebuild consumed any earlier flag at its
-                // start): the drive serves nothing, so its follow-up runs at once rather than waiting out a
-                // backoff. Not after a Stop, which never restarts the walk at once. Read from the request's own
-                // entry, under this lock: a flag read before it could miss a request parked in between.
-                var unusable = rebuildAgain && again.Unusable;
-                // A stopped walk that was itself recovering a loss owes it again, by the same rule: the
-                // request it was started for was used up when it started. Not once it has handed over: the
-                // build ignores a cancel from then on, so that walk did recover it.
-                // Stopped by its own source (a Stop, a removal request), not by a full rebuild or shutdown.
-                var stopped = cancelled && !started.Lifetime.IsCancellationRequested;
-                var catchUp = false;
-                if (stopped && !handedOver)
-                {
-                    if (started.Recovering)
-                        rebuildAgain = true;
-                    // A walk that recovers no loss owes no walk once stopped. But on a journal drive the walk
-                    // releases the watcher before it starts, so the drive would serve its index with nothing
-                    // applying changes to it until the next rebuild or startup. A plain retry restores it from its
-                    // cache and catches up through the journal (DriveRecovery.RestoreOrRebuild), as a startup does:
-                    // normally without a walk, though a failed catch-up walks, as at startup. Only for a complete
-                    // index: an incomplete one would resume the walk that was stopped. (Stopped before its work
-                    // began, the walk released nothing, and the catch-up is needless but harmless.)
-                    else
-                        catchUp = !rebuildAgain && servesJournalIndex;
-                }
-                _pendingDriveRebuilds.Remove(drive);
-                if (_activeRebuildCts.Remove(drive, out var current) && ReferenceEquals(current, cts))
-                    cts.Dispose();
-                // The next rebuild is taken here, under the same lock that just released this one, so no other
-                // request can slip in between and leave it refused as a duplicate. TryBeginRebuild returns
-                // null only when a full rebuild is running, and that rebuild covers the drive.
-                var forcedAgain = _rebuildAfterRemoval.Remove(drive);
-                if (!selected)
-                {
-                    if (forcedAgain || rebuildAgain)
-                        Logger.Log($"[SearchEngine] Skipped the follow-up rebuild of drive {drive}: it is no longer among the indexed drives.");
-                }
-                else if (forcedAgain)
-                {
-                    // A forced scan also answers the plain follow-up, so rebuildAgain needs no run of its own.
-                    nextForced = true;
-                    next = TryBeginRebuild(drive, forceRebuild: true, followUpIfBusy: true);
-                }
-                else if (rebuildAgain && !cancelled && (followUpDelay is null || unusable))
-                {
-                    next = TryBeginRebuild(drive, forceRebuild: false, followUpIfBusy: true, serving: !unusable);
-                    // Run at once for an unusable index, but at the back-off this chain had reached, so a drive
-                    // that keeps asking does not start over at the first delay.
-                    nextFollowUpDelay = followUpDelay ?? FirstRetryDelay;
-                }
-                // A follow-up asked for again, or asked for during a cancelled rebuild. Running it at once is how
-                // a busy FAT32/exFAT drive loops forever, so it waits instead (see FirstRetryDelay).
-                else if (rebuildAgain)
-                {
-                    var step = followUpDelay ?? FirstRetryDelay;
-                    // !unusable: a failed save that parked its request after ServedIndex was read serves nothing either.
-                    ScheduleDelayedRebuild(drive, stopped && servesIndex && !unusable ? MaxRetryDelay : step, step);
-                }
-                // Not the longest wait: nothing was lost, so the catch-up is expected to need no walk, and until it
-                // runs the drive applies no changes. Like any retry, its walk counts one step up the back-off.
-                else if (catchUp)
-                    ScheduleDelayedRebuild(drive, FirstRetryDelay);
-                // Not asked again: the chain ends here, but a request within its wait still continues it.
-                else
-                {
-                    var wait = followUpDelay ?? FirstRetryDelay;
-                    // Stamped with the lifetime this rebuild started under: a full rebuild that cancelled it
-                    // installed a new token before it settled, and walks the drive afresh.
-                    _quietUntil[drive] = (_time.GetUtcNow() + wait, wait, started.Lifetime);
-                }
-            }
-            UpdateMaintenanceBusyState();
-            _onActivityCompleted();
+            CompleteRebuild(drive, cts, followUpDelay, handedOver);
         }
+    }
+
+    // Settles the completed scan and schedules any recovery still owed, independently of native I/O.
+    internal void CompleteRebuild(string drive, CancellationTokenSource cts, TimeSpan? followUpDelay, bool handedOver)
+    {
+        CancellationTokenSource? next = null;
+        var nextForced = false;
+        TimeSpan? nextFollowUpDelay = null;
+        // Read before the lock, since it queries the volume. A drive deselected while it rebuilt gets no
+        // follow-up: the status refresh has dropped (or is about to drop) its index and monitor, and
+        // re-selecting it restores it through ShouldRestoreAfterEnable.
+        var selected = IsSelected(drive);
+        // Read before the queue lock, since it takes LockObj. A concurrent removal is recorded under the
+        // queue lock and overrides this snapshot, including when it has not dropped the index yet.
+        var (servesIndex, servesJournalIndex) = !handedOver
+            ? ServedIndex(drive)
+            : (false, false);
+        lock (_pendingDriveRebuilds)
+        {
+            // A plain request is a recovery obligation (a monitor's loss, a lost recording, a failed walk's
+            // owed re-walk), and cancelling this walk does not discharge it: only a walk that starts after
+            // the loss does. So a cancelled rebuild keeps it too, as a waiting retry rather than an
+            // immediate walk, and a stopped one that still serves a usable index at the longest wait (see
+            // FirstRetryDelay). A full rebuild that
+            // began after the request walks the drive after the loss, so a request raised under the
+            // lifetime token it cancelled is dropped here; one raised after it began (under the new
+            // token) is not. A removal request's cancellation keeps it the same way (see
+            // CancelDriveRebuild); a failed removal's forced follow-up runs below and answers it too.
+            var cancelled = cts.IsCancellationRequested;
+            _started.Remove(drive, out var started);
+            var rebuildAgain = _rebuildAgain.Remove(drive, out var again) && !again.RaisedUnder.IsCancellationRequested;
+            // Asked for after the index was left unusable (this rebuild consumed any earlier flag at its
+            // start): the drive serves nothing, so its follow-up runs at once rather than waiting out a
+            // backoff. Not after a Stop, which never restarts the walk at once. Read from the request's own
+            // entry, under this lock: a flag read before it could miss a request parked in between.
+            var unusable = rebuildAgain && again.Unusable;
+            // A stopped walk that was itself recovering a loss owes it again, by the same rule: the
+            // request it was started for was used up when it started. Not once it has handed over: the
+            // build ignores a cancel from then on, so that walk did recover it.
+            // Stopped by its own source (a Stop, a removal request), not by a full rebuild or shutdown.
+            var stopped = cancelled && !started.Lifetime.IsCancellationRequested;
+            var catchUp = false;
+            if (stopped && !handedOver)
+            {
+                if (started.Recovering)
+                    rebuildAgain = true;
+                // A walk that recovers no loss owes no walk once stopped. But on a journal drive the walk
+                // releases the watcher before it starts, so the drive would serve its index with nothing
+                // applying changes to it until the next rebuild or startup. A plain retry restores it from its
+                // cache and catches up through the journal (DriveRecovery.RestoreOrRebuild), as a startup does:
+                // normally without a walk, though a failed catch-up walks, as at startup. Only for a complete
+                // index: an incomplete one would resume the walk that was stopped. (Stopped before its work
+                // began, the walk released nothing, and the catch-up is needless but harmless.)
+                else
+                    catchUp = !rebuildAgain && servesJournalIndex && !started.Removing;
+            }
+            // A failed scan released the journal watcher just like a stopped scan. Restore it from a
+            // complete cache too; otherwise this drive stays stale until another explicit rebuild.
+            else if (!handedOver && !cancelled && !started.Lifetime.IsCancellationRequested)
+                catchUp = !rebuildAgain && servesJournalIndex && !started.Removing;
+            _pendingDriveRebuilds.Remove(drive);
+            if (_activeRebuildCts.Remove(drive, out var current) && ReferenceEquals(current, cts))
+                cts.Dispose();
+            // The next rebuild is taken here, under the same lock that just released this one, so no other
+            // request can slip in between and leave it refused as a duplicate. TryBeginRebuild returns
+            // null only when a full rebuild is running, and that rebuild covers the drive.
+            var forcedAgain = _rebuildAfterRemoval.Remove(drive);
+            if (!selected)
+            {
+                if (forcedAgain || rebuildAgain)
+                    Logger.Log($"[SearchEngine] Skipped the follow-up rebuild of drive {drive}: it is no longer among the indexed drives.");
+            }
+            else if (forcedAgain)
+            {
+                // A forced scan also answers the plain follow-up, so rebuildAgain needs no run of its own.
+                nextForced = true;
+                next = TryBeginRebuild(drive, forceRebuild: true, followUpIfBusy: true);
+            }
+            else if (rebuildAgain && !cancelled && (followUpDelay is null || unusable))
+            {
+                next = TryBeginRebuild(drive, forceRebuild: false, followUpIfBusy: true, serving: !unusable);
+                // Run at once for an unusable index, but at the back-off this chain had reached, so a drive
+                // that keeps asking does not start over at the first delay.
+                nextFollowUpDelay = followUpDelay ?? FirstRetryDelay;
+            }
+            // A follow-up asked for again, or asked for during a cancelled rebuild. Running it at once is how
+            // a busy FAT32/exFAT drive loops forever, so it waits instead (see FirstRetryDelay).
+            else if (rebuildAgain)
+            {
+                var step = followUpDelay ?? FirstRetryDelay;
+                // !unusable: a failed save that parked its request after ServedIndex was read serves nothing either.
+                ScheduleDelayedRebuild(drive, stopped && servesIndex && !unusable && !started.Removing ? MaxRetryDelay : step, step);
+            }
+            // Not the longest wait: nothing was lost, so the catch-up is expected to need no walk, and until it
+            // runs the drive applies no changes. Like any retry, its walk counts one step up the back-off.
+            else if (catchUp)
+                ScheduleDelayedRebuild(drive, followUpDelay ?? FirstRetryDelay);
+            // Not asked again: the chain ends here, but a request within its wait still continues it.
+            else
+            {
+                var wait = followUpDelay ?? FirstRetryDelay;
+                // Stamped with the lifetime this rebuild started under: a full rebuild that cancelled it
+                // installed a new token before it settled, and walks the drive afresh.
+                _quietUntil[drive] = (_time.GetUtcNow() + wait, wait, started.Lifetime);
+            }
+        }
+        UpdateMaintenanceBusyState();
+        _onActivityCompleted();
         if (next != null)
             StartRebuild(drive, nextForced, next, nextFollowUpDelay);
     }
@@ -562,7 +588,7 @@ internal sealed class SearchEngineDriveMaintenance
 
     private void EnsureDriveMonitor(string drive, ulong journalId, long nextUsn, CancellationToken buildToken) =>
         DriveMonitorFactory.EnsureMonitor(_indexer, drive, journalId, nextUsn, _token(), buildToken, QueueDriveRebuild,
-            driveName => this.CancelDriveRebuild(driveName), driveName => this.QueueDriveRebuildAfterRemoval(driveName));
+            driveName => this.CancelDriveRebuild(driveName, removalRequested: true), driveName => this.QueueDriveRebuildAfterRemoval(driveName));
 
     private void PopulateCountsFromCache()
     {

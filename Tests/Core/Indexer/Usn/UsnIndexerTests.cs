@@ -179,6 +179,42 @@ public sealed class UsnIndexerTests
         Assert.IsFalse(metadata.IsComplete);
     }
 
+    [TestMethod]
+    public async Task Dispose_DetachesIndexesBeforeWaitingForAnActiveReader()
+    {
+        using var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var indexer = new UsnIndexer();
+        indexer._recordIndexes["C"] = fixture.Index;
+        using var reading = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var reader = Task.Run(() => fixture.Index.Read((_, _) =>
+        {
+            reading.Set();
+            release.Wait();
+            return 0;
+        }));
+        var disposal = Task.CompletedTask;
+        try
+        {
+            Assert.IsTrue(reading.Wait(TimeSpan.FromSeconds(5)));
+            disposal = Task.Run(indexer.Dispose);
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+            {
+                lock (indexer.LockObj) return indexer._recordIndexes.Count == 0;
+            }, TimeSpan.FromSeconds(5)), "Shutdown must detach indexes before waiting for their readers.");
+            Assert.IsFalse(disposal.IsCompleted, "The live reader still holds the index.");
+            var recovery = new List<string>();
+            Assert.AreEqual(0, indexer.CompactIdleDeltas(Path.GetDirectoryName(fixture.Path)!, recovery.Add));
+            Assert.IsEmpty(recovery, "Shutdown must not be mistaken for a failed index save.");
+        }
+        finally
+        {
+            release.Set();
+            await Task.WhenAll(reader, disposal);
+        }
+        Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Index.GetCounts());
+    }
+
     private sealed class DisposableSpy : IDisposable
     {
         public bool WasDisposed { get; private set; }

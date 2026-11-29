@@ -8,6 +8,19 @@ namespace Lertaro.Core.Tests.IndexV2;
 public sealed class LiveIndexTests
 {
     [TestMethod]
+    public void Dispose_CalledTwice_ReleasesTheIndexWithoutThrowing()
+    {
+        using var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+
+        fixture.Index.Dispose();
+        fixture.Index.Dispose();
+
+        Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Index.GetCounts());
+        using var exclusive = File.Open(fixture.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        Assert.IsGreaterThan(0L, exclusive.Length);
+    }
+
+    [TestMethod]
     public void Compact_AfterFailedWrite_ClampsStaleQueuedStampAndInvalidatesCachedPages()
     {
         using var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });

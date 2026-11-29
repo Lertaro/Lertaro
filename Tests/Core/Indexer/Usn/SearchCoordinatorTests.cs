@@ -176,23 +176,44 @@ public sealed class SearchCoordinatorTests
     }
 
     [TestMethod]
-    public void ABrokenDrive_DoesNotTakeTheOtherDrivesRowsWithIt()
+    [DataRow(10)]
+    [DataRow(int.MaxValue)]
+    public void ABrokenDrive_DoesNotTakeTheOtherDrivesRowsWithIt(int limit)
     {
-        // The bounded fan-out holds every drive's rows until the whole fan-out returns, so one drive's
-        // search throwing used to discard the rows the other drives had already produced -- one bad index
-        // cost the user the entire result page. A disposed index stands in for any drive-level fault (an
-        // index whose compaction failed, a plugin alias provider throwing); the healthy drive's rows must
-        // still arrive.
+        // A rebuild can dispose an index after the coordinator copies the drive list. Both bounded and
+        // unbounded searches must still emit the healthy drive's rows.
         using var dir = new TempDirectory();
         using var c = Load(dir, "C", "report.txt");
         var broken = Load(dir, "D", "report.md");
         var drives = new Dictionary<string, LiveIndex> { ["C"] = c, ["D"] = broken };
         broken.Dispose();
 
-        var hits = Search(drives, "report", limit: 10);
+        var hits = Search(drives, "report", limit);
 
         Assert.HasCount(1, hits);
         Assert.AreEqual("report.txt", hits[0].Name);
+    }
+
+    [TestMethod]
+    [DataRow(1, 10)]
+    [DataRow(1, int.MaxValue)]
+    [DataRow(2, 10)]
+    [DataRow(2, int.MaxValue)]
+    public void SearchStreaming_CallbackCancels_PropagatesCancellation(int driveCount, int limit)
+    {
+        using var dir = new TempDirectory();
+        using var c = Load(dir, "C", "report.txt");
+        using var d = Load(dir, "D", "report.md");
+        var drives = new Dictionary<string, LiveIndex> { ["C"] = c };
+        if (driveCount == 2) drives.Add("D", d);
+        using var cancellation = new CancellationTokenSource();
+
+        Assert.Throws<OperationCanceledException>(() => SearchCoordinator.SearchStreaming(
+            drives, new object(), "report", limit, _ =>
+            {
+                cancellation.Cancel();
+                cancellation.Token.ThrowIfCancellationRequested();
+            }, cancellation.Token, null));
     }
 
     private static List<SearchResult> Search(Dictionary<string, LiveIndex> drives, string query, int limit = 100)

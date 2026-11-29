@@ -10,17 +10,18 @@ internal static class SearchEngineDriveMaintenanceCancellationExtensions
     // drive has a rebuild running or a delayed retry waiting. Neither caller discharges what the drive owes. A
     // waiting retry is the recovery a stopped or lost walk still owes: a cancel during the walk turns it into
     // exactly this retry (see RebuildDrive), so a cancel a moment after the walk ended keeps it too, and it is
-    // already "not now". A removal does not hand the obligation to its own recovery either: that forced
+    // already "not now". Removal shortens a long wait because it drops the served index. It does not hand
+    // the obligation to its own recovery either: that forced
     // rebuild only comes through the registration that heard the request (DriveMonitorFactory), and a status
     // refresh that finds the drive absent, or a walk's hand-over, replaces that registration first. A retry
     // that fires while the volume is still locked or gone fails fast and parks the drive, so the drive's
     // return can cost one extra walk.
-    public static bool CancelDriveRebuild(this SearchEngineDriveMaintenance maintenance, string drive)
+    public static bool CancelDriveRebuild(this SearchEngineDriveMaintenance maintenance, string drive, bool removalRequested = false)
     {
         drive = DriveMaintenanceHelper.NormalizeDrive(drive);
         lock (maintenance._pendingDriveRebuilds)
         {
-            if (maintenance.HasDelayedRebuild(drive))
+            if (maintenance.PrepareCancellation(drive, removalRequested))
                 return true;
             if (!maintenance._activeRebuildCts.TryGetValue(drive, out var cts) || cts is null)
                 return false;

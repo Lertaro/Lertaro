@@ -416,6 +416,109 @@ public sealed class SearchEngineDriveMaintenanceTests
         }
     }
 
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(590)]
+    public void RemovalRequest_WhileAStoppedWalkWaits_UsesTheEarlierRecoveryDeadline(int elapsedSeconds)
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        using var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        rig.Indexer._recordIndexes[drive] = fixture.Index;
+        var removal = AttachLiveRemovalMonitor(rig, drive);
+        rig.Maintenance.QueueDriveRebuild(drive);
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        rig.Work.Run(0);
+        rig.Time.Advance(TimeSpan.FromSeconds(elapsedSeconds));
+
+        Notify(removal, DeviceNotificationNative.DeviceQueryRemove);
+        Assert.IsFalse(rig.Indexer._recordIndexes.ContainsKey(drive));
+        rig.Indexer.RemoveDriveMonitor(drive); // A status refresh replaced the removal's registration.
+        var remaining = TimeSpan.FromSeconds(Math.Min(30, 600 - elapsedSeconds));
+        rig.Time.Advance(remaining - TimeSpan.FromMilliseconds(1));
+        Assert.AreEqual(1, rig.Work.Count);
+        rig.Time.Advance(TimeSpan.FromMilliseconds(1));
+
+        rig.Work.WaitForCount(2);
+        Assert.AreEqual(2, rig.Work.Count);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void CompleteRebuild_StopAfterHandOver_RetriesOnlyANewLoss(bool newLoss)
+    {
+        var drive = FreeDriveLetter();
+        using var rig = new Rig();
+        rig.Maintenance.QueueDriveRebuild(drive);
+        var build = rig.Maintenance._activeRebuildCts[drive];
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive));
+        if (newLoss) rig.Maintenance.QueueDriveRebuild(drive);
+
+        rig.Maintenance.CompleteRebuild(drive, build, null, handedOver: true);
+
+        Assert.IsFalse(rig.Maintenance.HasPendingRebuilds);
+        Assert.AreEqual(newLoss, rig.Maintenance.HasDelayedRebuild(drive));
+        rig.Time.Advance(FirstRetryDelay);
+        if (newLoss) rig.Work.WaitForCount(2);
+        Assert.AreEqual(newLoss ? 2 : 1, rig.Work.Count);
+    }
+
+    [TestMethod]
+    public void CompleteRebuild_RemovalBeforeIndexDrop_DoesNotWaitAsIfStillServing()
+    {
+        var drive = FreeDriveLetter();
+        using var rig = new Rig();
+        using var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        rig.Indexer._recordIndexes[drive] = fixture.Index;
+        rig.Maintenance.QueueDriveRebuild(drive);
+        var build = rig.Maintenance._activeRebuildCts[drive];
+
+        Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive, removalRequested: true));
+        rig.Maintenance.CompleteRebuild(drive, build, null, handedOver: false);
+        rig.Indexer.DropDriveFromRuntime(drive);
+        rig.Time.Advance(FirstRetryDelay);
+
+        rig.Work.WaitForCount(2);
+        Assert.AreEqual(2, rig.Work.Count);
+    }
+
+    [TestMethod]
+    [DataRow("NTFS", false, true)]
+    [DataRow("ReFS", true, true)]
+    [DataRow("ReFS", false, false)]
+    [DataRow("exFAT", true, false)]
+    public void CompleteRebuild_FailedManualWalk_RestoresACompleteJournalWatch(string fileSystem, bool complete, bool retry)
+    {
+        var drive = FreeDriveLetter();
+        using var rig = new Rig();
+        using var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        rig.Indexer._recordIndexes[drive] = fixture.Index;
+        rig.Indexer._driveMetadata[drive] = new UsnIndexer.DriveRuntimeMetadata
+        {
+            FileSystemType = fileSystem, IsComplete = complete,
+        };
+        Assert.IsTrue(rig.Maintenance.QueueDriveRebuild(drive, forceRebuild: true));
+        var build = rig.Maintenance._activeRebuildCts[drive];
+
+        rig.Maintenance.CompleteRebuild(drive, build, null, handedOver: false);
+
+        Assert.AreEqual(retry, rig.Maintenance.HasDelayedRebuild(drive));
+        rig.Time.Advance(FirstRetryDelay);
+        if (!retry)
+        {
+            Assert.AreEqual(1, rig.Work.Count);
+            return;
+        }
+        rig.Work.WaitForCount(2);
+        build = rig.Maintenance._activeRebuildCts[drive];
+        rig.Maintenance.CompleteRebuild(drive, build, FirstRetryDelay * 2, handedOver: false);
+        rig.Time.Advance(FirstRetryDelay * 2 - TimeSpan.FromMilliseconds(1));
+        Assert.AreEqual(2, rig.Work.Count, "Repeated failures must retain their increasing back-off.");
+        rig.Time.Advance(TimeSpan.FromMilliseconds(1));
+        rig.Work.WaitForCount(3);
+    }
+
     // An index a failed save left unusable stays registered for its catch-up (#573), but serves nothing: the
     // drive shows "cached" with no files, and searches and listings skip it. A Stop of its recovery walk keeps
     // the first wait, as for a drive left with no index, not the 10 min a serving drive's retry waits.
@@ -765,7 +868,7 @@ public sealed class SearchEngineDriveMaintenanceTests
     {
         var registration = new DriveMonitorRegistration(new Nothing(), null);
         var removal = DriveMonitorFactory.CreateRemovalMonitor(rig.Indexer, drive, registration, rig.Lifetime.Token,
-            rig.Maintenance.QueueDriveRebuild, d => rig.Maintenance.CancelDriveRebuild(d),
+            rig.Maintenance.QueueDriveRebuild, d => rig.Maintenance.CancelDriveRebuild(d, removalRequested: true),
             d => rig.Maintenance.QueueDriveRebuildAfterRemoval(d));
         Assert.IsTrue(registration.ReplaceRemovalMonitor(removal));
         rig.Indexer.RegisterDriveMonitor(drive, registration);

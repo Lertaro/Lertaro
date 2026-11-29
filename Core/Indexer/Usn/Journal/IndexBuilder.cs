@@ -24,7 +24,6 @@ internal static class IndexBuilder
         getToken ??= _ => CancellationToken.None;
         getPreviousStore ??= _ => null;
         var stopWatch = Stopwatch.StartNew();
-        var monitorsToStart = new List<(string Drive, ulong JournalId, long NextUsn)>();
 
         var indexResults = new (string Drive, UsnDriveIndexResult? Result)[drives.Count];
         var folderResults = new (string Drive, FileRecordStore? Result)[drives.Count];
@@ -62,6 +61,27 @@ internal static class IndexBuilder
             }
         });
 
+        var monitorsToStart = HandInDrives(drives, indexResults, folderResults, cancelled,
+            setDriveState, onFolderDriveCompleted, onDriveCompleted, onDriveCancelled);
+
+        stopWatch.Stop();
+        onCompleted(stopWatch.Elapsed.TotalSeconds);
+
+        return monitorsToStart;
+    }
+
+    // Commits each completed scan independently; a failed drive must not discard later drives' results.
+    internal static List<(string Drive, ulong JournalId, long NextUsn)> HandInDrives(
+        IReadOnlyList<string> drives,
+        (string Drive, UsnDriveIndexResult? Result)[] indexResults,
+        (string Drive, FileRecordStore? Result)[] folderResults,
+        bool[] cancelled,
+        Action<string, string> setDriveState,
+        Action<string, FileRecordStore, int, int> onFolderDriveCompleted,
+        Action<string, UsnDriveIndexResult, int, int> onDriveCompleted,
+        Action<string>? onDriveCancelled)
+    {
+        var monitorsToStart = new List<(string Drive, ulong JournalId, long NextUsn)>();
         for (var i = 0; i < drives.Count; i++)
         {
             var drive = drives[i];
@@ -96,9 +116,6 @@ internal static class IndexBuilder
                 Logger.Log($"[UsnIndexer] Drive {drive} indexing failed.", LogLevel.Error);
             }
         }
-
-        stopWatch.Stop();
-        onCompleted(stopWatch.Elapsed.TotalSeconds);
 
         return monitorsToStart;
     }

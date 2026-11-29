@@ -1076,6 +1076,31 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         try { c.Dispose(); } catch { }
     }
 
+    [TestMethod]
+    [DataRow("NTFS", false)]
+    [DataRow("NTFS", true)]
+    [DataRow("exFAT", false)]
+    [DataRow("exFAT", true)]
+    public void CompactIdleDeltas_NoRecoveryCallback_LeavesTheRequestForTheNextPass(string fileSystem, bool alreadyUnusable)
+    {
+        using var tempDir = new TempDirectory();
+        using var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var indexer = Loaded(fixture, fileSystem);
+        LeaveUnusableOnNextWrite(tempDir.Path, fixture.Index, () => indexer.CompactIdleDeltas(tempDir.Path, null));
+        if (alreadyUnusable)
+            Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Index.Compact(CachePath(tempDir.Path), force: true));
+
+        Assert.AreEqual(0, indexer.CompactIdleDeltas(tempDir.Path, null));
+        Assert.IsTrue(indexer._recordIndexes.ContainsKey("C"), "Keep the failed index discoverable until recovery can be requested.");
+        if (fileSystem == "NTFS") Assert.IsTrue(indexer.IsJournalWatermarkPinned("C"));
+        var requested = new List<string>();
+        indexer.CompactIdleDeltas(tempDir.Path, requested.Add);
+        indexer.CompactIdleDeltas(tempDir.Path, requested.Add);
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested, "A pass without a callback must not consume the recovery request.");
+        Assert.AreEqual(fileSystem == "NTFS", indexer._recordIndexes.ContainsKey("C"));
+    }
+
     private static LiveIndexFixture OtherDrive() => LiveIndexFixture.Build("Q", new[]
     {
         LiveIndexFixture.Root(),

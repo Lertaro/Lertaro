@@ -114,6 +114,12 @@ internal static class UsnIndexerDurabilityExtensions
                 }
                 catch (ObjectDisposedException)
                 {
+                    if (onReindexRequired is null)
+                    {
+                        // Keep it discoverable and unclaimed until a pass can actually request recovery.
+                        PreserveJournalRecoveryStamp(live, metadata);
+                        continue;
+                    }
                     if (!live.ClaimRecoveryReport())
                         continue;
                     if (journal && PreserveJournalRecoveryStamp(live, metadata))
@@ -190,6 +196,10 @@ internal static class UsnIndexerDurabilityExtensions
                     // Any other drive's unusable index is dropped, under the lock that just found it current, so
                     // a rebuild swapping a new index in cannot land between the check and the drop.
                     var leftUnusable = !replaced && ex is ObjectDisposedException;
+                    // Pinning above is still required, but a missing callback cannot consume the one report
+                    // or drop the only runtime entry through which a later pass can discover this failure.
+                    if (leftUnusable && onReindexRequired is null)
+                        continue;
                     reported = !leftUnusable || live.ClaimRecoveryReport();
                     unusable = leftUnusable && !recoverJournal && reported;
                     if (unusable)

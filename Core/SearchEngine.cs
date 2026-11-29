@@ -252,7 +252,7 @@ public class SearchEngine : IDisposable
         {
             if (_isRebuilding) return;
             initializer = new SearchEngineInitializer(_indexer, IndexCacheDir, _drives.QueueDriveRebuild,
-                drive => _drives.CancelDriveRebuild(drive),
+                drive => _drives.CancelDriveRebuild(drive, removalRequested: true),
                 drive => _drives.QueueDriveRebuildAfterRemoval(drive));
             _initializer = initializer;
             _isRebuilding = true;
