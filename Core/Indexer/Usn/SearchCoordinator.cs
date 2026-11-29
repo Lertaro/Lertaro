@@ -35,7 +35,7 @@ internal static class SearchCoordinator
 
         if (drives.Length == 1)
         {
-            IndexV2Searcher.SearchStreaming(drives[0].Value, query, limit, onResult, token, directoryFilter, fileNameFilter, category);
+            SearchDrive(drives[0].Value, onResult);
             return;
         }
 
@@ -54,7 +54,9 @@ internal static class SearchCoordinator
                 var rows = buffered[i] = new List<SearchResult>();
                 try
                 {
-                    IndexV2Searcher.SearchStreaming(drives[i].Value, query, limit, rows.Add, token, directoryFilter, fileNameFilter, category);
+                    // SearchDrive skips an unusable index quietly, as the other paths do; anything else it
+                    // throws is logged below.
+                    SearchDrive(drives[i].Value, rows.Add);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -76,7 +78,24 @@ internal static class SearchCoordinator
             // consumer task writing the response -- but the callback is reachable concurrently, which is
             // why SearchStreamPump.CreateResultChannel sets SingleWriter = false. Cross-drive arrival order
             // is not meaningful: consumers merge by the shared RankSortKey.
-            IndexV2Searcher.SearchStreaming(drives[i].Value, query, limit, onResult, token, directoryFilter, fileNameFilter, category));
+            SearchDrive(drives[i].Value, onResult));
+
+        // An index a failed save left unusable (LiveIndex.Compact) can stay registered until its drive's
+        // recovery replaces it, and one a rebuild just swapped out is disposed. A read of either throws
+        // ObjectDisposedException as it starts; skip that drive, as NetworkIndex.SearchStreaming does. A
+        // swapped-out index may not get as far as a read: Dispose bumps no revision and leaves SearchPages,
+        // so a page cached just before the swap can still replay. An unusable one cannot, since Compact's
+        // failure path bumps the revision.
+        void SearchDrive(LiveIndex live, Action<SearchResult> emit)
+        {
+            try
+            {
+                IndexV2Searcher.SearchStreaming(live, query, limit, emit, token, directoryFilter, fileNameFilter, category);
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        }
     }
 
     private static ParallelOptions ParallelOptionsFor(int driveCount, CancellationToken token) => new()
@@ -106,8 +125,17 @@ internal static class SearchCoordinator
         foreach (var drive in drives)
         {
             token.ThrowIfCancellationRequested();
-            if (IndexV2Searcher.EnumerateDirectory(drive, path, recursive, patterns, limit, onResult, token))
-                return true;
+            try
+            {
+                if (IndexV2Searcher.EnumerateDirectory(drive, path, recursive, patterns, limit, onResult, token))
+                    return true;
+            }
+            catch (ObjectDisposedException)
+            {
+                // Unusable or swapped out, as in SearchStreaming: skipped, so paths on the drives listed after
+                // it still list. A path on that drive ends "not indexed", which the index-only listing clients
+                // show as empty; a swapped-out index's replacement is not consulted.
+            }
         }
         return false;
     }
