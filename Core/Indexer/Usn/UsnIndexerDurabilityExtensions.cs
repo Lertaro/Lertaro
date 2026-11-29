@@ -179,7 +179,8 @@ internal static class UsnIndexerDurabilityExtensions
                     // A journal drive keeps its index, reopened or unusable: the watermark is pinned to the last
                     // snapshot's position (the recovery stamp Compact recorded) and the drive catches up from
                     // there. Its monitor keeps running on it: a batch the unusable index refuses fails and is retried,
-                    // never skipped (after about ten such failures the monitor stops and asks for a re-index itself).
+                    // never skipped. The monitor logs, waits 2 s and re-reads the same batch until the drive's
+                    // recovery starts; each successful read resets its error count, so it never gives up on its own.
                     // Dropping it instead left that monitor moving past batches with no index to land in.
                     recoverJournal = !replaced && metadata != null && PreserveJournalRecoveryStamp(live, metadata);
                     // A failed write that could not reopen any snapshot either leaves the LiveIndex unusable,
