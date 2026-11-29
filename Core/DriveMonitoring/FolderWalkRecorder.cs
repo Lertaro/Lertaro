@@ -9,6 +9,8 @@ namespace Lertaro.Core.DriveMonitoring;
 // then every path it saw change is reconciled against the disk in the freshly built index.
 // ponytail: the list grows with every change made during the walk -- the same ceiling as
 // FolderDriveMonitor's own _pending (IDX-01); a busy drive walked for minutes holds every event until then.
+// Upgrade path: fold each event into Replay's per-path dictionary as it arrives, so the recording is bounded
+// by the number of distinct paths changed rather than by the number of events.
 internal sealed class FolderWalkRecorder : IDisposable
 {
     private readonly List<(WatcherChangeTypes Type, string Path, string? OldPath)> _changes = new();
@@ -23,7 +25,7 @@ internal sealed class FolderWalkRecorder : IDisposable
     // `token` is the build's own: the per-drive rebuild's, or the startup initialization's -- NOT a walk's
     // DriveIndexRemovalScope token, whose source is disposed (and so unlinked from the build's) as soon as
     // that drive's walk ends. It identifies the build (see Take) and releases the recorder when cancelled.
-    public FolderWalkRecorder(string drive, CancellationToken token = default)
+    public FolderWalkRecorder(string drive, CancellationToken token)
     {
         Owner = token;
         Monitor = new FolderDriveMonitor(drive, (type, path, oldPath) =>
@@ -36,15 +38,16 @@ internal sealed class FolderWalkRecorder : IDisposable
         // walk, and on a cold start the live monitor's listener only attaches in EnsureMonitor, after EVERY
         // drive's walk: until then this watcher's handle would veto the eject. Releasing it is all a request
         // does: the recording is then lost, so a hand-over that finds the volume still (or again) mounted asks
-        // for one re-walk, whether the removal failed or completed.
-        Removal = new DriveDeviceRemovalMonitor(drive, _ => Abandon(), _ => { }, _ => { });
+        // for one re-walk, whether the removal failed or completed. A surprise removal reaches it only as
+        // remove-complete, with no request before it, so that loses the recording too.
+        Removal = new DriveDeviceRemovalMonitor(drive, _ => Abandon(), _ => { }, _ => Abandon());
         // A volume that cannot be opened for notifications is logged there, and this listener never fires.
         Removal.RegisterCore(drive, null);
-        // Synchronously on cancel: a Stop, a full rebuild or shutdown, or a removal request the build's owner
-        // hears (CancelDriveRebuild) arrives only as this token's cancel, and this watcher holds the volume
-        // open until it is disposed -- during the walk and after it, until the hand-over. A token cancelled
-        // already runs Abandon inside Register, before the registration is stored here; the stored one is
-        // then spent, and disposing it does nothing.
+        // Synchronously on cancel, while the walk runs: a Stop, a full rebuild or shutdown, or a removal
+        // request the build's owner hears (CancelDriveRebuild) arrives only as this token's cancel, and the
+        // walk is what it stops. A token cancelled already runs Abandon inside Register, before the
+        // registration is stored here; the stored one is then spent, and disposing it does nothing. Released
+        // once the walk has built its index (see Record).
         _abandonOnCancel = token.Register(Abandon);
     }
 
@@ -58,14 +61,17 @@ internal sealed class FolderWalkRecorder : IDisposable
 
     public void Dispose()
     {
-        // Also runs inside the cancel registration's own callback (Abandon), which is safe: a registration
-        // disposed on the thread running its callback does not wait for that callback.
-        Interlocked.Exchange(ref _abandonOnCancel, null)?.Dispose();
+        ReleaseCancelOwner();
         // Never waits for a CM callback: this can run inside one, its own or the live monitor's (Abandon via
         // CancelDriveRebuild, under UsnIndexer.LockObj). The listener's volume handle closes right here.
         Removal.DisposeWithoutWaiting();
         Monitor.Dispose();
     }
+
+    // Also runs inside the cancel registration's own callback (Abandon), which is safe: a registration
+    // disposed on the thread running its callback does not wait for that callback. From any other thread
+    // it waits for a callback in flight, which takes no lock this caller holds.
+    private void ReleaseCancelOwner() => Interlocked.Exchange(ref _abandonOnCancel, null)?.Dispose();
 
     // The watcher overflowed, died, or was not up at some point: what it missed only another walk can find.
     internal void MarkLost() => _lost = true;
@@ -108,6 +114,14 @@ internal sealed class FolderWalkRecorder : IDisposable
         {
             var store = walk();
             built = store != null;
+            // Once the walk has built an index, its build hands this recording over (EnsureMonitor), or
+            // discards it if writing that index fails (SettleFailedBuild, or the startup's own settle), and
+            // checks no cancellation in between: a cancel from here on stops nothing. Abandoning the
+            // recording for it cost a whole-drive re-walk that no change asked for. A removal is still
+            // answered by this recorder's own listener; shutdown discards every recorder
+            // (UsnIndexer.Dispose); a newer build's Keep abandons this one.
+            if (built)
+                recorder.ReleaseCancelOwner();
             return store;
         }
         finally
@@ -198,7 +212,17 @@ internal sealed class FolderWalkRecorder : IDisposable
 
         try
         {
+            // True when the hand-over still owes a re-walk: no usable index to reconcile into, or a path it could
+            // not read. An empty recording never looks for the index, but a re-walk left to this recording
+            // (RequestFolderReindex) needs one too: a failed idle save may have dropped the index this walk built
+            // and asked (CompactIdleDeltas). Read without the lock: Take removed this recorder from _walkRecorders
+            // under it, and only that entry is ever deferred to.
             lost |= indexer.ReconcileFolderPaths(drive, paths.Values);
+            if (!lost && recorder._reindexDeferred && !indexer.HasUsableIndex(drive))
+            {
+                Logger.Log($"[FolderWalkRecorder] Drive {drive}: the index this walk built is no longer there to hand over to; requesting a re-walk.", LogLevel.Warn);
+                lost = true;
+            }
         }
         catch (Exception ex)
         {

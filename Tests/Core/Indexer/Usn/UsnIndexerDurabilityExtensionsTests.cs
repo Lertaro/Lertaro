@@ -1,3 +1,4 @@
+using Lertaro.Core.DriveMonitoring;
 using Lertaro.Core.Indexer.Usn;
 using Lertaro.Core.IndexV2;
 using Lertaro.Core.IndexV2.Delta;
@@ -225,38 +226,110 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         Assert.IsFalse(File.Exists(CachePath(tempDir.Path)));
     }
 
-    // This runs on SearchEngine's idle Timer, where an escaping exception ends the process. A LiveIndex a
-    // rebuild disposed must be skipped, not read.
+    // This runs on SearchEngine's idle Timer, where an escaping exception ends the process. A registered
+    // LiveIndex that is disposed (every swap removes an index before disposing it) is not read: it is dropped,
+    // and the drive rebuilt. A journal drive's has no recovery point to pin, so it is dropped too, and its
+    // watcher is stopped with it: left running with no index to land in, it moved past the batches it read.
     [TestMethod]
     [DataRow("NTFS")]
     [DataRow("exFAT")]
-    public void CompactIdleDeltas_LiveIndexDisposed_SkipsItWithoutThrowing(string fileSystemType)
+    public void CompactIdleDeltas_LiveIndexDisposed_DropsItWithoutThrowing(string fileSystemType)
     {
         using var tempDir = new TempDirectory();
         var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
         var indexer = Loaded(fixture, fileSystemType);
+        var watcher = new DisposeCounter();
+        indexer.RegisterDriveMonitor("C", new DriveMonitorRegistration(watcher, null));
+        var requested = new List<string>();
         fixture.Index.Dispose();
 
-        Assert.AreEqual(0, indexer.CompactIdleDeltas(tempDir.Path, null));
+        Assert.AreEqual(0, indexer.CompactIdleDeltas(tempDir.Path, requested.Add));
         Assert.IsFalse(File.Exists(CachePath(tempDir.Path)));
+        Assert.IsFalse(indexer._recordIndexes.ContainsKey("C"));
+        CollectionAssert.AreEqual(new[] { "C" }, requested);
+        Assert.AreEqual(fileSystemType == "NTFS" ? 1 : 0, watcher.Count, "the journal drive's watcher was left running");
         try { fixture.Dispose(); } catch { }
     }
 
-    // A write that fails and cannot even reopen the snapshot on disk leaves the LiveIndex unusable, and the
-    // FAT32/exFAT drive serving nothing: it owes a re-walk, which starts from no baseline. Staged by putting a
-    // directory where the cache file was, so the write cannot replace it and the reopen cannot open it.
+    private sealed class DisposeCounter : IDisposable
+    {
+        public int Count;
+        public void Dispose() => Interlocked.Increment(ref Count);
+    }
+
+    // A write that fails and cannot even reopen the snapshot on disk leaves the LiveIndex unusable: the drive
+    // serves nothing, and left registered it made every totals recompute throw (another drive's change, its
+    // rebuild's hand-in, a USN batch). A FAT32/exFAT drive's is dropped, and the drive re-walked from no
+    // baseline. (A journal drive's is kept with its watermark pinned: see the tests below.) Staged by putting
+    // a directory where the cache file was, so the write cannot replace it and the reopen cannot open it.
     [TestMethod]
-    public void CompactIdleDeltas_FolderDriveLeftUnusable_AsksForARewalkFromNoBaseline()
+    public void CompactIdleDeltas_LeftUnusable_DropsTheIndexAndAsksForARebuild()
     {
         using var tempDir = new TempDirectory();
         var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var other = LiveIndexFixture.Build("Q", new[] { LiveIndexFixture.Root() });
         var indexer = Loaded(fixture, "exFAT");
+        indexer._recordIndexes["Q"] = other.Index;
+        indexer._driveMetadata["Q"] = Metadata("NTFS");
         var requested = new List<string>();
 
         LeaveUnusable(tempDir.Path, fixture.Index, () => indexer.CompactIdleDeltas(tempDir.Path, requested.Add));
 
         CollectionAssert.AreEqual(new[] { "C" }, requested);
+        Assert.IsFalse(indexer._recordIndexes.ContainsKey("C"), "the unusable index is still registered");
+        Assert.IsFalse(indexer._driveMetadata.ContainsKey("C"));
         Assert.IsNull(indexer.GetWalkBaseline("C"));
+        lock (indexer.LockObj)
+            indexer.UpdateTotalsFromRuntime(); // what every other drive's change and hand-in run
+        Assert.AreEqual(other.Index.GetCounts().Files, indexer.Status.TotalFiles);
+        indexer._recordIndexes.Clear();
+        try { fixture.Dispose(); } catch { }
+    }
+
+    // A journal drive with no usable snapshot requests recovery; restore falls back to a full rebuild.
+    [TestMethod]
+    public void CompactIdleDeltas_JournalDriveLeftUnusable_PinsAndRequestsRecovery()
+    {
+        using var tempDir = new TempDirectory();
+        var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(fixture, "NTFS");
+        var requested = new List<string>();
+
+        LeaveUnusable(tempDir.Path, fixture.Index, () => indexer.CompactIdleDeltas(tempDir.Path, requested.Add));
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested);
+        Assert.IsTrue(indexer.IsJournalWatermarkPinned("C"));
+        indexer._recordIndexes.Clear();
+        try { fixture.Dispose(); } catch { }
+    }
+
+    // The same index stays registered until its catch-up replaces it, so its monitor's batches are refused and
+    // retried rather than skipped, and nothing advances the watermark past what the snapshot on disk holds. It
+    // counts as empty in every totals recompute, its rebuild skips the backoff (it serves nothing), and the
+    // passes after the one that asked do not ask again.
+    [TestMethod]
+    public void CompactIdleDeltas_JournalDriveLeftUnusable_IsKeptPinnedAndAskedForOnce()
+    {
+        using var tempDir = new TempDirectory();
+        var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var other = LiveIndexFixture.Build("Q", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(fixture, "NTFS");
+        indexer._recordIndexes["Q"] = other.Index;
+        indexer._driveMetadata["Q"] = Metadata("NTFS");
+        var requested = new List<string>();
+
+        LeaveUnusable(tempDir.Path, fixture.Index, () => indexer.CompactIdleDeltas(tempDir.Path, requested.Add));
+        indexer.AdvanceJournalWatermark("C", JournalId, StartUsn + 10_000); // the monitor's next batch, had it landed
+        indexer.CompactIdleDeltas(tempDir.Path, requested.Add);
+        indexer.CompactIdleDeltas(tempDir.Path, requested.Add);
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested, "one unusable index, asked for more than once");
+        Assert.AreSame(fixture.Index, indexer._recordIndexes["C"], "the journal drive's index was dropped");
+        Assert.AreEqual(StartUsn, indexer._driveMetadata["C"].NextUsn, "the watermark moved past the snapshot on disk");
+        Assert.IsTrue(indexer.IsLeftUnusable("C"), "its rebuild is made to wait out the backoff");
+        lock (indexer.LockObj)
+            indexer.UpdateTotalsFromRuntime();
+        Assert.AreEqual(other.Index.GetCounts().Files, indexer.Status.TotalFiles);
         indexer._recordIndexes.Clear();
         try { fixture.Dispose(); } catch { }
     }
@@ -265,7 +338,8 @@ public sealed class UsnIndexerDurabilityExtensionsTests
     // compacting another drive. Then the pass whose reopen failed and the pass that finds the index it left
     // unusable both fail on it, and only the first owes the re-walk. Pass A is parked on D's Compact by a
     // reader holding D's index, after it selected [D, C]; pass B (D now rebuilding, so skipped) leaves C
-    // unusable; then pass A reaches C.
+    // unusable, and parks too: dropping C recomputes the totals, which reads D's counts behind pass A's queued
+    // write lock. Then both go on, and pass A reaches C.
     [TestMethod]
     public void CompactIdleDeltas_TwoPassesSelectedTheSameDrive_OneUnusableIndexAsksForOneRewalk()
     {
@@ -277,7 +351,7 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         void Request(string drive) { lock (requests) requests.Add(drive); }
         using var release = new ManualResetEventSlim();
         using var holding = new ManualResetEventSlim();
-        Thread? holder = null, passA = null;
+        Thread? holder = null, passA = null, passB = null;
         try
         {
             // Inserted D first so a pass compacts D before C.
@@ -299,11 +373,68 @@ public sealed class UsnIndexerDurabilityExtensionsTests
                 "precondition: pass A is parked on D's Compact");
 
             indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = "D", State = "indexing" });
-            indexer.CompactIdleDeltas(tempDir.Path, Request);
+            passB = new Thread(() => indexer.CompactIdleDeltas(tempDir.Path, Request)) { IsBackground = true };
+            passB.Start();
+            Assert.IsTrue(SpinWait.SpinUntil(() => (passB.ThreadState & ThreadState.WaitSleepJoin) != 0, TimeSpan.FromSeconds(30)),
+                "precondition: pass B left C unusable and waits for D's counts");
+            release.Set();
+            Assert.IsTrue(passA.Join(TimeSpan.FromSeconds(30)));
+            Assert.IsTrue(passB.Join(TimeSpan.FromSeconds(30)));
+
+            CollectionAssert.AreEqual(new[] { "C" }, requests);
+        }
+        finally
+        {
+            release.Set();
+            holder?.Join(TimeSpan.FromSeconds(5));
+            passA?.Join(TimeSpan.FromSeconds(5));
+            passB?.Join(TimeSpan.FromSeconds(5));
+            indexer._recordIndexes.Clear();
+            try { c.Dispose(); } catch { }
+        }
+    }
+
+    // The catch-up save leaves C unusable after a pass has selected it: that pass's Compact then fails with
+    // EnsureUsable's unwrapped ObjectDisposedException on an index that is still current. It is just as
+    // unusable, so the pass drops it and asks once, instead of re-walking a drive whose dead index stays
+    // registered. Pass A is parked on D's Compact by a reader holding D, after it selected [D, C].
+    [TestMethod]
+    public void CompactIdleDeltas_SelectedIndexLeftUnusableBeforeItsCompact_IsDroppedAndAskedForOnce()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var d = LiveIndexFixture.Build("D", new[] { LiveIndexFixture.Root() });
+        var indexer = new UsnIndexer();
+        var requests = new List<string>();
+        void Request(string drive) { lock (requests) requests.Add(drive); }
+        using var release = new ManualResetEventSlim();
+        using var holding = new ManualResetEventSlim();
+        Thread? holder = null, passA = null;
+        try
+        {
+            indexer._recordIndexes["D"] = d.Index; // first, so the pass compacts D before C
+            indexer._driveMetadata["D"] = Metadata("exFAT");
+            indexer._recordIndexes["C"] = c.Index;
+            indexer._driveMetadata["C"] = Metadata("exFAT");
+            AddChurn(c.Index, UsnIndexerDurabilityExtensions.IdleCompactPendingThreshold);
+            AddChurn(d.Index, UsnIndexerDurabilityExtensions.IdleCompactPendingThreshold);
+            holder = new Thread(() => d.Index.Read((_, _) => { holding.Set(); release.Wait(); return 0; })) { IsBackground = true };
+            holder.Start();
+            Assert.IsTrue(holding.Wait(TimeSpan.FromSeconds(30)));
+            passA = new Thread(() => indexer.CompactIdleDeltas(tempDir.Path, Request)) { IsBackground = true };
+            passA.Start();
+            Assert.IsTrue(SpinWait.SpinUntil(() => (passA.ThreadState & ThreadState.WaitSleepJoin) != 0, TimeSpan.FromSeconds(30)),
+                "precondition: pass A is parked on D's Compact");
+
+            Directory.CreateDirectory(CachePath(tempDir.Path));
+            Assert.ThrowsExactly<ObjectDisposedException>(() =>
+                indexer.SaveDrivesToCache(tempDir.Path, new() { ("C", JournalId, StartUsn) }),
+                "precondition: the catch-up save left C unusable");
             release.Set();
             Assert.IsTrue(passA.Join(TimeSpan.FromSeconds(30)));
 
             CollectionAssert.AreEqual(new[] { "C" }, requests);
+            Assert.IsFalse(indexer._recordIndexes.ContainsKey("C"), "the dead index is still registered");
         }
         finally
         {
@@ -315,27 +446,75 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         }
     }
 
-    // A journal drive with no usable snapshot requests recovery; restore falls back to a full rebuild.
+    // Two passes, two drives on the same failing disk. Pass A is queued on D's write lock (a reader holds D).
+    // Pass B leaves C unusable and drops it, and the drop's totals read D's counts behind A's queued writer.
+    // A then leaves D unusable too, and B's read of D threw out of CompactIdleDeltas -- on the idle Timer, a
+    // process exit -- after C was removed and before its rebuild was asked for.
     [TestMethod]
-    public void CompactIdleDeltas_JournalDriveLeftUnusable_PinsAndRequestsRecovery()
+    public void CompactIdleDeltas_DropReadsAnotherDriveTheOtherPassLeftUnusable_DoesNotThrowAndAsksForBoth()
     {
         using var tempDir = new TempDirectory();
-        var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
-        var indexer = Loaded(fixture, "NTFS");
-        var requested = new List<string>();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var d = LiveIndexFixture.Build("D", new[] { LiveIndexFixture.Root() });
+        var indexer = new UsnIndexer();
+        var requests = new List<string>();
+        void Request(string drive) { lock (requests) requests.Add(drive); }
+        Exception? passBThrew = null;
+        using var release = new ManualResetEventSlim();
+        using var holding = new ManualResetEventSlim();
+        Thread? holder = null, passA = null, passB = null;
+        try
+        {
+            indexer._recordIndexes["D"] = d.Index; // first, so pass A compacts D before C
+            indexer._driveMetadata["D"] = Metadata("exFAT");
+            indexer._recordIndexes["C"] = c.Index;
+            indexer._driveMetadata["C"] = Metadata("exFAT");
+            Directory.CreateDirectory(LocalDriveCacheLocator.GetCachePath(tempDir.Path, "C"));
+            Directory.CreateDirectory(LocalDriveCacheLocator.GetCachePath(tempDir.Path, "D"));
+            AddChurn(c.Index, UsnIndexerDurabilityExtensions.IdleCompactPendingThreshold);
+            AddChurn(d.Index, UsnIndexerDurabilityExtensions.IdleCompactPendingThreshold);
 
-        LeaveUnusable(tempDir.Path, fixture.Index, () => indexer.CompactIdleDeltas(tempDir.Path, requested.Add));
+            holder = new Thread(() => d.Index.Read((_, _) => { holding.Set(); release.Wait(); return 0; })) { IsBackground = true };
+            holder.Start();
+            Assert.IsTrue(holding.Wait(TimeSpan.FromSeconds(30)));
+            passA = new Thread(() => indexer.CompactIdleDeltas(tempDir.Path, Request)) { IsBackground = true };
+            passA.Start();
+            Assert.IsTrue(SpinWait.SpinUntil(() => (passA.ThreadState & ThreadState.WaitSleepJoin) != 0, TimeSpan.FromSeconds(30)),
+                "precondition: pass A is queued on D's write lock");
+            indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = "D", State = "indexing" }); // pass B skips D
+            passB = new Thread(() =>
+            {
+                try { indexer.CompactIdleDeltas(tempDir.Path, Request); }
+                catch (Exception ex) { passBThrew = ex; }
+            }) { IsBackground = true };
+            passB.Start();
+            Assert.IsTrue(SpinWait.SpinUntil(() => (passB.ThreadState & ThreadState.WaitSleepJoin) != 0, TimeSpan.FromSeconds(30)),
+                "precondition: pass B dropped C and waits for D's counts");
+            release.Set();
+            Assert.IsTrue(passA.Join(TimeSpan.FromSeconds(30)));
+            Assert.IsTrue(passB.Join(TimeSpan.FromSeconds(30)));
 
-        CollectionAssert.AreEqual(new[] { "C" }, requested);
-        Assert.IsTrue(indexer.IsJournalWatermarkPinned("C"));
-        indexer._recordIndexes.Clear();
-        try { fixture.Dispose(); } catch { }
+            Assert.IsNull(passBThrew, $"escaped the idle Timer (process exit): {passBThrew}");
+            lock (requests)
+                CollectionAssert.AreEquivalent(new[] { "C", "D" }, requests);
+        }
+        finally
+        {
+            release.Set();
+            holder?.Join(TimeSpan.FromSeconds(5));
+            passA?.Join(TimeSpan.FromSeconds(5));
+            passB?.Join(TimeSpan.FromSeconds(5));
+            indexer._recordIndexes.Clear();
+            try { c.Dispose(); } catch { }
+            try { d.Dispose(); } catch { }
+        }
     }
 
-    // A write that fails while the snapshot on disk reopens leaves the index serving. Re-walking would not be
-    // safe: the walk's own hand-in drops the index before writing its file, so a write failure that persists
-    // (here, a read-only cache file) would leave the drive with no index at all. A journal drive instead
-    // requests restore/catch-up from the pinned snapshot position.
+    // A write that fails while the snapshot on disk reopens leaves the index serving, without the changes made
+    // since the last write. A FAT32/exFAT drive has no journal to find them in, so it is re-walked at once from
+    // the index it still serves (the walk's own hand-in keeps serving it if that write fails too:
+    // UsnIndexerBuildExtensionsTests). A journal drive keeps serving it too, with its watermark pinned to the
+    // reopened snapshot's position, and catches up from there.
     [TestMethod]
     [DataRow("exFAT")]
     [DataRow("NTFS")]
@@ -358,9 +537,13 @@ public sealed class UsnIndexerDurabilityExtensionsTests
             File.SetAttributes(CachePath(tempDir.Path), FileAttributes.Normal);
         }
 
-        Assert.AreEqual(fileSystemType == "NTFS" ? 1 : 0, requested.Count);
         Assert.AreEqual(0, fixture.Index.PendingChangeCount, "serving the reopened snapshot");
         Assert.IsNotNull(indexer.GetWalkBaseline("C"));
+        CollectionAssert.AreEqual(new[] { "C" }, requested, fileSystemType == "exFAT"
+            ? "the changes the reopen dropped are never walked again"
+            : "no catch-up from the reopened snapshot's position");
+        if (fileSystemType == "NTFS")
+            Assert.IsTrue(indexer.IsJournalWatermarkPinned("C"));
         indexer._recordIndexes.Clear();
     }
 
@@ -389,6 +572,429 @@ public sealed class UsnIndexerDurabilityExtensionsTests
         }
 
         CollectionAssert.AreEqual(new[] { "C" }, accepted);
+    }
+
+    // The re-walk a failed save asks for ends in OnDriveCompleted, which drops the drive's index before
+    // writing the walk's result over the same file. Under a write failure that persists (here, a read-only
+    // cache file) that left the drive with no index at all. It serves the snapshot still on disk instead,
+    // with that file's own stamp, and the build reports the drive as failed.
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void OnDriveCompleted_WriteFails_ServesThePreviousSnapshotAgain(bool hadIndex)
+    {
+        using var tempDir = new TempDirectory();
+        var path = CachePath(tempDir.Path);
+        SnapshotWriter.Write(Store("before.txt"), path);
+        var indexer = new UsnIndexer();
+        if (hadIndex)
+        {
+            indexer._recordIndexes["C"] = new LiveIndex(Snapshot.Open(path));
+            indexer._driveMetadata["C"] = Metadata("exFAT"); // the dropped index's, stamped past the file
+        }
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        Exception? thrown = null;
+        try
+        {
+            UsnIndexerBuildExtensions.OnDriveCompleted(indexer, tempDir.Path, "C", Store("walked-1.txt", "walked-2.txt"), 100);
+        }
+        catch (Exception ex)
+        {
+            thrown = ex;
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+
+        Assert.IsNotNull(thrown, "a failed write must fail the drive's hand-in");
+        if (hadIndex)
+        {
+            Assert.AreEqual(1, indexer._recordIndexes["C"].GetCounts().Files, "not serving the previous snapshot");
+            Assert.AreEqual(0L, indexer._driveMetadata["C"].NextUsn, "stamped from the dropped index, not the file");
+        }
+        else
+            Assert.IsFalse(indexer._recordIndexes.ContainsKey("C"), "a drive that had no index got one from a stale file");
+        indexer.Dispose();
+    }
+
+    // A failed hand-in on a FAT32/exFAT drive reopens the snapshot on disk, without what the old live monitor
+    // applied this session (an uncompacted delta) and what the walk recorded. The build settles as failed, which
+    // discards the recording too: it must ask for the re-index that recovers them, as the idle path does.
+    [TestMethod]
+    public void FailedHandIn_OnAFolderDrive_TheSettleAsksForAReIndex()
+    {
+        if (!DriveArrivalRecovery.IsMounted("C"))
+            Assert.Inconclusive("C: must be mounted so SettleFailedBuild takes its mounted branch.");
+        using var tempDir = new TempDirectory();
+        var path = CachePath(tempDir.Path);
+        SnapshotWriter.Write(Store("before.txt"), path);
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes["C"] = new LiveIndex(Snapshot.Open(path));
+        indexer._driveMetadata["C"] = Metadata("exFAT");
+        indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = "C", State = "indexing", Enabled = true });
+        indexer._recordIndexes["C"].Mutate((_, delta) => DeltaLinkOps.AddLink(delta, 50, 1, "made-this-session.txt", FileRecordFlags.None));
+        using var build = new CancellationTokenSource();
+        var recorder = new FolderWalkRecorder("C", build.Token);
+        FolderWalkRecorder.Keep(indexer, "C", recorder);
+        var plain = new List<string>();
+        File.SetAttributes(path, FileAttributes.ReadOnly); // a transient write failure (AV, a sharing violation)
+        var handInFailed = false;
+        try
+        {
+            UsnIndexerBuildExtensions.OnDriveCompleted(indexer, tempDir.Path, "C", Store("before.txt", "made-this-session.txt"), 100);
+        }
+        catch (Exception)
+        {
+            handInFailed = true;
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+        Assert.IsTrue(handInFailed, "precondition: the hand-in's write failed");
+
+        DriveArrivalRecovery.SettleFailedBuild(indexer, "C", wasCancelled: false, build.Token, CancellationToken.None, null, plain.Add);
+
+        CollectionAssert.AreEqual(new[] { "C" }, plain, "the failed hand-in's losses are never walked again");
+        Assert.IsFalse(indexer.ConsumeMissedFolderChangeDuringRebuild("C"));
+        indexer.Dispose();
+    }
+
+    // A catch-up save with no request to make (SaveDrivesToCache's optional onReindexRequired) that leaves the
+    // index unusable only pins and logs. Left registered, the idle compactor skipped it for good, the drive served
+    // nothing for the session, and every totals recompute threw on it. The idle pass recovers it: a FAT32/exFAT
+    // drive's is dropped and re-walked, a journal drive's is kept pinned and caught up.
+    [TestMethod]
+    [DataRow("exFAT")]
+    [DataRow("NTFS")]
+    public void CompactIdleDeltas_IndexLeftUnusableByTheCatchUpSave_IsRecovered(string fileSystemType)
+    {
+        using var tempDir = new TempDirectory();
+        var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(fixture, fileSystemType);
+        var requested = new List<string>();
+        Directory.CreateDirectory(CachePath(tempDir.Path));
+        Assert.ThrowsExactly<ObjectDisposedException>(() =>
+            indexer.SaveDrivesToCache(tempDir.Path, new() { ("C", JournalId, StartUsn + 50) }),
+            "precondition: the catch-up save left the index unusable");
+
+        indexer.CompactIdleDeltas(tempDir.Path, requested.Add);
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested);
+        Assert.AreEqual(fileSystemType == "NTFS", indexer._recordIndexes.ContainsKey("C"),
+            "a FAT32/exFAT drive's unusable index is still registered, or a journal drive's was dropped");
+        try { fixture.Dispose(); } catch { }
+    }
+
+    // The other side of the flag: a catch-up save whose write failed but whose snapshot reopened leaves the
+    // index serving. Its recovery is still asked for, but it is not flagged as serving nothing, so its rebuild
+    // keeps the backoff.
+    [TestMethod]
+    public void CompactIdleDeltas_CatchUpSaveReopenedTheSnapshot_IsNotFlaggedLeftUnusable()
+    {
+        using var tempDir = new TempDirectory();
+        using var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(fixture, "NTFS");
+        AddChurn(fixture.Index, UsnIndexerDurabilityExtensions.IdleCompactPendingThreshold);
+        Assert.AreEqual(1, indexer.CompactIdleDeltas(tempDir.Path, null), "precondition: the first write lands");
+        var requested = new List<string>();
+        File.SetAttributes(CachePath(tempDir.Path), FileAttributes.ReadOnly);
+        try
+        {
+            Assert.Throws<Exception>(() => indexer.SaveDrivesToCache(tempDir.Path, new() { ("C", JournalId, 9999) }, requested.Add));
+        }
+        finally
+        {
+            File.SetAttributes(CachePath(tempDir.Path), FileAttributes.Normal);
+        }
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested, "precondition: recovery asked");
+        Assert.IsTrue(indexer.HasUsableIndex("C"), "precondition: the snapshot reopened");
+        Assert.IsFalse(indexer.IsLeftUnusable("C"), "a serving index was flagged as serving nothing");
+        indexer._recordIndexes.Clear();
+    }
+    // A catch-up save that does have a request to make asks for the index it left unusable itself (#573's
+    // recovery). The idle pass that finds the same index unusable afterwards does not ask a second time: one loss,
+    // one recovery.
+    [TestMethod]
+    public void CompactIdleDeltas_CatchUpSaveAskedForTheUnusableJournalIndex_DoesNotAskAgain()
+    {
+        using var tempDir = new TempDirectory();
+        var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(fixture, "NTFS");
+        var requested = new List<string>();
+        Directory.CreateDirectory(CachePath(tempDir.Path));
+        Assert.ThrowsExactly<ObjectDisposedException>(() =>
+            indexer.SaveDrivesToCache(tempDir.Path, new() { ("C", JournalId, StartUsn + 50) }, requested.Add),
+            "precondition: the catch-up save left the index unusable");
+        CollectionAssert.AreEqual(new[] { "C" }, requested, "precondition: the catch-up save asked for its recovery");
+
+        indexer.CompactIdleDeltas(tempDir.Path, requested.Add);
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested, "the idle pass asked again for a loss already being recovered");
+        indexer._recordIndexes.Clear();
+        try { fixture.Dispose(); } catch { }
+    }
+
+    // Another drive's index already unusable (the catch-up save above): dropping this one recomputes the totals,
+    // which read that drive's counts and threw out of CompactIdleDeltas, on the idle Timer a process exit, after
+    // this drive was removed and before its rebuild was asked for.
+    [TestMethod]
+    public void CompactIdleDeltas_AnotherDriveAlreadyUnusable_DroppingThisOneDoesNotThrow()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var d = LiveIndexFixture.Build("D", new[] { LiveIndexFixture.Root() });
+        var indexer = Loaded(c, "exFAT");
+        indexer._recordIndexes["D"] = d.Index;
+        indexer._driveMetadata["D"] = Metadata("exFAT");
+        // Mid-rebuild, so no pass sweeps it: the rebuild replaces it.
+        indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = "D", State = "indexing" });
+        var requested = new List<string>();
+        d.Index.Dispose(); // what an unusable index looks like to every reader
+
+        LeaveUnusable(tempDir.Path, c.Index, () => indexer.CompactIdleDeltas(tempDir.Path, requested.Add));
+
+        CollectionAssert.AreEqual(new[] { "C" }, requested);
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+        try { d.Dispose(); } catch { }
+    }
+
+    // Every batch recounts all drives. Failing that recount after the batch landed made the monitor retry
+    // the same batch every two seconds without advancing its watermark, until C was replaced.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDrivesUsnBatch_IsAppliedAndCountsItAsEmpty()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        using var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+        var delete = new ParsedUsnRecord { FileReferenceNumber = 3, ParentFileReferenceNumber = 2, FileName = "report.txt", Reason = Win32Api.USN_REASON_FILE_DELETE };
+
+        // A replay, so the test stats nothing on a drive letter that may not exist.
+        Assert.IsTrue(indexer.ApplyUsnRecords("Q", new[] { delete }, UsnApplyOrigin.Replay));
+
+        Assert.IsFalse(q.Index.ToStore().Records.Any(r => r.Name == "report.txt"));
+        Assert.AreEqual(q.Index.GetCounts(), (indexer.Status.TotalFiles, indexer.Status.TotalDirs), "Q's counts alone; C counts as empty");
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    // A rebuild of another drive starts by dropping that drive's old index. Failing the recount there ended
+    // the rebuild's hand-in after the old index was gone and before the new one was in.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDriveIsDropped_RecountSucceeds()
+    {
+        using var tempDir = new TempDirectory();
+        var c = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var q = OtherDrive();
+        var indexer = LeftUnusableBeside(tempDir.Path, c, q);
+        indexer.Status.TotalFiles = 99;
+
+        indexer.DropDriveFromRuntime("Q");
+
+        Assert.IsFalse(indexer._recordIndexes.ContainsKey("Q"));
+        Assert.AreEqual(0, indexer.Status.TotalFiles);
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+        q.Dispose();
+    }
+
+    // The status poll reads every enabled drive's counts while it is not being indexed, which is the unusable
+    // drive's state until its catch-up starts.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_StatusSnapshot_ReportsItAsEmpty()
+    {
+        var drive = VolumeHelper.DetectIndexableLocalDrives().FirstOrDefault(d => VolumeHelper.GetVolumeId(d) != null);
+        if (drive == null)
+            Assert.Inconclusive("No mounted drive with a volume id.");
+        using var tempDir = new TempDirectory();
+        var c = LeftUnusable(tempDir.Path);
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes[drive] = c.Index;
+        indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = drive, Enabled = true, State = "ready", Files = 99 });
+        var settings = new MachineSettings { LocalDrives = { VolumeHelper.GetVolumeId(drive)! } };
+        var maintenance = new SearchEngineDriveMaintenance(indexer, () => settings,
+            () => CancellationToken.None, () => false, () => { }, TimeProvider.System, _ => { });
+
+        var status = maintenance.BuildStatusSnapshot();
+
+        Assert.AreEqual(0, status.Drives.Single(d => d.Drive == drive).Files);
+        indexer._recordIndexes.Clear();
+        try { c.Dispose(); } catch { }
+    }
+
+    // A drive restored from its cache (its catch-up) recounts every drive once its new index is in. Failing
+    // there handed the restore an exception instead of the restored position, with the replaced index unreleased.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDriveRestoresFromCache_IsRestored()
+    {
+        using var stagingDir = new TempDirectory();
+        using var cacheDir = new TempDirectory();
+        var unusable = LeftUnusable(stagingDir.Path);
+        var drive = Path.GetPathRoot(Environment.SystemDirectory)![0].ToString();
+        using var previous = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes["Q"] = unusable.Index;
+        indexer._recordIndexes[drive] = previous.Index;
+        SnapshotWriter.Write(IndexCacheManager.CreateEmptyStore(drive, 1, 4242, 7), LocalDriveCacheLocator.GetCachePath(cacheDir.Path, drive));
+
+        var restored = indexer.TryLoadDriveFromCache(cacheDir.Path, drive);
+
+        Assert.AreEqual(4242L, restored?.NextUsn);
+        Assert.ThrowsExactly<ObjectDisposedException>(() => previous.Index.GetCounts(), "the replaced index is released");
+        indexer._recordIndexes[drive].Dispose();
+        indexer._recordIndexes.Clear();
+        try { unusable.Dispose(); } catch { }
+    }
+
+    // A ReFS or FAT32/exFAT walk publishes checkpoints, each recounting every drive once it is in. Failing there
+    // failed the walk, with the replaced index unreleased.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDrivesWalkCheckpoint_IsPublished()
+    {
+        using var stagingDir = new TempDirectory();
+        using var cacheDir = new TempDirectory();
+        var unusable = LeftUnusable(stagingDir.Path);
+        var drive = Path.GetPathRoot(Environment.SystemDirectory)![0].ToString();
+        var walked = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes["Q"] = unusable.Index;
+        indexer._recordIndexes[drive] = walked.Index;
+        indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = drive, State = "indexing" });
+        var checkpoint = new FileRecordStore { SourceKey = drive, SourceKind = FileRecordSourceKind.LocalMft, IdKind = FileRecordIdKind.SourceLocalId64, RootId = 1 };
+        checkpoint.Records.Add(LiveIndexFixture.Root());
+        checkpoint.Records.Add(new FileRecord(2, 1, "file.txt", FileRecordFlags.None));
+
+        indexer.PublishLocalDriveCheckpoint(cacheDir.Path, drive, checkpoint, CancellationToken.None);
+
+        Assert.AreNotSame(walked.Index, indexer._recordIndexes[drive]);
+        Assert.AreEqual(1, indexer.Status.TotalFiles, "the checkpoint's file; the unusable index counts as empty");
+        Assert.ThrowsExactly<ObjectDisposedException>(() => walked.Index.GetCounts(), "the replaced index is released");
+        indexer._recordIndexes[drive].Dispose();
+        indexer._recordIndexes.Clear();
+        try { unusable.Dispose(); } catch { }
+        walked.Dispose();
+    }
+
+    // Another drive's rebuild hands in by recounting every drive once its new index is in. Failing there left
+    // that drive "indexing", its new index installed, and failed its build.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDrivesRebuildHandsIn_IsReady()
+    {
+        using var stagingDir = new TempDirectory();
+        using var cacheDir = new TempDirectory();
+        var unusable = LeftUnusable(stagingDir.Path);
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes["Q"] = unusable.Index;
+        indexer.Status.Drives.Add(new UsnIndexer.DriveIndexStatus { Drive = "C", State = "indexing" });
+
+        UsnIndexerBuildExtensions.OnDriveCompleted(indexer, cacheDir.Path, "C", Store("walked.txt"), 100);
+
+        Assert.AreEqual("ready", indexer.Status.Drives.Single().State);
+        Assert.AreEqual(1, indexer.Status.TotalFiles, "the new index's file; the unusable index counts as empty");
+        indexer.Dispose();
+        try { unusable.Dispose(); } catch { }
+    }
+
+    // A hand-in whose write fails reopens the drive's previous snapshot and recounts every drive. Failing there
+    // threw ObjectDisposedException in place of the write's own failure, with the totals missing the reopened index.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDrivesHandInWriteFails_ReopensAndCountsIt()
+    {
+        using var stagingDir = new TempDirectory();
+        using var cacheDir = new TempDirectory();
+        var unusable = LeftUnusable(stagingDir.Path);
+        var path = CachePath(cacheDir.Path);
+        SnapshotWriter.Write(Store("before.txt"), path);
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes["Q"] = unusable.Index;
+        indexer._recordIndexes["C"] = new LiveIndex(Snapshot.Open(path));
+        indexer._driveMetadata["C"] = Metadata("NTFS");
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        Exception? thrown = null;
+        try
+        {
+            UsnIndexerBuildExtensions.OnDriveCompleted(indexer, cacheDir.Path, "C", Store("walked-1.txt", "walked-2.txt"), 100);
+        }
+        catch (Exception ex)
+        {
+            thrown = ex;
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+
+        Assert.IsNotNull(thrown, "precondition: the hand-in's write failed");
+        Assert.IsFalse(thrown is ObjectDisposedException, $"the write's own failure, not the recount's: {thrown}");
+        Assert.AreEqual(1, indexer.Status.TotalFiles, "the reopened snapshot's file; the unusable index counts as empty");
+        indexer.Dispose();
+        try { unusable.Dispose(); } catch { }
+    }
+
+    // A FAT32/exFAT drive's folder change recounts every drive once it is applied. Failing there threw into the
+    // folder monitor's callback after the change landed, before it was published.
+    [TestMethod]
+    public void JournalDriveLeftUnusable_AnotherDrivesFolderChange_IsPublishedAndCountsItAsEmpty()
+    {
+        using var stagingDir = new TempDirectory();
+        using var tempDir = new TempDirectory();
+        var unusable = LeftUnusable(stagingDir.Path);
+        var filePath = Path.Combine(tempDir.Path, "new-file.txt");
+        File.WriteAllText(filePath, "x");
+        var drive = Path.GetPathRoot(filePath)![0].ToString();
+        using var folderDrive = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        var indexer = new UsnIndexer();
+        indexer._recordIndexes["Q"] = unusable.Index;
+        indexer._recordIndexes[drive] = folderDrive.Index;
+        var published = new List<string>();
+        indexer.DirectoriesChanged += (changedDrive, _) => published.Add(changedDrive);
+
+        indexer.ApplyFolderChange(drive, WatcherChangeTypes.Created, filePath);
+
+        CollectionAssert.AreEqual(new[] { drive }, published);
+        Assert.AreEqual(1, indexer.Status.TotalFiles, "the new file; the unusable index counts as empty");
+        indexer._recordIndexes.Clear();
+        try { unusable.Dispose(); } catch { }
+    }
+
+    private static LiveIndexFixture OtherDrive() => LiveIndexFixture.Build("Q", new[]
+    {
+        LiveIndexFixture.Root(),
+        new FileRecord(2, 1, "docs", FileRecordFlags.Directory),
+        new FileRecord(3, 2, "report.txt", FileRecordFlags.None, lastWriteTimeUnixSeconds: 1000),
+    });
+
+    // C left unusable by a failed idle save and kept registered for its catch-up, beside a healthy drive Q.
+    private static UsnIndexer LeftUnusableBeside(string cacheDir, LiveIndexFixture c, LiveIndexFixture q)
+    {
+        var indexer = Loaded(c, "NTFS");
+        indexer._recordIndexes["Q"] = q.Index;
+        indexer._driveMetadata["Q"] = Metadata("NTFS");
+        LeaveUnusable(cacheDir, c.Index, () => indexer.CompactIdleDeltas(cacheDir, _ => { }));
+        Assert.IsTrue(indexer._recordIndexes.ContainsKey("C"), "precondition: kept registered for its catch-up");
+        return indexer;
+    }
+
+    // A drive's index left unusable the same way, for registering under any key.
+    private static LiveIndexFixture LeftUnusable(string cacheDir)
+    {
+        var fixture = LiveIndexFixture.Build("C", new[] { LiveIndexFixture.Root() });
+        var staging = Loaded(fixture, "NTFS");
+        LeaveUnusable(cacheDir, fixture.Index, () => staging.CompactIdleDeltas(cacheDir, _ => { }));
+        return fixture;
+    }
+
+    private static FileRecordStore Store(params string[] files)
+    {
+        var store = new FileRecordStore { SourceKey = "C", SourceKind = FileRecordSourceKind.LocalMft, IdKind = FileRecordIdKind.MftFrn, RootId = 1 };
+        store.Records.Add(LiveIndexFixture.Root());
+        for (var i = 0; i < files.Length; i++)
+            store.Records.Add(new FileRecord((ulong)(i + 2), 1, files[i], FileRecordFlags.None));
+        return store;
     }
 
     private static void LeaveUnusable(string cacheDir, LiveIndex index, Action compact)

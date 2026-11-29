@@ -1,3 +1,4 @@
+using Lertaro.Core.DriveMonitoring;
 using Lertaro.Core.IndexV2;
 
 namespace Lertaro.Core.Indexer.Usn;
@@ -77,10 +78,13 @@ internal static class UsnIndexerDurabilityExtensions
     // drives) or the metadata it was built with (FAT32/exFAT drives, whose only in-session persist this is).
     // Returns how many drives were written. Cheap to call often: drives below IdleCompactPendingThreshold
     // are skipped outright and Compact's own force:false path skips one whose delta emptied meanwhile.
-    // A lost journal delta requests catch-up; a folder drive with no usable snapshot requests a full walk.
+    // `onReindexRequired` is the plain per-drive rebuild request: a lost journal delta requests catch-up,
+    // a FAT32/exFAT drive whose write failed a re-walk, and any drive whose index was left unusable a rebuild.
     public static int CompactIdleDeltas(this UsnIndexer indexer, string cacheDir, Action<string>? onReindexRequired)
     {
         var targets = new List<(string Drive, LiveIndex Live, CompactionStamp Stamp)>();
+        var toDrop = new List<(string Drive, DriveMonitorRegistration? Watcher)>();
+        var toCatchUp = new List<string>();
         lock (indexer.LockObj)
         {
             foreach (var (drive, live) in indexer._recordIndexes)
@@ -92,12 +96,17 @@ internal static class UsnIndexerDurabilityExtensions
                 // wholesale and the rebuild's own SnapshotWriter.Write owns the cache path, so writing it
                 // here would only race that. Its stamp is just the metadata it was built with -- there
                 // is no live journal position to advance.
-                if (!VolumeHelper.IsJournalCapableFileSystem(metadata.FileSystemType) &&
+                var journal = VolumeHelper.IsJournalCapableFileSystem(metadata.FileSystemType);
+                if (!journal &&
                     indexer.Status.Drives.Any(d => d.Drive.Equals(drive, StringComparison.OrdinalIgnoreCase) && d.State == "indexing"))
                     continue;
 
-                // Runs on SearchEngine's idle Timer, where an escaping exception ends the process: a LiveIndex
-                // a rebuild disposed (it swapped this one out) is skipped, not read.
+                // Runs on SearchEngine's idle Timer, where an escaping exception ends the process. Every swap and
+                // drop removes an index from _recordIndexes before disposing it, or disposes it within the same
+                // critical section on this lock (so does UsnIndexer.Dispose). So one still registered that throws
+                // here was left unusable by a failed save: another pass's Compact, the catch-up save
+                // (IndexCacheManager.SaveDrivesToCache) or the alias reconciler. It serves nothing, and is
+                // recovered like the one below, unless whoever found it first already asked (ClaimRecoveryReport).
                 int pending;
                 try
                 {
@@ -105,6 +114,12 @@ internal static class UsnIndexerDurabilityExtensions
                 }
                 catch (ObjectDisposedException)
                 {
+                    if (!live.ClaimRecoveryReport())
+                        continue;
+                    if (journal && PreserveJournalRecoveryStamp(live, metadata))
+                        toCatchUp.Add(drive);
+                    else
+                        toDrop.Add((drive, journal ? WatcherOf(indexer, drive) : null));
                     continue;
                 }
                 if (pending < IdleCompactPendingThreshold)
@@ -124,7 +139,22 @@ internal static class UsnIndexerDurabilityExtensions
                 // could persist a stamp ahead of content, which is the permanent hole this pins against.
                 targets.Add((drive, live, new CompactionStamp(metadata.JournalId, metadata.NextUsn)));
             }
+            foreach (var drive in toCatchUp)
+                indexer._leftUnusable.Add(drive);
+            foreach (var (drive, _) in toDrop)
+            {
+                indexer.DropDriveFromRuntime(drive);
+                indexer._leftUnusable.Add(drive);
+            }
         }
+        // Outside the lock, like the requests below: they can start a rebuild.
+        foreach (var drive in toCatchUp)
+        {
+            Logger.Log($"[UsnIndexer] {drive}: its index was left unusable by a failed save; watermark pinned and catch-up requested.", LogLevel.Error);
+            onReindexRequired?.Invoke(drive);
+        }
+        foreach (var (drive, watcher) in toDrop)
+            RecoverDropped(indexer, drive, watcher, onReindexRequired, "its index was left unusable by a failed save");
 
         var written = 0;
         foreach (var (drive, live, stamp) in targets)
@@ -139,46 +169,92 @@ internal static class UsnIndexerDurabilityExtensions
             }
             catch (Exception ex)
             {
-                bool replaced, walked, recoverJournal;
+                bool replaced, journal, unusable, recoverJournal, reported;
+                DriveMonitorRegistration? watcher = null;
                 lock (indexer.LockObj)
                 {
                     replaced = !indexer._recordIndexes.TryGetValue(drive, out var current) || !ReferenceEquals(current, live);
-                    walked = indexer._driveMetadata.TryGetValue(drive, out var metadata) &&
-                        !VolumeHelper.IsJournalCapableFileSystem(metadata.FileSystemType);
+                    journal = indexer._driveMetadata.TryGetValue(drive, out var metadata) &&
+                        VolumeHelper.IsJournalCapableFileSystem(metadata.FileSystemType);
+                    // A journal drive keeps its index, reopened or unusable: the watermark is pinned to the last
+                    // snapshot's position (the recovery stamp Compact recorded) and the drive catches up from
+                    // there. Its monitor keeps running on it: a batch the unusable index refuses fails and is retried,
+                    // never skipped. The monitor logs, waits 2 s and re-reads the same batch until the drive's
+                    // recovery starts; each successful read resets its error count, so it never gives up on its own.
+                    // Dropping it instead left that monitor moving past batches with no index to land in.
                     recoverJournal = !replaced && metadata != null && PreserveJournalRecoveryStamp(live, metadata);
+                    // A failed write that could not reopen any snapshot either leaves the LiveIndex unusable,
+                    // and Compact says so with an ObjectDisposedException wrapping the write's failure. One
+                    // without an inner exception comes from an index something else left unusable meanwhile
+                    // (another pass, the catch-up save). Only the first to find it asks (ClaimRecoveryReport).
+                    // Any other drive's unusable index is dropped, under the lock that just found it current, so
+                    // a rebuild swapping a new index in cannot land between the check and the drop.
+                    var leftUnusable = !replaced && ex is ObjectDisposedException;
+                    reported = !leftUnusable || live.ClaimRecoveryReport();
+                    unusable = leftUnusable && !recoverJournal && reported;
+                    if (unusable)
+                    {
+                        if (journal)
+                            watcher = WatcherOf(indexer, drive);
+                        indexer.DropDriveFromRuntime(drive);
+                    }
+                    if (leftUnusable && reported)
+                        indexer._leftUnusable.Add(drive);
                 }
                 if (recoverJournal)
                 {
-                    Logger.Log($"[UsnIndexer] {drive}: index save lost journal changes; watermark pinned and catch-up requested. {ex.Message}", LogLevel.Error);
-                    onReindexRequired?.Invoke(drive);
+                    if (reported)
+                    {
+                        Logger.Log($"[UsnIndexer] {drive}: index save lost journal changes; watermark pinned and catch-up requested. {ex.Message}", LogLevel.Error);
+                        onReindexRequired?.Invoke(drive);
+                    }
                     continue;
                 }
                 // A rebuild swapped this drive's LiveIndex out mid-write: its own SnapshotWriter.Write owns the
-                // cache path now, so there is nothing left for this persist to say.
-                if (ex is ObjectDisposedException && replaced)
+                // cache path now, so there is nothing left for this persist to say. Nor is there for an unusable
+                // index another reader already asked for.
+                if ((ex is ObjectDisposedException && replaced) || !reported)
                     continue;
-                // A failed write that could not reopen any snapshot either leaves the LiveIndex unusable, and
-                // Compact says so with an ObjectDisposedException wrapping the write's failure -- the only one it
-                // throws with an inner exception (EnsureUsable's, from an index an earlier pass already left
-                // unusable, has none, and that pass asked). A FAT32/exFAT drive then serves nothing until it is
-                // re-walked -- through RequestFolderReindex, so a walk already running for it covers it, and the
-                // walk reads the unusable index as no baseline. Any other failure leaves the index serving: the
-                // snapshot on disk was reopened (without the changes since the last write, unless only the open
-                // of a fresh file failed), or the merge failed before anything was touched. That drive is NOT
-                // re-walked: the re-walk's own hand-in (OnDriveCompleted) drops the index before writing its
-                // file, so under a write failure that persists (a full disk, a read-only cache file) it would end
-                // with no index at all. The changes come back at the next startup, which re-walks every
-                // FAT32/exFAT drive. Journal recovery is handled above, from its pinned snapshot position.
-                if (replaced || !walked || ex is not ObjectDisposedException { InnerException: not null })
+                if (unusable)
+                {
+                    RecoverDropped(indexer, drive, watcher, onReindexRequired, $"idle compaction left the index unusable ({ex.Message})");
+                    continue;
+                }
+                // Any other failure leaves the index serving: the snapshot on disk was reopened (without the
+                // changes since the last write), the merge failed before anything was touched, or only the open
+                // of a fresh file failed. A FAT32/exFAT drive has no journal to find what the reopen dropped, so
+                // it is re-walked from the index it serves, in all three cases since they cannot be told apart
+                // here without racing live changes; the walk's hand-in keeps serving that snapshot if its own
+                // write fails too (OnDriveCompleted). It goes through RequestFolderReindex, so a walk already
+                // recording the drive covers it. A journal drive whose snapshot reopened was handled above; one
+                // whose merge failed before anything was touched has no recovery stamp and lost nothing.
+                if (replaced || journal)
                 {
                     Logger.Log($"[UsnIndexer] {drive}: idle compaction failed: {ex.Message}", LogLevel.Error);
                     continue;
                 }
-                Logger.Log($"[UsnIndexer] {drive}: idle compaction left the index unusable; re-walking the drive. {ex.Message}", LogLevel.Error);
+                Logger.Log($"[UsnIndexer] {drive}: idle compaction failed and may have dropped the changes since the last write; re-walking the drive. {ex.Message}", LogLevel.Error);
                 indexer.RequestFolderReindex(drive, onReindexRequired);
             }
         }
 
         return written;
+    }
+
+    // Caller holds LockObj. A journal drive's live watcher, captured under the lock that drops its index, so a
+    // rebuild that installs a new monitor afterwards is never the one stopped.
+    private static DriveMonitorRegistration? WatcherOf(UsnIndexer indexer, string drive) =>
+        indexer._driveMonitors.TryGetValue(drive, out var monitor) ? monitor as DriveMonitorRegistration : null;
+
+    // A dropped index serves nothing until its drive is rebuilt. A journal drive's watcher (only its watcher:
+    // the device notification stays, as in DriveRecovery.RestoreOrRebuild) is stopped first. Left running with
+    // no index to land in, it moved past the batches it read, and the restore's catch-up then stamped over
+    // them; the catch-up from the cache file's own stamp replays them instead.
+    private static void RecoverDropped(UsnIndexer indexer, string drive, DriveMonitorRegistration? watcher,
+        Action<string>? onReindexRequired, string why)
+    {
+        Logger.Log($"[UsnIndexer] {drive}: {why}; dropped it and rebuilding the drive.", LogLevel.Error);
+        watcher?.DisposeMonitor();
+        indexer.RequestFolderReindex(drive, onReindexRequired);
     }
 }
