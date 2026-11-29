@@ -416,6 +416,38 @@ public sealed class SearchEngineDriveMaintenanceTests
         }
     }
 
+    // An index a failed save left unusable stays registered for its catch-up (#573), but serves nothing: the
+    // drive shows "cached" with no files, and searches and listings skip it. A Stop of its recovery walk keeps
+    // the first wait, as for a drive left with no index, not the 10 min a serving drive's retry waits.
+    [TestMethod]
+    public void Stop_DuringTheRecoveryWalkOfAnUnusableIndex_RetriesAfterTheFirstWait()
+    {
+        var drive = MountedDrive();
+        using var rig = new Rig(() => Selecting(drive));
+        var fixture = LiveIndexFixture.Build(drive, new[] { LiveIndexFixture.Root() });
+        try
+        {
+            // A directory where the cache file was: the write cannot replace it nor the reopen open it.
+            File.Delete(fixture.Path);
+            Directory.CreateDirectory(fixture.Path);
+            Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Index.Compact(fixture.Path, force: true));
+            rig.Indexer._recordIndexes[drive] = fixture.Index;        // kept registered for its catch-up
+            rig.Maintenance.QueueDriveRebuild(drive);                 // the failed save's recovery request
+            Assert.IsTrue(rig.Maintenance.CancelDriveRebuild(drive)); // the user's Stop
+            rig.Work.Run(0);
+
+            rig.Time.Advance(FirstRetryDelay - TimeSpan.FromMilliseconds(1));
+            Assert.AreEqual(1, CountAfterSettling(rig, 2), "the retry came back before the first wait");
+            rig.Time.Advance(TimeSpan.FromMilliseconds(1));
+            rig.Work.WaitForCount(2);
+        }
+        finally
+        {
+            rig.Indexer._recordIndexes.Remove(drive);
+            fixture.Dispose();
+        }
+    }
+
     // A Stop delays the retry without moving the drive up the back-off: the walk after the 10-min wait gets the
     // follow-up wait it would have had without the Stop (60 s after a first retry), not the 10-min maximum. The
     // index is dropped before the second Stop, so that retry's timer shows the step instead of the long wait.

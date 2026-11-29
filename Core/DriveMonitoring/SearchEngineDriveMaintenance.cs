@@ -47,17 +47,18 @@ internal sealed class SearchEngineDriveMaintenance
     // a walk, or within the last wait after one ends -- so the walk rate drops geometrically. A drive that
     // stays quiet for that long starts over from an immediate walk. Every request still ends in a walk.
     // A loss owed by a walk that was stopped (a Stop, a removal request) waits the longest, MaxRetryDelay,
-    // while the drive still serves an index: a Stop means "not now", and a walk back 30 s later is one the
-    // user has to stop again. A drive left serving nothing (a removal request drops its index) keeps the
-    // usual wait. The long wait itself is not recorded as a back-off step: the walk after it moves one step up,
-    // as after any retry (a Stop re-owes the loss as if the drive had asked again), not to the 10-min maximum.
+    // while the drive still serves a usable index: a Stop means "not now", and a walk back 30 s later is one
+    // the user has to stop again. A drive left serving nothing (a removal request drops its index, a failed
+    // save left it unusable) keeps the usual wait. The long wait itself is not recorded as a back-off step:
+    // the walk after it moves one step up, as after any retry (a Stop re-owes the loss as if the drive had
+    // asked again), not to the 10-min maximum.
     // ponytail: the cap leaves a drive that never goes quiet with one whole-volume walk every 10 min,
     // indefinitely. Upgrade path: a per-directory re-scan of what the lost events touched (IDX-01), so the
     // recovery is never a whole-volume walk.
     private static readonly TimeSpan FirstRetryDelay = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromMinutes(10);
     // The one delayed retry each drive is waiting on, and the back-off step it stands for: its own wait, except
-    // for a stopped walk's retry, which waits 10 min while the drive still serves an index (see
+    // for a stopped walk's retry, which waits 10 min while the drive still serves a usable index (see
     // FirstRetryDelay). Guarded by the
     // _pendingDriveRebuilds lock. A drive is never both here and pending: any rebuild that starts
     // supersedes its wait (see TryBeginRebuild). A monitor's or recovery's request that arrives during the
@@ -406,7 +407,8 @@ internal sealed class SearchEngineDriveMaintenance
             // Also read before the lock, since it takes LockObj. A check-then-act: an index dropped in between
             // (a removal request racing this unwind, a deleted cache) costs a needless catch-up, or leaves the
             // drive serving nothing on the longer wait unless the removal's own recovery comes first; one loaded
-            // in between costs a missed catch-up, which the next rebuild or startup makes up for.
+            // in between costs a missed catch-up, which the next rebuild or startup makes up for (or, if it
+            // replaced and disposed the index just read, the shorter wait).
             var (servesIndex, servesJournalIndex) = cts.IsCancellationRequested && !handedOver
                 ? ServedIndex(drive)
                 : (false, false);
@@ -415,7 +417,7 @@ internal sealed class SearchEngineDriveMaintenance
                 // A plain request is a recovery obligation (a monitor's loss, a lost recording, a failed walk's
                 // owed re-walk), and cancelling this walk does not discharge it: only a walk that starts after
                 // the loss does. So a cancelled rebuild keeps it too, as a waiting retry rather than an
-                // immediate walk, and a stopped one that still serves an index at the longest wait (see
+                // immediate walk, and a stopped one that still serves a usable index at the longest wait (see
                 // FirstRetryDelay). A full rebuild that
                 // began after the request walks the drive after the loss, so a request raised under the
                 // lifetime token it cancelled is dropped here; one raised after it began (under the new
@@ -479,7 +481,8 @@ internal sealed class SearchEngineDriveMaintenance
                 else if (rebuildAgain)
                 {
                     var step = followUpDelay ?? FirstRetryDelay;
-                    ScheduleDelayedRebuild(drive, stopped && servesIndex ? MaxRetryDelay : step, step);
+                    // !unusable: a failed save that parked its request after ServedIndex was read serves nothing either.
+                    ScheduleDelayedRebuild(drive, stopped && servesIndex && !unusable ? MaxRetryDelay : step, step);
                 }
                 // Not the longest wait: nothing was lost, so the catch-up is expected to need no walk, and until it
                 // runs the drive applies no changes. Like any retry, its walk counts one step up the back-off.
@@ -501,19 +504,25 @@ internal sealed class SearchEngineDriveMaintenance
             StartRebuild(drive, nextForced, next, nextFollowUpDelay);
     }
 
-    // Whether the drive still serves an index, and whether that is a journal drive's (NTFS/ReFS) from a
-    // finished scan, so its cache can be caught up through the journal. Read from the index's own metadata,
-    // without querying the volume.
+    // Whether the drive still serves a usable index, and whether its registered index is a journal drive's
+    // (NTFS/ReFS) from a finished scan, so its cache can be caught up through the journal. Read from the
+    // index's own metadata, without querying the volume.
     private (bool Serves, bool CompleteJournal) ServedIndex(string drive)
     {
+        bool completeJournal;
         lock (_indexer.LockObj)
         {
             if (!_indexer._recordIndexes.ContainsKey(drive))
                 return (false, false);
-            return (true, _indexer._driveMetadata.TryGetValue(drive, out var metadata)
+            completeJournal = _indexer._driveMetadata.TryGetValue(drive, out var metadata)
                 && VolumeHelper.IsJournalCapableFileSystem(metadata.FileSystemType)
-                && _indexer.IsDriveIndexComplete(drive));
+                && _indexer.IsDriveIndexComplete(drive);
         }
+        // An index a failed save left unusable stays registered for its catch-up (#573), but serves nothing,
+        // so a stopped walk's retry keeps the usual wait. It still counts as a complete journal index: a Stop of
+        // a walk that recovers no loss then owes the catch-up that replaces it. Read outside LockObj, see
+        // HasUsableIndex.
+        return (_indexer.HasUsableIndex(drive), completeJournal);
     }
 
     // True once the new index is handed over to a monitor.
