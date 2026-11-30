@@ -135,6 +135,13 @@ public static class PluginSearchResultMapper
                 if (File.Exists(targetPath)) isRealFile = true;
                 else if (Directory.Exists(targetPath)) isRealDir = true;
             }
+            // A full-search file provider (ContentSearch) promises that every item is a real path, so its UNC
+            // and WSL hits are files without a probe -- otherwise they stayed instant rows that no type tab lists.
+            // ponytail: trusts the provider's contract instead of probing. Ceiling: such a provider returning a
+            // UNC or WSL folder is filed as a file. Upgrade path: InstantResultItem.ResultKind, mirroring
+            // SearchableItem.ResultKind.
+            else if (provider is IFullSearchFileResultProvider && Path.IsPathFullyQualified(targetPath))
+                isRealFile = true;
         }
 
         System.Windows.Media.ImageSource? iconOverride = null;

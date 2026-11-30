@@ -1,6 +1,8 @@
 using System.IO;
 using Lertaro.App.ViewModels.Search.Mapping;
+using Lertaro.PluginSdk.Abstractions;
 using Lertaro.PluginSdk.Abstractions.Plugins;
+using Lertaro.Plugins.CoreExtensions.Providers.Filters;
 
 namespace Lertaro.App.Tests.ViewModels.Search.Mapping;
 
@@ -55,6 +57,94 @@ public sealed class PluginSearchResultMapperTests
 
     private sealed class FakeComponent : IPluginComponent
     {
+    }
+
+    // ContentSearchInstantProvider's shape: one class that answers both the quick window's instant pass and the
+    // full window's file results.
+    private sealed class ContentSearchLike(params InstantResultItem[] items) : IInstantResultProvider, IFullSearchFileResultProvider
+    {
+        public string Name => "Content Search";
+        public IEnumerable<InstantResultItem> GetInstantResults(string query) => items;
+        public IReadOnlyList<InstantResultItem> GetFileResults(string query, int limit) => items;
+    }
+
+    private static Func<ISearchResult, bool> TypeTab(string id) =>
+        new TypeFilterProvider().GetFilterGroups().Single().Items.Single(item => item.Id == id).MatchPredicate;
+
+    // What ContentSearchResultBuilder.CreateResultItem builds for a hit.
+    private static InstantResultItem ContentHit(string path) =>
+        new() { Title = Path.GetFileName(path), Description = "snippet", ActionType = "Execute", ActionArgument = path };
+
+    private static AppSearchResult MapThroughQuickWindow(IInstantResultProvider provider)
+    {
+        var rows = new List<AppSearchResult>();
+        PluginSearchResultMapper.AddInstantResults(rows, "cs report", "report", false, null, [provider]);
+        return Assert.ContainsSingle(rows);
+    }
+
+    private static AppSearchResult MapThroughFullWindow(InstantResultItem item, IPluginComponent provider)
+    {
+        var rows = new List<AppSearchResult>();
+        PluginSearchResultMapper.AddInstantResultItems(rows, [item], "report", provider);
+        return Assert.ContainsSingle(rows);
+    }
+
+    // The rows below go through the real mapper and the real type tabs, which is the only place the two halves
+    // of "is this row a file" meet: the mapper decides the kind, the tab reads it.
+    [TestMethod]
+    [DoNotParallelize]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void UncContentHit_IsListedUnderFilesAndDocuments(bool quickWindow)
+    {
+        var hit = ContentHit(@"\\nas\share\report.pdf");
+        var row = quickWindow ? MapThroughQuickWindow(new ContentSearchLike(hit)) : MapThroughFullWindow(hit, new ContentSearchLike());
+
+        Assert.AreEqual("File", row.ResultKind);
+        Assert.AreEqual(@"\\nas\share\report.pdf", row.FullPath);
+        Assert.IsTrue(TypeTab("Type_File")(row));
+        Assert.IsTrue(TypeTab("Type_Doc")(row));
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    public void LocalContentHit_IsListedUnderFilesAndDocuments()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"type_tab_{Guid.NewGuid():N}.pdf");
+        File.WriteAllText(path, "x");
+        try
+        {
+            var row = MapThroughFullWindow(ContentHit(path), new ContentSearchLike());
+
+            Assert.IsTrue(TypeTab("Type_File")(row));
+            Assert.IsTrue(TypeTab("Type_Doc")(row));
+        }
+        finally { File.Delete(path); }
+    }
+
+    // Only a full-search file provider's word is taken for an unprobed path: another plugin's Execute row on a
+    // share can be a folder or a command line.
+    [TestMethod]
+    [DoNotParallelize]
+    public void UncExecuteRowFromAnotherProvider_StaysAnInstantRow()
+    {
+        var row = MapThroughFullWindow(ContentHit(@"\\nas\share\report.pdf"), new FakeComponent());
+
+        Assert.IsTrue(row.IsInstantResult);
+        Assert.IsFalse(TypeTab("Type_File")(row));
+        Assert.IsFalse(TypeTab("Type_Doc")(row));
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    [DataRow("4", "Copy", "4")]
+    [DataRow("Search with Google: notes.txt", "Execute", "https://www.google.com/search?q=notes.txt")]
+    public void NonFileInstantRow_IsUnderNoFileTab(string title, string actionType, string argument)
+    {
+        var row = MapThroughFullWindow(new InstantResultItem { Title = title, ActionType = actionType, ActionArgument = argument }, new FakeComponent());
+
+        Assert.IsFalse(TypeTab("Type_File")(row));
+        Assert.IsFalse(TypeTab("Type_Doc")(row));
     }
 
     [TestMethod]

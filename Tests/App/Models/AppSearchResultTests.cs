@@ -192,4 +192,14 @@ public sealed class AppSearchResultTests
         Assert.AreNotEqual(@"D:\Projects\app\src", row.ParentDir);
         Assert.Contains("src", row.ParentDir);
     }
+
+    // Plugins see the row only through ISearchResult. The type filter rows read IsInstantResult there, so the
+    // row's public property has to be what the interface reports, not the interface's default of false.
+    [TestMethod]
+    [DataRow("InstantResult", true)]
+    [DataRow("File", false)]
+    [DataRow("Application", false)]
+    [DataRow("PluginAction", false)]
+    public void IsInstantResult_IsWhatPluginsSeeThroughTheSdkInterface(string kind, bool expected) =>
+        Assert.AreEqual(expected, ((Lertaro.PluginSdk.Abstractions.ISearchResult)new AppSearchResult { ResultKind = kind }).IsInstantResult);
 }

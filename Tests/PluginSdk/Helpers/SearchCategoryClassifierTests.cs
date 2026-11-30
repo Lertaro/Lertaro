@@ -187,7 +187,7 @@ public sealed class SearchCategoryClassifierTests
     public void Categorize_APlaceholderSettingsRow_IsSettingsAndNotAnApplication()
     {
         // A searchable item contributed by a plugin has no file behind it: the host gives it a placeholder
-        // path naming its provider, and the system-settings ones also report themselves as applications.
+        // path naming its provider. The flag is set here anyway to pin that the provider, not the flag, decides.
         var row = new Row("__SEARCHABLE_ITEM__:SystemSettingsItemProvider:显示网络连接", isApplication: true);
 
         Assert.AreEqual(SearchCategoryFilter.Settings, SearchCategoryClassifier.Categorize(row));
@@ -196,6 +196,19 @@ public sealed class SearchCategoryClassifierTests
     [TestMethod]
     public void Categorize_APlaceholderRowFromAnotherProvider_BelongsToNoCategory() =>
         Assert.IsNull(SearchCategoryClassifier.Categorize(new Row("__SEARCHABLE_ITEM__:WebSearchProvider:cat")));
+
+    // A web-address favorite: the host's suffix (.com, .ai, .zip) is not an extension.
+    [TestMethod]
+    [DataRow("https://github.com")]
+    [DataRow("https://claude.ai")]
+    [DataRow("https://example.zip")]
+    public void Categorize_AWebAddress_IsNoFileKind(string url) =>
+        Assert.IsNull(SearchCategoryClassifier.Categorize(new Row(url)));
+
+    [TestMethod]
+    public void Categorize_ALaunchableWebAddress_IsAnApplication() =>
+        Assert.AreEqual(SearchCategoryFilter.Application,
+            SearchCategoryClassifier.Categorize(new Row("https://claude.ai", isApplication: true)));
 
     [TestMethod]
     public void Categorize_ALaunchableRowWithNoFileKind_IsAnApplication() =>

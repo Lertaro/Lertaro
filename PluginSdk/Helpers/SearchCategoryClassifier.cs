@@ -235,6 +235,11 @@ public static class SearchCategoryClassifier
 
     private static SearchCategoryFilter? CategorizeCore(ISearchResult row)
     {
+        // A web address (a favorite such as https://github.com) names no kind of file: the suffix of its host
+        // (.com, .ai) is not an extension. A local or UNC path cannot contain "://".
+        if (row.FullPath.Contains("://", StringComparison.Ordinal))
+            return row.IsApplication ? SearchCategoryFilter.Application : null;
+
         if (row.FullPath.EndsWith(ShortcutExtension, StringComparison.OrdinalIgnoreCase))
         {
             var target = StartMenuShortcutResolver.ResolveTargetInfo(row.FullPath);
@@ -273,8 +278,8 @@ public static class SearchCategoryClassifier
         // A plugin-contributed searchable item has no file behind it, so the host gives it a placeholder path
         // of the shape __SEARCHABLE_ITEM__:{ProviderType}:{Title} (see SearchableItemMapper). Every entry the
         // system-settings provider contributes is a settings entry -- Bluetooth, Device Manager, user account
-        // control, the lot -- and they also report themselves as applications, so the provider named in that
-        // placeholder is what tells them apart from real programs.
+        // control, the lot -- and their rows carry no file path and no application flag, so the provider named
+        // in that placeholder is the only thing that says what they are.
         || (nameOrPath.StartsWith(SearchableItemPathPrefix, StringComparison.OrdinalIgnoreCase)
             && ProviderNameContainsSystemSettings(nameOrPath[SearchableItemPathPrefix.Length..]));
 

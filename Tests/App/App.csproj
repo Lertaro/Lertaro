@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\Plugins\CustomActions\CustomActions.csproj" />
     <ProjectReference Include="..\..\Plugins\CustomCommands\CustomCommands.csproj" />
     <ProjectReference Include="..\..\Plugins\WebSearch\WebSearch.csproj" />
+    <ProjectReference Include="..\..\Plugins\CoreExtensions\CoreExtensions.csproj" />
   </ItemGroup>
 
 </Project>
