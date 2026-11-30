@@ -38,7 +38,7 @@ Permite ajustar con precisión las dimensiones geométricas y las prioridades de
 
 ### Prioridad de tipos de resultado y activadores
 
-- **Lista de ordenación de prioridades**: Arrastra Aplicaciones, Ajustes del sistema, Archivos y Carpetas al orden deseado. Desempata después del grado, la prioridad, el uso y la posición. Poner aplicaciones o ajustes antes de archivos y carpetas hace que los nombres exactos de estos últimos compitan como coincidencias fuertes. Consulta [Sintaxis de búsqueda](../search-syntax).
+- **Lista de ordenación de prioridades**: Arrastra Aplicaciones, Ajustes del sistema, Archivos y Carpetas al orden deseado. Desempata después del grado, la prioridad, el uso y la posición. Si un tipo distinto de Carpetas está por encima de Archivos, un tipo situado por encima de Archivos también va antes de la posición inicial cuando coincide con el texto escrito tal cual (no por su lectura pinyin) y ambas coincidencias son palabras completas o ambas son inicios de palabra. Poner aplicaciones o ajustes antes de archivos y carpetas hace que los nombres exactos de estos últimos compitan como coincidencias fuertes. Consulta [Sintaxis de búsqueda](../search-syntax).
 - **Carácter activador exclusivo**: Asigna un prefijo de un solo carácter (p. ej. `;` para Filtros de archivos) para aislar las búsquedas a ese tipo concreto.
 - **Exportación de detalles de ordenación**: En la ventana rápida, haz clic derecho en cualquier resultado y elige **Exportar los detalles de ordenación de esta página** para escribir un archivo de texto de toda la página mostrada. El ajuste **Permitir exportar los detalles de ordenación** está activado por defecto.
 

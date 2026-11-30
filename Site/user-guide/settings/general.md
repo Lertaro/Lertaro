@@ -38,7 +38,7 @@ Fine-tunes the dimensions, layout, and priority rankings of the centered floatin
 
 ### Result Type Priority & Trigger Characters
 
-- **Priority Sorting List**: Drag Applications, System Settings, Files, and Folders into the preferred order. This breaks ties after match grade, priority, usage, and placement. Putting applications or settings above files/folders also makes exact names in those lower groups compete as strong matches. See [Search Syntax](../search-syntax) for examples.
+- **Priority Sorting List**: Drag Applications, System Settings, Files, and Folders into the preferred order. This breaks ties after match grade, priority, usage, and placement; when a type other than Folders is above Files, a type above Files also comes before where the match starts if the typed text itself matched it (not a pinyin reading) and both matches are whole words or both are word starts. Putting applications or settings above files/folders also makes exact names in those lower groups compete as strong matches. See [Search Syntax](../search-syntax) for examples.
 - **Exclusive Single-Character Trigger**: Assign a dedicated character prefix (e.g. `;` for File Filters) to restrict searches exclusively to that type when typed at the start of a query.
 - **Ranking Details Export**: In the quick window, right-click any result and choose **Export This Page's Ranking Details** to write one plaintext file for the whole displayed page. Nothing is logged in the background. The action is shown while **Enable ranking details export** is on (default).
 

@@ -503,7 +503,7 @@
   "General_KeepSearchTextHint": "Neither closing the quick search window nor pressing Escape in the full window empties the search box. This lasts for the current session only: the text itself is never saved.",
   "General_LayoutReset": "Reset Layout Settings",
   "General_ResultTypeOrderTitle": "Result Type Priority",
-  "General_ResultTypeOrderHint": "Reorder Applications, System Settings, Files, and Folders for Quick Search. Type order breaks ties after match grade, priority, usage, and match position; it precedes name coverage. Placing applications or settings above files/folders lets their exact names compete as strong matches. Favorites and pinned rules remain first. A type trigger filters results when entered as the first character.",
+  "General_ResultTypeOrderHint": "Reorder Applications, System Settings, Files, and Folders for Quick Search. Type order breaks ties after match grade, priority, usage, and match position; it precedes name coverage. When a type other than Folders is above Files, a type above Files also comes before where the match starts if the typed text itself matched it (not a pinyin reading) and both matches are whole words or both are word starts; other matches still compare where they start first. Placing applications or settings above files/folders lets their exact names compete as strong matches. Favorites and pinned rules remain first. A type trigger filters results when entered as the first character.",
   "General_ResultTypeFiles": "Files",
   "General_ResultTypeFolders": "Folders",
   "General_ResultTypeTriggerTooltip": "Optional trigger character. Typing this as the first character of your search shows only this type's results. Leave empty for none.",
