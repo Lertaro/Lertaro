@@ -454,7 +454,7 @@
       }
     },
     {
-      "id": "ocr-exact-file-beats-later-placed-app",
+      "id": "ocr-whole-word-shortcut-beats-earlier-placed-file-when-apps-lead-files",
       "window": "quick",
       "rawQuery": "ocr",
       "fuzzyEnabled": true,
@@ -473,7 +473,7 @@
           "alwaysTop": false,
           "historyScoreX100": 0,
           "typeRank": 1,
-          "relevance": 3
+          "relevance": 1
         },
         {
           "token": "ocr-long-lnk",
@@ -487,15 +487,15 @@
           "alwaysTop": false,
           "historyScoreX100": 0,
           "typeRank": 0,
-          "relevance": 1
+          "relevance": 3
         }
       ],
       "assertions": {
         "mustAppearBefore": [
-          { "before": "ocr-file", "after": "ocr-long-lnk" }
+          { "before": "ocr-long-lnk", "after": "ocr-file" }
         ],
         "mustBeTopK": [
-          { "token": "ocr-file", "k": 1 }
+          { "token": "ocr-long-lnk", "k": 1 }
         ],
         "mustBeAbsent": []
       }
@@ -684,6 +684,113 @@
         "mustBeTopK": [
           { "token": "nvidia-app", "k": 1 },
           { "token": "nvidia-control-panel", "k": 2 }
+        ],
+        "mustBeAbsent": []
+      }
+    },
+    {
+      "id": "telly-app-beats-earlier-placed-whole-word-files-when-apps-lead-files",
+      "window": "quick",
+      "rawQuery": "telly",
+      "fuzzyEnabled": true,
+      "typeOrder": ["App", "Files", "Folders"],
+      "providerReadiness": "ready",
+      "candidates": [
+        {
+          "token": "telly-app",
+          "expectedV3Grade": "DirectStrong",
+          "displayName": "Desktop Telly",
+          "syntheticPath": "X:\\Fixture\\Start Menu\\Programs\\Desktop Telly.lnk",
+          "kind": ["Application", "Shortcut"],
+          "source": "SearchableProvider",
+          "match": { "tier": 0, "start": 8, "coverage": 0.385, "contiguity": 1.0, "shape": 0 },
+          "priority": "Normal",
+          "alwaysTop": false,
+          "historyScoreX100": 0,
+          "typeRank": 0,
+          "relevance": 3
+        },
+        {
+          "token": "telly-zip",
+          "expectedV3Grade": "DirectStrong",
+          "displayName": "telly.zip",
+          "syntheticPath": "X:\\Fixture\\Emulation\\ROMs\\coleco\\telly.zip",
+          "kind": ["File"],
+          "source": "FileIndex",
+          "match": { "tier": 0, "start": 0, "coverage": 0.556, "contiguity": 1.0, "shape": 0 },
+          "priority": "Normal",
+          "alwaysTop": false,
+          "historyScoreX100": 0,
+          "typeRank": 1,
+          "relevance": 1
+        },
+        {
+          "token": "telly-turtle",
+          "expectedV3Grade": "DirectStrong",
+          "displayName": "Telly Turtle (ColecoVision).uce",
+          "syntheticPath": "X:\\Fixture\\ColecoVision\\Telly Turtle (ColecoVision).uce",
+          "kind": ["File"],
+          "source": "FileIndex",
+          "match": { "tier": 0, "start": 0, "coverage": 0.161, "contiguity": 1.0, "shape": 0 },
+          "priority": "Normal",
+          "alwaysTop": false,
+          "historyScoreX100": 0,
+          "typeRank": 1,
+          "relevance": 1
+        },
+        {
+          "token": "cv-telly-titles",
+          "expectedV3Grade": "DirectStrong",
+          "displayName": "cv_telly.png",
+          "syntheticPath": "X:\\Fixture\\Emulation\\titles\\cv_telly.png",
+          "kind": ["File"],
+          "source": "FileIndex",
+          "match": { "tier": 0, "start": 3, "coverage": 0.417, "contiguity": 1.0, "shape": 0 },
+          "priority": "Normal",
+          "alwaysTop": false,
+          "historyScoreX100": 0,
+          "typeRank": 1,
+          "relevance": 1
+        },
+        {
+          "token": "cv-telly-preview",
+          "expectedV3Grade": "DirectStrong",
+          "displayName": "cv_telly.png",
+          "syntheticPath": "X:\\Fixture\\Emulation\\preview\\cv_telly.png",
+          "kind": ["File"],
+          "source": "FileIndex",
+          "match": { "tier": 0, "start": 3, "coverage": 0.417, "contiguity": 1.0, "shape": 0 },
+          "priority": "Normal",
+          "alwaysTop": false,
+          "historyScoreX100": 0,
+          "typeRank": 1,
+          "relevance": 1
+        },
+        {
+          "token": "telly-install-dir",
+          "expectedV3Grade": "DirectStrong",
+          "displayName": "Desktop Telly",
+          "syntheticPath": "X:\\Fixture\\AppData\\Local\\Desktop Telly",
+          "kind": ["Directory"],
+          "source": "FileIndex",
+          "match": { "tier": 0, "start": 8, "coverage": 0.385, "contiguity": 1.0, "shape": 0 },
+          "priority": "Normal",
+          "alwaysTop": false,
+          "historyScoreX100": 0,
+          "typeRank": 2,
+          "relevance": 1
+        }
+      ],
+      "assertions": {
+        "mustAppearBefore": [
+          { "before": "telly-app", "after": "telly-zip" },
+          { "before": "telly-app", "after": "telly-turtle" },
+          { "before": "telly-app", "after": "cv-telly-titles" },
+          { "before": "telly-app", "after": "cv-telly-preview" },
+          { "before": "telly-app", "after": "telly-install-dir" }
+        ],
+        "mustBeTopK": [
+          { "token": "telly-app", "k": 1 }
         ],
         "mustBeAbsent": []
       }

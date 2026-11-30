@@ -57,6 +57,9 @@ internal static class RankingExplanationFormatter
             lines.Add($"rank.section={((int)rank.Section).ToString(CultureInfo.InvariantCulture)}");
             lines.Add($"rank.score={rank.Score.ToString(CultureInfo.InvariantCulture)}");
             lines.Add($"rank.type={rank.TypeRank.ToString(CultureInfo.InvariantCulture)}");
+            // Which comparer sorted the page: true for RankKeyComparer.TypeBeforeStart, which lifts a literal
+            // hit of a type above Files ahead of the start.
+            lines.Add($"rank.typeBeforeStart={(explanation.TypeBeforeStart ? "true" : "false")}");
             lines.Add($"rank.priority={((int)rank.Priority).ToString(CultureInfo.InvariantCulture)}");
             lines.Add($"rank.historyTier={((int)rank.Tier).ToString(CultureInfo.InvariantCulture)}");
             lines.Add($"rank.matchTier={rank.Match.Tier.ToString(CultureInfo.InvariantCulture)}");

@@ -45,8 +45,11 @@ public sealed class RankContext
     public bool DemoteDirectoryIdentity { get; }
 
     /// <summary>
-    /// The file bucket's type rank when another type outranks it in the quick window's order, else null. A
+    /// The file bucket's type rank when a type other than Folders outranks it in the quick window's order (over the
+    /// types Settings lists; see SearchResultTypePriority.QuickWindowCaps), else null. A
     /// file row still on that rank has its exact name capped at DirectStrong; see RankPolicy.GradeForRanking.
+    /// Set, it also sorts with RankKeyComparer.TypeBeforeStart: a literal hit of a type above Files then
+    /// comes before the start of a whole-word or word-start hit of the same shape.
     /// </summary>
     public int? DemotedFilesTypeRank { get; }
 }

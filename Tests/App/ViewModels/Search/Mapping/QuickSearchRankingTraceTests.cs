@@ -1,5 +1,7 @@
 using Lertaro.App.Services.ShellMenu.Presenter;
+using Lertaro.App.ViewModels.Search;
 using Lertaro.App.ViewModels.Search.Mapping;
+using Lertaro.Core;
 using Lertaro.Core.SearchIndex;
 
 namespace Lertaro.App.Tests.ViewModels.Search.Mapping;
@@ -120,6 +122,106 @@ public sealed class QuickSearchRankingTraceTests
         StringAssert.Contains(text, "result.path=\"D:\\\\first.txt\"");
         StringAssert.Contains(text, "result.path=\"D:\\\\second.txt\"");
         Assert.AreEqual(3, text.Split("---").Length, "header plus one block per result");
+    }
+
+    // A pasted report has to say which comparer sorted the page: the same two rows can come out in either
+    // order depending on it. The quick window sets DemotedFilesTypeRank when a type other than Folders sits
+    // above Files, and only then sorts with RankKeyComparer.TypeBeforeStart.
+    [TestMethod]
+    [DataRow(1, "rank.typeBeforeStart=true")]
+    [DataRow(null, "rank.typeBeforeStart=false")]
+    public void BuildText_NamesTheComparerThatSortedThePage(int? demotedFilesTypeRank, string expected)
+    {
+        var context = new RankContext(null, demotedFilesTypeRank: demotedFilesTypeRank);
+        var ordered = RankedCandidateOrdering.OrderWithTrace([Candidate(@"D:\first.txt", "first")], context, out var pass);
+        var mapperOutput = ordered.Select(candidate => candidate.Result).ToList();
+        var trace = new QuickSearchRankingTrace("raw", "raw");
+        trace.RegisterMapperOutput(mapperOutput, new MapperTraceSnapshot(
+            pass,
+            new RankingPageCounts(1, 1, 1, 1, 0, 0, 1, 0),
+            Array.Empty<RankingDroppedCandidate>(),
+            Array.Empty<RankingProviderTrace>(),
+            Array.Empty<string>(),
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)));
+
+        trace.RecordDisplayedPage(mapperOutput, mapperOutput, isFinal: true);
+
+        StringAssert.Contains(RankingExplanationExport.BuildText(mapperOutput, "raw"), expected + "\n");
+    }
+
+    // The dispatcher reads the type order once per query and passes it to every paint, the same list its caps
+    // came from. The mapper must rank with that list, not re-read the settings: the file row's exported type
+    // rank is its position in the order it was handed.
+    [TestMethod]
+    [DataRow(1, new[] { "apps", SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId })]
+    [DataRow(0, new[] { SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId, "apps" })]
+    public void BuildQuickResults_RanksWithTheTypeOrderTheDispatcherPassed(int expectedFilesRank, string[] order)
+    {
+        var trace = new QuickSearchRankingTrace("zqxtypeorderq", "zqxtypeorderq");
+        var rows = SearchResultMapper.BuildQuickResults(
+            [new SearchResult { Path = @"C:\Notes\zqxtypeorderq.txt", Name = "zqxtypeorderq.txt" }],
+            "zqxtypeorderq", scope: null, contextDirectory: null, isInlineWindow: false,
+            rankingTrace: trace, typeOrder: [.. order]);
+        trace.RecordDisplayedPage(rows, rows, isFinal: true);
+
+        StringAssert.Contains(RankingExplanationExport.BuildText(rows, "zqxtypeorderq"), $"rank.type={expectedFilesRank}\n");
+    }
+
+    // The rank an index shortcut borrows from Applications is resolved by the dispatcher with the order, once
+    // per query. Here no Applications provider is loaded, so a re-read would fall back to the best listed
+    // non-file type ("apps", rank 0); the passed int.MaxValue (nothing to borrow) must win, and so must a passed 0.
+    [TestMethod]
+    [DataRow(int.MaxValue, 1)]
+    [DataRow(0, 0)]
+    public void BuildQuickResults_ShortcutsBorrowTheApplicationsRankTheDispatcherPassed(int applicationTypeRank, int expectedShortcutRank)
+    {
+        var trace = new QuickSearchRankingTrace("zqxshortcutq", "zqxshortcutq");
+        var rows = SearchResultMapper.BuildQuickResults(
+            [new SearchResult { Path = @"C:\Notes\zqxshortcutq.lnk", Name = "zqxshortcutq.lnk" }],
+            "zqxshortcutq", scope: null, contextDirectory: null, isInlineWindow: false, rankingTrace: trace,
+            typeOrder: ["apps", SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId],
+            applicationTypeRank: applicationTypeRank);
+        trace.RecordDisplayedPage(rows, rows, isFinal: true);
+
+        StringAssert.Contains(RankingExplanationExport.BuildText(rows, "zqxshortcutq"), $"rank.type={expectedShortcutRank}\n");
+    }
+
+    // Under a file-only category tab (Documents, Images, ...) or a query token the dispatcher passes fileRowsOnly,
+    // and a shortcut keeps the Files rank even though Applications (rank 0) is above Files: it is one of the files
+    // the list keeps.
+    [TestMethod]
+    public void BuildQuickResults_WhenOnlyFileRowsAreKept_AShortcutKeepsTheFilesRank()
+    {
+        var trace = new QuickSearchRankingTrace("zqxtabq", "zqxtabq");
+        var rows = SearchResultMapper.BuildQuickResults(
+            [new SearchResult { Path = @"C:\Notes\zqxtabq.lnk", Name = "zqxtabq.lnk" }],
+            "zqxtabq", scope: null, contextDirectory: null, isInlineWindow: false, rankingTrace: trace,
+            typeOrder: ["apps", SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId],
+            applicationTypeRank: 0, fileRowsOnly: true);
+        trace.RecordDisplayedPage(rows, rows, isFinal: true);
+
+        StringAssert.Contains(RankingExplanationExport.BuildText(rows, "zqxtabq"), "rank.type=1\n");
+    }
+
+    // A query token keeps only File and Directory rows, so the list has no Applications row. With Applications
+    // above Files and TypeBeforeStart, a borrowed rank let "Desktop zqxtokq.lnk" (whole word at 8) lead
+    // "zqxtokq notes.zip" (whole word at 0) in it. With fileRowsOnly the shortcut ranks as a file and the earlier
+    // start wins; without it the shortcut still borrows, so the flag is what decides.
+    [TestMethod]
+    [DataRow(true, new[] { @"C:\Data\zqxtokq notes.zip", @"C:\Links\Desktop zqxtokq.lnk" })]
+    [DataRow(false, new[] { @"C:\Links\Desktop zqxtokq.lnk", @"C:\Data\zqxtokq notes.zip" })]
+    public void BuildQuickResults_WhenOnlyFileRowsAreKept_AnIndexShortcutDoesNotLeadAnEarlierWholeWordFile(bool fileRowsOnly, string[] expected)
+    {
+        var rows = SearchResultMapper.BuildQuickResults(
+            [new SearchResult { Path = @"C:\Links\Desktop zqxtokq.lnk", Name = "Desktop zqxtokq.lnk" },
+             new SearchResult { Path = @"C:\Data\zqxtokq notes.zip", Name = "zqxtokq notes.zip" }],
+            "zqxtokq", scope: null, contextDirectory: null, isInlineWindow: false, skipDisplayCap: true,
+            rankContext: new RankContext(null, demotedFilesTypeRank: 1),
+            typeOrder: ["apps", SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId],
+            applicationTypeRank: 0, fileRowsOnly: fileRowsOnly);
+
+        var fileRows = rows.Where(r => r.ResultKind is "File" or "Directory").Select(r => r.FullPath).ToArray();
+        CollectionAssert.AreEqual(expected, fileRows, string.Join(" | ", fileRows));
     }
 
     private static SearchResultMapper.RankedCandidate Candidate(

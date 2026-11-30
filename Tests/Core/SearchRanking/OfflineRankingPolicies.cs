@@ -187,7 +187,8 @@ internal sealed class V3OfflineRankingPolicy : IOfflineRankingPolicy
             decorated[i] = (row.Candidate, v3, new RankKeyCompat(projection));
         }
 
-        Array.Sort(decorated, static (left, right) => V3RankKeyComparer.Instance.Compare(left.V3Key, right.V3Key));
+        var comparer = rankingCase.Comparer;
+        Array.Sort(decorated, (left, right) => comparer.Compare(left.V3Key.Inner, right.V3Key.Inner));
         return new RankingRun(Name, decorated
             .Select((row, index) => new RankedSnapshot(row.Candidate, row.Key.Value, index + 1))
             .ToArray());

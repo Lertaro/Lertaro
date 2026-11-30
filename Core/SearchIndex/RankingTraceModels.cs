@@ -145,8 +145,10 @@ internal readonly record struct RankingPageStamp(
     long QuerySequence);
 
 /// <summary>Structured input to the user-triggered, localization-independent explanation formatter.</summary>
+/// <param name="TypeBeforeStart">Whether the page's kernel sort used RankKeyComparer.TypeBeforeStart.</param>
 internal sealed record RankingExplanation(
     RankingLogSession Session,
     RankingPageStamp Page,
     RankingPageCounts Counts,
-    RankingDisplayedRow Row);
+    RankingDisplayedRow Row,
+    bool TypeBeforeStart);

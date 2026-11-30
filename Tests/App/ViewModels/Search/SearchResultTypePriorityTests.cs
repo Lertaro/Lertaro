@@ -12,6 +12,8 @@ public sealed class SearchResultTypePriorityTests
     private const string Files = SearchResultTypePriority.FilesTypeId;
     private const string Folders = SearchResultTypePriority.FoldersTypeId;
 
+    private static readonly IReadOnlySet<string> AppsAndSettings = new HashSet<string> { "apps", "settings" };
+
     [TestMethod]
     public void FoldersBehindAnotherType_CountsEveryTypeAboveFoldersExceptFiles()
     {
@@ -59,6 +61,51 @@ public sealed class SearchResultTypePriorityTests
         // Unlisted, Files shares int.MaxValue with every other unlisted row, so its rank picks out nothing.
         Assert.IsNull(SearchResultTypePriority.FilesRankBehindAnotherType(["apps", "settings"]));
         Assert.IsNull(SearchResultTypePriority.FilesRankBehindAnotherType([]));
+    }
+
+    // The dispatcher's caps come from QuickWindowCaps over the order as Settings lists it. A provider switched
+    // off or uninstalled after the order was saved keeps its id until the next Settings save moves it; Settings
+    // no longer shows it, so it turns neither cap on and takes no position.
+    [TestMethod]
+    public void QuickWindowCaps_CountOnlyTheTypesSettingsLists()
+    {
+        Assert.AreEqual((false, (int?)null), Caps(["pluginX", Files, Folders, "apps"], AppsAndSettings, false),
+            "Settings shows Files and Folders first");
+        Assert.AreEqual((false, (int?)null), Caps(["apps", Folders, Files], new HashSet<string>(), false),
+            "the Applications provider itself disabled");
+        Assert.AreEqual((true, (int?)1), Caps(["pluginX", "apps", Files, Folders], AppsAndSettings, false),
+            "an enabled type above Files still counts, at the position Settings shows");
+        Assert.AreEqual((true, (int?)1), Caps(
+            ["pluginX", Files, Folders, "apps"], new HashSet<string> { "pluginX", "apps" }, false));
+        Assert.AreEqual((true, (int?)null), Caps(["apps", Files, Folders], AppsAndSettings, true),
+            "the inline card caps its folders and never its files");
+        Assert.IsEmpty(SearchResultTypePriority.QuickWindowCaps(["apps", Files, Folders], AppsAndSettings, true).TypeOrder,
+            "and has no type order");
+    }
+
+    // Ranks are positions and only the first four are type ranks (IsCoreTypeRank). Two stale ids above Files
+    // used to push it to 4: no type order for file rows, no cap and no TypeBeforeStart, while Settings showed
+    // Files third. The mapper's ranks and the caps read the same listed order, so they agree on Files' rank.
+    [TestMethod]
+    public void ListedOrder_DropsStaleIdsSoFilesKeepsThePositionSettingsShows()
+    {
+        List<string> saved = ["goneA", "goneB", "apps", "settings", Files, Folders];
+
+        var listed = SearchResultTypePriority.ListedOrder(saved, AppsAndSettings);
+        CollectionAssert.AreEqual(new[] { "apps", "settings", Files, Folders }, listed);
+
+        var filesRank = SearchResultTypePriority.Rank(Files, SearchResultTypePriority.BuildRanks(listed));
+        Assert.AreEqual(2, filesRank);
+        Assert.IsTrue(SearchResultTypePriority.IsCoreTypeRank(filesRank));
+        Assert.AreEqual((true, (int?)filesRank), Caps(saved, AppsAndSettings, false));
+        CollectionAssert.AreEqual(listed, SearchResultTypePriority.QuickWindowCaps(saved, AppsAndSettings, false).TypeOrder,
+            "the order the dispatcher hands the mapper is the one the caps were built from");
+    }
+
+    private static (bool, int?) Caps(List<string> order, IReadOnlySet<string> enabled, bool isInline)
+    {
+        var caps = SearchResultTypePriority.QuickWindowCaps(order, enabled, isInline);
+        return (caps.DemoteDirectoryIdentity, caps.DemotedFilesTypeRank);
     }
 
     [TestMethod]
@@ -187,7 +234,7 @@ public sealed class SearchResultTypePriorityTests
         // The Start Menu provider is absent, so no provider declares "Application"; a .lnk must still
         // borrow the best listed bucket that is not a file bucket -- Folders sits at rank 1 here and must not
         // be the one it borrows.
-        Assert.AreEqual(2, SearchResultTypePriority.RankForApplication([], ranks));
+        Assert.AreEqual(2, SearchResultTypePriority.RankForApplication([], [], ranks));
     }
 
     [TestMethod]
@@ -199,7 +246,22 @@ public sealed class SearchResultTypePriorityTests
         var ranks = SearchResultTypePriority.BuildRanks(
             [settingsId, appId, SearchResultTypePriority.FilesTypeId]);
 
-        Assert.AreEqual(1, SearchResultTypePriority.RankForApplication(providers, ranks));
+        Assert.AreEqual(1, SearchResultTypePriority.RankForApplication(providers, providers, ranks));
+    }
+
+    // The fallback is for a missing Start Menu provider only. Disabled, its type is one Settings does not show,
+    // and enabled but missing from the order it shows last: borrowing System settings' rank 0 there lifted
+    // every shortcut over the files under [Settings, Files, Folders, Applications].
+    [TestMethod]
+    public void RankForApplication_BorrowsNothingWhenTheApplicationsProviderIsLoadedButNotListed()
+    {
+        ISearchableItemProvider[] loaded = [new FakeAppProvider(), new FakeSettingsProvider()];
+        var settingsId = SearchResultTypePriority.GetProviderTypeId(loaded[1]);
+        var ranks = SearchResultTypePriority.BuildRanks([settingsId, Files, Folders]);
+
+        Assert.AreEqual(int.MaxValue, SearchResultTypePriority.RankForApplication([loaded[1]], loaded, ranks), "disabled");
+        Assert.AreEqual(int.MaxValue, SearchResultTypePriority.RankForApplication(loaded, loaded, ranks), "not in the order");
+        Assert.AreEqual(0, SearchResultTypePriority.RankForApplication([loaded[1]], [loaded[1]], ranks), "not loaded: the fallback");
     }
 
     [TestMethod]

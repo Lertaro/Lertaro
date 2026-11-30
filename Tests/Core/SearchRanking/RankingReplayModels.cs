@@ -64,10 +64,10 @@ internal sealed record CandidateSnapshot(
 
     // The case's type order decides the file cap the same way the quick window does
     // (SearchResultTypePriority.FilesRankBehindAnotherType): a file row still on the Files rank, with
-    // another type ahead of Files, has its exact name capped.
+    // a type other than Folders ahead of Files, has its exact name capped.
     public RankSignals ToV3Signals(RankingCase rankingCase)
     {
-        var filesRank = rankingCase.TypeOrder.ToList().IndexOf("Files");
+        var filesRank = rankingCase.FilesRankBehindAnotherType;
         return new(
             IsHistoryOnly ? MatchRank.NoMatch : Match,
             IsHistoryOnly,
@@ -81,7 +81,7 @@ internal sealed record CandidateSnapshot(
             SyntheticPath.TrimEnd('\\'),
             RankPolicy.DriveRank(Path.GetPathRoot(SyntheticPath)),
             EngineTie,
-            DemoteFileIdentity: !IsDirectory && filesRank > 0 && TypeRank == filesRank);
+            DemoteFileIdentity: !IsDirectory && TypeRank == filesRank);
     }
 
     public MatchEvidence ToEvidence(string rawQuery)
@@ -148,6 +148,21 @@ internal sealed record RankingCase(
     IReadOnlyList<TopKExpectation> MustBeTopK,
     IReadOnlySet<string> MustBeAbsent)
 {
+    // SearchResultTypePriority.FilesRankBehindAnotherType over the case's order: the Files rank when a type
+    // other than Folders sits above it among the four built-in buckets, else null. The quick window then caps
+    // a file's exact name and sorts with RankKeyComparer.TypeBeforeStart, and so does the replay. A mirror,
+    // not a call: Tests/Core cannot reference the App project that helper lives in. Every listed type counts,
+    // as for the enabled providers the App helper is given; a case has no disabled ones.
+    public int? FilesRankBehindAnotherType => FilesRankBehindAnotherTypeIn(TypeOrder);
+
+    public static int? FilesRankBehindAnotherTypeIn(IReadOnlyList<string> typeOrder)
+    {
+        var files = typeOrder.ToList().IndexOf("Files");
+        return files is > 0 and < 4 && typeOrder.Take(files).Any(type => type != "Folders") ? files : null;
+    }
+
+    public RankKeyComparer Comparer => FilesRankBehindAnotherType is int filesRank ? RankKeyComparer.TypeBeforeStart(filesRank) : RankKeyComparer.Instance;
+
     public IReadOnlySet<string> RelevantTokens => Candidates
         .Where(candidate => candidate.Relevance > 0)
         .Select(candidate => candidate.Token)

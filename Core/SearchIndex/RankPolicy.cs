@@ -43,9 +43,9 @@ public readonly record struct RankSignals(
     // False when the caller knows nothing outranks the file bucket in the user's result-type order: an
     // exact-named directory then keeps its ExactIdentity (see RankPolicy.GradeForRanking).
     bool DemoteDirectoryIdentity = true,
-    // True for a file row (not a directory) that sits in the file bucket while another type outranks Files:
-    // its exact name is then capped like a directory's (see RankPolicy.GradeForRanking). Off by default, so
-    // only the quick window, which owns a type order, ever sets it.
+    // True for a file row (not a directory) that sits in the file bucket while a type other than Folders
+    // outranks Files: its exact name is then capped like a directory's (see RankPolicy.GradeForRanking). Off
+    // by default, so only the quick window, which owns a type order, ever sets it.
     bool DemoteFileIdentity = false);
 
 public readonly record struct RankKey(
@@ -70,7 +70,9 @@ public readonly record struct RankKey(
     public RankTail Tail => new(IsDir, Name, NormalizedPath, Drive, EngineTie);
     // The configured result-type order is a late tie-break, not a group: section, grade, priority,
     // history band and the match placement (contiguity, shape, start) all run first; only coverage and
-    // match tier come after it. It only compares the four built-in buckets
+    // match tier come after it. When a type other than Folders sits above Files,
+    // RankKeyComparer.TypeBeforeStart moves it ahead of the left edge and start between two whole-word or two
+    // word-start hits. It only compares the four built-in buckets
     // (Applications, System settings, Files, Folders); every other row shares one rank behind them.
     public int EffectiveTypeRank => TypeRank;
 }
@@ -195,7 +197,9 @@ public static class RankPolicy
 
     // Quick Search caps exact file/folder names at DirectStrong when another non-file type leads
     // that bucket. This lets the configured type order resolve equal placements (NVIDIA app versus
-    // nvidia.ico). A later match still loses on placement unless priority or history decides first.
+    // nvidia.ico). A later match still loses on placement unless priority or history decides first, or
+    // a type other than Folders sits above Files and both hits are whole words or both word starts
+    // (RankKeyComparer.TypeBeforeStart).
     // Callers control the two caps independently; shortcuts using the application rank keep identity.
     private static MatchEvidenceGrade GradeForRanking(in RankSignals s, in MatchEvidence evidence)
     {
@@ -383,7 +387,20 @@ public readonly record struct RankTail(bool IsDir, string Name, string Normalize
 
 public sealed class RankKeyComparer : IComparer<RankKey>
 {
-    public static readonly RankKeyComparer Instance = new();
+    public static readonly RankKeyComparer Instance = new(filesTypeRank: null);
+
+    // The quick window's comparer when a type other than Folders sits above Files in the user's order, i.e.
+    // when RankContext.DemotedFilesTypeRank is set (pass that rank): a literal hit of a type above Files then
+    // also comes before the left edge and start between two whole-word or two word-start hits (see
+    // CompareQualityThenType). One small object per sort.
+    public static RankKeyComparer TypeBeforeStart(int filesTypeRank) => new(filesTypeRank);
+
+    private readonly int? _filesTypeRank;
+
+    private RankKeyComparer(int? filesTypeRank) => _filesTypeRank = filesTypeRank;
+
+    // True for a comparer from TypeBeforeStart; the ranking export reports it.
+    public bool ComparesTypeBeforeStart => _filesTypeRank is not null;
 
     public int Compare(RankKey x, RankKey y)
     {
@@ -461,12 +478,34 @@ public sealed class RankKeyComparer : IComparer<RankKey>
     // The type order sits inside the quality ladder: after where the query sits in the name, before how much
     // of the name it covers (see MatchRank.CompareQualityPlacement). A shorter file name must not outvote the
     // user's "Applications first" just because the same prefix explains more of it.
-    private static int CompareQualityThenType(in RankKey x, in RankKey y)
+    //
+    // TypeBeforeStart also lifts a literal hit of a type above Files ahead of the left edge and start, but only
+    // between two whole-word or two word-start hits: under Applications, Files, "Desktop Telly" (app, "telly"
+    // at 8) leads telly.zip and cv_telly.png (files, at 0 and 3). Contiguity and shape still run first, so an
+    // inside-word or scattered hit is never lifted over a whole-word or word-start one, nor a word-start hit
+    // over a whole-word one, and between two inside-word hits the earlier start still wins. With Files first
+    // (the never-reordered default) or no order at all, Instance keeps the left edge and start ahead of the
+    // type, as before. An indexed shortcut borrows the better of the Files and Applications ranks (not in a
+    // file-only list: the Files trigger, a file-filter scope, a file-only tab or a query token), so #437's shortcut 截图截屏标注ocr屏幕批注录屏 ("ocr" a whole word at 6) leads a
+    // file named "ocr" here.
+    //
+    // Only literal hits are lifted (LiftRank). #437: a program matched by two pinyin letters must not jump
+    // ahead, and every alias (pinyin) hit is a word start wherever it lands (see MatchRank). "Only when both
+    // hits are literal" cannot be a pairwise condition: a literal app at 8 < a literal file at 0 (type), the
+    // file < a pinyin app at 4 (start), and that app < the literal app (start) would cycle. So the step
+    // compares one value per key instead: its own rank for a literal hit of a type above Files, the Files rank
+    // for everything else. A pinyin hit and a hit of Files or of a type below it therefore compete on the
+    // start exactly as in Instance; a literal hit of a type above Files leads all of them.
+    // The rule is one comparer per sort, never per key, so every pair of a sort is compared the same way.
+    private int CompareQualityThenType(in RankKey x, in RankKey y)
     {
-        var c = MatchRank.CompareQualityPlacement(x.Match, y.Match);
-        if (c != 0)
-            return c;
-        c = CompareTypeRank(x, y);
+        var c = MatchRank.CompareQualityShape(x.Match, y.Match);
+        if (c == 0 && _filesTypeRank is int filesTypeRank && x.Match.Shape <= MatchRank.ShapeWordStart)
+            c = LiftRank(x, filesTypeRank).CompareTo(LiftRank(y, filesTypeRank));
+        if (c == 0)
+            c = MatchRank.CompareQualityPosition(x.Match, y.Match);
+        if (c == 0)
+            c = CompareTypeRank(x, y);
         return c != 0 ? c : MatchRank.CompareQualityDetail(x.Match, y.Match);
     }
 
@@ -478,4 +517,14 @@ public sealed class RankKeyComparer : IComparer<RankKey>
         CoreTypeRank(x).CompareTo(CoreTypeRank(y));
 
     private static int CoreTypeRank(in RankKey key) => key.TypeRankApplies ? key.TypeRank : int.MaxValue;
+
+    // Literal is TierName: the typed text itself occurs in the matched text -- the name, or another of the
+    // item's own fields (aliases, shortcut target, product metadata), or a provider's query form found as text
+    // -- rather than a pinyin or initials reading. Tier is the strongest term's (HighlightMask.Mark takes the
+    // minimum over terms), so a query mixing a literal term and a pinyin term counts as literal.
+    private static int LiftRank(in RankKey key, int filesTypeRank)
+    {
+        var rank = CoreTypeRank(key);
+        return key.Match.Tier == MatchRank.TierName && rank < filesTypeRank ? rank : filesTypeRank;
+    }
 }

@@ -3,6 +3,7 @@ using Lertaro.Core.SearchIndex;
 using Lertaro.App.ViewModels.Search.Dispatch;
 using Lertaro.App.Services.Plugin;
 using Lertaro.PluginSdk.Abstractions.Plugins;
+using Lertaro.PluginSdk.Helpers;
 
 using SearchWindowType = Lertaro.PluginSdk.Abstractions.SearchWindowType;
 
@@ -135,7 +136,7 @@ public static class SearchResultMapper
     private static readonly IReadOnlyDictionary<string, int> EmptyUsage =
         new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
-    internal static List<AppSearchResult> BuildQuickResults(List<SearchResult>? fileResults, string query, string? scope, string? contextDirectory, bool isInlineWindow, string? rawQuery = null, bool skipDisplayCap = false, FileFilterScopeDirective? fileFilterScope = null, bool folderScope = false, InstantPassCache? instantPass = null, RankContext? rankContext = null, QuickSearchRankingTrace? rankingTrace = null, Func<PluginSdk.Abstractions.ISearchResult, bool>? categoryFilter = null, CancellationToken cancellationToken = default, QuickFileMatchCache? fileMatchCache = null)
+    internal static List<AppSearchResult> BuildQuickResults(List<SearchResult>? fileResults, string query, string? scope, string? contextDirectory, bool isInlineWindow, string? rawQuery = null, bool skipDisplayCap = false, FileFilterScopeDirective? fileFilterScope = null, bool folderScope = false, InstantPassCache? instantPass = null, RankContext? rankContext = null, QuickSearchRankingTrace? rankingTrace = null, Func<PluginSdk.Abstractions.ISearchResult, bool>? categoryFilter = null, CancellationToken cancellationToken = default, QuickFileMatchCache? fileMatchCache = null, List<string>? typeOrder = null, int? applicationTypeRank = null, bool fileRowsOnly = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var uiResults = new List<AppSearchResult>();
@@ -220,10 +221,23 @@ public static class SearchResultMapper
 
         var historyUsage = RecentUsage();
 
-        // Quick Search uses type order after match placement and before coverage. Files, favorites,
-        // history, and Windows Recent share this mapping; directories use Folders and shortcuts
-        // borrow the better of Files and Applications. Inline Search has no configured type order.
-        var typeOrder = isInlineWindow ? new List<string>() : UserSettings.Load().ResultTypeOrder;
+        // Quick Search uses type order after match placement and before coverage (with a type other than
+        // Folders above Files, also before the start for a literal hit of a type above Files; see
+        // RankKeyComparer.TypeBeforeStart). Files, favorites, history, and Windows Recent share this mapping;
+        // directories use Folders and shortcuts borrow the better of Files and Applications. Inline Search has
+        // no configured type order. The order is the one Settings lists (ListedOrder). The quick window's
+        // dispatcher passes the list it built the caps in rankContext from, once per query; other callers get it
+        // built here.
+        if (isInlineWindow)
+        {
+            // Nothing to borrow without an order. int.MaxValue, not null: null would look the providers up on
+            // every paint.
+            typeOrder = [];
+            applicationTypeRank = int.MaxValue;
+        }
+        typeOrder ??= SearchResultTypePriority.ListedOrder(
+            UserSettings.Load().ResultTypeOrder,
+            SearchResultTypePriority.TypeIds(PluginManager.Instance.SearchableItemProviders));
         var typeRanks = SearchResultTypePriority.BuildRanks(typeOrder);
         var filesTypeRank = SearchResultTypePriority.Rank(SearchResultTypePriority.FilesTypeId, typeRanks);
         var foldersTypeRank = SearchResultTypePriority.Rank(SearchResultTypePriority.FoldersTypeId, typeRanks);
@@ -232,10 +246,13 @@ public static class SearchResultMapper
         // the two ranks keeps the user's "Applications first" order working for shortcuts the app provider
         // never scanned (a folder that is not in 自定义应用搜索文件夹), and makes the mirrored "Files first"
         // order harmless instead of silently demoting every shortcut to the file rank. A .url keeps the
-        // file rank: it points at a web page, so the application type has nothing to say about it.
+        // file rank: it points at a web page, so the application type has nothing to say about it. The quick
+        // window's dispatcher resolves the Applications rank once per query with the order it passed; other
+        // callers look it up here.
         var shortcutTypeRank = SearchResultTypePriority.ShortcutRank(
-            SearchResultTypePriority.RankForApplication(
+            applicationTypeRank ?? SearchResultTypePriority.RankForApplication(
                 PluginManager.Instance.SearchableItemProviders,
+                PluginManager.Instance.AllSearchableItemProviders,
                 typeRanks),
             filesTypeRank);
 
@@ -488,8 +505,11 @@ public static class SearchResultMapper
 
         // Second identity for the rows above: every shortcut still sitting on the Files rank (index file,
         // favorite, history, Windows Recent -- the searchable-item loop already carries the app rank) takes
-        // the better of the two. Nothing moves when the app type is unlisted or ranked below Files.
-        ApplyShortcutTypeRank(candidates, filesTypeRank, shortcutTypeRank);
+        // the better of the two. Nothing moves when the app type is unlisted or ranked below Files, under the
+        // Files trigger, or in a file-filter scope.
+        ApplyShortcutTypeRank(candidates, filesTypeRank, shortcutTypeRank, triggeredTypeId, inFileFilterScope: fileFilterScope != null);
+        if (fileRowsOnly)
+            RankFileRowsAsFiles(candidates, filesTypeRank);
         ApplyFolderTypeRank(candidates, filesTypeRank, foldersTypeRank);
 
         // The history and favorite rows merged above never pass through the engine's own folder filter, so the
@@ -696,9 +716,17 @@ public static class SearchResultMapper
     // still sitting on the Files rank move: an Application row already carries the better rank, a directory
     // whose name ends in ".lnk" is not a shortcut, and an .exe is a file like any other. Split out of
     // BuildQuickResults so the wiring is testable without a search engine behind it.
-    internal static void ApplyShortcutTypeRank(List<RankedCandidate> candidates, int filesTypeRank, int shortcutTypeRank)
+    //
+    // Not under the Files trigger: a trigger classifies an index shortcut as a file (the Files trigger keeps it,
+    // every other trigger drops it with the other file rows; InTriggeredFileBucket), so a Files-only list ranks
+    // it as one. Borrowing the Applications rank there would let it beat the files the user asked for on type
+    // alone, and under RankKeyComparer.TypeBeforeStart even ones whose whole-word hit starts earlier. A
+    // file-filter scope is a file-only result set for the same reason: it drops every searchable item, the
+    // Applications rows included, so a shortcut inside it is one of the files the user scoped to.
+    internal static void ApplyShortcutTypeRank(List<RankedCandidate> candidates, int filesTypeRank, int shortcutTypeRank,
+        string? triggeredTypeId, bool inFileFilterScope)
     {
-        if (shortcutTypeRank >= filesTypeRank)
+        if (shortcutTypeRank >= filesTypeRank || triggeredTypeId == SearchResultTypePriority.FilesTypeId || inFileFilterScope)
             return;
 
         for (var i = 0; i < candidates.Count; i++)
@@ -714,6 +742,41 @@ public static class SearchResultMapper
                 };
         }
     }
+
+    // The quick window's built-in tabs that keep only files (SidebarFilterItem.Category). A custom rule tab
+    // declares no kind (null): only its predicate knows what it keeps.
+    internal static bool IsFileOnlyTab(SearchCategoryFilter? category) => category is SearchCategoryFilter.File
+        or SearchCategoryFilter.Document or SearchCategoryFilter.Image or SearchCategoryFilter.Video
+        or SearchCategoryFilter.Audio or SearchCategoryFilter.Archive;
+
+    // For a list that keeps only file rows: a file-only category tab, or a query token (the dispatcher keeps only
+    // File and Directory rows for those, plus genuine instant results, which it puts first; see
+    // SearchDispatchController.ComposeAndApplyAsync). No non-directory row
+    // there ranks above the Files rank, so an index shortcut ranks as the file it is in that list. Not just index
+    // shortcuts: a tab classifies a shortcut by its target (SearchCategoryClassifier.Categorize),
+    // so a Start Menu "Manual" shortcut to manual.pdf sits under 文档 as an Applications row, and with the
+    // Applications rank it would beat manual.pdf itself on type alone (RankKeyComparer.TypeBeforeStart). Only
+    // rows ranked above Files move: lifting a row ranked below Files would let it tie the files on type and win
+    // on coverage, a change to the default (Files-first) order. Rows the list drops after the sort move too, which
+    // is harmless, with one exception: when a token plugin throws, ComposeAndApplyGuardedAsync falls back to the
+    // untokenized page, which then shows Applications rows on the Files rank. Directories keep the Folders rank.
+    internal static void RankFileRowsAsFiles(List<RankedCandidate> candidates, int filesTypeRank)
+    {
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            var row = candidates[i];
+            if (!row.Result.IsDir && row.TypeRank < filesTypeRank)
+                candidates[i] = row with
+                {
+                    TypeRank = filesTypeRank,
+                    TypeRankApplies = SearchResultTypePriority.IsCoreTypeRank(filesTypeRank),
+                };
+        }
+    }
+
+    // The dispatcher's per-query answer to "does this list keep only file rows": a query token, or a file-only tab.
+    internal static bool KeepsOnlyFileRows(bool hasTokens, SearchCategoryFilter? category)
+        => hasTokens || IsFileOnlyTab(category);
 
     // Shared by both search groups the inline window shows (its own "Current Folder" matches via
     // ExplorerSearchHelper, and this "Global Search" tier below) so a file scores the same way regardless

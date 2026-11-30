@@ -187,8 +187,10 @@ public class UserSettings
 
     /// <summary>
     /// Quick-window type order. The four built-in types break ties after section, match grade,
-    /// priority, history, and match placement, but before coverage and reading tier. Other types
-    /// share a rank after the built-ins. An older order without Folders inserts it after Files.
+    /// priority, history, and match placement, but before coverage and reading tier; when a type other
+    /// than Folders sits above Files, a literal hit of a type above Files also comes before the left edge
+    /// and start of a whole-word or word-start hit of the same shape (RankKeyComparer.TypeBeforeStart). Other types share a rank after the
+    /// built-ins. An older order without Folders inserts it after Files.
     /// The inline and full windows do not use this setting.
     /// </summary>
     public List<string> ResultTypeOrder { get; set; } = new();

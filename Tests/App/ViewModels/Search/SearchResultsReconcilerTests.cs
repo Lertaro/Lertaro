@@ -271,7 +271,8 @@ public sealed class SearchResultsReconcilerTests
             new RankingLogSession("session", 1, RankingTraceWindow.Quick, "raw", "raw", 0),
             page,
             default,
-            default);
+            default,
+            TypeBeforeStart: false);
         after.RankingExplanation = explanation;
 
         SearchResultsReconciler.Replace(results, new[] { after }, before, _ => { });

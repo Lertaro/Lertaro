@@ -1,6 +1,7 @@
 using System.Windows;
 using Lertaro.Core;
 using Lertaro.App.Services;
+using Lertaro.App.Services.Plugin;
 using Lertaro.PluginSdk.Services;
 using Lertaro.PluginSdk.Helpers;
 using Lertaro.Core.SearchIndex;
@@ -189,6 +190,9 @@ internal sealed class SearchDispatchController
         // provider and search-action plugin on each call. See SearchResultMapper.InstantPassCache.
         var instantPass = new SearchResultMapper.InstantPassCache();
         var categoryFilter = _mainVm.ActiveCategoryFilter;
+        // A file-only tab and a query token both leave a list of file rows only, so no row there ranks above
+        // the Files rank (SearchResultMapper.RankFileRowsAsFiles).
+        var fileRowsOnly = SearchResultMapper.KeepsOnlyFileRows(hasTokens, _mainVm.SelectedCategory.Category);
         var fileMatchCache = new SearchResultMapper.QuickFileMatchCache();
         var rankRules = ExclusionRuleSet.From(UserSettings.Load());
         // Also per search, not per paint: the history score decays at read time, and repainting a streaming
@@ -201,11 +205,21 @@ internal sealed class SearchDispatchController
         // folder with the same leading word. That only makes sense while some type other than Files outranks
         // Folders: when the user puts the file buckets first, the cap would demote the exact-named folder to
         // DirectStrong and hand the win to a settings row that merely matched through a keyword, i.e. the exact
-        // opposite of the order they configured. Read once per query, like the type order the mapper resolves later.
-        var typeOrder = UserSettings.Load().ResultTypeOrder;
-        var demoteDirectoryIdentity = isInlineContext || SearchResultTypePriority.FoldersBehindAnotherType(typeOrder);
-        // An exact file name gets the same cap, but only here: the inline card has no type order to win.
-        var demotedFilesTypeRank = isInlineContext ? null : SearchResultTypePriority.FilesRankBehindAnotherType(typeOrder);
+        // opposite of the order they configured. An exact file name gets the same cap, but only here: the inline
+        // card has no type order to win. The same signal lets a literal hit of a type above Files lead an
+        // earlier-starting hit of the same shape (RankKeyComparer.TypeBeforeStart): a never-reordered list leads
+        // with Files and leaves it null. The order and the providers are read once per query, here: the order as
+        // Settings lists it and the rank an index shortcut borrows from Applications go to every paint's mapper
+        // call, so a plugin switched mid-query cannot move caps, ranks or shortcuts between paints.
+        var enabledProviders = PluginManager.Instance.SearchableItemProviders.ToList();
+        var (typeOrder, demoteDirectoryIdentity, demotedFilesTypeRank) = SearchResultTypePriority.QuickWindowCaps(
+            UserSettings.Load().ResultTypeOrder,
+            SearchResultTypePriority.TypeIds(enabledProviders),
+            isInlineContext);
+        var applicationTypeRank = SearchResultTypePriority.RankForApplication(
+            enabledProviders,
+            PluginManager.Instance.AllSearchableItemProviders,
+            SearchResultTypePriority.BuildRanks(typeOrder));
         // One trace session covers all streaming paints of this quick-window query. The switch only
         // controls whether the export action is offered; the trace itself never writes anything.
         var rankingTrace = !isInlineContext && UserSettings.Load().EnableRankingDetailsExport
@@ -228,7 +242,7 @@ internal sealed class SearchDispatchController
             _getIsInlineSearchContext(),
             fileLimit,
             appLimit,
-            (resp, contextDir, token) => SearchResultMapper.BuildQuickResults(resp, searchQuery, hasScope ? null : _getIsInlineSearchContext() ? null : _getSearchScope(), contextDir, _getIsInlineSearchContext(), originalValue, skipDisplayCap: hasTokens || hasScope || filenameLike, fileFilterScope: scopeDirective, folderScope: folderScope, instantPass: instantPass, rankContext: rankContext, rankingTrace: rankingTrace, categoryFilter: categoryFilter, cancellationToken: token, fileMatchCache: fileMatchCache),
+            (resp, contextDir, token) => SearchResultMapper.BuildQuickResults(resp, searchQuery, hasScope ? null : _getIsInlineSearchContext() ? null : _getSearchScope(), contextDir, _getIsInlineSearchContext(), originalValue, skipDisplayCap: hasTokens || hasScope || filenameLike, fileFilterScope: scopeDirective, folderScope: folderScope, instantPass: instantPass, rankContext: rankContext, rankingTrace: rankingTrace, categoryFilter: categoryFilter, cancellationToken: token, fileMatchCache: fileMatchCache, typeOrder: typeOrder, applicationTypeRank: applicationTypeRank, fileRowsOnly: fileRowsOnly),
             state => _setIsSearching(state),
             (results, status, final) => ApplySearchResults(originalValue, searchQuery, results, status, final, rankingTrace),
             HandleLocalServiceUnavailable,

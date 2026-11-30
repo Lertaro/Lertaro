@@ -35,6 +35,9 @@ internal sealed class RankingPassTrace
     internal IReadOnlyList<SearchResultMapper.RankedCandidate> Rows => _rows;
     internal IReadOnlyList<SearchResultMapper.RankedCandidate> MergedAway { get; }
 
+    // Which of the two rules sorted this pass (RankKeyComparer.TypeBeforeStart or Instance).
+    internal bool TypeBeforeStart => RankedCandidateOrdering.ComparerFor(_context).ComparesTypeBeforeStart;
+
     internal bool TryDescribe(AppSearchResult result, RankingProviderState providerState, out RankingLogRow row)
     {
         var index = IndexOf(result);

@@ -10,7 +10,9 @@ using Lertaro.App.Services.Plugin;
 namespace Lertaro.App.ViewModels.Settings.General;
 
 // Edits Quick Search's result-type order and optional single-character triggers.
-// Type order breaks ties after grade, priority, history, and placement, but before coverage.
+// Type order breaks ties after grade, priority, history, and placement, but before coverage; with a type
+// other than Folders above Files, a literal hit of a type above Files also comes before the start of a
+// whole-word or word-start hit of the same shape (RankKeyComparer.TypeBeforeStart).
 // Save commits ResultTypeOrder and ResultTypeTriggers.
 public class ResultTypeOrderViewModel : ViewModelBase
 {

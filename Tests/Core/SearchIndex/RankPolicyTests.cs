@@ -257,6 +257,93 @@ public sealed class RankPolicyTests
         Assert.IsGreaterThan(0, RankKeyComparer.Instance.Compare(preferredType, wholeWordLowerType));
     }
 
+    // "Telly": the Start Menu app "Desktop Telly" has the word at 8, telly.zip at 0. Both are hits of one strong
+    // shape and grade, so with Applications above Files the type decides before the start does; with Files
+    // first (or no order) the quick window sorts with Instance, and the earlier start still wins.
+    [DataRow(MatchRank.ShapeWholeWord)]
+    [DataRow(MatchRank.ShapeWordStart)]
+    [TestMethod]
+    public void Compare_TypeBeforeStart_TheTypeOrderBeatsTheStartBetweenTwoHitsOfOneStrongShape(int shape)
+    {
+        var app = KeyOf(Signals(typeRank: 0, name: "Desktop Telly", path: @"C:\Start\Desktop Telly.lnk",
+            match: Strong(start: 8, coverage: 0.385, shape: shape)));
+        var file = KeyOf(Signals(typeRank: 1, name: "telly.zip", path: @"E:\roms\telly.zip",
+            match: Strong(start: 0, coverage: 0.556, shape: shape)));
+
+        Assert.IsLessThan(0, RankKeyComparer.TypeBeforeStart(1).Compare(app, file));
+        Assert.IsGreaterThan(0, RankKeyComparer.Instance.Compare(app, file));
+    }
+
+    // TypeBeforeStart only reorders hits of one strong shape. It never outvotes the shape itself, and between
+    // two inside-word hits the earlier start still wins: a weaker hit of the leading type cannot be lifted.
+    [TestMethod]
+    public void Compare_TypeBeforeStart_NeverLiftsAWeakerShapeOrAnInsideWordHit()
+    {
+        var wordStartApp = KeyOf(Signals(typeRank: 0, name: "app", path: @"C:\Start\app.lnk",
+            match: Strong(start: 0, shape: MatchRank.ShapeWordStart)));
+        var laterWholeWordFile = KeyOf(Signals(typeRank: 1, name: "file", path: @"D:\file",
+            match: Strong(start: 5, coverage: 0.2)));
+        Assert.IsGreaterThan(0, RankKeyComparer.TypeBeforeStart(1).Compare(wordStartApp, laterWholeWordFile));
+
+        var insideWordApp = KeyOf(Signals(typeRank: 0, name: "Jettelly", path: @"C:\Start\Jettelly.lnk",
+            match: Strong(start: 3, shape: MatchRank.ShapeInsideWord)));
+        var earlierInsideWordFile = KeyOf(Signals(typeRank: 1, name: "xtelly.txt", path: @"D:\xtelly.txt",
+            match: Strong(start: 1, shape: MatchRank.ShapeInsideWord)));
+        Assert.IsGreaterThan(0, RankKeyComparer.TypeBeforeStart(1).Compare(insideWordApp, earlierInsideWordFile));
+    }
+
+    // #437: a program matched by two pinyin letters must not jump ahead. Only a literal hit of a type above Files
+    // (rank 1 here) is lifted: a pinyin app hit competes with files on the start as in Instance, and so does a
+    // literal hit of a type below Files. A literal app still leads an earlier pinyin hit: the step compares one
+    // value per key, because a pairwise "both literal" condition would not be transitive.
+    [TestMethod]
+    public void Compare_TypeBeforeStart_LiftsOnlyALiteralHitOfATypeAboveFiles()
+    {
+        var comparer = RankKeyComparer.TypeBeforeStart(1);
+        RankKey Key(string name, int type, int tier, int start) => KeyOf(Signals(typeRank: type, name: name, path: $@"D:\{name}",
+            match: Strong(tier: tier, start: start, coverage: 0.3, shape: MatchRank.ShapeWordStart)));
+
+        var pinyinApp = Key("微软屏幕键盘", 0, MatchRank.TierInitials, 2);
+        var literalFile = Key("pmtools.zip", 1, MatchRank.TierName, 0);
+        Assert.IsGreaterThan(0, comparer.Compare(pinyinApp, literalFile), "a pinyin app hit is not lifted over an earlier file");
+        Assert.IsLessThan(0, comparer.Compare(Key("pinyin-app-at-0", 0, MatchRank.TierInitials, 0), Key("file-at-0", 1, MatchRank.TierName, 0)),
+            "at the same start the type order still decides, as in Instance");
+        Assert.IsLessThan(0, comparer.Compare(Key("literal-app", 0, MatchRank.TierName, 2), literalFile), "a literal app hit is");
+        Assert.IsLessThan(0, comparer.Compare(Key("literal-app", 0, MatchRank.TierName, 8), Key("pinyin-file", 1, MatchRank.TierFull, 0)));
+        Assert.IsLessThan(0, comparer.Compare(Key("folder-at-0", 2, MatchRank.TierName, 0), Key("file-at-3", 1, MatchRank.TierName, 3)),
+            "a type below Files gets no lift either way: the earlier start wins");
+    }
+
+    // The type step moves only inside a shape class and compares one value per key, so the order stays a total
+    // order across shapes, starts, types and literal or pinyin tiers, unlisted rows included.
+    [TestMethod]
+    public void Compare_TypeBeforeStart_IsAntisymmetricAndTransitive()
+    {
+        var keys = new List<RankKey>();
+        foreach (var shape in new[] { MatchRank.ShapeWholeWord, MatchRank.ShapeWordStart, MatchRank.ShapeInsideWord, MatchRank.ShapeScattered })
+        foreach (var start in new[] { 0, 3, 8 })
+        foreach (var type in new[] { 0, 1, 2, -1 })
+        foreach (var tier in new[] { MatchRank.TierName, MatchRank.TierInitials })
+        {
+            var name = $"s{shape}-{start}-{type}-{tier}";
+            keys.Add(KeyOf(Signals(typeRank: type >= 0 ? type : 9, typeRankApplies: type >= 0, name: name, path: $@"D:\x\{name}",
+                match: Strong(tier: tier, start: start, coverage: 0.2 + 0.1 * type, contiguity: shape == MatchRank.ShapeScattered ? 0.5 : 1,
+                    shape: shape))));
+        }
+        var comparer = RankKeyComparer.TypeBeforeStart(1);
+
+        foreach (var x in keys)
+        foreach (var y in keys)
+        {
+            Assert.AreEqual(-Math.Sign(comparer.Compare(x, y)), Math.Sign(comparer.Compare(y, x)), $"{x.Name} / {y.Name}");
+            foreach (var z in keys)
+            {
+                if (comparer.Compare(x, y) < 0 && comparer.Compare(y, z) < 0)
+                    Assert.IsLessThan(0, comparer.Compare(x, z), $"{x.Name} < {y.Name} < {z.Name}");
+            }
+        }
+    }
+
     [TestMethod]
     public void Compare_UnlistedTypesShareOneRankBehindTheBuiltInsAndStayTransitive()
     {

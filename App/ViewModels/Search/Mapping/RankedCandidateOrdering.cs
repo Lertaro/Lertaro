@@ -63,12 +63,18 @@ internal static class RankedCandidateOrdering
             rows[i].Result.IsFrequent = tier >= HistoryTier.H3;
         }
 
-        Array.Sort(keys, rows, RankKeyComparer.Instance);
+        Array.Sort(keys, rows, ComparerFor(context));
         trace = captureTrace
             ? new RankingPassTrace(candidates.Count, rows, keys, context, mergedAway ?? [])
             : RankingPassTrace.Empty;
         return [.. rows];
     }
+
+    // A type other than Folders above Files (only the quick window sets DemotedFilesTypeRank) also lets a
+    // literal hit of a type above Files lead an earlier-starting whole-word or word-start hit. One comparer per sort;
+    // RankingPassTrace asks the same question so the ranking export names the comparer that ran.
+    internal static RankKeyComparer ComparerFor(RankContext? context) =>
+        context?.DemotedFilesTypeRank is int filesTypeRank ? RankKeyComparer.TypeBeforeStart(filesTypeRank) : RankKeyComparer.Instance;
 
     /// <summary>
     /// Keeps the display cap from swallowing a whole result type: before the list is truncated, each type

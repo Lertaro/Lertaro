@@ -372,15 +372,22 @@ public sealed class RankAndDedupeTests
     }
 
     [TestMethod]
-    public void RankAndDedupe_QualityDecidesWithinStrongGrades_AndTypeNeverLiftsWeakOverStrong()
+    public void RankAndDedupe_QualityDecidesWithinStrongGradesUnlessATypeLeadsFiles_AndTypeNeverLiftsWeakOverStrong()
     {
-        // I2: within clean direct matches, match quality still comes before the type tie-break.
-        var sameGrade = SearchResultMapper.RankAndDedupe(new List<SearchResultMapper.RankedCandidate>
-        {
+        // I2: within clean direct matches, match quality still comes before the type tie-break...
+        static List<SearchResultMapper.RankedCandidate> Pair() =>
+        [
             Candidate(@"C:\files.txt", typeRank: 2),
             Candidate(@"C:\apps.txt", typeRank: 0, start: 3, coverage: 0.5),
-        });
+        ];
+        var sameGrade = SearchResultMapper.RankAndDedupe(Pair());
         Assert.AreEqual(@"C:\files.txt", sameGrade[0].FullPath);
+
+        // ...unless a type other than Folders sits above Files (the quick window then sets DemotedFilesTypeRank):
+        // between two whole-word hits the leading type now wins although its hit starts later. Changed from the
+        // original I2, which kept the earlier start first under every order.
+        var typeAboveFiles = SearchResultMapper.RankAndDedupe(Pair(), new RankContext(null, demotedFilesTypeRank: 2));
+        Assert.AreEqual(@"C:\apps.txt", typeAboveFiles[0].FullPath);
 
         // I1: a rare/weak match of the leading type cannot jump across EvidenceGrade over a strong match.
         var acrossGrades = SearchResultMapper.RankAndDedupe(new List<SearchResultMapper.RankedCandidate>
@@ -390,6 +397,36 @@ public sealed class RankAndDedupeTests
         });
         Assert.AreEqual(@"C:\files.txt", acrossGrades[0].FullPath);
         Assert.AreEqual(@"C:\apps.txt", acrossGrades[1].FullPath);
+    }
+
+    [TestMethod]
+    public void RankAndDedupe_TypeAboveFiles_DecidesBeforeTheStartOnlyBetweenStrongShapes()
+    {
+        var typeAboveFiles = new RankContext(null, demotedFilesTypeRank: 2);
+
+        // The I2 pair inside a word: the earlier start still wins, whatever the order says.
+        var insideWord = SearchResultMapper.RankAndDedupe(new List<SearchResultMapper.RankedCandidate>
+        {
+            Candidate(@"C:\files.txt", typeRank: 2, shape: MatchRank.ShapeInsideWord),
+            Candidate(@"C:\apps.txt", typeRank: 0, start: 3, coverage: 0.5, shape: MatchRank.ShapeInsideWord),
+        }, typeAboveFiles);
+        Assert.AreEqual(@"C:\files.txt", insideWord[0].FullPath);
+
+        // Never across shapes: a word-start hit of the leading type stays below a later whole-word one.
+        var acrossShapes = SearchResultMapper.RankAndDedupe(new List<SearchResultMapper.RankedCandidate>
+        {
+            Candidate(@"C:\files.txt", typeRank: 2, start: 3, coverage: 0.5),
+            Candidate(@"C:\apps.txt", typeRank: 0, shape: MatchRank.ShapeWordStart),
+        }, typeAboveFiles);
+        Assert.AreEqual(@"C:\files.txt", acrossShapes[0].FullPath);
+
+        // And never across grades: I1 holds under this order too.
+        var acrossGrades = SearchResultMapper.RankAndDedupe(new List<SearchResultMapper.RankedCandidate>
+        {
+            Candidate(@"C:\files.txt", typeRank: 2),
+            Candidate(@"C:\apps.txt", typeRank: 0, tier: MatchRank.TierFullRare),
+        }, typeAboveFiles);
+        Assert.AreEqual(@"C:\files.txt", acrossGrades[0].FullPath);
     }
 
     [TestMethod]

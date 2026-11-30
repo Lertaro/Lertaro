@@ -143,7 +143,7 @@ internal sealed class QuickSearchRankingTrace
         {
             var result = displayObjects[i];
             var row = displayEvents[i];
-            result.RankingExplanation = new RankingExplanation(_session, page, counts, row);
+            result.RankingExplanation = new RankingExplanation(_session, page, counts, row, snapshot.Pass.TypeBeforeStart);
         }
     }
 

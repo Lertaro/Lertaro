@@ -1,5 +1,6 @@
 using System.IO;
 
+using Lertaro.App.ViewModels.Search;
 using Lertaro.App.ViewModels.Search.Mapping;
 using Lertaro.Core;
 using Lertaro.Core.SearchIndex;
@@ -406,6 +407,128 @@ public sealed class RankedCandidateOrderingTests
         CollectionAssert.AreEqual(
             new[] { "nvidia.lnk", "NVIDIA app", "nvidia.ico" },
             capped.Select(row => row.Result.Name).ToArray());
+    }
+
+    // Reported: "Telly" with Applications, Files, Folders listed the Start Menu app "Desktop Telly" behind every
+    // file whose "telly" starts earlier. Ranked from the quick window's own inputs for one order: type ranks from
+    // SearchResultTypePriority.Rank and the caps SearchDispatchController derives from the same order.
+    private const string TellyApps = "apps";
+
+    // The enabled providers Settings lists; any other id in an order is a disabled or uninstalled one.
+    private static readonly IReadOnlySet<string> TellyEnabledProviders = new HashSet<string> { TellyApps, "settings" };
+
+    private static readonly (string Path, string Name, string Type, bool IsDir, MatchEvidenceField Field)[] TellyRows =
+    [
+        (@"C:\Start Menu\Programs\Desktop Telly.lnk", "Desktop Telly", TellyApps, false, MatchEvidenceField.DisplayTitle),
+        (@"C:\Start Menu\Programs\Telly Tracker.lnk", "Telly Tracker", TellyApps, false, MatchEvidenceField.DisplayTitle),
+        (@"E:\roms\coleco\telly.zip", "telly.zip", SearchResultTypePriority.FilesTypeId, false, MatchEvidenceField.FileName),
+        (@"E:\roms\titles\cv_telly.png", "cv_telly.png", SearchResultTypePriority.FilesTypeId, false, MatchEvidenceField.FileName),
+        (@"C:\Users\u\AppData\Local\Desktop Telly", "Desktop Telly", SearchResultTypePriority.FoldersTypeId, true, MatchEvidenceField.FileName),
+    ];
+
+    private static string[] OrderTelly(List<string> order) => OrderRows(TellyRows, order);
+
+    // The mapper's ranks and the dispatcher's caps, both from the one list QuickWindowCaps builds per query.
+    private static string[] OrderRows(
+        (string Path, string Name, string Type, bool IsDir, MatchEvidenceField Field)[] rows, List<string> order)
+    {
+        var (typeOrder, demoteDirectoryIdentity, demotedFilesTypeRank) =
+            SearchResultTypePriority.QuickWindowCaps(order, TellyEnabledProviders, false);
+        var ranks = SearchResultTypePriority.BuildRanks(typeOrder);
+        var candidates = rows.Select(row =>
+        {
+            var match = FuzzyMatcher.ComputeMatchRank(row.Name, "telly");
+            var typeRank = SearchResultTypePriority.Rank(row.Type, ranks);
+            return Candidate(row.Path, typeRank) with
+            {
+                Result = new AppSearchResult
+                {
+                    FullPath = row.Path, Name = row.Name, IsDir = row.IsDir,
+                    ResultKind = row.Type == TellyApps ? "Application" : string.Empty,
+                },
+                Match = match,
+                Evidence = MatchEvidence.Accepted("telly", row.Name, row.Field, match, isDirectory: row.IsDir),
+                TypeRankApplies = SearchResultTypePriority.IsCoreTypeRank(typeRank),
+            };
+        }).ToList();
+        var context = new RankContext(
+            Priorities(),
+            demoteDirectoryIdentity: demoteDirectoryIdentity,
+            demotedFilesTypeRank: demotedFilesTypeRank);
+        return RankedCandidateOrdering.Order(candidates, context).Select(row => row.NormalizedPath).ToArray();
+    }
+
+    private static string[] TellyPaths(params int[] rows) => rows.Select(i => TellyRows[i].Path).ToArray();
+
+    // Applications above Files: both apps lead every whole-word file and the folder, "Desktop Telly" ("telly" at
+    // 8) included; between the two apps the earlier start still decides.
+    [TestMethod]
+    public void Order_Telly_ApplicationsAboveFiles_LetsTheAppLeadEarlierWholeWordFiles()
+    {
+        CollectionAssert.AreEqual(
+            TellyPaths(1, 0, 2, 3, 4),
+            OrderTelly([TellyApps, SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId]));
+    }
+
+    // The never-reordered list (Files, Folders, then the providers) and no order at all keep main's
+    // placement-first order. With Files first, "Telly Tracker" (whole word at 0) still leads cv_telly.png
+    // (whole word at 3): letting the type decide there would lift files over earlier-matching apps for
+    // everyone who never touched the list.
+    [TestMethod]
+    public void Order_Telly_FilesFirstOrNoOrder_KeepsThePlacementFirstOrder()
+    {
+        CollectionAssert.AreEqual(
+            TellyPaths(2, 1, 3, 4, 0),
+            OrderTelly([SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId, TellyApps]));
+        CollectionAssert.AreEqual(
+            TellyPaths(2, 1, 3, 0, 4),
+            OrderTelly([]));
+    }
+
+    // A disabled provider's id still saved above Files: Settings shows Files first, and so does the ranking.
+    // The Telly rows keep main's placement-first order. The exact-named pair shows what the stale id would do if
+    // it counted: it would turn on #546's cap, telly.zip's exact name would drop to DirectStrong, and the
+    // exact-named app "Telly" (Applications, ranked below Files) would win on grade. Not counted, both stay
+    // exact names and Files' rank puts telly.zip first.
+    [TestMethod]
+    public void Order_Telly_DisabledProviderAboveFiles_KeepsThePlacementFirstOrder()
+    {
+        List<string> order = ["disabled-provider", SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId, TellyApps];
+        CollectionAssert.AreEqual(TellyPaths(2, 1, 3, 4, 0), OrderTelly(order));
+
+        (string Path, string Name, string Type, bool IsDir, MatchEvidenceField Field)[] exactNames =
+        [
+            (@"C:\Start Menu\Programs\Telly.lnk", "Telly", TellyApps, false, MatchEvidenceField.DisplayTitle),
+            (@"E:\roms\coleco\telly.zip", "telly.zip", SearchResultTypePriority.FilesTypeId, false, MatchEvidenceField.FileName),
+        ];
+        CollectionAssert.AreEqual(new[] { exactNames[1].Path, exactNames[0].Path }, OrderRows(exactNames, order));
+    }
+
+    // Folders above Files is a type above Files like any other once Applications turns the rule on: under
+    // Applications, Folders, Files the literal whole-word folder "Desktop Telly" (at 8) leads telly.zip (at 0)
+    // and cv_telly.png (at 3). Under Folders, Files, Applications nothing but Folders is above Files, so the
+    // gate stays off and the start decides.
+    [TestMethod]
+    public void Order_Telly_FoldersAboveFilesWithApplications_LiftsTheFolderOverEarlierFiles()
+    {
+        CollectionAssert.AreEqual(
+            TellyPaths(1, 0, 4, 2, 3),
+            OrderTelly([TellyApps, SearchResultTypePriority.FoldersTypeId, SearchResultTypePriority.FilesTypeId]));
+        CollectionAssert.AreEqual(
+            TellyPaths(2, 1, 3, 4, 0),
+            OrderTelly([SearchResultTypePriority.FoldersTypeId, SearchResultTypePriority.FilesTypeId, TellyApps]));
+    }
+
+    // Only a type above Files is lifted. With only System settings there, the gate is on, but Applications,
+    // Files and Folders all rank at or below Files and keep the placement-first order: "Telly Tracker" (whole
+    // word at 0) stays ahead of cv_telly.png (at 3) and the folder (at 8). Lifting every literal hit by the
+    // whole order would put the tracker behind both.
+    [TestMethod]
+    public void Order_Telly_OnlySettingsAboveFiles_KeepsTypesBelowFilesOnThePlacementFirstOrder()
+    {
+        CollectionAssert.AreEqual(
+            TellyPaths(2, 1, 3, 4, 0),
+            OrderTelly(["settings", SearchResultTypePriority.FilesTypeId, SearchResultTypePriority.FoldersTypeId, TellyApps]));
     }
 
     [TestMethod]

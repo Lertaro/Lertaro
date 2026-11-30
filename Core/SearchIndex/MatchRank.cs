@@ -15,8 +15,10 @@ namespace Lertaro.Core.SearchIndex;
 // shape tie.
 //
 // The full window packs these quality fields into SearchResultRelevance.HighKey. The quick window
-// inserts type order between placement and coverage. Both rankers compare section, grade, priority,
-// and eligible history before these quality fields.
+// inserts type order between placement and coverage; when a type other than Folders sits above Files in that
+// order, it moves up to just after shape for literal whole-word and word-start hits of the types above Files
+// (see RankKeyComparer.TypeBeforeStart).
+// Both rankers compare section, grade, priority, and eligible history before these quality fields.
 public readonly record struct MatchRank(
     int Tier,
     int Start,
@@ -88,19 +90,30 @@ public readonly record struct MatchRank(
 
     // CompareQuality in two halves, so the quick window can slot the configured result-type order between
     // them (RankKeyComparer): WHERE the query sits in the name (contiguity, shape, left edge, start) is a real
-    // quality difference and beats the type order, while how much of the name it explains (coverage) and how
-    // it was found (tier) only refine it. Otherwise "wand" picks wand_gfx over an app titled "Wand (WeMod)"
-    // purely because the folder name is shorter.
+    // quality difference and beats the type order (the left edge and start yield to it in one case; see
+    // CompareQualityShape), while how much of the name it explains (coverage) and how it was found (tier) only
+    // refine it. Otherwise "wand" picks wand_gfx over an app titled "Wand (WeMod)" purely because the folder
+    // name is shorter.
     public static int CompareQualityPlacement(in MatchRank left, in MatchRank right)
+    {
+        var compare = CompareQualityShape(left, right);
+        return compare != 0 ? compare : CompareQualityPosition(left, right);
+    }
+
+    // Placement in two halves as well: HOW the query sits in the name (contiguity, shape), then WHERE it
+    // starts (left edge, start). When a type other than Folders sits above Files, the quick window lifts literal
+    // whole-word and word-start hits of the types above Files between them (RankKeyComparer.TypeBeforeStart).
+    public static int CompareQualityShape(in MatchRank left, in MatchRank right)
     {
         var compare = right.Contiguity.CompareTo(left.Contiguity);
         if (compare != 0)
             return compare;
 
-        compare = Math.Clamp(left.Shape, 0, ShapeNoName).CompareTo(Math.Clamp(right.Shape, 0, ShapeNoName));
-        if (compare != 0)
-            return compare;
+        return Math.Clamp(left.Shape, 0, ShapeNoName).CompareTo(Math.Clamp(right.Shape, 0, ShapeNoName));
+    }
 
+    public static int CompareQualityPosition(in MatchRank left, in MatchRank right)
+    {
         if (left.IsLeftContiguous != right.IsLeftContiguous)
             return left.IsLeftContiguous ? -1 : 1;
 

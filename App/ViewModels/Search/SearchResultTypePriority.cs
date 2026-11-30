@@ -79,6 +79,7 @@ public static class SearchResultTypePriority
     // same leading word. Only Files above Folders does not count: the cap exists to make room for another
     // kind of thing, and files beat folders by the type order already. With nothing but file buckets on top,
     // the cap would only let a keyword-only ExactIdentity on a settings row outrank every exact folder.
+    // Pass the order as Settings lists it (ListedOrder); QuickWindowCaps does.
     public static bool FoldersBehindAnotherType(List<string> order)
     {
         order = WithFolders(order);
@@ -93,11 +94,12 @@ public static class SearchResultTypePriority
         return false;
     }
 
-    // The file bucket's rank when another built-in type sits above it, i.e. when the quick window caps an
+    // The file bucket's rank when a type other than Folders sits above it, i.e. when the quick window caps an
     // exact file name so that type can win (RankPolicy.GradeForRanking). Null when Files leads the order or
     // is not one of the ordered built-in buckets at all: no type to make room for, or no rank to tell file
     // rows apart from unlisted ones. Folders above Files does not count, the mirror of FoldersBehindAnotherType:
     // folders already beat files by the type order, and the cap would only hand the win to a type ranked below.
+    // Pass the order as Settings lists it (ListedOrder), the order the mapper builds its ranks from.
     public static int? FilesRankBehindAnotherType(List<string> order)
     {
         order = WithFolders(order);
@@ -110,6 +112,34 @@ public static class SearchResultTypePriority
                 return files;
         }
         return null;
+    }
+
+    // The saved order as Settings lists it: Files, Folders and the enabled providers, in their saved order.
+    // A provider switched off or uninstalled after the order was saved keeps its id where it was, as in
+    // [PluginX, Files, Folders, Apps], until the next Settings save trails or drops it
+    // (ResultTypeOrderViewModel.MergeOrder). Settings no longer shows it, so it takes no position here either:
+    // ranks are positions and IsCoreTypeRank reads the first four, so two stale ids above Files would push
+    // Files to 4 and switch off its type order, #546's cap and RankKeyComparer.TypeBeforeStart while Settings
+    // shows Files third, and one stale id above Files would turn the caps on while Settings shows Files first.
+    // QuickWindowCaps builds it once per query, for both caps and the mapper's ranks, so their positions agree.
+    public static List<string> ListedOrder(List<string> order, IReadOnlySet<string> enabledProviderTypeIds) =>
+        order.Where(id => id is FilesTypeId or FoldersTypeId || enabledProviderTypeIds.Contains(id)).ToList();
+
+    public static HashSet<string> TypeIds(IEnumerable<ISearchableItemProvider> providers) =>
+        providers.Select(GetProviderTypeId).ToHashSet(StringComparer.Ordinal);
+
+    // What SearchDispatchController reads from the saved order once per query: the order as Settings lists it,
+    // which it hands the mapper for every paint's type ranks, and the two exact-name caps from that same list.
+    // One read, so a provider switched off mid-query cannot leave the caps and the ranks on different positions.
+    // The inline card has no type order: no ranks, its exact folders stay capped and its exact files never are.
+    // The file rank also turns on RankKeyComparer.TypeBeforeStart.
+    public static (List<string> TypeOrder, bool DemoteDirectoryIdentity, int? DemotedFilesTypeRank) QuickWindowCaps(
+        List<string> savedOrder, IReadOnlySet<string> enabledProviderTypeIds, bool isInlineContext)
+    {
+        if (isInlineContext)
+            return ([], true, null);
+        var order = ListedOrder(savedOrder, enabledProviderTypeIds);
+        return (order, FoldersBehindAnotherType(order), FilesRankBehindAnotherType(order));
     }
 
     // What a type trigger asks the index walk for. The mapper keeps only the triggered kind of file row
@@ -145,12 +175,19 @@ public static class SearchResultTypePriority
     // provider is the only thing that declares ResultKind "Application", so without a fallback a .lnk stays
     // on the Files rank and cannot be moved by the configured order at all. Use the best listed type that is
     // not a file bucket as that fallback -- normally Applications itself, the first bucket in the default order.
+    //
+    // Only when no provider declaring "Application" is loaded at all. A loaded one that is disabled, or is
+    // missing from the order, is a type Settings shows nowhere or last: borrowing the best other rank there
+    // (System settings' under [Settings, Files, Folders, Applications]) would lift every shortcut over the files
+    // although the user put Applications below them. int.MaxValue then leaves shortcuts on the Files rank.
     public static int RankForApplication(
-        IEnumerable<ISearchableItemProvider> providers,
+        IEnumerable<ISearchableItemProvider> enabledProviders,
+        IEnumerable<ISearchableItemProvider> loadedProviders,
         IReadOnlyDictionary<string, int> ranks)
     {
-        var rank = RankForResultKind(ApplicationResultKind, providers, ranks);
-        if (rank != int.MaxValue)
+        var rank = RankForResultKind(ApplicationResultKind, enabledProviders, ranks);
+        if (rank != int.MaxValue
+            || loadedProviders.Any(p => string.Equals(p.ItemResultKind, ApplicationResultKind, StringComparison.Ordinal)))
             return rank;
 
         foreach (var (typeId, candidate) in ranks)
