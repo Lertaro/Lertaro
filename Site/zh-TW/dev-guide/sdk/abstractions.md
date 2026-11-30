@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // 字元級反白遮罩計算
     FileMetadata Metadata => default;     // 高效能檔案中繼資料（大小、修改時間等）
     string? InstantActionArgument => null; // 即時結果所指向的目標
+    bool IsInstantResult => false;        // 是否為宿主建構的即時結果
 }
 ```
 
-`FullPath` 是大多數動作據以工作的識別碼，因此一個作用於「非路徑」事物的即時結果——`activatewindow:12345`、`kill:4321`、自訂命令的載入內容——會改將該目標攜帶在 `InstantActionArgument` 中，而提供者就在那裡讀取它。對於其他每一種列，它都保持 `null`：一般的檔案與資料夾結果、外掛模組搜尋動作、歷程項目。
+`FullPath` 是大多數動作據以工作的識別碼，因此一個作用於「非路徑」事物的即時結果——`activatewindow:12345`、`kill:4321`、自訂命令的載入內容——會改將該目標攜帶在 `InstantActionArgument` 中，而提供者就在那裡讀取它。沒有這類參數的列——索引中的檔案與資料夾、我的最愛、外掛模組搜尋動作——它為 `null`；但可搜尋項目（例如開始功能表應用程式）、應用程式類歷程項目，以及宿主對應為檔案或資料夾的即時提供者列（例如內容搜尋的命中）會傳回它們持有的參數或路徑。所以不要把非 `null` 當成「即時結果」，應檢查 `IsInstantResult`。
+
+當宿主把這一列建構為即時結果時，`IsInstantResult` 為 `true`：計算機的答案、處理程序或視窗列、系統設定項目等。這類列的 `FullPath` 是預留位置，或者在是有根路徑時只是它圖示的路徑，並不說明這一列是什麼。因此內建的類型篩選只會在「設定」下列出即時列，而且只限預留位置路徑表示設定項目的可搜尋項目（系統設定提供者的列）；從不在「檔案」或某個檔案類型下列出。`Execute` 目標能在磁碟上找到的即時列，或全視窗檔案結果提供者以 UNC 或 WSL 路徑（宿主不做檢查）傳回的列，會改以檔案或資料夾的形式回報，此時 `IsInstantResult` 為 `false`。預設值為 `false`，現有實作不受影響。
 
 > [!NOTE]
 > `ISearchResult.Metadata` 包含的資料由宿主底層的 USN / MFT 記憶體索引直接注入，**讀取該屬性完全不產生任何磁碟 I/O 或 IPC 呼叫**。僅當你需要查詢不屬於目前結果集的外部路徑時，才需要呼叫 `FileMetadataService.GetMetadataAsync`。

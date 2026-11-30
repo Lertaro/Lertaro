@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // 字符级高亮掩码计算
     FileMetadata Metadata => default;     // 高性能文件元数据（大小、修改时间等）
     string? InstantActionArgument => null; // 即时结果真正指向的目标
+    bool IsInstantResult => false;        // 是否为宿主构造的即时结果
 }
 ```
 
-`FullPath` 是大多数动作据以工作的身份标识，因此一个作用于“并非路径之物”的即时结果——`activatewindow:12345`、`kill:4321`、一段自定义命令的载荷——会把那个目标改放在 `InstantActionArgument` 里，提供者也从那里读取它。对其他任何种类的行它都保持 `null`：普通的文件与文件夹结果、插件搜索动作、历史记录条目。
+`FullPath` 是大多数动作据以工作的身份标识，因此一个作用于“并非路径之物”的即时结果——`activatewindow:12345`、`kill:4321`、一段自定义命令的载荷——会把那个目标改放在 `InstantActionArgument` 里，提供者也从那里读取它。没有这类参数的行——索引中的文件与文件夹、收藏、插件搜索动作——它为 `null`；但可搜索条目（例如开始菜单应用）、应用类历史记录条目，以及宿主映射为文件或文件夹的即时提供者行（例如内容搜索的命中）会返回它们持有的参数或路径。所以不要把非 `null` 当成“即时结果”，应检查 `IsInstantResult`。
+
+当宿主把这一行构造为即时结果时，`IsInstantResult` 为 `true`：计算器的答案、进程或窗口行、系统设置条目等。这类行的 `FullPath` 是占位符，或者在是有根路径时只是它图标的路径，并不说明这一行是什么。因此内置的类型筛选只会在“设置”下列出即时行，而且只限占位符路径表示设置条目的可搜索条目（系统设置提供者的行）；从不在“文件”或某个文件类型下列出。`Execute` 目标能在磁盘上找到的即时行，或全窗口文件结果提供者以 UNC 或 WSL 路径（宿主不做检查）返回的行，会改为以文件或文件夹的形式报告，此时 `IsInstantResult` 为 `false`。默认值为 `false`，现有实现不受影响。
 
 > [!NOTE]
 > `ISearchResult.Metadata` 包含的数据由宿主底层的 USN / MFT 内存索引直接注入，**读取该属性完全不产生任何磁盘 I/O 或 IPC 调用**。仅当你需要查询不属于当前结果集的外部路径时，才需要调用 `FileMetadataService.GetMetadataAsync`。

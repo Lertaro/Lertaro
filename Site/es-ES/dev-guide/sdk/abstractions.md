@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // Máscara de resaltado
     FileMetadata Metadata => default;     // Metadatos de archivo de alta precisión
     string? InstantActionArgument => null; // A qué apunta un resultado instantáneo
+    bool IsInstantResult => false;        // Indica si el host lo creó como resultado instantáneo
 }
 ```
 
-`FullPath` es la identidad desde la que trabaja la mayoría de las acciones, así que un resultado instantáneo que actúe sobre algo que no es una ruta —`activatewindow:12345`, `kill:4321`, la carga útil de una orden personalizada— lleva ese objetivo en `InstantActionArgument`, y los proveedores lo leen allí. Sigue siendo `null` para cualquier otro tipo de fila: resultados normales de archivos y carpetas, acciones de búsqueda de plugins y entradas del historial.
+`FullPath` es la identidad desde la que trabaja la mayoría de las acciones, así que un resultado instantáneo que actúe sobre algo que no es una ruta —`activatewindow:12345`, `kill:4321`, la carga útil de una orden personalizada— lleva ese objetivo en `InstantActionArgument`, y los proveedores lo leen allí. Es `null` en las filas que no tienen tal argumento —archivos y carpetas del índice, favoritos, acciones de búsqueda de plugins—, pero un elemento buscable (por ejemplo, una aplicación del menú Inicio), una entrada de historial de aplicación y una fila de un proveedor instantáneo que el host presentó como archivo o carpeta (por ejemplo, un resultado de búsqueda de contenido) devuelven el argumento o la ruta que contienen; por eso conviene comprobar `IsInstantResult` en lugar de interpretar un valor no nulo como «instantáneo».
+
+`IsInstantResult` es `true` cuando el host creó la fila como resultado instantáneo: la respuesta de la calculadora, una fila de proceso o de ventana, una entrada de configuración del sistema. El `FullPath` de esa fila es un marcador o, si es una ruta absoluta, solo la ruta de su icono, así que no dice nada sobre lo que es la fila. Por eso los filtros de tipo integrados solo muestran una fila instantánea en Configuración, y solo si es un elemento buscable cuya ruta de marcador corresponde a una entrada de configuración (las filas del proveedor de Configuración del sistema); nunca en Archivos ni en un tipo de archivo. Una fila instantánea cuyo objetivo `Execute` el host encuentra en disco, o que un proveedor de archivos de búsqueda completa devuelve en una ruta UNC o WSL (que el host no comprueba), se presenta como archivo o carpeta, con `IsInstantResult` en `false`. El valor predeterminado es `false`, así que las implementaciones existentes no se ven afectadas.
 
 > [!NOTE]
 > `ISearchResult.Metadata` se inyecta directamente desde el índice en memoria. **Acceder a esta propiedad no genera E/S de disco ni llamadas IPC**. Utiliza `FileMetadataService.GetMetadataAsync` únicamente al consultar rutas externas al conjunto de resultados.
