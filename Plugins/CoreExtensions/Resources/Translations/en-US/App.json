@@ -1,4 +1,5 @@
 {
+  "Common_CopyError": "Copy error details",
   "Plugins_EntryImport": "Import entry",
   "Plugins_EntryExport": "Export selected entry",
   "Plugins_EntryErrorTitle": "Entry transfer failed",

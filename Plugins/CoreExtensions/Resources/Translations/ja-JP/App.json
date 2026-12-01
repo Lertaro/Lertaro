@@ -1,4 +1,5 @@
 {
+  "Common_CopyError": "エラー情報をコピー",
   "Plugins_EntryImport": "項目をインポート",
   "Plugins_EntryExport": "選択した項目をエクスポート",
   "Plugins_EntryErrorTitle": "項目の転送に失敗しました",

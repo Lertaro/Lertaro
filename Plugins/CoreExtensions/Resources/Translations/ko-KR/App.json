@@ -1,4 +1,5 @@
 {
+  "Common_CopyError": "오류 정보 복사",
   "Plugins_EntryImport": "항목 가져오기",
   "Plugins_EntryExport": "선택한 항목 내보내기",
   "Plugins_EntryErrorTitle": "항목 전송 실패",

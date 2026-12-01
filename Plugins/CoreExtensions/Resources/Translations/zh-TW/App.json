@@ -1,4 +1,5 @@
 {
+  "Common_CopyError": "複製錯誤資訊",
   "Plugins_EntryImport": "匯入項目",
   "Plugins_EntryExport": "匯出所選項目",
   "Plugins_EntryErrorTitle": "項目匯入匯出失敗",

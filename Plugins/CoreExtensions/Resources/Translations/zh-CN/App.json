@@ -1,4 +1,5 @@
 {
+  "Common_CopyError": "复制错误信息",
   "Plugins_EntryImport": "导入条目",
   "Plugins_EntryExport": "导出所选条目",
   "Plugins_EntryErrorTitle": "条目导入导出失败",

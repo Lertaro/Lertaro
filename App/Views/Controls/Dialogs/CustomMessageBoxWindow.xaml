@@ -78,6 +78,13 @@
                 <!-- Button Bar -->
                 <Border Grid.Row="2" Background="{DynamicResource StatusBarBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0">
                     <Grid Margin="12,0">
+                        <Button x:Name="BtnCopyError" Style="{StaticResource SettingsButton}"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Width="28" Height="28" Padding="0" Visibility="Collapsed"
+                                FontFamily="{DynamicResource AppIconFontFamily}" Content="&#xE8C8;"
+                                ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_CopyError]}"
+                                AutomationProperties.Name="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_CopyError]}"
+                                Click="BtnCopyError_Click"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button x:Name="BtnYes" Style="{StaticResource PrimarySettingsButton}" 
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Yes]}" 
