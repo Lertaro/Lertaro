@@ -1,4 +1,5 @@
 {
+  "Update_AddGitHubMirrorHint": "尚未設定 GitHub 下載鏡像。請在「設定 → 一般 → 系統」中新增鏡像位址後重試。",
   "Common_CopyError": "複製錯誤資訊",
   "Plugins_EntryImport": "匯入項目",
   "Plugins_EntryExport": "匯出所選項目",

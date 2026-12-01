@@ -1,4 +1,5 @@
 {
+  "Update_AddGitHubMirrorHint": "GitHub ダウンロードミラーが未設定です。「設定 → 一般 → システム」でミラーのアドレスを追加して、もう一度お試しください。",
   "Common_CopyError": "エラー情報をコピー",
   "Plugins_EntryImport": "項目をインポート",
   "Plugins_EntryExport": "選択した項目をエクスポート",

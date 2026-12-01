@@ -1,5 +1,7 @@
 using Lertaro.App.Services.Update;
 using Lertaro.Core;
+using System.IO;
+using System.Net.Http;
 
 namespace Lertaro.App.Tests.Services.Update;
 
@@ -67,4 +69,35 @@ public sealed class UpdateInstallerTests
         GitHubUpdateToken = " github-test-token ",
         GitLabUpdateToken = " gitlab-test-token ",
     };
+
+    [TestMethod]
+    public void ShouldSuggestMirror_DirectGitHubTransportFailure_ReturnsTrue()
+    {
+        foreach (var error in new Exception[]
+        {
+            new HttpRequestException("Connection failed"),
+            new TaskCanceledException("Request timed out"),
+            new HttpIOException(HttpRequestError.ResponseEnded, "Incomplete response"),
+        })
+            Assert.IsTrue(UpdateInstaller.ShouldSuggestMirror(["https://github.com/org/repo/asset.zip"], error));
+    }
+
+    [TestMethod]
+    public void ShouldSuggestMirror_ConfiguredMirror_ReturnsFalseEvenWhenOriginalAlsoFails() => Assert.IsFalse(UpdateInstaller.ShouldSuggestMirror(
+            ["https://mirror.example/https://github.com/org/repo/asset.zip", "https://github.com/org/repo/asset.zip"],
+            new HttpRequestException()));
+
+    [TestMethod]
+    [DataRow("https://gitlab.com/project/asset.zip")]
+    [DataRow("https://mirror.example/https://github.com/org/repo/asset.zip")]
+    [DataRow("https://github.com.evil.example/asset.zip")]
+    public void ShouldSuggestMirror_OtherSource_ReturnsFalse(string url) => Assert.IsFalse(UpdateInstaller.ShouldSuggestMirror([url], new HttpRequestException()));
+
+    [TestMethod]
+    public void ShouldSuggestMirror_LocalFailureOrNoAddresses_ReturnsFalse()
+    {
+        Assert.IsFalse(UpdateInstaller.ShouldSuggestMirror([], new HttpRequestException()));
+        Assert.IsFalse(UpdateInstaller.ShouldSuggestMirror(["https://github.com/asset.zip"], new IOException("Disk full")));
+        Assert.IsFalse(UpdateInstaller.ShouldSuggestMirror(["https://github.com/asset.zip"], new UnauthorizedAccessException()));
+    }
 }

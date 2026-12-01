@@ -56,6 +56,7 @@ public class UpdateInstaller
         var stagingDir = UpdatePackage.CreateStagingDirectory();
         var tempZipFile = Path.Combine(stagingDir, UpdatePackage.ZipFileName);
         var tempSigFile = Path.Combine(stagingDir, UpdatePackage.SignatureFileName);
+        var downloadCompleted = false;
 
         try
         {
@@ -73,6 +74,7 @@ public class UpdateInstaller
                 try
                 {
                     await DownloadPackageAsync(zipUrls[attempt], tempZipFile, tempSigFile, attempt == zipUrls.Count - 1, progressCallback);
+                    downloadCompleted = true;
                     break;
                 }
                 catch (Exception ex) when (attempt < zipUrls.Count - 1)
@@ -117,9 +119,18 @@ public class UpdateInstaller
         {
             Core.Logger.Log($"[UpdateService] Auto update failed: {ex}", Core.LogLevel.Error);
             DeleteStagingDirectory(stagingDir);
-            return (false, ex.Message);
+            var error = ex.Message;
+            if (!downloadCompleted && ShouldSuggestMirror(zipUrls, ex))
+                error += Environment.NewLine + Environment.NewLine + TranslationManager.Instance["Update_AddGitHubMirrorHint"];
+            return (false, error);
         }
     }
+
+    // One address means no mirrors were configured for this download. Local file or installation
+    // failures do not benefit from a mirror, so only transport failures get the settings hint.
+    internal static bool ShouldSuggestMirror(IReadOnlyList<string> urls, Exception error) =>
+        urls.Count == 1 && IsGitHubAddress(urls[0]) &&
+        error is HttpRequestException or TaskCanceledException or HttpIOException;
 
     // Throws on any transport or HTTP failure, which is what lets the caller decide whether another
     // address is left. FileMode.Create truncates whatever a previous attempt wrote, so a half-downloaded

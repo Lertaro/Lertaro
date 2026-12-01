@@ -1,4 +1,5 @@
 {
+  "Update_AddGitHubMirrorHint": "No hay ningún mirror de descarga de GitHub configurado. Añade una dirección de mirror en Ajustes → General → Sistema e inténtalo de nuevo.",
   "Common_CopyError": "Copiar detalles del error",
   "Plugins_EntryImport": "Importar entrada",
   "Plugins_EntryExport": "Exportar entrada seleccionada",
