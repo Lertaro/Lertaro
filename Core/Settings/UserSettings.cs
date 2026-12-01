@@ -63,12 +63,14 @@ public class UserSettings
     /// </summary>
     public List<string> GitHubUpdateMirrors { get; set; } = new();
     /// <summary>Optional token for direct GitHub requests. Never sent through a download mirror.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(UpdateTokenJsonConverter))]
     public string GitHubUpdateToken { get; set; } = string.Empty;
     /// <summary>
     /// The personal access token GitLab's API is asked with. Empty means "not set", and then the GitLab
     /// release line is not polled at all -- see UpdateChecker -- so the only updates on offer are the
     /// GitHub line's. Persistence trims it; it is never logged.
     /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(UpdateTokenJsonConverter))]
     public string GitLabUpdateToken { get; set; } = string.Empty;
     // Bookkeeping rather than a preference: the release tag whose last startup install attempt failed, and
     // when. Without it a startup that cannot update (service not running, download failed) re-downloads a

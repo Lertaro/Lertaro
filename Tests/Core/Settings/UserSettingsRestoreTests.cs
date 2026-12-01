@@ -96,4 +96,23 @@ public sealed class UserSettingsRestoreTests
         Assert.AreEqual(sourceJson, json);
         Assert.AreEqual(json, File.ReadAllText(_mainPath));
     }
+
+    [TestMethod]
+    public void WriteRestored_LegacyTokens_EncryptsRestoredFileAndRotatedBackup()
+    {
+        const string legacy = """{"GitHubUpdateToken":"github-test-token","GitLabUpdateToken":"gitlab-test-token","PluginSettingsStorageVersion":1}""";
+        File.WriteAllText(_mainPath, legacy);
+        File.WriteAllText(_sourcePath, legacy);
+
+        var restored = UserSettings.WriteRestored(_sourcePath, _mainPath, 5, out var json);
+
+        Assert.AreEqual("github-test-token", restored.GitHubUpdateToken);
+        Assert.AreEqual("gitlab-test-token", restored.GitLabUpdateToken);
+        Assert.AreEqual(json, File.ReadAllText(_mainPath));
+        foreach (var content in new[] { json, File.ReadAllText(_mainPath + ".bak.1") })
+        {
+            Assert.DoesNotContain("github-test-token", content);
+            Assert.DoesNotContain("gitlab-test-token", content);
+        }
+    }
 }

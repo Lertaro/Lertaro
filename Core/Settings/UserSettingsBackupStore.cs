@@ -14,10 +14,10 @@ internal static class UserSettingsBackupStore
         {
             var previous = SettingsFileReader.ReadIfPresent($"{filePath}.bak.{index}");
             if (previous != null)
-                AtomicFileStore.Write($"{filePath}.bak.{index + 1}", previous);
+                AtomicFileStore.Write($"{filePath}.bak.{index + 1}", UpdateTokenJsonConverter.ProtectLegacyTokens(previous));
         }
         // Copy content rather than file attributes/ACLs; leave every source intact on failure.
-        AtomicFileStore.Write($"{filePath}.bak.1", current);
+        AtomicFileStore.Write($"{filePath}.bak.1", UpdateTokenJsonConverter.ProtectLegacyTokens(current));
     }
 
     /// <summary>

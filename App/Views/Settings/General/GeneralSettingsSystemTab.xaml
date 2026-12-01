@@ -147,8 +147,9 @@
 
                 <TextBlock x:Name="RowGitHubToken" Margin="0,12,0,4"
                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubToken]}"/>
-                <TextBox Style="{StaticResource SettingsTextBox}"
-                         Text="{Binding General.UpdateMirrors.GitHubToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <ctrl:TokenTextBox Style="{StaticResource SettingsTextBox}"
+                                   AutomationProperties.LabeledBy="{Binding ElementName=RowGitHubToken}"
+                                   Token="{Binding General.UpdateMirrors.GitHubToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,4,0,0"
                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubTokenHint]}"/>
 
@@ -156,8 +157,9 @@
                      is why the row is next to the mirrors: both decide where an update can come from. -->
                 <TextBlock x:Name="RowGitLabToken" Margin="0,12,0,4"
                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitLabToken]}"/>
-                <TextBox Style="{StaticResource SettingsTextBox}"
-                         Text="{Binding General.UpdateMirrors.GitLabToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <ctrl:TokenTextBox Style="{StaticResource SettingsTextBox}"
+                                   AutomationProperties.LabeledBy="{Binding ElementName=RowGitLabToken}"
+                                   Token="{Binding General.UpdateMirrors.GitLabToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,4,0,0">
                     <Run Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitLabTokenHint], Mode=OneWay}"/><Run Text=" "/>
                     <Hyperlink NavigateUri="https://docs.gitlab.com/user/profile/personal_access_tokens"

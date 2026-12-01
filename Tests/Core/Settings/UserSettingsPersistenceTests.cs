@@ -46,4 +46,26 @@ public sealed class UserSettingsPersistenceTests
         Assert.AreEqual("old", File.ReadAllText(_path));
         Assert.IsEmpty(Directory.GetFiles(_dir, "*.tmp"), "a failed write leaves no temp file");
     }
+
+    [TestMethod]
+    public void ProtectStoredUpdateTokens_EncryptsPrimaryAndExistingBackups()
+    {
+        const string legacy = """{"GitHubUpdateToken":"github-test-token","GitLabUpdateToken":"gitlab-test-token"}""";
+        File.WriteAllText(_path, legacy);
+        File.WriteAllText(_path + ".bak.1", legacy);
+        File.WriteAllText(_path + ".bak.5", legacy);
+
+        UserSettingsPersistence.ProtectStoredUpdateTokens(_path);
+
+        foreach (var path in new[] { _path, _path + ".bak.1", _path + ".bak.5" })
+        {
+            var json = File.ReadAllText(path);
+            Assert.DoesNotContain("github-test-token", json);
+            Assert.DoesNotContain("gitlab-test-token", json);
+            var restored = UserSettings.TryParse(json);
+            Assert.IsNotNull(restored);
+            Assert.AreEqual("github-test-token", restored.GitHubUpdateToken);
+            Assert.AreEqual("gitlab-test-token", restored.GitLabUpdateToken);
+        }
+    }
 }
