@@ -81,12 +81,15 @@ public sealed class KeyboardHookServiceTests
     }
 
     [TestMethod]
-    [DataRow(0x41)]
-    [DataRow(0x7B)]
     [DataRow(0xA4)]
     [DataRow(0xA0)]
     [DataRow(0x5B)]
     [DataRow(0xA3)]
+    [DataRow(0x01)]
+    [DataRow(0x02)]
+    [DataRow(0x04)]
+    [DataRow(0x05)]
+    [DataRow(0x06)]
     public void HookCallbackCore_OtherKeyAlreadyHeld_CancelsBothTaps(int otherKey)
     {
         using var service = CreateService("Ctrl");
@@ -215,16 +218,16 @@ public sealed class KeyboardHookServiceTests
         Assert.AreEqual(1, requests);
     }
 
-    public static IEnumerable<(int Key, string Position, uint Flags, bool QuickSwitch)> HighFunctionInterferenceCases =>
-        from key in Enumerable.Range(0x7C, 12)
+    public static IEnumerable<(int Key, string Position, uint Flags, bool QuickSwitch)> MaskKeyInterferenceCases =>
+        from key in Enumerable.Range(0x7C, 12).Append(0x07)
         from position in new[] { "held", "first", "between", "second" }
         from flags in new[] { 0u, 0x10u }
         from quickSwitch in new[] { false, true }
         select (key, position, flags, quickSwitch);
 
     [TestMethod]
-    [DynamicData(nameof(HighFunctionInterferenceCases))]
-    public void HookCallbackCore_HighFunctionInterference_TriggersOnlyOnSecondRelease(
+    [DynamicData(nameof(MaskKeyInterferenceCases))]
+    public void HookCallbackCore_MaskKeyInterference_TriggersOnlyOnSecondRelease(
         int key, string position, uint flags, bool quickSwitch)
     {
         using var service = CreateService(quickSwitch ? "Alt+F9" : "Ctrl");
@@ -332,6 +335,54 @@ public sealed class KeyboardHookServiceTests
         Assert.AreEqual(0, summons);
         CtrlTap(service, 1450);
         Assert.AreEqual(1, summons);
+    }
+
+    public static IEnumerable<(int Key, string Position, uint Flags)> OrdinaryInterferenceCases =>
+        from key in new[] { 0x03, 0x41, 0x7B, 0x92, 0xC3, 0xFF }
+        from position in new[] { "held", "first", "between", "second" }
+        from flags in new[] { 0u, 0x10u }
+        select (key, position, flags);
+
+    [TestMethod]
+    [DynamicData(nameof(OrdinaryInterferenceCases))]
+    public void HookCallbackCore_OrdinaryKeys_CancelOnlyWhenUsedDuringGesture(int key, string position, uint flags)
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        service.OnDoubleCtrl += () => summons++;
+        void Press(uint time) => Feed(service, key, 0x100, time, flags);
+
+        if (position == "held") Press(900);
+        Feed(service, 0xA2, 0x100, 1000, flags);
+        if (position == "first") Press(1005);
+        Feed(service, 0xA2, 0x101, 1010, flags);
+        if (position == "between") Press(1100);
+        Feed(service, 0xA2, 0x100, 1150, flags);
+        if (position == "second") Press(1155);
+        Assert.AreEqual(0, summons);
+        Feed(service, 0xA2, 0x101, 1160, flags);
+        var expected = position == "held" ? 1 : 0;
+        Assert.AreEqual(expected, summons);
+
+        // Let any clean tap after the cancellation expire. The still-held key must not disable a new pair.
+        CtrlTap(service, 2000);
+        Assert.AreEqual(expected, summons);
+        CtrlTap(service, 2150);
+        Assert.AreEqual(expected + 1, summons);
+    }
+
+    [TestMethod]
+    public void HookCallbackCore_PreHeldOrdinaryKeyReleasedDuringTap_CancelsTheGesture()
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        service.OnDoubleCtrl += () => summons++;
+        Feed(service, 0x41, 0x100, 900);
+        CtrlTap(service, 1000);
+        Feed(service, 0xA2, 0x100, 1150);
+        Feed(service, 0x41, 0x101, 1155);
+        Feed(service, 0xA2, 0x101, 1160);
+        Assert.AreEqual(0, summons);
     }
 
     private sealed class DialogAdapter : IFileDialogAdapter
