@@ -34,7 +34,8 @@ internal sealed class ModifierKeyState
 
     // Some applications leave high function keys held (#576). Ignore them only for tap purity;
     // explicit shortcuts still receive these keys, whether physical or injected.
-    internal static bool IsIgnoredForDoubleTap(int vkCode) => vkCode is >= 0x7C and <= 0x87; // F13-F24
+    // Reserved 0x07 can remain held after a software menu-mask press (#582).
+    internal static bool IsIgnoredForDoubleTap(int vkCode) => vkCode is 0x07 or (>= 0x7C and <= 0x87); // F13-F24
 
     internal bool HasOtherKeyDown(int vkCode) => _pressedKeys.Any(key => !IsIgnoredForDoubleTap(key) && key != vkCode
         && !(key == 0x11 && IsControlKey(vkCode))

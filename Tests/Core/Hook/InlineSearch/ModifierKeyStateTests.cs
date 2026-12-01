@@ -127,4 +127,19 @@ public sealed class ModifierKeyStateTests
         state.OnKeyDown(0x56);
         Assert.IsTrue(state.HasOtherKeyDown(0xA2), "Ignoring a function key must not hide Ctrl+V.");
     }
+
+    [TestMethod]
+    public void HasOtherKeyDown_ReservedMenuMaskFromEventOrSnapshot_DoesNotBlockTap()
+    {
+        var state = new ModifierKeyState();
+        state.OnKeyDown(0x07);
+        state.OnKeyDown(0xA2);
+        Assert.IsFalse(state.HasOtherKeyDown(0xA2));
+
+        state.Synchronize(key => key == 0x07, includeAllKeys: true);
+        state.OnKeyDown(0xA2);
+        Assert.IsFalse(state.HasOtherKeyDown(0xA2));
+        state.OnKeyDown(0xA0);
+        Assert.IsTrue(state.HasOtherKeyDown(0xA2), "Ctrl+Shift must still cancel a tap.");
+    }
 }

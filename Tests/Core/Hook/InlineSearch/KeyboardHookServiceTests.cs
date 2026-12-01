@@ -256,6 +256,34 @@ public sealed class KeyboardHookServiceTests
         Assert.AreEqual(1, activations);
     }
 
+    [TestMethod]
+    public void HookCallbackCore_StuckUnassignedKey_KeepsChordsWorking()
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        var panels = 0;
+        service.OnDoubleCtrl += () => summons++;
+        service.OnQuickPanelHotkey += () => panels++;
+        Feed(service, 0x07, 0x100, 900); // Never released.
+
+        CtrlTap(service, 1000);
+        Feed(service, 0xA2, 0x100, 1150);
+        Feed(service, 0x56, 0x100, 1155);
+        Feed(service, 0x56, 0x101, 1160);
+        Feed(service, 0xA2, 0x101, 1170);
+        Assert.AreEqual(0, summons, "Ctrl+V must still cancel the tap.");
+
+        Feed(service, 0xA2, 0x100, 1300);
+        Assert.AreEqual((IntPtr)1, Feed(service, 0x71, 0x100, 1305));
+        Feed(service, 0x71, 0x101, 1310);
+        Feed(service, 0xA2, 0x101, 1315);
+        Assert.AreEqual(1, panels, "Ctrl+F2 must still fire.");
+
+        CtrlTap(service, 1450);
+        CtrlTap(service, 1600);
+        Assert.AreEqual(1, summons);
+    }
+
     private sealed class DialogAdapter : IFileDialogAdapter
     {
         public bool CanHandle(IntPtr hwnd, string className, string processName) => true;
