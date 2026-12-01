@@ -72,7 +72,7 @@ public class UpdateInstaller
             {
                 try
                 {
-                    await DownloadPackageAsync(zipUrls[attempt], tempZipFile, tempSigFile, progressCallback);
+                    await DownloadPackageAsync(zipUrls[attempt], tempZipFile, tempSigFile, attempt == zipUrls.Count - 1, progressCallback);
                     break;
                 }
                 catch (Exception ex) when (attempt < zipUrls.Count - 1)
@@ -124,13 +124,9 @@ public class UpdateInstaller
     // Throws on any transport or HTTP failure, which is what lets the caller decide whether another
     // address is left. FileMode.Create truncates whatever a previous attempt wrote, so a half-downloaded
     // zip is never verified or handed to the service.
-    private async Task DownloadPackageAsync(string zipUrl, string zipFile, string signatureFile, Action<double>? progressCallback)
+    private async Task DownloadPackageAsync(string zipUrl, string zipFile, string signatureFile, bool isOriginalAddress, Action<double>? progressCallback)
     {
-        // Decided once per address rather than put on the shared client: only a GitLab address may see the
-        // token, so the GitHub line, its mirrors, and anything else the release JSON names go out without it.
-        var token = TokenFor(zipUrl);
-
-        using (var response = await GetAsync(zipUrl, token))
+        using (var response = await GetAsync(zipUrl, isOriginalAddress))
         {
             response.EnsureSuccessStatusCode();
             var totalBytes = response.Content.Headers.ContentLength ?? -1L;
@@ -153,20 +149,15 @@ public class UpdateInstaller
 
         // Both release lines publish the signature beside the zip under exactly this name, so appending
         // ".sig" follows the zip through whichever mirror answered for it.
-        using var sigResponse = await GetAsync(zipUrl + ".sig", token);
+        using var sigResponse = await GetAsync(zipUrl + ".sig", isOriginalAddress);
         sigResponse.EnsureSuccessStatusCode();
         using var sigFileStream = new FileStream(signatureFile, FileMode.Create, FileAccess.Write, FileShare.None);
         await sigResponse.Content.CopyToAsync(sigFileStream);
     }
 
-    // The same "PRIVATE-TOKEN" request the GitLab docs hand out for a release asset download, e.g.
-    // `curl --location --header "PRIVATE-TOKEN: <token>" ".../releases/v0.1/downloads/bin/asset.exe"`.
-    // An empty token adds no header at all, which is what keeps a public GitLab download (and every
-    // other address) exactly as anonymous as it was.
-    private async Task<HttpResponseMessage> GetAsync(string url, string token)
+    private async Task<HttpResponseMessage> GetAsync(string url, bool isOriginalAddress)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        if (token.Length > 0) request.Headers.Add("PRIVATE-TOKEN", token);
+        using var request = CreateRequest(url, Core.UserSettings.Load(), isOriginalAddress);
 
         // The caller disposes the response; disposing the request here is fine, the response has already
         // been handed back with its headers.
@@ -191,10 +182,30 @@ public class UpdateInstaller
         (uri.Host.Equals(UpdateChecker.GitLabHost, StringComparison.OrdinalIgnoreCase) ||
          uri.Host.EndsWith("." + UpdateChecker.GitLabHost, StringComparison.OrdinalIgnoreCase));
 
-    private static string TokenFor(string url) =>
-        IsGitLabAddress(url)
-            ? Core.UpdateMirrorSettings.NormalizeToken(Core.UserSettings.Load().GitLabUpdateToken)
-            : string.Empty;
+    internal static bool IsGitHubAddress(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+        uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort && uri.UserInfo.Length == 0 &&
+        (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+         uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase));
+
+    internal static HttpRequestMessage CreateRequest(string url, Core.UserSettings settings, bool isOriginalAddress)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+        // Check both the attempt and the destination: even a mirror prefix naming GitHub must not get
+        // a token. Authorization is also stripped by HttpClientHandler when GitHub redirects an asset.
+        if (!isOriginalAddress) return request;
+        if (IsGitHubAddress(url))
+        {
+            var token = Core.UpdateMirrorSettings.NormalizeToken(settings.GitHubUpdateToken);
+            if (token.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+        else if (IsGitLabAddress(url))
+        {
+            var token = Core.UpdateMirrorSettings.NormalizeToken(settings.GitLabUpdateToken);
+            if (token.Length > 0) request.Headers.Add("PRIVATE-TOKEN", token);
+        }
+        return request;
+    }
 
     // Best effort. What's left behind is a few megabytes in this user's own temp directory, which is the
     // least harmful place in this flow to be untidy. Always this process's job, on success too: the service

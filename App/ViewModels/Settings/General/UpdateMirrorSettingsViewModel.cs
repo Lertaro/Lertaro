@@ -3,8 +3,7 @@ using Lertaro.Core;
 
 namespace Lertaro.App.ViewModels.Settings.General;
 
-// Stages GitHub download mirrors and the GitLab access token on the System tab. GitLab downloads bypass
-// mirrors. Save commits GitHubUpdateMirrors and GitLabUpdateToken.
+// Stages download mirrors and access tokens on the System tab. GitLab downloads bypass mirrors.
 public class UpdateMirrorSettingsViewModel : ViewModelBase
 {
     private readonly UserSettings _userSettings;
@@ -12,6 +11,7 @@ public class UpdateMirrorSettingsViewModel : ViewModelBase
     private string _mirror2;
     private string _mirror3;
     private string _gitLabToken;
+    private string _gitHubToken;
 
     public UpdateMirrorSettingsViewModel(UserSettings userSettings)
     {
@@ -21,6 +21,7 @@ public class UpdateMirrorSettingsViewModel : ViewModelBase
         _mirror2 = mirrors.Count > 1 ? mirrors[1] : string.Empty;
         _mirror3 = mirrors.Count > 2 ? mirrors[2] : string.Empty;
         _gitLabToken = UpdateMirrorSettings.NormalizeToken(userSettings.GitLabUpdateToken);
+        _gitHubToken = UpdateMirrorSettings.NormalizeToken(userSettings.GitHubUpdateToken);
         Slots = [new(this, 1), new(this, 2), new(this, 3)];
     }
 
@@ -61,6 +62,12 @@ public class UpdateMirrorSettingsViewModel : ViewModelBase
         set => SetProperty(ref _gitLabToken, value ?? string.Empty);
     }
 
+    public string GitHubToken
+    {
+        get => _gitHubToken;
+        set => SetProperty(ref _gitHubToken, value ?? string.Empty);
+    }
+
     // Throwing is what puts the row into the settings window's validation-error count and gates Apply/OK,
     // the same mechanism the inline-card width boxes use. The boxes bind on LostFocus (the TextBox default)
     // rather than PropertyChanged so a half-typed "https://" is not flagged on every keystroke.
@@ -79,6 +86,7 @@ public class UpdateMirrorSettingsViewModel : ViewModelBase
     {
         _userSettings.GitHubUpdateMirrors = UpdateMirrorSettings.Normalize([_mirror1, _mirror2, _mirror3]);
         _userSettings.GitLabUpdateToken = UpdateMirrorSettings.NormalizeToken(_gitLabToken);
+        _userSettings.GitHubUpdateToken = UpdateMirrorSettings.NormalizeToken(_gitHubToken);
     }
 
     /// <summary>One mirror box's editable value, read and written through the row's own property.</summary>

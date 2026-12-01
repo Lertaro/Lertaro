@@ -64,11 +64,7 @@ public class UpdateChecker
         {
             try
             {
-                // A request rather than GetStringAsync so the GitLab one can carry the user's token: it
-                // belongs on that one request only, never on the shared client, or every GitHub call
-                // would hand it out too.
-                using var request = new HttpRequestMessage(HttpMethod.Get, source.Url);
-                if (!source.IsGitHub) request.Headers.Add("PRIVATE-TOKEN", token);
+                using var request = UpdateInstaller.CreateRequest(source.Url, settings, isOriginalAddress: true);
                 using var response = await _httpClient.SendAsync(request);
                 response.EnsureSuccessStatusCode();
 

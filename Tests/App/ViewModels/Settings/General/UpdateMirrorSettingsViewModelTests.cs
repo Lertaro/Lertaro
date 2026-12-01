@@ -193,6 +193,23 @@ public sealed class UpdateMirrorSettingsViewModelTests
     }
 
     [TestMethod]
+    public void Save_StagesAndNormalizesGitHubToken()
+    {
+        var settings = new UserSettings { GitHubUpdateToken = " old-token " };
+        var vm = new UpdateMirrorSettingsViewModel(settings);
+        Assert.AreEqual("old-token", vm.GitHubToken);
+
+        vm.GitHubToken = " new-token\n";
+        Assert.AreEqual(" old-token ", settings.GitHubUpdateToken);
+        vm.Save();
+        Assert.AreEqual("new-token", settings.GitHubUpdateToken);
+
+        vm.GitHubToken = "  ";
+        vm.Save();
+        Assert.AreEqual(string.Empty, settings.GitHubUpdateToken);
+    }
+
+    [TestMethod]
     public void Save_AWhitespaceOnlyToken_StoresItAsUnset()
     {
         var settings = new UserSettings { GitLabUpdateToken = "glpat-abc123" };

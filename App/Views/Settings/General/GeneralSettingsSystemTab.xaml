@@ -145,6 +145,13 @@
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubMirrorsHint]}"
                            Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
+                <TextBlock x:Name="RowGitHubToken" Margin="0,12,0,4"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubToken]}"/>
+                <TextBox Style="{StaticResource SettingsTextBox}"
+                         Text="{Binding General.UpdateMirrors.GitHubToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubTokenHint]}"/>
+
                 <!-- GitLab's release line is asked with this token and skipped entirely without one, which
                      is why the row is next to the mirrors: both decide where an update can come from. -->
                 <TextBlock x:Name="RowGitLabToken" Margin="0,12,0,4"
