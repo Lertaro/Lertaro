@@ -124,12 +124,8 @@ public class KeyboardHookService : IDisposable
         // reclassification and other fallible work -- log and let the keystroke pass through instead.
         try
         {
-            if (nCode >= 0)
-            {
-                var hookStruct = Marshal.PtrToStructure<KeyboardNativeMethods.KBDLLHOOKSTRUCT>(lParam);
-                _hotkeyDetector.SynchronizeModifierState((int)hookStruct.vkCode);
-            }
-            return HookCallbackCore(nCode, wParam, lParam);
+            return HookCallbackCore(nCode, wParam, lParam,
+                static key => (KeyboardNativeMethods.GetAsyncKeyState(key) & 0x8000) != 0);
         }
         catch (Exception ex)
         {
@@ -138,7 +134,7 @@ public class KeyboardHookService : IDisposable
         }
     }
 
-    internal IntPtr HookCallbackCore(int nCode, IntPtr wParam, IntPtr lParam)
+    internal IntPtr HookCallbackCore(int nCode, IntPtr wParam, IntPtr lParam, Func<int, bool> isKeyDown)
     {
         if (Interlocked.Exchange(ref _cancelPendingDoubleTaps, 0) != 0) _hotkeyDetector.CancelDoubleTaps();
         var hookStruct = nCode >= 0 ? Marshal.PtrToStructure<KeyboardNativeMethods.KBDLLHOOKSTRUCT>(lParam) : default;
@@ -147,6 +143,7 @@ public class KeyboardHookService : IDisposable
         {
             var vkCode = (int)hookStruct.vkCode;
             var time = hookStruct.time;
+            _hotkeyDetector.SynchronizeModifierState(vkCode, time, isKeyUp, isKeyDown);
             // Remote input is injected too (#567). Track all transitions; purity is decided on release.
             if (isKeyUp) _hotkeyDetector.OnKeyUp(vkCode);
             else _hotkeyDetector.OnKeyDown(vkCode);

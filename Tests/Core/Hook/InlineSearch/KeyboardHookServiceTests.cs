@@ -9,6 +9,8 @@ namespace Lertaro.Core.Tests.Hook.InlineSearch;
 [DoNotParallelize]
 public sealed class KeyboardHookServiceTests
 {
+    private readonly HashSet<int> _downKeys = [];
+
     [TestInitialize]
     public void Initialize() => UserSettings.ForceReload();
 
@@ -284,6 +286,54 @@ public sealed class KeyboardHookServiceTests
         Assert.AreEqual(1, summons);
     }
 
+    [TestMethod]
+    [DataRow(0u)]
+    [DataRow(0x10u)]
+    public void HookCallbackCore_ReleaseSnapshotAlreadyUp_StillCompletesDoubleTap(uint flags)
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        service.OnDoubleCtrl += () => summons++;
+        Feed(service, 0xA2, 0x100, 1000, flags);
+        Feed(service, 0xA2, 0x101, 1010, flags, _ => false);
+        Feed(service, 0xA2, 0x100, 1150, flags);
+        Assert.AreEqual(0, summons);
+        Feed(service, 0xA2, 0x101, 1160, flags, _ => false);
+        Assert.AreEqual(1, summons);
+    }
+
+    [TestMethod]
+    public void HookCallbackCore_MissingRelease_RequiresFreshPairAfterRecovery()
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        service.OnDoubleCtrl += () => summons++;
+        Feed(service, 0xA2, 0x100, 1000);
+        _downKeys.Clear(); // Release happened on another desktop, without reaching the hook.
+
+        CtrlTap(service, 1500);
+        Assert.AreEqual(0, summons);
+        CtrlTap(service, 1650);
+        Assert.AreEqual(1, summons);
+    }
+
+    [TestMethod]
+    public void HookCallbackCore_SnapshotUpOnOtherKey_DoesNotReviveCancelledTap()
+    {
+        using var service = CreateService("Ctrl");
+        var summons = 0;
+        service.OnDoubleCtrl += () => summons++;
+        CtrlTap(service, 1000);
+        Feed(service, 0xA2, 0x100, 1150);
+        Feed(service, 0x56, 0x100, 1160, snapshot: _ => false);
+        Feed(service, 0x56, 0x101, 1170, snapshot: _ => false);
+        Feed(service, 0xA2, 0x101, 1180, snapshot: _ => false);
+        CtrlTap(service, 1300);
+        Assert.AreEqual(0, summons);
+        CtrlTap(service, 1450);
+        Assert.AreEqual(1, summons);
+    }
+
     private sealed class DialogAdapter : IFileDialogAdapter
     {
         public bool CanHandle(IntPtr hwnd, string className, string processName) => true;
@@ -306,13 +356,14 @@ public sealed class KeyboardHookServiceTests
         return service;
     }
 
-    private static void CtrlTap(KeyboardHookService service, uint time)
+    private void CtrlTap(KeyboardHookService service, uint time)
     {
         Feed(service, 0xA2, 0x100, time);
         Feed(service, 0xA2, 0x101, time + 10);
     }
 
-    private static IntPtr Feed(KeyboardHookService service, int key, int message, uint time, uint flags = 0x10)
+    private IntPtr Feed(KeyboardHookService service, int key, int message, uint time, uint flags = 0x10,
+        Func<int, bool>? snapshot = null)
     {
         var data = Marshal.AllocHGlobal(Marshal.SizeOf<KeyboardNativeMethods.KBDLLHOOKSTRUCT>());
         try
@@ -321,7 +372,10 @@ public sealed class KeyboardHookServiceTests
             {
                 vkCode = (uint)key, flags = flags, time = time
             }, data, false);
-            return service.HookCallbackCore(0, (IntPtr)message, data);
+            var result = service.HookCallbackCore(0, (IntPtr)message, data, snapshot ?? _downKeys.Contains);
+            if (message is 0x101 or 0x105) _downKeys.Remove(key);
+            else _downKeys.Add(key);
+            return result;
         }
         finally { Marshal.FreeHGlobal(data); }
     }

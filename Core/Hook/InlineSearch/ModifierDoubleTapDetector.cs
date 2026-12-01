@@ -66,9 +66,10 @@ internal sealed class ModifierDoubleTapDetector
         ResetOnOtherKey();
     }
 
-    // A secure-desktop transition can hide a release. Do not keep ignoring fresh presses forever.
-    internal void Synchronize(Func<int, bool> isKeyDown)
+    // Recover a lost release only when a later press arrives after the old tap expired. A snapshot
+    // taken before the current key-up must never erase the press that key-up is completing.
+    internal void SynchronizeForKeyDown(uint time, Func<int, bool> isKeyDown)
     {
-        if (_pressedKey != 0 && !isKeyDown(_pressedKey)) Reset();
+        if (_pressedKey != 0 && unchecked(time - _downTime) >= 300 && !isKeyDown(_pressedKey)) Reset();
     }
 }

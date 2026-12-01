@@ -132,15 +132,27 @@ public sealed class ModifierDoubleTapDetectorTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public void Synchronize_MissingRelease_RecoversWithoutInventingATap(bool stillDown)
+    public void SynchronizeForKeyDown_ExpiredMissingRelease_RecoversOnlyWhenNoLongerHeld(bool stillDown)
     {
         var detector = new ModifierDoubleTapDetector();
         detector.OnModifierKeyDown(VkCtrl, 1000);
-        detector.Synchronize(_ => stillDown);
+        detector.SynchronizeForKeyDown(1500, _ => stillDown);
 
-        detector.OnModifierKeyDown(VkCtrl, 1150);
-        Assert.IsFalse(detector.OnModifierKeyUp(VkCtrl, 1160));
-        Assert.IsTrue(Tap(detector, stillDown ? 1200u : 1300u));
+        detector.OnModifierKeyDown(VkCtrl, 1500);
+        Assert.IsFalse(detector.OnModifierKeyUp(VkCtrl, 1510));
+        Assert.AreEqual(!stillDown, Tap(detector, 1650));
+    }
+
+    [TestMethod]
+    public void SynchronizeForKeyDown_RepeatBeforeExpiry_DoesNotReplaceTheOriginalPress()
+    {
+        var detector = new ModifierDoubleTapDetector();
+        detector.OnModifierKeyDown(VkCtrl, 1000);
+        detector.SynchronizeForKeyDown(1200, _ => false);
+        detector.OnModifierKeyDown(VkCtrl, 1200);
+        Assert.IsFalse(detector.OnModifierKeyUp(VkCtrl, 1310), "Duration must still be measured from 1000.");
+        Assert.IsFalse(Tap(detector, 1400));
+        Assert.IsTrue(Tap(detector, 1550));
     }
 
     private static bool Tap(ModifierDoubleTapDetector detector, uint time)

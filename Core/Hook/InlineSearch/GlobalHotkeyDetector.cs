@@ -33,12 +33,14 @@ public sealed class GlobalHotkeyDetector
     }
 
     // Call before applying the incoming event: async key state still describes the previous event.
-    internal void SynchronizeModifierState(int vkCode)
+    internal void SynchronizeModifierState(int vkCode, uint time, bool isKeyUp, Func<int, bool> isKeyDown)
     {
-        static bool IsDown(int key) => (KeyboardNativeMethods.GetAsyncKeyState(key) & 0x8000) != 0;
-        _modifierKeyState.Synchronize(IsDown, IsDoubleTapKey(vkCode));
-        _toggleWindowTapDetector.Synchronize(IsDown);
-        _quickSwitchTapDetector.Synchronize(IsDown);
+        _modifierKeyState.Synchronize(isKeyDown, IsDoubleTapKey(vkCode));
+        if (!isKeyUp && IsDoubleTapKey(vkCode))
+        {
+            _toggleWindowTapDetector.SynchronizeForKeyDown(time, isKeyDown);
+            _quickSwitchTapDetector.SynchronizeForKeyDown(time, isKeyDown);
+        }
     }
 
     private static bool IsTapKey(int vkCode, string hotkey) =>
