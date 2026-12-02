@@ -173,6 +173,7 @@ public sealed class SearchCategoryClassifierTests
     // answer it: a row reports whether it is launchable, and a shortcut's kind is its target's.
     [TestMethod]
     [DataRow(@"D:\libs\readme.md", SearchCategoryFilter.Document)]
+    [DataRow("C://Docs/report.pdf", SearchCategoryFilter.Document)]
     [DataRow(@"D:\pics\shot.png", SearchCategoryFilter.Image)]
     [DataRow(@"D:\setup\installer.msi", SearchCategoryFilter.Application)]
     [DataRow(@"D:\media\clip.mkv", SearchCategoryFilter.Video)]

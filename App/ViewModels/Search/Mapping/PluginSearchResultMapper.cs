@@ -130,18 +130,17 @@ public static class PluginSearchResultMapper
             // WSL targets stay opaque until the user explicitly opens them; probing here
             // would wake the distro merely because a plugin result was displayed. UNC paths
             // are likewise skipped to prevent blocking the search thread on dead network shares.
-            if (!WslPath.IsPath(targetPath) && !targetPath.StartsWith(@"\\", StringComparison.OrdinalIgnoreCase))
+            var isUncPath = targetPath is ['\\' or '/', '\\' or '/', ..];
+            if (!isUncPath)
             {
                 if (File.Exists(targetPath)) isRealFile = true;
                 else if (Directory.Exists(targetPath)) isRealDir = true;
             }
-            // A full-search file provider (ContentSearch) promises that every item is a real path, so its UNC
-            // and WSL hits are files without a probe -- otherwise they stayed instant rows that no type tab lists.
-            // ponytail: trusts the provider's contract instead of probing. Ceiling: such a provider returning a
-            // UNC or WSL folder is filed as a file. Upgrade path: InstantResultItem.ResultKind, mirroring
-            // SearchableItem.ResultKind.
-            else if (provider is IFullSearchFileResultProvider && Path.IsPathFullyQualified(targetPath))
-                isRealFile = true;
+            else if (Path.IsPathFullyQualified(targetPath))
+            {
+                isRealFile = item.ResultKind == "File";
+                isRealDir = item.ResultKind == "Directory";
+            }
         }
 
         System.Windows.Media.ImageSource? iconOverride = null;

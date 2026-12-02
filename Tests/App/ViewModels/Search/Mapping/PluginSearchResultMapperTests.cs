@@ -73,7 +73,7 @@ public sealed class PluginSearchResultMapperTests
 
     // What ContentSearchResultBuilder.CreateResultItem builds for a hit.
     private static InstantResultItem ContentHit(string path) =>
-        new() { Title = Path.GetFileName(path), Description = "snippet", ActionType = "Execute", ActionArgument = path };
+        new() { Title = Path.GetFileName(path), Description = "snippet", ActionType = "Execute", ActionArgument = path, ResultKind = "File" };
 
     private static AppSearchResult MapThroughQuickWindow(IInstantResultProvider provider)
     {
@@ -95,7 +95,7 @@ public sealed class PluginSearchResultMapperTests
     [DoNotParallelize]
     [DataRow(true)]
     [DataRow(false)]
-    public void UncContentHit_IsListedUnderFilesAndDocuments(bool quickWindow)
+    public void UncContentHit_MatchesFileAndDocumentPredicates(bool quickWindow)
     {
         var hit = ContentHit(@"\\nas\share\report.pdf");
         var row = quickWindow ? MapThroughQuickWindow(new ContentSearchLike(hit)) : MapThroughFullWindow(hit, new ContentSearchLike());
@@ -122,15 +122,21 @@ public sealed class PluginSearchResultMapperTests
         finally { File.Delete(path); }
     }
 
-    // Only a full-search file provider's word is taken for an unprobed path: another plugin's Execute row on a
-    // share can be a folder or a command line.
     [TestMethod]
     [DoNotParallelize]
-    public void UncExecuteRowFromAnotherProvider_StaysAnInstantRow()
+    [DataRow(@"\\nas\share\photos", "Directory", true)]
+    [DataRow(@"\\wsl.localhost\Example\home", "Directory", false)]
+    [DataRow("//nas/share/photos", "Directory", false)]
+    [DataRow(@"\\nas\share\unknown.pdf", null, true)]
+    [DataRow(@"\\nas\share\unknown.pdf", null, false)]
+    public void RemoteExecuteRow_UsesTheIndividualItemsDeclaredKind(string path, string? kind, bool quick)
     {
-        var row = MapThroughFullWindow(ContentHit(@"\\nas\share\report.pdf"), new FakeComponent());
+        var item = new InstantResultItem { Title = "row", ActionType = "Execute", ActionArgument = path, ResultKind = kind };
+        var provider = new ContentSearchLike(item);
+        var row = quick ? MapThroughQuickWindow(provider) : MapThroughFullWindow(item, provider);
 
-        Assert.IsTrue(row.IsInstantResult);
+        Assert.AreEqual(kind ?? "InstantResult", row.ResultKind);
+        Assert.AreEqual(kind == "Directory", TypeTab("Type_Folder")(row));
         Assert.IsFalse(TypeTab("Type_File")(row));
         Assert.IsFalse(TypeTab("Type_Doc")(row));
     }

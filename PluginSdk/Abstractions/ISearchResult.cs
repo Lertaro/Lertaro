@@ -52,9 +52,9 @@ public interface ISearchResult
     /// folder or an application (a calculator result, a process or window row, a system settings entry).
     /// Such a row's <see cref="FullPath"/> is a placeholder or, when rooted, only the path of its icon, so
     /// it says nothing about what the row is. An instant provider's row whose Execute target the host finds
-    /// on disk, or that an <see cref="Plugins.IFullSearchFileResultProvider"/> returns on a UNC or WSL path
-    /// (which the host does not probe), is reported as a file or folder instead, with this false. A local
-    /// target such a provider returns that is missing on disk stays an instant result. This default is false.
+    /// on disk, or whose fully qualified UNC or WSL target the item explicitly marks "File" or "Directory",
+    /// is reported as that filesystem kind. Missing local targets and untyped remote targets stay instant.
+    /// The default is false.
     /// </summary>
     bool IsInstantResult => false;
 }

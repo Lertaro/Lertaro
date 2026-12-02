@@ -179,6 +179,16 @@ public sealed class TypeFilterProviderTests
     public void TypeSettings_SystemSettingsRow_IsIncluded() => Assert.IsTrue(GetPredicate("Type_Settings")(
         new FakeResult { Name = "蓝牙和其他设备", FullPath = "__SEARCHABLE_ITEM__:SystemSettingsItemProvider:蓝牙和其他设备", IsInstantResult = true }));
 
+    [TestMethod]
+    [DataRow("SystemSettingsItemProvider", true)]
+    [DataRow("OtherProvider", false)]
+    [DataRow("OtherSystemSettingsItemProvider", false)]
+    public void TypeSettings_UsesTheProviderFieldEvenWhenTheTitlesMatch(string provider, bool included)
+    {
+        var row = new FakeResult { FullPath = $"__SEARCHABLE_ITEM__:{provider}:SystemSettings.exe", IsInstantResult = true };
+        Assert.AreEqual(included, GetPredicate("Type_Settings")(row));
+    }
+
     // A process row for the Settings app borrows SystemSettings.exe as its icon; it is a process, not a setting.
     [TestMethod]
     public void TypeSettings_ProcessRowBorrowingTheSettingsExeForItsIcon_IsExcluded() => Assert.IsFalse(GetPredicate("Type_Settings")(

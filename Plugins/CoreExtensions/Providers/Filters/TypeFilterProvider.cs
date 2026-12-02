@@ -96,16 +96,7 @@ public class TypeFilterProvider : ISidebarFilterProvider
             // One question, one answer: the row and the quick window's tab both ask SearchCategoryClassifier,
             // so a file cannot be a document here and something else there -- including a shortcut, which is
             // filed by what it points at rather than by the shell being able to launch it.
-            // An instant row's path never names what the row is: it is a placeholder, usually built from its title
-            // (so "github.com" would read as a .com program and "notes.txt" as a document), or, when rooted, the
-            // file that holds its icon (a process row's .exe, a Flow plugin's .png). An instant target the host
-            // knows is a file or folder is mapped as a file or folder row instead. So the only instant rows a tab
-            // files are searchable items under 设置, whose __SEARCHABLE_ITEM__:{ProviderType}: placeholder names
-            // the provider that made them -- never a title that merely mentions SystemSettings.exe.
-            MatchPredicate = res => (!res.IsInstantResult
-                    || category == SearchCategoryFilter.Settings
-                    && res.FullPath.StartsWith(SearchCategoryClassifier.SearchableItemPathPrefix, StringComparison.OrdinalIgnoreCase))
-                && SearchCategoryClassifier.Categorize(res) == category
+            MatchPredicate = res => SearchCategoryClassifier.Categorize(res) == category
         });
     }
 
