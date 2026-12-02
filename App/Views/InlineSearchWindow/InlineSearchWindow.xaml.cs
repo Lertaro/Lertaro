@@ -164,7 +164,11 @@ public partial class InlineSearchWindow : Window, ISearchWindow
                 // repopulate Results. Re-queuing here closes that gap regardless of what caused the miss.
                 _inputHandler.QueueResultsLayoutUpdate();
             }
-
+            else
+            {
+                // A parked menu would consume the first Explorer keystroke before it can summon the card.
+                _menuPresenter.ExitActionsMode(restoreFocus: false);
+            }
         };
 
         this.SourceInitialized += (s, e) =>
@@ -273,13 +277,8 @@ public partial class InlineSearchWindow : Window, ISearchWindow
         InlineSearchWindowNativeMethods.SetWindowLongPtr(hwnd, InlineSearchWindowNativeMethods.GWL_HWNDPARENT, IntPtr.Zero);
     }
 
-    /// <summary>Puts the card back into the state a brand-new one would be in: no half-open actions menu, and
-    /// the host watchdog running again -- it stops itself when the dialog it was watching goes away.</summary>
-    internal void BeginSession()
-    {
-        if (_menuPresenter.IsInActionsMode) _menuPresenter.ExitActionsMode();
-        _activeTimer.Start();
-    }
+    /// <summary>Restarts the watchdog after the previous host closed.</summary>
+    internal void BeginSession() => _activeTimer.Start();
 
     /// <summary>Puts back the keyboard layout that the last summon adopted from its host.</summary>
     internal void RestoreKeyboardLayout() => _focusSupport.RestoreLayout();

@@ -217,8 +217,11 @@ public class ShellMenuPresenter : IDisposable
 
     public void GoBackMenuOrExit() => _navigator.GoBackMenuOrExit();
 
-    public void ExitActionsMode()
+    public void ExitActionsMode() => ExitActionsMode(restoreFocus: true);
+
+    internal void ExitActionsMode(bool restoreFocus)
     {
+        if (!_isInActionsMode) return;
         _activeResult = null;
         _pages = null;
         _searchChildren.Clear();
@@ -255,7 +258,7 @@ public class ShellMenuPresenter : IDisposable
         {
             _view.LstResults.ScrollIntoView(_view.LstResults.SelectedItem);
         }
-        _view.FocusSearch();
+        if (restoreFocus) _view.FocusSearch();
     }
 
     public void ExecuteSelectedAction() => _executor.Execute(_activeResult, _activeResults);
