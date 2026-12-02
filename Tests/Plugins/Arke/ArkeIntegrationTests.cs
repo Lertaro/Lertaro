@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows.Automation;
 using System.Text;
 using System.Text.Json;
 using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
@@ -15,6 +16,20 @@ public sealed class ArkeIntegrationTests
     {
         _window = ArkeApi.FindWindow("ArkeWindow", null);
         if (_window == 0) Assert.Inconclusive("Requires a running Arke window.");
+    }
+
+    [TestMethod]
+    public void InlineCornerMeetsTheRightEndOfTheCommandBar()
+    {
+        var root = AutomationElement.FromHandle(_window);
+        var bar = root.FindAll(TreeScope.Children,
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ToolBar))
+            .Cast<AutomationElement>().Where(element => !element.Current.IsOffscreen)
+            .Select(element => element.Current.BoundingRectangle)
+            .Where(rect => rect.Width > 0 && rect.Height > 0).OrderByDescending(rect => rect.Right).FirstOrDefault();
+        if (bar.IsEmpty || bar.Width <= 0) Assert.Inconclusive("Requires a visible Arke command bar.");
+        var expected = new System.Drawing.Point((int)Math.Round(bar.Right), (int)Math.Round(bar.Bottom));
+        Assert.AreEqual(expected, new ArkeInlineSearchAdapter().GetDockTopRight(_window));
     }
 
     [TestMethod]

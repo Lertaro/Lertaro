@@ -6,7 +6,7 @@ using Lertaro.PluginSdk.Services;
 
 namespace Lertaro.Plugins.Arke;
 
-public sealed class ArkeInlineSearchAdapter : IInlineSearchAdapter
+public sealed class ArkeInlineSearchAdapter : IInlineSearchAdapter, IInlineSearchDockAnchor
 {
     public string Name => "Arke";
     public bool IsFileExplorer => true;
@@ -39,6 +39,24 @@ public sealed class ArkeInlineSearchAdapter : IInlineSearchAdapter
         if (!Path.IsPathFullyQualified(path)) return false;
         var item = Path.TrimEndingDirectorySeparator(path);
         return Path.GetDirectoryName(item) is { } parent && ArkeApi.Open(hwnd, parent, [Path.GetFileName(item)]);
+    }
+
+    public Point? GetDockTopRight(nint hwnd)
+    {
+        if (hwnd == 0) return null;
+        // AccessKit exposes the command bar as a direct child in both Home and folder views.
+        // Its lower right corner is the content area's upper right. The address bar is nested inside it.
+        var toolbars = AutomationElement.FromHandle(hwnd).FindAll(TreeScope.Children,
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ToolBar));
+        var rightmost = System.Windows.Rect.Empty;
+        foreach (AutomationElement toolbar in toolbars)
+        {
+            var bounds = toolbar.Current.BoundingRectangle;
+            if (!toolbar.Current.IsOffscreen && !bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0
+                && bounds.Right > rightmost.Right)
+                rightmost = bounds;
+        }
+        return rightmost.IsEmpty ? null : new((int)Math.Round(rightmost.Right), (int)Math.Round(rightmost.Bottom));
     }
 
     [DllImport("user32.dll", ExactSpelling = true)]
