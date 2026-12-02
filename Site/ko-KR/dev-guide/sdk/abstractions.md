@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // 문자 단위 하이라이트 마스크 계산
     FileMetadata Metadata => default;     // 고성능 파일 메타데이터 (크기, 수정일 등)
     string? InstantActionArgument => null; // 즉시 결과가 가리키는 대상
+    bool IsInstantResult => false;        // 호스트가 즉시 결과로 만든 행인지 여부
 }
 ```
 
-`FullPath`는 대부분의 액션이 기준으로 삼는 식별자이므로, 경로가 아닌 대상을 다루는 즉시 결과(`activatewindow:12345`, `kill:4321`, 커스텀 명령 페이로드)는 그 대상을 `InstantActionArgument`에 담고, 제공자는 그곳에서 읽습니다. 그 밖의 모든 행 — 일반 파일 및 폴더 결과, 플러그인 검색 액션, 기록 항목 — 에서는 `null`로 남습니다.
+`FullPath`는 대부분의 액션이 기준으로 삼는 식별자이므로, 경로가 아닌 대상을 다루는 즉시 결과(`activatewindow:12345`, `kill:4321`, 커스텀 명령 페이로드)는 그 대상을 `InstantActionArgument`에 담고, 제공자는 그곳에서 읽습니다. 그런 인수가 없는 행 — 인덱스의 파일 및 폴더, 즐겨찾기, 플러그인 검색 액션 — 에서는 `null`이지만, 검색 가능 항목(예: 시작 메뉴 앱), 앱 기록 항목, 그리고 호스트가 파일이나 폴더로 매핑한 즉시 결과 제공자의 행(예: 콘텐츠 검색 결과)은 가지고 있는 인수나 경로를 반환합니다. 따라서 null이 아닌 값을 "즉시 결과"로 해석하지 말고 `IsInstantResult`를 확인하세요.
+
+호스트는 계산 결과나 시스템 설정 같은 즉시 결과에 `IsInstantResult`를 설정합니다. 즉시 결과 중 기본 유형 탭에 표시되는 항목은 시스템 설정 공급자의 카탈로그 항목뿐입니다. 로컬 `Execute` 대상은 디스크에서 확인합니다. 정규화된 UNC 또는 WSL 전체 경로에는 파일 시스템에 접근하지 않고 개별 항목의 선택적 `ResultKind` 값(`File` 또는 `Directory`)을 사용합니다. 유형을 지정하지 않은 원격 항목은 즉시 결과로 유지됩니다. 인터페이스 기본값은 `false`입니다.
 
 > [!NOTE]
 > `ISearchResult.Metadata`는 인메모리 USN/MFT 인덱스에서 직접 주입되므로 **이 속성에 접근할 때 디스크 I/O나 IPC 호출이 전혀 발생하지 않습니다**. 결과 세트에 포함되지 않은 외부 경로를 조회할 때만 `FileMetadataService.GetMetadataAsync`를 호출하세요.

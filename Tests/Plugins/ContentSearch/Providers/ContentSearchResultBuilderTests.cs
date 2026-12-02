@@ -26,6 +26,19 @@ public sealed class ContentSearchResultBuilderTests
     }
 
     [TestMethod]
+    public void CreateResultItem_DeclaresTheRemoteHitAsAFile()
+    {
+        var result = ContentSearchResultBuilder.CreateResultItem(new()
+        {
+            DirectoryPath = @"\\nas\share", FileName = "notes.txt", FilePath = @"\\nas\share\notes.txt",
+            Snippet = "match", Score = 1
+        });
+
+        Assert.AreEqual("File", result.ResultKind);
+        Assert.AreEqual(@"\\nas\share\notes.txt", result.ActionArgument);
+    }
+
+    [TestMethod]
     public void CreatePlaceholderItem_ExecutesEntryNavigationThroughSdk()
     {
         var entry = new SettingsSearchEntryInfo("Enable indexing", "Plugins › Content Search › Configuration › General", 7);

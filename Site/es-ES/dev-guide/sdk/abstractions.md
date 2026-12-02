@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // Máscara de resaltado
     FileMetadata Metadata => default;     // Metadatos de archivo de alta precisión
     string? InstantActionArgument => null; // A qué apunta un resultado instantáneo
+    bool IsInstantResult => false;        // Indica si el host lo creó como resultado instantáneo
 }
 ```
 
-`FullPath` es la identidad desde la que trabaja la mayoría de las acciones, así que un resultado instantáneo que actúe sobre algo que no es una ruta —`activatewindow:12345`, `kill:4321`, la carga útil de una orden personalizada— lleva ese objetivo en `InstantActionArgument`, y los proveedores lo leen allí. Sigue siendo `null` para cualquier otro tipo de fila: resultados normales de archivos y carpetas, acciones de búsqueda de plugins y entradas del historial.
+`FullPath` es la identidad desde la que trabaja la mayoría de las acciones, así que un resultado instantáneo que actúe sobre algo que no es una ruta —`activatewindow:12345`, `kill:4321`, la carga útil de una orden personalizada— lleva ese objetivo en `InstantActionArgument`, y los proveedores lo leen allí. Es `null` en las filas que no tienen tal argumento —archivos y carpetas del índice, favoritos, acciones de búsqueda de plugins—, pero un elemento buscable (por ejemplo, una aplicación del menú Inicio), una entrada de historial de aplicación y una fila de un proveedor instantáneo que el host presentó como archivo o carpeta (por ejemplo, un resultado de búsqueda de contenido) devuelven el argumento o la ruta que contienen; por eso conviene comprobar `IsInstantResult` en lugar de interpretar un valor no nulo como «instantáneo».
+
+El anfitrión activa `IsInstantResult` para resultados como cálculos y ajustes del sistema. Entre los resultados instantáneos, solo las entradas del catálogo del proveedor de ajustes del sistema aparecen en una pestaña de tipo. El anfitrión comprueba los destinos `Execute` locales en disco. Para una ruta UNC o WSL completa, lee el `ResultKind` opcional del elemento (`File` o `Directory`) sin acceder al sistema de archivos. Un resultado remoto sin tipo sigue siendo instantáneo. El valor predeterminado de la interfaz es `false`.
 
 > [!NOTE]
 > `ISearchResult.Metadata` se inyecta directamente desde el índice en memoria. **Acceder a esta propiedad no genera E/S de disco ni llamadas IPC**. Utiliza `FileMetadataService.GetMetadataAsync` únicamente al consultar rutas externas al conjunto de resultados.

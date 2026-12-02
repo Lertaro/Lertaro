@@ -1,3 +1,4 @@
+using System.IO;
 using Lertaro.Plugins.CoreExtensions.Providers.QueryTokens;
 using Lertaro.PluginSdk.Abstractions.Plugins;
 using Lertaro.PluginSdk.Helpers;
@@ -56,7 +57,11 @@ public class TypeFilterProvider : ISidebarFilterProvider
             DisplayName = TranslationService.Get("Filter_TypeFile"),
             Category = SearchCategoryFilter.File,
             IconData = "M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z",
-            MatchPredicate = res => !res.IsApplication && !res.IsDir
+            // Every row on the list asks this, not just the index's. Settings rows, calculator answers and process
+            // and window rows are instant results; search actions and headers carry a placeholder path such as
+            // __PLUGIN_ACTION__:..., and a web favorite its URL. What is left with a rooted path is a file.
+            MatchPredicate = res => !res.IsApplication && !res.IsDir && !res.IsInstantResult
+                && Path.IsPathFullyQualified(res.FullPath)
         });
 
         AddTypeRow(group, "Type_Doc", "Filter_TypeDoc", DocumentFilterEnabledKey, SearchCategoryFilter.Document,

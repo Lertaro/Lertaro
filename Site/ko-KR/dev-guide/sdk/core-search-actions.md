@@ -192,7 +192,7 @@ public interface IDynamicActionProvider : IPluginComponent
 
 ## 4. 보조 데이터 구조
 
-- **`SearchableItem`**: `Title`, `Description`, `IconData`, `IconColor`, `ActionType`(`"Copy"` / `"Execute"` / `"None"`), `ActionArgument`, `TabCompletion`, `HBitmapIcon`(호스트 자동 해제), `ResultKind`(호스트의 필터와 열이 기준으로 삼을 수 있는, 플러그인이 선택한 태그), 실행 콜백 두 개(`OnExecute`(`Action`)는 fire-and-forget용, 작업이 성공 여부를 알려야 할 때는 `OnExecuteFunc`(`Func<bool>`) — 호스트는 그 답변으로 예를 들어 창을 닫을지 결정함)를 포함합니다. `InstantResultItem`은 표시 및 콜백 멤버를 똑같이 갖지만 **`ResultKind`와 `Keywords`는 없습니다**. `ResultKind`는 검색 가능 항목 모델에만 있는 멤버입니다.
+- **`SearchableItem`**: `Title`, `Description`, `IconData`, `IconColor`, `ActionType`(`"Copy"` / `"Execute"` / `"None"`), `ActionArgument`, `TabCompletion`, `HBitmapIcon`(호스트 자동 해제), `ResultKind`(호스트의 필터와 열이 기준으로 삼을 수 있는, 플러그인이 선택한 태그), 실행 콜백 두 개(`OnExecute`(`Action`)는 fire-and-forget용, 작업이 성공 여부를 알려야 할 때는 `OnExecuteFunc`(`Func<bool>`) — 호스트는 그 답변으로 예를 들어 창을 닫을지 결정함)를 포함합니다. **`Keywords`**는 `SearchableItem`에서만 지원합니다. `InstantResultItem`은 원격 대상의 `ResultKind`를 `File` 또는 `Directory`로 지정할 수 있습니다.
 - **`DynamicMenuItem`**: `Text`, `CommandId`, `IsSeparator`, `HasSubMenu`, `SubMenuHandle`, `IsDisabled`, `OnExecute`, `IsActionable`(기본값 `true`; `false`는 하위 메뉴를 여는 일 외에는 동작하지 않는 행을 표시), `HBitmapItem`(미러링 중인 Shell 메뉴의 네이티브 아이콘 핸들), `ShortcutHint`(메모닉 키가 일치시키는 문자), `IsContinuation`(페이지 나누기 커서 — 이번 묶음이 호스트가 아직 채우고 있는 메뉴의 연속이며, 이 값이 설정되어 있는 동안 호스트는 계속 요청함), `IsHeader`(선택적 액션 버튼이 있는 그룹 헤더로 렌더링)를 포함합니다.
 - **`SearchWindowType`**: `Main`(메인 창), `Quick`(퀵 검색창), `Inline`(인라인 파일 대화상자) 열거형.
 

@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // Highlight bitmask
     FileMetadata Metadata => default;     // High-precision file metadata
     string? InstantActionArgument => null; // What an instant result points at
+    bool IsInstantResult => false;        // True for a host instant result
 }
 ```
 
-`FullPath` is the identity most actions work from, so an instant result that acts on something which is not a path — `activatewindow:12345`, `kill:4321`, a custom command payload — carries that target in `InstantActionArgument` instead, and providers read it there. It stays `null` for every other kind of row: ordinary file and folder results, plugin search actions, history entries.
+`FullPath` is the identity most actions work from, so an instant result that acts on something which is not a path — `activatewindow:12345`, `kill:4321`, a custom command payload — carries that target in `InstantActionArgument` instead, and providers read it there. It is `null` for rows that hold no such argument — index files and folders, favorites, plugin search actions — but a searchable item (a Start Menu app, for example), an application history entry, and an instant provider's row the host mapped as a file or folder (a content-search hit, for example) report the argument or path they hold, so test `IsInstantResult` rather than reading a non-null value as "instant".
+
+The host sets `IsInstantResult` for answers such as calculations and system settings. Among instant rows, only catalog entries from the System Settings provider appear in a built-in type tab. The host checks local `Execute` targets on disk. For a fully qualified UNC or WSL target, it reads the individual item's optional `ResultKind` (`File` or `Directory`) without accessing the filesystem. An untyped remote answer stays an instant result. The interface default is `false`.
 
 > [!NOTE]
 > `ISearchResult.Metadata` is populated directly by the in-memory USN/MFT index. **Accessing this property incurs zero disk I/O and zero IPC calls**. Use `FileMetadataService.GetMetadataAsync` only when querying external paths not present in the active result set.

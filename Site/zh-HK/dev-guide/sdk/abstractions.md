@@ -19,10 +19,13 @@ public interface ISearchResult
     bool[]? GetHighlightMask(string text, string query) => null; // 字元級反白遮罩計算
     FileMetadata Metadata => default;     // 高效能檔案中繼資料（大小、修改時間等）
     string? InstantActionArgument => null; // 即時結果所指向的對象
+    bool IsInstantResult => false;        // 是否為宿主建構的即時結果
 }
 ```
 
-`FullPath` 是多數動作據以操作的身分，因此當即時結果作用的對象並不是路徑時——`activatewindow:12345`、`kill:4321`、自訂命令的載荷——該目標改由 `InstantActionArgument` 承載，提供者也在那裡讀取它。其他任何形式的列它都保持 `null`：普通的檔案與資料夾結果、外掛模組搜尋動作、歷史記錄項目。
+`FullPath` 是多數動作據以操作的身分，因此當即時結果作用的對象並不是路徑時——`activatewindow:12345`、`kill:4321`、自訂命令的載荷——該目標改由 `InstantActionArgument` 承載，提供者也在那裡讀取它。沒有這類參數的列——索引中的檔案與資料夾、我的最愛、外掛模組搜尋動作——它為 `null`；但可搜尋項目（例如開始功能表應用程式）、應用程式類歷史記錄項目，以及宿主映射為檔案或資料夾的即時提供者列（例如內容搜尋的命中）會傳回它們持有的參數或路徑。所以不要把非 `null` 當成「即時結果」，應檢查 `IsInstantResult`。
+
+主程式會為計算結果、系統設定等即時項目設定 `IsInstantResult`。內建類型分頁中，只有系統設定提供者的即時目錄項目會列入「設定」。主程式會檢查本機的 `Execute` 目標。對於完整的 UNC 或 WSL 路徑，主程式會讀取該項目選填的 `ResultKind`（`File` 或 `Directory`），免去檔案系統存取。未宣告類型的遠端項目保留為即時結果。介面預設值為 `false`。
 
 > [!NOTE]
 > `ISearchResult.Metadata` 包含的資料由宿主底層的 USN / MFT 記憶體索引直接注入，**讀取該屬性完全不產生任何磁碟 I/O 或 IPC 調用**。僅當你需要查詢不屬於當前結果集的外部路徑時，才需要調用 `FileMetadataService.GetMetadataAsync`。

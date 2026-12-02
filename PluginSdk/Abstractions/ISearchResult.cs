@@ -35,13 +35,26 @@ public interface ISearchResult
 
     /// <summary>
     /// The host-side instant result's <c>ActionArgument</c>, exactly as the instant provider emitted it
-    /// (e.g. <c>activatewindow:12345</c>, <c>kill:4321</c>, <c>cc_exec:{...}</c>). This default is null;
-    /// what the host's own result type reports depends on the row: application-kind history and favorite
-    /// rows carry their launch path here, other non-instant rows come back as an empty string rather than
-    /// null, and only ordinary file/folder rows and plugin search actions leave it alone -- their action
-    /// is driven by <see cref="FullPath"/> and friends instead. Providers that act on what an
-    /// instant result points at (rather than on a path) read this to identify that target, so test the
-    /// kind rather than assuming null.
+    /// (e.g. <c>activatewindow:12345</c>, <c>kill:4321</c>, <c>cc_exec:{...}</c>). This default is null.
+    /// The host's own result type also reports it for other rows that hold one -- a searchable item's
+    /// <c>ActionArgument</c> (a Start Menu app's path, for example), an application history row's launch
+    /// path, an instant provider's row the host mapped as a file or folder (a content-search hit's path) --
+    /// and null for every row that holds none or an empty one, such as index files and folders,
+    /// favorites and plugin search actions, whose action is driven by <see cref="FullPath"/> and friends.
+    /// Providers that act on what an instant result points at (rather than on a path) read this to identify
+    /// that target, so test the kind (<see cref="IsInstantResult"/>) rather than assuming non-null means
+    /// an instant result.
     /// </summary>
     string? InstantActionArgument => null;
+
+    /// <summary>
+    /// True when the host built this row as an instant result: a provider's answer that is not a file, a
+    /// folder or an application (a calculator result, a process or window row, a system settings entry).
+    /// Such a row's <see cref="FullPath"/> is a placeholder or, when rooted, only the path of its icon, so
+    /// it says nothing about what the row is. An instant provider's row whose Execute target the host finds
+    /// on disk, or whose fully qualified UNC or WSL target the item explicitly marks "File" or "Directory",
+    /// is reported as that filesystem kind. Missing local targets and untyped remote targets stay instant.
+    /// The default is false.
+    /// </summary>
+    bool IsInstantResult => false;
 }
