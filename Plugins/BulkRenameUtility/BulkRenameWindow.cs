@@ -79,7 +79,15 @@ internal static class BulkRenameWindow
         }
         if (GetForegroundWindow() != hwnd || !IsWindowEnabled(hwnd)) return false;
         FocusControl(hwnd, list);
-        if (selectName != null) SelectListedItem(list, selectName);
+        if (selectName != null)
+        {
+            var timer = Stopwatch.StartNew();
+            while (GetForegroundWindow() == hwnd && string.Equals(Folder(hwnd), folder, StringComparison.OrdinalIgnoreCase))
+            {
+                if (TrySelectListedItem(list, selectName, timer) || timer.ElapsedMilliseconds >= 1000) break;
+                Thread.Sleep(40);
+            }
+        }
         return true;
     }
 
@@ -97,22 +105,27 @@ internal static class BulkRenameWindow
     }
 
     // File filters can hide the requested item. The containing folder is still the user's destination.
-    private static void SelectListedItem(nint list, string name)
+    private static bool TrySelectListedItem(nint list, string name, Stopwatch timer)
     {
         var iid = typeof(IAccessible).GUID;
-        if (AccessibleObjectFromWindow(list, 0xfffffffc, ref iid, out var items) != 0 || items == null) return;
+        if (AccessibleObjectFromWindow(list, 0xfffffffc, ref iid, out var items) != 0 || items == null) return false;
         try
         {
             var count = items.accChildCount;
-            for (var id = 1; id <= count; id++)
+            for (var id = 1; id <= count && timer.ElapsedMilliseconds < 1000; id++)
                 if (string.Equals(items.get_accName(id), name, StringComparison.OrdinalIgnoreCase))
                 {
                     items.accSelect(3, id); // SELFLAG_TAKEFOCUS | SELFLAG_TAKESELECTION
-                    return;
+                    return (Convert.ToInt32(items.get_accState(id)) & 2) != 0
+                        && string.Equals(items.get_accName(id), name, StringComparison.OrdinalIgnoreCase);
                 }
         }
-        catch (COMException) { } // The folder listing may be refreshed during enumeration.
+        // BRU rebuilds the list asynchronously after moving the tree caret. A child ID from
+        // the old listing can disappear between accChildCount, accName and accSelect.
+        catch (ArgumentException) { }
+        catch (COMException) { }
         finally { Marshal.ReleaseComObject(items); }
+        return false;
     }
 
     [StructLayout(LayoutKind.Sequential)]
