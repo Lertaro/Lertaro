@@ -36,6 +36,7 @@ public class ActionMenuItem : INotifyPropertyChanged
     // it's already-translated display text that changes with the UI language.
     public string SectionGroupId { get; set; } = string.Empty;
     public bool HasSubMenu { get; set; }
+    internal bool SearchChildren { get; set; }
     public IntPtr SubMenuHandle { get; set; }
     public bool IsDisabled { get; set; }
     public ImageSource? Icon { get; set; }

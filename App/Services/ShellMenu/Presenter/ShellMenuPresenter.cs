@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Input;
 using Lertaro.PluginSdk.Abstractions;
 using Lertaro.PluginSdk.Abstractions.Plugins;
-using Lertaro.App.Services;
 using Lertaro.App.Services.AppWindow;
 using Lertaro.App.Services.Plugin;
 using Lertaro.App.Services.ShellMenu.ActionFlyout;
@@ -28,6 +27,8 @@ public class ShellMenuPresenter : IDisposable
     private string _savedSearchQuery = string.Empty;
     private List<ActionMenuItem> _currentRawItems = new();
     private int _actionsGeneration;
+    private ShellMenuPageCache? _pages;
+    private readonly Dictionary<IntPtr, List<ActionMenuItem>> _searchChildren = [];
     // Process-wide (not per-instance/per-window) record of which providers have already had Init()
     // called -- see the comment at the call site in EnterActionsMode.
     private static readonly HashSet<IDynamicActionProvider> _initializedProviders = new();
@@ -138,101 +139,72 @@ public class ShellMenuPresenter : IDisposable
         _view.GridActions.Visibility = Visibility.Visible;
         _view.TxtActionsTarget.Text = Path.GetFileName(result.FullPath) + (items.Count > 1 ? $" (+{items.Count - 1})" : string.Empty);
 
-        var generation = ++_actionsGeneration;
-        _currentRawItems = ActionMenuBuilder.FinalizeItems(BuildStaticItems());
+        _pages = new(_activeResults, GetWindowType());
+        _searchChildren.Clear();
+        _currentRawItems = [];
         var actionSearch = GetActionSearchTextBox();
         actionSearch.Clear();
-        ApplyFilter(string.Empty);
+        _ = LoadMenuItemsAsync(IntPtr.Zero);
         actionSearch.Focus();
         Keyboard.Focus(actionSearch);
-        _view.UpdateActionsLayout();
-
-        // 2. Build the dynamic (potentially slow shell) group off the UI thread, capped at 2s. When it
-        //    finishes in time, merge it in; on timeout, keep the built-in actions. A generation token
-        //    stops a stale build from overwriting a newer/closed actions session.
-        var selectionSnapshot = _activeResults;
-        var windowType = GetWindowType();
-        _ = Task.Run(() =>
-        {
-            var cmdMap = new Dictionary<uint, IDynamicActionProvider>();
-            var subMap = new Dictionary<IntPtr, IDynamicActionProvider>();
-            List<ActionMenuItem>? dynamicItems = null;
-            try
-            {
-                var buildTask = Task.Run(
-                    () => ActionMenuBuilder.BuildDynamic(selectionSnapshot, IntPtr.Zero, windowType, cmdMap, subMap));
-                if (buildTask.Wait(2000))
-                    dynamicItems = buildTask.Result;
-                else
-                    Core.Logger.Log("[ShellMenuPresenter] Dynamic actions build exceeded 2s; keeping built-in actions only.", Core.LogLevel.Warn);
-            }
-            catch (Exception ex)
-            {
-                Core.Logger.Log($"[ShellMenuPresenter] Dynamic actions build failed: {ex.Message}", Core.LogLevel.Error);
-            }
-
-            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (!_isInActionsMode || generation != _actionsGeneration)
-                    return; // user exited actions mode or opened a newer menu
-                if (dynamicItems == null || dynamicItems.Count == 0)
-                    return; // timeout / failure / nothing to add — built-in actions stay
-
-                _commandToProviderMap.Clear();
-                foreach (var kv in cmdMap) _commandToProviderMap[kv.Key] = kv.Value;
-                _subMenuToProviderMap.Clear();
-                foreach (var kv in subMap) _subMenuToProviderMap[kv.Key] = kv.Value;
-
-                // Rebuild the static part on the UI thread (its vector icons may not be frozen) and
-                // append the dynamic items; re-render while preserving the current filter/selection.
-                var merged = BuildStaticItems();
-                merged.AddRange(dynamicItems);
-                _currentRawItems = ActionMenuBuilder.FinalizeItems(merged);
-                ApplyFilter(GetActionSearchTextBox().Text, preserveSelection: true);
-                _view.UpdateActionsLayout();
-            }));
-        });
     }
-    private async Task LoadMenuItemsAsync(IntPtr hMenu)
-    {
-        if (_activeResult == null) return;
-        // The header always describes the original target; submenu titles belong to the menu items.
-        _view.TxtActionsTarget.Text = Path.GetFileName(_activeResult.FullPath) + (_activeResults.Count > 1 ? $" (+{_activeResults.Count - 1})" : string.Empty);
 
+    private async Task LoadMenuItemsAsync(IntPtr handle)
+    {
+        if (_pages == null || _activeResult == null) return;
         var generation = ++_actionsGeneration;
-        var selection = _activeResults;
-        var windowType = GetWindowType();
+        _subMenuToProviderMap.TryGetValue(handle, out var owner);
+        _searchChildren.Clear();
         var title = _navigator.CurrentSubMenuTitle;
-        var commands = hMenu == IntPtr.Zero ? new() : new Dictionary<uint, IDynamicActionProvider>(_commandToProviderMap);
-        var submenus = hMenu == IntPtr.Zero ? new() : new Dictionary<IntPtr, IDynamicActionProvider>(_subMenuToProviderMap);
-        var staticItems = hMenu == IntPtr.Zero ? BuildStaticItems() : new List<ActionMenuItem>();
-        _currentRawItems = staticItems;
+        var staticItems = handle == IntPtr.Zero ? BuildStaticItems() : new List<ActionMenuItem>();
+        _currentRawItems = ActionMenuBuilder.FinalizeItems(staticItems);
         ApplyFilter(GetActionSearchTextBox().Text);
         _view.UpdateActionsLayout();
         try
         {
-            // Native submenu creation can load arbitrary extensions. Keep it off the input thread
-            // just like the root dynamic pass, and discard it if the user navigates back or closes.
-            var dynamicItems = await Task.Run(() => ActionMenuBuilder.BuildDynamic(
-                selection, hMenu, windowType, commands, submenus)).WaitAsync(TimeSpan.FromSeconds(2));
+            var page = await _pages.LoadAsync(handle, owner).WaitAsync(TimeSpan.FromSeconds(2));
             if (!_isInActionsMode || generation != _actionsGeneration) return;
-            _commandToProviderMap.Clear();
-            foreach (var entry in commands) _commandToProviderMap[entry.Key] = entry.Value;
-            _subMenuToProviderMap.Clear();
-            foreach (var entry in submenus) _subMenuToProviderMap[entry.Key] = entry.Value;
-            var items = new List<ActionMenuItem>(staticItems);
-            items.AddRange(dynamicItems);
-            _currentRawItems = ActionMenuBuilder.FinalizeItems(items);
-            if (hMenu != IntPtr.Zero) ActionMenuBuilder.PrependSubmenuGroupHeader(_currentRawItems, title);
-            ApplyFilter(GetActionSearchTextBox().Text);
+            RegisterPage(page);
+            _currentRawItems = ActionMenuBuilder.FinalizeItems([.. staticItems, .. page.Items]);
+            if (handle != IntPtr.Zero) ActionMenuBuilder.PrependSubmenuGroupHeader(_currentRawItems, title);
+            ApplyFilter(GetActionSearchTextBox().Text, preserveSelection: true);
             _view.UpdateActionsLayout();
         }
-        catch (Exception ex) { Core.Logger.Log($"[ShellMenuPresenter] Submenu build failed: {ex.Message}", Core.LogLevel.Warn); }
+        catch (Exception ex) { Core.Logger.Log($"[ShellMenuPresenter] Menu build failed: {ex.Message}", Core.LogLevel.Warn); }
     }
+
+    private void RegisterPage(ShellMenuPageCache.Page page)
+    {
+        foreach (var pair in page.Commands) _commandToProviderMap[pair.Key] = pair.Value;
+        foreach (var pair in page.Submenus) _subMenuToProviderMap[pair.Key] = pair.Value;
+    }
+
+    private async Task LoadSearchChildrenAsync(IntPtr handle)
+    {
+        var generation = _actionsGeneration;
+        try
+        {
+            var page = await _pages!.LoadAsync(handle, _subMenuToProviderMap[handle]).WaitAsync(TimeSpan.FromSeconds(2));
+            if (!_isInActionsMode || _activeResult == null || generation != _actionsGeneration) return;
+            RegisterPage(page);
+            _searchChildren[handle] = page.Items;
+            ApplyFilter(GetActionSearchTextBox().Text, preserveSelection: true);
+            _view.UpdateActionsLayout();
+        }
+        catch (Exception ex) { Core.Logger.Log($"[ShellMenuPresenter] Search submenu build failed: {ex.Message}", Core.LogLevel.Warn); }
+    }
+
     private void ApplyFilter(string filter, bool preserveSelection = false)
     {
         if (!_isInActionsMode) return;
-        ShellMenuFilter.ApplyToList(_view.LstActions, _currentRawItems, filter, preserveSelection);
+        var items = ShellMenuPageCache.WithSearchChildren(_currentRawItems, filter, _searchChildren);
+        ShellMenuFilter.ApplyToList(_view.LstActions, items, filter, preserveSelection);
+        if (_activeResult != null && !string.IsNullOrWhiteSpace(filter))
+        {
+            foreach (var item in _currentRawItems)
+                if (item.SearchChildren && _searchChildren.TryAdd(item.SubMenuHandle, []))
+                    _ = LoadSearchChildrenAsync(item.SubMenuHandle);
+        }
 
         // See HandleActionsMouseMove's own comment: reseed so the synthetic MouseMove WPF fires once
         // these rows finish relaying out under a stationary cursor doesn't steal selection back.
@@ -248,6 +220,8 @@ public class ShellMenuPresenter : IDisposable
     public void ExitActionsMode()
     {
         _activeResult = null;
+        _pages = null;
+        _searchChildren.Clear();
         foreach (var provider in PluginManager.Instance.DynamicActionProviders)
         {
             PluginPerformanceMonitor.Measure(provider, provider.ClearSession);
@@ -304,7 +278,7 @@ public class ShellMenuPresenter : IDisposable
     // built in memory only when this same switch is on, and nothing is written unless the user exports.
     private void AddExportRankingDetailsAction(List<ActionMenuItem> items)
     {
-        if (GetWindowType() != SearchWindowType.Quick || !Lertaro.Core.UserSettings.Load().EnableRankingDetailsExport)
+        if (GetWindowType() != SearchWindowType.Quick || !Core.UserSettings.Load().EnableRankingDetailsExport)
             return;
 
         var results = _view.LstResults.Items

@@ -196,6 +196,7 @@ internal static class ActionMenuBuilder
                                 CommandId = item.CommandId,
                                 IsSeparator = item.IsSeparator,
                                 HasSubMenu = item.HasSubMenu,
+                                SearchChildren = item.SearchChildren,
                                 SubMenuHandle = item.SubMenuHandle,
                                 IsDisabled = item.IsDisabled,
                                 Icon = iconSource,
@@ -240,6 +241,8 @@ internal static class ActionMenuBuilder
                         SubMenuHandle = item.SubMenuHandle,
                         IsDisabled = item.IsDisabled,
                         Icon = iconSource,
+                        OnExecute = item.OnExecute,
+                        ShortcutHint = item.ShortcutHint,
                         VectorIconPathData = item.IconPathData,
                         ItemHeight = item.IsSeparator ? Math.Round(itemHeight * UiMetrics.ActionMenuSeparatorRowScale) : itemHeight
                     });

@@ -46,7 +46,7 @@ public class ShellMenuActionProvider : IDynamicActionProvider
             ClearSession();
             lock (_sessionGate) _lastPath = result.FullPath;
             return [new DynamicMenuItem { Text = GroupName, HasSubMenu = true,
-                SubMenuHandle = NativeMenuRoot, IsActionable = false }];
+                SubMenuHandle = NativeMenuRoot, SearchChildren = true, IsActionable = false }];
         }
 
         if (hMenu == NativeMenuRoot)

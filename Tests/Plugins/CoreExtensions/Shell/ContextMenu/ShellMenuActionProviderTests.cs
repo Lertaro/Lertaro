@@ -19,6 +19,7 @@ public sealed class ShellMenuActionProviderTests
 
         Assert.AreEqual(0, calls);
         Assert.IsTrue(root.HasSubMenu);
+        Assert.IsTrue(root.SearchChildren);
         Assert.AreNotEqual(IntPtr.Zero, root.SubMenuHandle);
         Assert.IsFalse(root.IsActionable);
     }

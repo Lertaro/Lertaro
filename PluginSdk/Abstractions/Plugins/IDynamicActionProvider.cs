@@ -91,6 +91,8 @@ public class DynamicMenuItem
     public uint CommandId { get; set; }
     public bool IsSeparator { get; set; }
     public bool HasSubMenu { get; set; }
+    /// <summary>Include the immediate children in searches of the parent actions menu.</summary>
+    public bool SearchChildren { get; set; }
     public IntPtr SubMenuHandle { get; set; }
     public bool IsDisabled { get; set; }
     /// <summary>
