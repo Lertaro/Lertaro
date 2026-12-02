@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
 using System.Runtime.InteropServices;
 
 namespace Lertaro.Plugins.BulkRenameUtility.Tests;
@@ -6,6 +7,20 @@ namespace Lertaro.Plugins.BulkRenameUtility.Tests;
 [TestClass]
 public sealed class BulkRenameUtilityTests
 {
+    [TestMethod]
+    [DataRow(1916, 146, 1916, 146)]
+    [DataRow(2200, 146, 1916, 146)]
+    [DataRow(1899, 146, 1916, 146)]
+    [DataRow(1916, 457, 1918, 457)]
+    [DataRow(200, 146, 1918, 457)]
+    public void DockUsesVisibleHeaderThenListBottom(int right, int top, int expectedRight, int expectedTop)
+    {
+        var list = new AdapterRect { Left = 282, Top = 144, Right = 1918, Bottom = 457 };
+        var header = new AdapterRect { Left = 284, Top = top, Right = right, Bottom = top + 24 };
+        Assert.AreEqual(new System.Drawing.Point(expectedRight, expectedTop), BulkRenameWindow.DockTopRight(list, header));
+        Assert.AreEqual(new System.Drawing.Point(1918, 457), BulkRenameWindow.DockTopRight(list, null));
+    }
+
     [TestMethod]
     public void MissingWindowOrRelativePathCannotNavigate()
     {
@@ -35,9 +50,11 @@ public sealed class BulkRenameUtilityTests
             Assert.AreNotEqual(0, edit);
             Assert.IsFalse(adapter.CanTrigger(edit, id == 1288 ? "MFCEditBrowse" : "Edit"));
         }
-        Assert.IsTrue(adapter.GetDockBounds(window, out var rect));
-        Assert.IsGreaterThan(rect.Left, rect.Right);
+        Assert.IsTrue(GetWindowRect(GetDlgItem(window, 1001), out var list));
+        Assert.AreEqual(list.Right > list.Left && list.Bottom > list.Top, adapter.GetDockBounds(window, out var bounds));
+        Assert.AreEqual(list, bounds);
     }
 
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(nint window, out AdapterRect rect);
     [DllImport("user32.dll")] private static extern nint GetDlgItem(nint window, int id);
 }

@@ -23,6 +23,34 @@ public sealed class InlineDialogGeometryProbeTests
             new ExplorerTracker.RECT { Left = 10, Top = 20, Right = right, Bottom = 44 });
 
     [TestMethod]
+    public void PaneChangedDuringMeasurement_ReReadsItsCornerEvenWithUnchangedWindowBounds()
+    {
+        var reads = 0;
+        using var reading = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var landed = new AutoResetEvent(false);
+        var probe = new InlineDialogGeometryProbe(_ =>
+        {
+            if (Interlocked.Increment(ref reads) == 1)
+            {
+                reading.Set();
+                release.Wait(Wait);
+                return new(null, null, new(1918, 457));
+            }
+            return new(null, null, new(1916, 146));
+        }, () => landed.Set());
+
+        probe.Request(Dialog, 0, 0, 1920, 1080);
+        Assert.IsTrue(reading.Wait(Wait));
+        probe.Invalidate();
+        release.Set();
+        Assert.IsTrue(landed.WaitOne(Wait));
+        Assert.IsNull(probe.Request(Dialog, 0, 0, 1920, 1080).DockTopRight);
+        Assert.IsTrue(landed.WaitOne(Wait));
+        Assert.AreEqual(new System.Drawing.Point(1916, 146), probe.Request(Dialog, 0, 0, 1920, 1080).DockTopRight);
+    }
+
+    [TestMethod]
     public void TheAskingThreadIsNeverTheOneThatMeasures()
     {
         var askingThread = Environment.CurrentManagedThreadId;

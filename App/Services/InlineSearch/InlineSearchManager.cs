@@ -52,7 +52,7 @@ public class InlineSearchManager : IDisposable
             App.HookClient.OnExplorerActivated += (hwnd, title, className, isDesktop) => _explorerTracker.UpdateActiveWindow(hwnd, title, className, isDesktop);
             App.HookClient.OnExplorerDeactivated += () => _explorerTracker.DeactivateWindow();
             App.HookClient.OnPathCaptured += (path, isDesktop, isDialog) => _explorerTracker.UpdatePath(path, isDesktop, isDialog);
-            App.HookClient.OnActiveWindowMoved += () => _explorerTracker.MoveActiveWindow();
+            App.HookClient.OnActiveWindowMoved += () => Application.Current.Dispatcher.BeginInvoke(_explorerTracker.MoveActiveWindow);
             App.HookClient.OnError += msg => _explorerTracker.RaiseErrorExternal(msg);
         }
 

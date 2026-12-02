@@ -105,3 +105,10 @@ public interface IInlineSearchAdapter : IPluginComponent
     /// </summary>
     void OnSearchFinished(IntPtr hwnd, bool executed) { }
 }
+
+/// <summary>Supplies the top-right edge of the inline card in physical screen pixels.
+/// The host measures this on a worker thread because custom-drawn panes may require UI Automation.</summary>
+public interface IInlineSearchDockAnchor
+{
+    System.Drawing.Point? GetDockTopRight(nint hwnd);
+}

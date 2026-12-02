@@ -36,7 +36,28 @@ internal static class BulkRenameWindow
     };
 
     internal static bool GetPaneBounds(nint hwnd, out AdapterRect rect) =>
-        GetWindowRect(Control(hwnd, ListId, "SysListView32"), out rect);
+        GetWindowRect(Control(hwnd, ListId, "SysListView32"), out rect) && rect.Right > rect.Left && rect.Bottom > rect.Top;
+
+    internal static Point? GetDockTopRight(nint hwnd)
+    {
+        if (!GetPaneBounds(hwnd, out var list)) return null;
+        var header = Control(GetDlgItem(hwnd, ListId), 0, "SysHeader32");
+        AdapterRect? visibleHeader = IsWindowVisible(header) && GetWindowRect(header, out var rect) ? rect : null;
+        return DockTopRight(list, visibleHeader);
+    }
+
+    internal static Point DockTopRight(AdapterRect list, AdapterRect? header)
+    {
+        // A horizontally scrolled header can extend past the visible list viewport.
+        if (header is { } h && h.Top >= list.Top && h.Top < list.Bottom && h.Bottom > h.Top
+            && Math.Min(h.Right, list.Right) > Math.Max(h.Left, list.Left))
+        {
+            // The header can stop before a vertical scrollbar. Mirror its top border inset on the
+            // list's right edge so the card stays flush with the pane even when the columns scroll.
+            return new(list.Right - (h.Top - list.Top), h.Top);
+        }
+        return new(list.Right, list.Bottom);
+    }
 
     internal static string? Folder(nint hwnd)
     {
@@ -140,6 +161,7 @@ internal static class BulkRenameWindow
     [DllImport("user32.dll")] private static extern int GetDlgCtrlID(nint hwnd);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int GetClassNameW(nint hwnd, StringBuilder value, int length);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint hwnd);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(nint hwnd, out AdapterRect rect);
     [DllImport("user32.dll")] private static extern bool IsWindowEnabled(nint hwnd);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint hwnd);

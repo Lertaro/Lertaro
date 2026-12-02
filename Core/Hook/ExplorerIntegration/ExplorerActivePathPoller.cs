@@ -159,6 +159,8 @@ internal sealed class ExplorerActivePathPoller : IDisposable
 
     // Closing the window drops steady demand AND any pending one-shot: with nothing on screen, a request left
     // over from the keystroke that summoned it would buy a read for nobody.
+    internal bool CardOnScreen => _readFloor.CardOnScreen;
+
     public void SetInlineWindowOnScreen(bool onScreen)
     {
         if (onScreen)

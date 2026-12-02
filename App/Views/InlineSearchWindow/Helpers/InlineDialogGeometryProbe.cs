@@ -27,7 +27,7 @@ internal sealed class InlineDialogGeometryProbe
     /// </summary>
     internal const int MaxAttemptsPerLayout = 3;
 
-    internal readonly record struct Answer(ExplorerTracker.RECT? Anchor, ExplorerTracker.RECT? FileList);
+    internal readonly record struct Answer(ExplorerTracker.RECT? Anchor, ExplorerTracker.RECT? FileList, Point? DockTopRight = null);
 
     private readonly record struct Key(IntPtr Hwnd, int Left, int Top, int Width, int Height);
 
@@ -40,6 +40,7 @@ internal sealed class InlineDialogGeometryProbe
     private Key? _answeredFor;
     private Answer _answer;
     private int _attempts;
+    private int _revision;
 
     /// <param name="measure">Reads the dialog's rectangles; may block, so it never runs on the placing thread.</param>
     /// <param name="placementChanged">Asks the host to place the card again, once an answer has landed.</param>
@@ -85,7 +86,8 @@ internal sealed class InlineDialogGeometryProbe
 
             _attempts++;
             _beingMeasured = key;
-            Task.Run(() => Measure(key));
+            var revision = _revision;
+            Task.Run(() => Measure(key, revision));
             return _answer;
         }
     }
@@ -103,27 +105,21 @@ internal sealed class InlineDialogGeometryProbe
     {
         lock (_gate)
         {
+            _revision++;
             _answeredFor = null;
             _attempts = 0;
         }
     }
 
-    private void Measure(Key key)
+    private void Measure(Key key, int revision)
     {
         var answer = _measure(key.Hwnd);
-        if (answer.Anchor is null && answer.FileList is null)
-        {
-            // Nothing to apply, and nothing said to the host either: the next placement pass asks again,
-            // bounded by MaxAttemptsPerLayout.
-            lock (_gate) _beingMeasured = null;
-            return;
-        }
-
         lock (_gate)
         {
             _beingMeasured = null;
-            if (_asked == key)
+            if (_asked == key && _revision == revision)
             {
+                if (answer == default) return;
                 _answer = answer;
                 _answeredFor = key;
             }

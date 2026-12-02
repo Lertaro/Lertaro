@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Lertaro.App.Helpers.Visuals;
 using Lertaro.Core;
+using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
 
 namespace Lertaro.App.Views.InlineSearchWindow.Helpers;
 
@@ -27,6 +28,7 @@ public class InlineSearchWindowPositioner
     private IntPtr _cachedActiveHwnd;
     private bool _cachedIsDesktop;
     private bool _cachedHasValidRect;
+    private System.Drawing.Point? _cachedDockTopRight;
     private Core.Hook.ExplorerTracker.RECT _cachedRect;
     private Core.Hook.ExplorerTracker.RECT? _cachedAnchor;
     private Core.Hook.ExplorerTracker.RECT? _cachedFileList;
@@ -51,6 +53,15 @@ public class InlineSearchWindowPositioner
         // A dialog that closed or was superseded mid-measurement has nothing left to answer for.
         if (tracker.ActiveHwnd != hwnd) return default;
 
+        if (!tracker.IsActiveWindowDialog && tracker.ActiveInlineAdapter is IInlineSearchDockAnchor adapter)
+        {
+            try { return new(null, null, adapter.GetDockTopRight(hwnd)); }
+            catch (Exception ex)
+            {
+                Logger.Log($"[InlineCard] Could not measure the dock corner: {ex.Message}", LogLevel.Debug);
+                return default;
+            }
+        }
         Core.Hook.ExplorerTracker.RECT? anchor = tracker.TryGetTargetFieldRect(out var field) ? field : null;
         Core.Hook.ExplorerTracker.RECT? list = tracker.TryGetFileListRect(out var content) ? content : null;
 
@@ -61,6 +72,9 @@ public class InlineSearchWindowPositioner
 
         return new InlineDialogGeometryProbe.Answer(anchor, list);
     }
+
+    internal System.Drawing.Point? PlacedDockTopRight =>
+        _cachedActiveHwnd == _window.Manager.ExplorerTracker.ActiveHwnd ? _cachedDockTopRight : null;
 
     /// <summary>
     /// The file list the last applied placement hung the card from, when the dialog answered with one.
@@ -177,24 +191,13 @@ public class InlineSearchWindowPositioner
         // ResetUserDrag below builds the same key, so a reset cannot miss a bucket this pass wrote to.
         var hostKey = InlineCardDragOffset.HostKeyFor(tracker.ActiveProcessName, tracker.IsDesktop, tracker.IsActiveWindowDialog);
 
-        var hasValidRect = false;
-        var rect = new Core.Hook.ExplorerTracker.RECT();
-        if (tracker.ActiveHwnd != IntPtr.Zero && !tracker.IsDesktop)
-        {
-            hasValidRect = tracker.TryGetActiveWindowRect(out rect) && (rect.Right - rect.Left > 100 && rect.Bottom - rect.Top > 100);
-        }
+        var hasValidRect = InlineCardSpace.TryGetDock(tracker, out var rect);
 
-        // Which part of that window the card's own text lands in, and that dialog's own file list. Only a
-        // dialog's adapter can answer either, and only the ones that opt in do -- so a plain window is never
-        // asked at all, because the only answer it can give is empty, and getting there spends the probe's
-        // attempt budget and re-derives a file-dialog adapter for a folder window. No answer leaves the card
-        // on the anchored window's own edges, which is where a plain window's card belongs. Not answered here,
-        // on this thread: for a dialog whose widgets have no window handles of their own it would be a call
-        // into that other process, which is how a closing WPS dialog once took the whole application down
-        // with it -- InlineDialogGeometryProbe.
-        var geometry = hasValidRect && tracker.IsActiveWindowDialog
+        // Both dialog controls and custom-drawn file-manager panes may need a cross-process UIA read.
+        var geometry = hasValidRect && (tracker.IsActiveWindowDialog || tracker.ActiveInlineAdapter is IInlineSearchDockAnchor)
             ? _geometry.Request(tracker.ActiveHwnd, rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top)
             : default;
+        var dockTopRight = geometry.DockTopRight;
         var anchor = geometry.Anchor;
         var fileList = geometry.FileList;
         var mousePosition = System.Windows.Forms.Control.MousePosition;
@@ -239,7 +242,7 @@ public class InlineSearchWindowPositioner
         if (_hasCachedInputs
             && _cachedActiveHwnd == tracker.ActiveHwnd
             && _cachedIsDesktop == tracker.IsDesktop
-            && _cachedHasValidRect == hasValidRect
+            && _cachedHasValidRect == hasValidRect && _cachedDockTopRight == dockTopRight
             && _cachedRect.Left == rect.Left && _cachedRect.Top == rect.Top && _cachedRect.Right == rect.Right && _cachedRect.Bottom == rect.Bottom
             && SameRect(_cachedAnchor, anchor)
             && SameRect(_cachedFileList, fileList)
@@ -269,7 +272,7 @@ public class InlineSearchWindowPositioner
         // be measured the same way, or it would simply pull the card back up again.
         var screen = Screen.FromHandle(tracker.ActiveHwnd);
         var hangsBelow = false;
-        if (hasValidRect)
+        if (hasValidRect && dockTopRight == null)
         {
             var spaceBelow = screen.Bounds.Bottom - rect.Bottom;
             hangsBelow = InlineCardMetrics.HasRoomToHangBelow(
@@ -306,7 +309,7 @@ public class InlineSearchWindowPositioner
                 // under the window it hangs below, a dialog's file list when it has to lie over the dialog,
                 // the field a dialog feeds, the window's own right edge) cannot drift into disagreeing about
                 // which corner the card hangs off.
-                targetPhysLeft = CalculatePhysLeft(hangsBelow, rect, fileList, anchor, physWindowWidth, physXamlMargin);
+                targetPhysLeft = dockTopRight?.X - physWindowWidth ?? CalculatePhysLeft(hangsBelow, rect, fileList, anchor, physWindowWidth, physXamlMargin);
 
                 // Outside below, or from the top edge of whatever the card has to cover. The top, not the
                 // bottom, is what keeps a dialog's Open/Cancel row clear by arithmetic when it has to lie
@@ -322,7 +325,7 @@ public class InlineSearchWindowPositioner
                 double? physClientTop = hangsBelow ? null
                     : Core.Hook.ExplorerNativeHooks.TryGetClientTopOnScreen(tracker.ActiveHwnd, out var clientTop)
                         ? clientTop : null;
-                targetPhysTop = CalculatePhysTop(
+                targetPhysTop = dockTopRight?.Y ?? CalculatePhysTop(
                     hangsBelow, rect, fileList, physXamlMarginY, physClientTop);
 
                 var minLeft = workingArea.Left - physXamlMargin;
@@ -401,6 +404,7 @@ public class InlineSearchWindowPositioner
         _cachedActiveHwnd = tracker.ActiveHwnd;
         _cachedIsDesktop = tracker.IsDesktop;
         _cachedHasValidRect = hasValidRect;
+        _cachedDockTopRight = dockTopRight;
         _cachedRect = rect;
         _cachedAnchor = anchor;
         _cachedFileList = fileList;

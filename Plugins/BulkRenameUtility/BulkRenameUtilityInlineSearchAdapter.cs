@@ -4,7 +4,7 @@ using Lertaro.PluginSdk.Services;
 
 namespace Lertaro.Plugins.BulkRenameUtility;
 
-public sealed class BulkRenameUtilityInlineSearchAdapter : IInlineSearchAdapter
+public sealed class BulkRenameUtilityInlineSearchAdapter : IInlineSearchAdapter, IInlineSearchDockAnchor
 {
     public string Name => "Bulk Rename Utility";
     public bool IsFileExplorer => true;
@@ -17,6 +17,7 @@ public sealed class BulkRenameUtilityInlineSearchAdapter : IInlineSearchAdapter
     public bool CanShowQuickNav(nint hwnd, string className) => CanTrigger(hwnd, className) && Enabled("EnableQuickNav");
     public string? GetSearchScope(nint hwnd) => BulkRenameWindow.Folder(hwnd);
     public bool GetDockBounds(nint hwnd, out AdapterRect rect) => BulkRenameWindow.GetPaneBounds(hwnd, out rect);
+    public Point? GetDockTopRight(nint hwnd) => BulkRenameWindow.GetDockTopRight(hwnd);
     public bool CanEnterActionsMode(nint hwnd) => true;
 
     public bool ExecuteItem(nint hwnd, string path, string searchInput) =>

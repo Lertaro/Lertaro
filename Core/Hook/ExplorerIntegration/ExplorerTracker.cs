@@ -598,7 +598,9 @@ public class ExplorerTracker : IDisposable
         }
         else if (eventType == ExplorerNativeHooks.EVENT_OBJECT_LOCATIONCHANGE)
         {
-            if (hwnd == ActiveHwnd && IsActiveWindowDialog)
+            if ((hwnd == ActiveHwnd && IsActiveWindowDialog)
+                || (_pathPoller.CardOnScreen && ActiveInlineAdapter is IInlineSearchDockAnchor
+                    && (hwnd == ActiveHwnd || InlineSearch.KeyboardNativeMethods.IsChild(ActiveHwnd, hwnd))))
                 OnActiveWindowMoved?.Invoke();
         }
         else if (eventType == ExplorerNativeHooks.EVENT_OBJECT_FOCUS)

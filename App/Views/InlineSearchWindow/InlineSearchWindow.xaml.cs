@@ -280,6 +280,7 @@ public partial class InlineSearchWindow : Window, ISearchWindow
     /// <summary>Restarts the watchdog after the previous host closed.</summary>
     internal void BeginSession()
     {
+        _positioner.InvalidateDialogGeometry();
         var hideHint = TranslationManager.Instance["InlineSearch_HideWithMiddleClick"];
         SearchBox.IconClickHint = _manager.ExplorerTracker.IsActiveWindowDialog
             ? $"{TranslationManager.Instance["InlineSearch_QuickNavTooltip"]}\n{hideHint}" : hideHint;

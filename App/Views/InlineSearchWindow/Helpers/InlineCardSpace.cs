@@ -58,6 +58,15 @@ internal static class InlineCardSpace
         return tracker.ActiveHwnd != IntPtr.Zero ? Screen.FromHandle(tracker.ActiveHwnd).WorkingArea : Rectangle.Empty;
     }
 
+    internal static bool TryGetDock(Core.Hook.ExplorerTracker tracker, out Core.Hook.ExplorerTracker.RECT rect)
+    {
+        rect = default;
+        if (tracker.IsDesktop || !tracker.TryGetActiveWindowRect(out rect)) return false;
+        // A shallow browser pane can still provide an exact corner. The minimum size is for inferred docks.
+        var minimum = tracker.ActiveInlineAdapter is PluginSdk.Abstractions.Plugins.WindowAdapters.IInlineSearchDockAnchor ? 0 : 100;
+        return rect.Right - rect.Left > minimum && rect.Bottom - rect.Top > minimum;
+    }
+
     /// <summary>How much vertical room the card has right now, in DIP.</summary>
     /// <remarks>
     /// The monitor is the ANCHORED window's when there is one -- that is the screen this card has to share
@@ -83,10 +92,11 @@ internal static class InlineCardSpace
         double activeWindowHeight = 0;
         double spaceBelow = 0;
         var spaceBelowAnchorTop = double.MaxValue;
-        if (tracker.ActiveHwnd != IntPtr.Zero && !tracker.IsDesktop
-            && tracker.TryGetActiveWindowRect(out var rect)
-            && rect.Bottom - rect.Top > 100 && rect.Right - rect.Left > 100)
+        if (TryGetDock(tracker, out var rect))
         {
+            if (window.Positioner.PlacedDockTopRight is { } corner)
+                return Math.Min(screen.WorkingArea.Height * InlineCardMetrics.WorkingAreaHeightShare,
+                    Math.Max(0, screen.WorkingArea.Bottom - corner.Y)) / dpiScaleY;
             activeWindowHeight = (rect.Bottom - rect.Top) / dpiScaleY;
             // To the MONITOR's bottom edge, taskbar included: the placement's room-below question is answered
             // the same way, and a budget measured from one line with the card hung from another is what made
