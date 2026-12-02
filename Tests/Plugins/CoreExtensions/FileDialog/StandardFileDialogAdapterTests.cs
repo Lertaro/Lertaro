@@ -88,6 +88,46 @@ public sealed class StandardFileDialogAdapterTests
     }
 
     [TestMethod]
+    [DataRow(0, 1, true)]
+    [DataRow(1, 2, true)]
+    [DataRow(2, 2, false)]
+    public void FolderFallback_VerifiesEachRestoreAndRetriesAtMostOnce(int droppedWrites, int expectedWrites, bool restored)
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        const string original = "保留名称.psd";
+        dialog.SetText(original);
+        var writes = 0;
+        using var probe = new EnterRecorder(dialog.Edit, text => text == original && ++writes <= droppedWrites);
+        var folder = AppContext.BaseDirectory;
+        var ok = StandardDialogNavigation.Navigate(dialog.Hwnd, dialog.Edit, folder, true,
+            () => { }, () => dialog.Hwnd, _ => folder);
+
+        Assert.AreEqual(restored, ok);
+        Assert.AreEqual(expectedWrites, writes);
+        Assert.AreEqual(restored ? original : folder, DialogEditVerifier.ReadText(dialog.Edit));
+    }
+
+    [TestMethod]
+    public void FolderFallback_UserTypesDuringFirstRestore_PreservesTheirEdit()
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        dialog.SetText("original.psd");
+        var writes = 0;
+        using var probe = new EnterRecorder(dialog.Edit, text =>
+        {
+            if (text != "original.psd") return false;
+            writes++;
+            dialog.SetText("new name.psd");
+            return true;
+        });
+        var folder = AppContext.BaseDirectory;
+        Assert.IsFalse(StandardDialogNavigation.Navigate(dialog.Hwnd, dialog.Edit, folder, true,
+            () => { }, () => dialog.Hwnd, _ => folder));
+        Assert.AreEqual(1, writes);
+        Assert.AreEqual("new name.psd", DialogEditVerifier.ReadText(dialog.Edit));
+    }
+
+    [TestMethod]
     public void MissingTarget_DoesNotSubmitTheSaveDialog()
     {
         using var dialog = FakeCommonDialog.WithFolderEdit();

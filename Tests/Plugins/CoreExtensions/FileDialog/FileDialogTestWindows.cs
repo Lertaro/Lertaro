@@ -164,8 +164,7 @@ internal sealed class FakeCommonDialog : IDisposable
     private static extern IntPtr GetProcAddress(IntPtr hModule, string lpProcName);
 }
 
-// Subclasses a dialog's field so the posted Enter can be seen. A real Edit keeps its own behaviour: every
-// message goes on to the proc it replaced, and this only notes the one key press the assertions are about.
+// Records Return in a real edit control. Tests can also drop a text write while acknowledging it.
 internal sealed class EnterRecorder : IDisposable
 {
     private readonly IntPtr _edit;
@@ -173,8 +172,11 @@ internal sealed class EnterRecorder : IDisposable
     private readonly IntPtr _original;
     private volatile bool _seen;
 
-    public EnterRecorder(IntPtr edit)
+    private readonly Func<string?, bool>? _ignoreWrite;
+
+    public EnterRecorder(IntPtr edit, Func<string?, bool>? ignoreWrite = null)
     {
+        _ignoreWrite = ignoreWrite;
         _edit = edit;
         _proc = Hook;
         _original = SetWindowLongPtr(edit, GWLP_WNDPROC, Marshal.GetFunctionPointerForDelegate(_proc));
@@ -195,6 +197,7 @@ internal sealed class EnterRecorder : IDisposable
 
     private IntPtr Hook(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
+        if (msg == 0x000C && _ignoreWrite?.Invoke(Marshal.PtrToStringUni(lParam)) == true) return 1;
         if (msg == WM_KEYDOWN && (int)wParam == VK_RETURN) _seen = true;
         return CallWindowProc(_original, hwnd, msg, wParam, lParam);
     }

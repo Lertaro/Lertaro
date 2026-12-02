@@ -63,13 +63,25 @@ internal static class StandardDialogNavigation
         }
         finally
         {
-            if (restore && IsChild(dialog, name) && DialogEditVerifier.ReadText(name) == value)
-            {
-                if (SetText(name, original))
-                    Send(name, 0x00B1, (int)selection & 0xffff, ((int)selection >> 16) & 0xffff, out _);
-            }
+            if (restore)
+                RestoreName(dialog, name, value, original, selection);
         }
         return NamePreserved();
+    }
+
+    private static void RestoreName(nint dialog, nint name, string temporaryPath, string original, nint selection)
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            // A user edit or a closed dialog ends our ownership of the field, including between attempts.
+            if (!IsChild(dialog, name) || DialogEditVerifier.ReadText(name) != temporaryPath) return;
+            SetText(name, original);
+            if (IsChild(dialog, name) && DialogEditVerifier.ReadText(name) == original)
+            {
+                Send(name, 0x00B1, (int)selection & 0xffff, ((int)selection >> 16) & 0xffff, out _);
+                return;
+            }
+        }
     }
 
     private static bool WaitFor(Func<bool> completed, Func<bool> active, int timeoutMs)
