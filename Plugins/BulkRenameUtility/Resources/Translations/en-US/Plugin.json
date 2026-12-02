@@ -1,0 +1,9 @@
+{
+  "Plugins_BulkRenameUtility_EnableInlineSearch": "Enable Inline Search",
+  "Plugins_BulkRenameUtility_EnableInlineSearchDesc": "Type in the folder tree or file list to open inline search.",
+  "Plugins_BulkRenameUtility_EnableQuickNav": "Enable Quick Navigation Menu",
+  "Plugins_BulkRenameUtility_EnableQuickNavDesc": "Allow middle-clicking in Bulk Rename Utility's window to summon the Quick Navigation menu",
+  "BulkRenameUtility_PluginDesc": "Bulk Rename Utility integration plugin. Reads active paths in Bulk Rename Utility for quick jumping and file location.",
+  "Plugin_Comp_Desc_BulkRenameUtilityPathCollector": "Automatically captures active file manager folder paths from Bulk Rename Utility.",
+  "Plugin_Comp_Desc_BulkRenameUtilityInlineSearchAdapter": "Provides inline typing-driven pinyin/fuzzy search and navigation inside Bulk Rename Utility windows."
+}

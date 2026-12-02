@@ -20,14 +20,20 @@ public class ClassicFileDialogAdapter : IFileDialogAdapter
         if (FindBreadcrumbParent(hwnd) != IntPtr.Zero)
             return false;
 
-        // Classic file dialog must have the standard file name control (ID 1152 / 0x480 or ID 1148 / 0x47C).
-        // Dialog control IDs are only unique within their own template, not across all of Windows --
-        // an unrelated #32770 dialog (e.g. Registry Editor's Find dialog) can coincidentally reuse one
-        // of these IDs for something else entirely. Also require a combo box, since every classic
-        // GetOpenFileName/GetSaveFileName dialog has at least a "Files of type" combo and a plain
-        // Find/search dialog never does -- two coincidences lining up at once is implausible.
-        var hasFileNameEdit = GetDlgItem(hwnd, 1152) != IntPtr.Zero || GetDlgItem(hwnd, 1148) != IntPtr.Zero;
+        // BRU's renaming form reuses the common-dialog IDs for a button and a spin control.
+        // Only an actual filename edit/combo at those IDs identifies a classic picker.
+        var nameCombo = ClassOf(GetDlgItem(hwnd, 1148));
+        var hasFileNameEdit = nameCombo is "ComboBox" or "ComboBoxEx32" or "Edit"
+            || ClassOf(GetDlgItem(hwnd, 1152)) == "Edit";
         return hasFileNameEdit && FindComboBox(hwnd) != IntPtr.Zero;
+    }
+
+    private static string ClassOf(nint hwnd)
+    {
+        if (hwnd == 0) return string.Empty;
+        var name = new StringBuilder(64);
+        GetClassName(hwnd, name, name.Capacity);
+        return name.ToString();
     }
 
     public string? GetCurrentPath(IntPtr hwnd)

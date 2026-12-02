@@ -1,0 +1,9 @@
+{
+  "Plugins_BulkRenameUtility_EnableInlineSearch": "Activar Búsqueda en Línea",
+  "Plugins_BulkRenameUtility_EnableInlineSearchDesc": "Escribe en el árbol de carpetas o en la lista de archivos para abrir la búsqueda integrada.",
+  "Plugins_BulkRenameUtility_EnableQuickNav": "Activar Menú de Navegación Rápida",
+  "Plugins_BulkRenameUtility_EnableQuickNavDesc": "Permite hacer clic central en la ventana de Bulk Rename Utility para invocar el menú de Navegación Rápida",
+  "BulkRenameUtility_PluginDesc": "Complemento de integración con Bulk Rename Utility. Lee las rutas activas en Bulk Rename Utility para el salto rápido y la localización de archivos.",
+  "Plugin_Comp_Desc_BulkRenameUtilityPathCollector": "Captura automáticamente las rutas de carpetas activas del administrador de archivos Bulk Rename Utility.",
+  "Plugin_Comp_Desc_BulkRenameUtilityInlineSearchAdapter": "Ofrece búsqueda difusa/por pinyin en línea impulsada por la escritura y navegación dentro de las ventanas de Bulk Rename Utility."
+}

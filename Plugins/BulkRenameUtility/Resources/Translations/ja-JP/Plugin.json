@@ -1,0 +1,9 @@
+{
+  "Plugins_BulkRenameUtility_EnableInlineSearch": "インライン検索を有効化",
+  "Plugins_BulkRenameUtility_EnableInlineSearchDesc": "フォルダーツリーまたはファイル一覧で入力するとインライン検索を開きます。",
+  "Plugins_BulkRenameUtility_EnableQuickNav": "クイックナビゲーションメニューを有効化",
+  "Plugins_BulkRenameUtility_EnableQuickNavDesc": "Bulk Rename Utility のウィンドウで中クリックしてクイックナビゲーションメニューを呼び出せるようにします",
+  "BulkRenameUtility_PluginDesc": "Bulk Rename Utility 連携プラグイン。Bulk Rename Utility 内のアクティブなパスを読み取り、クイックジャンプとファイル位置特定を実現します。",
+  "Plugin_Comp_Desc_BulkRenameUtilityPathCollector": "Bulk Rename Utility からアクティブなファイルマネージャーのフォルダーパスを自動的に取得します。",
+  "Plugin_Comp_Desc_BulkRenameUtilityInlineSearchAdapter": "Bulk Rename Utility のウィンドウ内で、インラインの入力駆動によるピンイン/あいまい検索とナビゲーションを提供します。"
+}

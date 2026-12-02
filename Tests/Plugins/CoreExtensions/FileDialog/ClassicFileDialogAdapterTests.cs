@@ -19,6 +19,13 @@ public sealed class ClassicFileDialogAdapterTests
     }
 
     [TestMethod]
+    public void RenameFormWithReusedControlIdsIsNotAFileDialog()
+    {
+        using var form = FakeCommonDialog.RenameForm();
+        Assert.IsFalse(new ClassicFileDialogAdapter().CanHandle(form.Hwnd, "#32770", "Bulk Rename Utility"));
+    }
+
+    [TestMethod]
     public void EnterIsDeliveredWhileTheOwnedCardIsForeground()
     {
         var adapter = new ClassicFileDialogAdapter();

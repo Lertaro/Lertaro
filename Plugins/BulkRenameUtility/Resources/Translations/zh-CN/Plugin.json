@@ -1,0 +1,9 @@
+{
+  "Plugins_BulkRenameUtility_EnableInlineSearch": "启用内嵌搜索",
+  "Plugins_BulkRenameUtility_EnableInlineSearchDesc": "在目录树或文件列表中输入时打开内嵌搜索。",
+  "Plugins_BulkRenameUtility_EnableQuickNav": "启用快速导航菜单",
+  "Plugins_BulkRenameUtility_EnableQuickNavDesc": "允许在 Bulk Rename Utility 窗口中中键点击弹出快速导航菜单",
+  "BulkRenameUtility_PluginDesc": "Bulk Rename Utility 集成插件。读取 Bulk Rename Utility 的活动路径以实现快速跳转和文件定位。",
+  "Plugin_Comp_Desc_BulkRenameUtilityPathCollector": "自动捕获并收集 Bulk Rename Utility 中当前处于前台活跃状态的文件夹路径。",
+  "Plugin_Comp_Desc_BulkRenameUtilityInlineSearchAdapter": "为 Bulk Rename Utility 文件管理器的主界面提供内嵌式的拼音首字母过滤和键盘快捷检索定位。"
+}

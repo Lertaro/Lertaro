@@ -38,6 +38,14 @@ internal sealed class FakeCommonDialog : IDisposable
     // A classic GetOpenFileName/GetSaveFileName frame: the file-name field plus the "files of type" combo the
     // classic adapter's CanHandle insists on -- and no address bar, which is exactly how it tells a classic
     // dialog apart from the modern one.
+    public static FakeCommonDialog RenameForm()
+    {
+        var dialog = Create(false, false, withCombo: true, withBreadcrumb: false);
+        CreateChild("Button", dialog.Hwnd, NameFieldId);
+        CreateChild("msctls_updown32", dialog.Hwnd, FolderEditId);
+        return dialog;
+    }
+
     public static FakeCommonDialog Classic() => Create(nameCombo: true, folderEdit: false, withCombo: true, withBreadcrumb: false);
 
     // The same frame with the edit NavigateTo types into.
