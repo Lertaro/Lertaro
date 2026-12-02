@@ -278,7 +278,13 @@ public partial class InlineSearchWindow : Window, ISearchWindow
     }
 
     /// <summary>Restarts the watchdog after the previous host closed.</summary>
-    internal void BeginSession() => _activeTimer.Start();
+    internal void BeginSession()
+    {
+        var hideHint = TranslationManager.Instance["InlineSearch_HideWithMiddleClick"];
+        SearchBox.IconClickHint = _manager.ExplorerTracker.IsActiveWindowDialog
+            ? $"{TranslationManager.Instance["InlineSearch_QuickNavTooltip"]}\n{hideHint}" : hideHint;
+        _activeTimer.Start();
+    }
 
     /// <summary>Puts back the keyboard layout that the last summon adopted from its host.</summary>
     internal void RestoreKeyboardLayout() => _focusSupport.RestoreLayout();

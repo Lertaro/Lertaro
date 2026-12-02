@@ -32,9 +32,7 @@ public partial class SearchBoxControl : UserControl
     // some other window re-label it. See InlineCardDragOffset.BeginDrag.
     public event Action? IconDragStarted;
 
-    // Middle-clicking the logo toggles Stay Open (#197), as a second way in alongside the hotkey -- the
-    // reporter asked for a mouse gesture as well, and the logo is already where this window's state is
-    // shown, so it is where the state is worth being able to flip.
+    // The quick window toggles Stay Open; the inline card dismisses its current session.
     public event Action? IconMiddleClicked;
 
     // Screen-space (not element-relative) so a real drag's own re-layout of this control underneath the

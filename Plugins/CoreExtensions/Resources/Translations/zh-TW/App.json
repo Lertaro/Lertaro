@@ -779,6 +779,7 @@
   "QuickNav_EmptySubmenu": "(空)",
   "QuickNav_Loading": "(載入中...)",
   "InlineSearch_QuickNavTooltip": "快速導航",
+  "InlineSearch_HideWithMiddleClick": "按滑鼠中鍵可暫時關閉內嵌搜尋",
   "QuickSearch_LogoDragResetHint": "點選開啟選單\n拖動移動視窗\n右鍵重置位置\n中鍵切換置頂",
   "SearchWindow_LogoClickHint": "點選開啟選單\n右鍵置中視窗\n中鍵切換置頂",
   "Theme_Light": "淺色",

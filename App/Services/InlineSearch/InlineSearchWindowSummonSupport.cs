@@ -14,6 +14,17 @@ internal sealed class InlineSearchWindowSummonSupport
 {
     private readonly InlineSearchManager _manager;
 
+    private nint _dismissedHost;
+
+    internal void DismissForHost(nint hwnd) => _dismissedHost = hwnd;
+
+    internal void ObserveHost(nint hwnd)
+    {
+        if (hwnd != _dismissedHost) _dismissedHost = 0;
+    }
+
+    internal bool AllowsAutomaticSummon(nint hwnd) => hwnd != 0 && hwnd != _dismissedHost;
+
     public InlineSearchWindowSummonSupport(InlineSearchManager manager) => _manager = manager;
 
     /// <summary>Brings the card up for whichever window the tracker is on now.</summary>

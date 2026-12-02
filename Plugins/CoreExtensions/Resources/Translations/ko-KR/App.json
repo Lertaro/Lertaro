@@ -779,6 +779,7 @@
   "QuickNav_EmptySubmenu": "(비어 있음)",
   "QuickNav_Loading": "(불러오는 중...)",
   "InlineSearch_QuickNavTooltip": "빠른 탐색",
+  "InlineSearch_HideWithMiddleClick": "가운데 버튼을 클릭하여 인라인 검색을 일시적으로 닫기",
   "QuickSearch_LogoDragResetHint": "클릭하여 메뉴 열기\n드래그하여 이동\n우클릭하여 위치 초기화\n가운데 클릭으로 고정 전환",
   "SearchWindow_LogoClickHint": "클릭하여 메뉴 열기\n우클릭하여 창 중앙 정렬\n가운데 클릭으로 고정 전환",
   "Theme_Light": "밝게",
