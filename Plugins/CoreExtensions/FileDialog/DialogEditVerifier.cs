@@ -22,13 +22,14 @@ internal static class DialogEditVerifier
     {
         // WM_GETTEXT is marshalled by user32 itself, so the buffer stays in this process -- the opposite of
         // the app-private WM_USER+N messages, which need one allocated in the target.
-        var buffer = new StringBuilder(1024);
-        return SendMessageTimeout(edit, WM_GETTEXT, (IntPtr)buffer.Capacity, buffer,
-            SMTO_ABORTIFHUNG, 200, out _) == IntPtr.Zero
-            ? null
-            // The marshaller may hand back the whole capacity, padding it with the terminator the control
-            // wrote; only the text before it is the control's answer.
-            : buffer.ToString().TrimEnd('\0');
+        for (var capacity = 1024; capacity <= 65536; capacity *= 2)
+        {
+            var buffer = new StringBuilder(capacity);
+            if (SendMessageTimeout(edit, WM_GETTEXT, capacity, buffer, SMTO_ABORTIFHUNG, 200, out var length) == 0)
+                return null;
+            if (length < capacity - 1) return buffer.ToString().TrimEnd('\0');
+        }
+        return null;
     }
 
     /// <summary>
@@ -45,6 +46,12 @@ internal static class DialogEditVerifier
         if (!IsWindowEnabled(dialog) || !IsChild(dialog, edit) || !Matches(ReadText(edit), path))
             return false;
 
+        return IsDialogForeground(dialog, foregroundWindow);
+    }
+
+    internal static bool IsDialogForeground(IntPtr dialog, Func<IntPtr> foregroundWindow)
+    {
+        if (!IsWindowEnabled(dialog)) return false;
         // The inline card is owned by its host dialog. Allow that hand-off, but stop when the user
         // has switched elsewhere; read the foreground after the potentially blocking text read.
         for (var foreground = foregroundWindow(); foreground != IntPtr.Zero; foreground = GetParent(foreground))

@@ -53,6 +53,52 @@ public sealed class StandardFileDialogAdapterTests
         Assert.IsTrue(adapter.CanHandle(dialog.Hwnd, "#32770", "tssh"));
     }
 
+    [TestMethod]
+    [DataRow(false, "drawing.psd")]
+    [DataRow(true, "user typing.psd")]
+    public void FolderFallback_CancelledBeforeSubmit_PreservesTheDocumentName(bool userEdits, string expected)
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        using var other = FakeCommonDialog.WithNeitherNameField();
+        dialog.SetText("drawing.psd");
+        var foreground = dialog.Hwnd;
+        var result = new StandardFileDialogAdapter().NavigateTo(dialog.Hwnd, AppContext.BaseDirectory, () =>
+        {
+            Assert.IsTrue(DialogEditVerifier.Matches(DialogEditVerifier.ReadText(dialog.Edit), AppContext.BaseDirectory));
+            if (userEdits) dialog.SetText("user typing.psd");
+            foreground = other.Hwnd;
+        }, () => foreground);
+
+        Assert.IsFalse(result);
+        Assert.AreEqual(expected, DialogEditVerifier.ReadText(dialog.Edit));
+    }
+
+    [TestMethod]
+    public void FolderFallback_RequiresArrivalAndRestoresOriginalName()
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        dialog.SetText("图层 1.psd");
+        var folder = AppContext.BaseDirectory;
+        var polls = 0;
+        var ok = StandardDialogNavigation.Navigate(dialog.Hwnd, dialog.Edit, folder, true, () => { },
+            () => dialog.Hwnd, _ => ++polls == 2 ? folder : null);
+        Assert.IsTrue(ok);
+        Assert.AreEqual(2, polls);
+        Assert.AreEqual("图层 1.psd", DialogEditVerifier.ReadText(dialog.Edit));
+    }
+
+    [TestMethod]
+    public void MissingTarget_DoesNotSubmitTheSaveDialog()
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        dialog.SetText("drawing.psd");
+        using var recorder = new EnterRecorder(dialog.Edit);
+        Assert.IsFalse(new StandardFileDialogAdapter().NavigateTo(dialog.Hwnd, @"C:\Lertaro-Missing\missing-file.psd",
+            () => Assert.Fail("Unexpected submission"), () => dialog.Hwnd));
+        Assert.AreEqual("drawing.psd", DialogEditVerifier.ReadText(dialog.Edit));
+        Assert.IsFalse(recorder.ReadQueuedEnter());
+    }
+
     // The owned card may keep the keyboard while its host receives the path.
     [TestMethod]
     public void EnterIsDeliveredWhileTheOwnedCardIsForeground()
@@ -62,7 +108,7 @@ public sealed class StandardFileDialogAdapterTests
         using var card = FakeCommonDialog.OwnedCard(dialog.Hwnd);
         using var recorder = new EnterRecorder(dialog.Edit);
 
-        Assert.IsTrue(adapter.NavigateTo(dialog.Hwnd, @"C:\Lertaro-Test-Target", () => { }, () => card.Hwnd));
+        Assert.IsTrue(adapter.NavigateTo(dialog.Hwnd, typeof(StandardFileDialogAdapterTests).Assembly.Location, () => { }, () => card.Hwnd));
         Assert.IsTrue(recorder.ReadQueuedEnter(),
             "NavigateTo queued no Enter into the field, so the dialog would never switch directory");
     }

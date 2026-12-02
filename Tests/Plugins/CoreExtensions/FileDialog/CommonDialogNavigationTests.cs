@@ -5,7 +5,7 @@ namespace Lertaro.Plugins.CoreExtensions.Tests.FileDialog;
 [TestClass]
 public sealed class CommonDialogNavigationTests
 {
-    private const string Target = @"C:\Lertaro-Test-Target";
+    private static readonly string Target = typeof(CommonDialogNavigationTests).Assembly.Location;
 
     [TestMethod]
     [DataRow(false)]
