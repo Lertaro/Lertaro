@@ -6,6 +6,7 @@
   <Project Path="Plugins/TotalCommander/TotalCommander.csproj" />
   <Project Path="Plugins/Xyplorer/Xyplorer.csproj" />
   <Project Path="Plugins/Xplorer2/Xplorer2.csproj" />
+  <Project Path="Plugins/Arke/Arke.csproj" />
   <Project Path="Plugins/OneCommander/OneCommander.csproj" />
   <Project Path="Plugins/Tessoa/Tessoa.csproj" />
   <Project Path="Plugins/Files/Files.csproj" />

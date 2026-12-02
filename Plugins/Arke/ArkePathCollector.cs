@@ -1,0 +1,43 @@
+using System.Globalization;
+using System.IO;
+using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
+
+namespace Lertaro.Plugins.Arke;
+
+public sealed class ArkePathCollector : IActivePathCollector
+{
+    public string Name => "Arke";
+    public string TargetName => Name;
+    public bool CanHandle(string className) => className == "ArkeWindow";
+
+    public string? TryGetPath(nint activeHwnd, string activeClassName, nint windowHwnd, string windowClassName, string processName)
+    {
+        var hwnd = windowHwnd == 0 ? activeHwnd : windowHwnd;
+        return ActiveFolder(hwnd);
+    }
+
+    internal static string? ActiveFolder(nint hwnd) =>
+        Folders(ArkeApi.Read(hwnd), hwnd).FirstOrDefault().Path;
+
+    public IReadOnlyList<OpenedFolder> GetOpenedFolders() =>
+        Folders(ArkeApi.Read(ArkeApi.FindWindow("ArkeWindow", null)), 0).ToList();
+
+    internal static IEnumerable<OpenedFolder> Folders(ArkeApi.State? state, nint activePaneOf)
+    {
+        if (state is not { V: 1, Windows: { } windows }) yield break;
+        foreach (var window in windows)
+        {
+            if (window.Hwnd is not { } hex || !hex.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                || !nint.TryParse(hex.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hwnd)
+                || hwnd == 0 || (activePaneOf != 0 && activePaneOf != hwnd)) continue;
+            foreach (var tab in window.Tabs ?? [])
+            {
+                if (activePaneOf != 0 && !tab.Active) continue;
+                foreach (var pane in tab.Panes ?? [])
+                    if ((activePaneOf == 0 || pane.Active) && pane.Location is { Kind: "folder", Path: { } path }
+                        && Path.IsPathFullyQualified(path))
+                        yield return new OpenedFolder(path, hwnd);
+            }
+        }
+    }
+}

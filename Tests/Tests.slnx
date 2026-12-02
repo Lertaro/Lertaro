@@ -12,6 +12,7 @@
   <Project Path="Plugins/CoreExtensions/CoreExtensions.csproj" />
   <Project Path="Plugins/AutoCAD/AutoCAD.csproj" />
   <Project Path="Plugins/Files/Files.csproj" />
+  <Project Path="Plugins/Arke/Arke.csproj" />
   <Project Path="Plugins/OneCommander/OneCommander.csproj" />
   <Project Path="Plugins/Tessoa/Tessoa.csproj" />
   <Project Path="Plugins/FileFilters/FileFilters.csproj" />

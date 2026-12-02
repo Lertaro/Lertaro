@@ -1,0 +1,9 @@
+{
+  "Plugins_Arke_EnableInlineSearch": "インライン検索を有効化",
+  "Plugins_Arke_EnableInlineSearchDesc": "Arke でダブルクリックまたはホットキーを押してインライン検索を呼び出せるようにします",
+  "Plugins_Arke_EnableQuickNav": "クイックナビゲーションメニューを有効化",
+  "Plugins_Arke_EnableQuickNavDesc": "Arke のウィンドウで中クリックしてクイックナビゲーションメニューを呼び出せるようにします",
+  "Arke_PluginDesc": "Arke 連携プラグイン。Arke 内のアクティブなパスを読み取り、クイックジャンプとファイル位置特定を実現します。",
+  "Plugin_Comp_Desc_ArkePathCollector": "Arke からアクティブなファイルマネージャーのフォルダーパスを自動的に取得します。",
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Arke のウィンドウ内で、インラインの入力駆動によるピンイン/あいまい検索とナビゲーションを提供します。"
+}

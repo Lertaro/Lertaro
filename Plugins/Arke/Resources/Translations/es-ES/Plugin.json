@@ -1,0 +1,9 @@
+{
+  "Plugins_Arke_EnableInlineSearch": "Activar Búsqueda en Línea",
+  "Plugins_Arke_EnableInlineSearchDesc": "Permite hacer doble clic o pulsar atajos de teclado en Arke para invocar la búsqueda en línea",
+  "Plugins_Arke_EnableQuickNav": "Activar Menú de Navegación Rápida",
+  "Plugins_Arke_EnableQuickNavDesc": "Permite hacer clic central en la ventana de Arke para invocar el menú de Navegación Rápida",
+  "Arke_PluginDesc": "Complemento de integración con Arke. Lee las rutas activas en Arke para el salto rápido y la localización de archivos.",
+  "Plugin_Comp_Desc_ArkePathCollector": "Captura automáticamente las rutas de carpetas activas del administrador de archivos Arke.",
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Ofrece búsqueda difusa/por pinyin en línea impulsada por la escritura y navegación dentro de las ventanas de Arke."
+}

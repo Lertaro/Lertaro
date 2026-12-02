@@ -1,0 +1,9 @@
+{
+  "Plugins_Arke_EnableInlineSearch": "啟用內嵌搜尋",
+  "Plugins_Arke_EnableInlineSearchDesc": "允許在 Arke 視窗中雙擊或按快速鍵彈出內建搜尋欄",
+  "Plugins_Arke_EnableQuickNav": "啟用快速導航選單",
+  "Plugins_Arke_EnableQuickNavDesc": "允許在 Arke 視窗中中鍵點選彈出快速導航選單",
+  "Arke_PluginDesc": "Arke 整合外掛。讀取 Arke 的活動路徑以實現快速跳轉和檔案定位。",
+  "Plugin_Comp_Desc_ArkePathCollector": "自動捕獲並收集 Arke 中當前處於前臺活躍狀態的資料夾路徑。",
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "為 Arke 檔案管理員的主介面提供內嵌式的拼音首字母過濾和鍵盤快捷檢索定位。"
+}
