@@ -133,19 +133,31 @@ internal sealed class NetworkIndex : IDisposable
         var recheckExclusions = previousStore != null && previousStore.ExclusionRulesFingerprint != fingerprint;
         var builder = new TreeBuilder(store, root, physicalRoot, options, token, onProgress, onCheckpoint, diffBaseline, recheckExclusions);
         var stats = builder.Run();
+        token.ThrowIfCancellationRequested();
 
         // FromStore below writes straight over this drive's cache path -- give the caller a chance to
         // release whatever it still has that path memory-mapped (the cached NetworkIndex this whole
         // refresh has been serving searches from throughout the walk) right before that happens, same
         // fix and for the same reason as NetworkIndexerPublisher.PublishCheckpoint's own periodic writes.
         beforeFinalWrite?.Invoke();
+        token.ThrowIfCancellationRequested();
         var index = FromStore(store, stats);
-        index.RootId = rootId;
-        index.ExclusionRulesFingerprint = fingerprint;
-        // NetworkIndexStatus.Items has no files/dirs split to preserve -- report the true final total under
-        // "files" so every existing status consumer sees the same number it always did.
-        onProgress(index.Count, 0);
-        return index;
+        try
+        {
+            index.RootId = rootId;
+            index.ExclusionRulesFingerprint = fingerprint;
+            // NetworkIndexStatus.Items has no files/dirs split to preserve -- report the true final total under
+            // "files" so every existing status consumer sees the same number it always did.
+            onProgress(index.Count, 0);
+            return index;
+        }
+        catch
+        {
+            // The caller cannot release an index that failed before Build returned it. Snapshot's
+            // acquired view pointer requires explicit disposal even when the wrapper becomes garbage.
+            index.Dispose();
+            throw;
+        }
     }
 
     public FileRecordStore ToStore()

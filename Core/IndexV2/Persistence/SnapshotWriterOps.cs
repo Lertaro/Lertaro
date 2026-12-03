@@ -117,8 +117,9 @@ internal static class SnapshotWriterOps
             {
                 Thread.Sleep(25 * attempt);
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Log($"[SnapshotWriter] Could not remove snapshot file '{path}': {ex.Message}", LogLevel.Warn);
             }
         }
     }

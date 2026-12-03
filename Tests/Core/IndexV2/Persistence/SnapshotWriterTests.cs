@@ -5,6 +5,24 @@ namespace Lertaro.Core.Tests.IndexV2.Persistence;
 [TestClass]
 public sealed class SnapshotWriterTests
 {
+    [TestMethod]
+    public void Write_TemporaryPathOwnedByAnotherWriter_LeavesItsBytesUntouched()
+    {
+        using var dir = new TempDirectory();
+        var path = Path.Combine(dir.Path, "busy.idx");
+        var temporaryPath = path + ".tmp";
+        byte[] original = [1, 2, 3, 4];
+        File.WriteAllBytes(temporaryPath, original);
+        using (var owner = new FileStream(temporaryPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Throws<IOException>(() => SnapshotWriter.Write(BuildStore(4), path));
+            Assert.AreEqual(original.Length, owner.Length);
+        }
+
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(temporaryPath));
+        Assert.IsFalse(File.Exists(path));
+    }
+
     // Regression coverage for the GitHub issue this fixes: a network drive's periodic scan checkpoint and
     // its FileSystemWatcher's incremental updates are two entirely separate LiveIndex instances with no
     // lock in common, so both could previously call SnapshotWriter.Write for the SAME final path at once

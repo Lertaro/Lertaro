@@ -33,13 +33,14 @@ internal static class DriveRefreshRunner
         }
 
         var stopwatch = Stopwatch.StartNew();
+        NetworkIndex? pendingIndex = null;
         try
         {
             setStatus(drive, "indexing", 0, null);
             var options = WalkOptions.FromUserSettings(UserSettings.Load());
             var previousStore = getPreviousStore(drive);
             LogResumeProgress(drive, previousStore);
-            var index = NetworkIndex.Build(
+            pendingIndex = NetworkIndex.Build(
                 drive,
                 root,
                 physicalRoot,
@@ -51,6 +52,7 @@ internal static class DriveRefreshRunner
                 (store, stats) => onPublishCheckpoint(drive, store, stats, token),
                 previousStore,
                 beforeFinalWrite: () => releaseCachedIndex(drive));
+            var index = pendingIndex;
             token.ThrowIfCancellationRequested();
             // Queue completion does not prove every directory was captured. Keep that separate fact
             // in a sidecar so the next startup retries a scan after an enumeration error.
@@ -81,6 +83,9 @@ internal static class DriveRefreshRunner
             stopwatch.Stop();
             Logger.Log($"[NetworkIndexer] {drive}: finished in {stopwatch.Elapsed.TotalSeconds:F1}s, {index.Count} records.");
 
+            // The publisher owns the index from this call onward, including callbacks after it
+            // installs the index in its cache. Earlier failures must release the unclaimed mapping.
+            pendingIndex = null;
             onRefreshFinished(drive, index);
         }
         catch (OperationCanceledException)
@@ -97,6 +102,10 @@ internal static class DriveRefreshRunner
         {
             Logger.Log($"[NetworkIndexer] Failed to index {drive}: {ex.Message}", LogLevel.Error);
             setStatus(drive, "error", null, ex.Message);
+        }
+        finally
+        {
+            pendingIndex?.Dispose();
         }
     }
 
