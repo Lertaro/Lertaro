@@ -33,6 +33,8 @@ internal sealed class FakeCommonDialog : IDisposable
 
     public void SetText(string text) => SendMessage(Edit, 0x000C, IntPtr.Zero, text);
 
+    public void SetTitle(string title) => SendMessage(Hwnd, 0x000C, IntPtr.Zero, title);
+
     public void SetEnabled(bool enabled) => EnableWindow(Hwnd, enabled);
 
     // A classic GetOpenFileName/GetSaveFileName frame: the file-name field plus the "files of type" combo the
@@ -46,7 +48,29 @@ internal sealed class FakeCommonDialog : IDisposable
         return dialog;
     }
 
-    public static FakeCommonDialog Classic() => Create(nameCombo: true, folderEdit: false, withCombo: true, withBreadcrumb: false);
+    public static FakeCommonDialog Classic(string nameClass = "ComboBoxEx32", int nameId = NameFieldId,
+        string typeClass = "ComboBox", int typeId = 1136)
+    {
+        var dialog = Create(false, false, withBreadcrumb: false);
+        CreateChild(nameClass, dialog.Hwnd, nameId);
+        CreateChild(typeClass, dialog.Hwnd, typeId);
+        return dialog;
+    }
+
+    // Control IDs from the reported print dialog: printer cmb4 and page-range edt1/edt2 share the
+    // common-dialog namespace with file pickers. The page edits were hidden and disabled in the dump.
+    public static FakeCommonDialog Print(bool pageRangeEnabled)
+    {
+        var dialog = Create(false, false, withBreadcrumb: false);
+        CreateChild("ComboBox", dialog.Hwnd, 1139);
+        foreach (var id in new[] { 220, 221, 222 }) CreateChild("ComboBox", dialog.Hwnd, id);
+        // WS_VISIBLE when enabled; otherwise hidden with WS_DISABLED, as in the dump.
+        foreach (var id in new[] { 1152, 1153 })
+            CreateChild("Edit", dialog.Hwnd, id, pageRangeEnabled ? 0x10000000 : 0x08000000);
+        CreateChild("Edit", dialog.Hwnd, 1154);
+        CreateChild("Button", dialog.Hwnd, 1025);
+        return dialog;
+    }
 
     // The same frame with the edit NavigateTo types into.
     public static FakeCommonDialog ClassicWithEdit() => Create(nameCombo: true, folderEdit: true, withCombo: true, withBreadcrumb: false);
@@ -71,7 +95,7 @@ internal sealed class FakeCommonDialog : IDisposable
         if (withShellView) CreateChild("DUIViewWndClassName", hwnd, 0);
         if (withNavTree) CreateChild("SysTreeView32", hwnd, 100);
         if (nameCombo) CreateChild("ComboBoxEx32", hwnd, NameFieldId);
-        if (withCombo) CreateChild("ComboBox", hwnd, 0);
+        if (withCombo) CreateChild("ComboBox", hwnd, 1136);
         var folderEditHwnd = folderEdit ? CreateChild("Edit", hwnd, FolderEditId) : IntPtr.Zero;
         return new FakeCommonDialog(hwnd, folderEditHwnd);
     }
@@ -110,9 +134,9 @@ internal sealed class FakeCommonDialog : IDisposable
         RegisterClassEx(ref wc);
     }
 
-    private static IntPtr CreateChild(string className, IntPtr parent, int controlId)
+    private static IntPtr CreateChild(string className, IntPtr parent, int controlId, int style = 0)
     {
-        var child = CreateWindow(className, parent, WS_CHILD, controlId);
+        var child = CreateWindow(className, parent, WS_CHILD | style, controlId);
         Assert.AreNotEqual(IntPtr.Zero, child, $"Could not create {className}.");
         return child;
     }

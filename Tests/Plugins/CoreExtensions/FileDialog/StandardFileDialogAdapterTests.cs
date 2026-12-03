@@ -10,10 +10,14 @@ namespace Lertaro.Plugins.CoreExtensions.Tests.FileDialog;
 public sealed class StandardFileDialogAdapterTests
 {
     [TestMethod]
-    public void TheOpenDialogShapeTakesFiles()
+    [DataRow("Open")]
+    [DataRow("打印")]
+    [DataRow("Print")]
+    public void TheOpenDialogShapeTakesFiles(string title)
     {
         var adapter = new StandardFileDialogAdapter();
         using var dialog = FakeCommonDialog.WithNameCombo();
+        dialog.SetTitle(title);
 
         Assert.IsTrue(adapter.CanHandle(dialog.Hwnd, "#32770", "notepad"));
         Assert.IsFalse(adapter.TargetIsFolderOnly);

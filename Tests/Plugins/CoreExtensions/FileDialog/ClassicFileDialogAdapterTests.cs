@@ -10,12 +10,46 @@ public sealed class ClassicFileDialogAdapterTests
 {
     // CanHandle is the gate the hook asks before it will hand a window to this adapter at all.
     [TestMethod]
-    public void TheClassicFrameIsRecognized()
+    [DataRow("ComboBoxEx32", 1148, "Open", "ComboBox")]
+    [DataRow("ComboBox", 1148, "打印", "ComboBox")]
+    [DataRow("Edit", 1148, "Save", "ComboBox")]
+    [DataRow("Edit", 1152, "打印", "ComboBox")]
+    [DataRow("ComboBoxEx32", 1148, "打印", "ComboBox")]
+    [DataRow("Edit", 1152, "Print", "ComboBoxEx32")]
+    public void TheClassicFrameIsRecognized(string nameClass, int nameId, string title, string typeClass)
     {
         var adapter = new ClassicFileDialogAdapter();
-        using var dialog = FakeCommonDialog.Classic();
+        using var dialog = FakeCommonDialog.Classic(nameClass, nameId, typeClass);
+        dialog.SetTitle(title);
 
         Assert.IsTrue(adapter.CanHandle(dialog.Hwnd, "#32770", "someapp"));
+    }
+
+    [TestMethod]
+    [DataRow(false, "打印")]
+    [DataRow(true, "打印")]
+    [DataRow(false, "Print")]
+    [DataRow(true, "Imprimer")]
+    public void PrintDialogWithPageRangeEditsIsNotAFileDialog(bool pageRangeEnabled, string title)
+    {
+        using var dialog = FakeCommonDialog.Print(pageRangeEnabled);
+        dialog.SetTitle(title);
+
+        Assert.IsFalse(new ClassicFileDialogAdapter().CanHandle(dialog.Hwnd, "#32770", "someapp"));
+        Assert.IsFalse(new StandardFileDialogAdapter().CanHandle(dialog.Hwnd, "#32770", "someapp"));
+        Assert.IsFalse(new FolderBrowserDialogAdapter().CanHandle(dialog.Hwnd, "#32770", "someapp"));
+    }
+
+    [TestMethod]
+    [DataRow("ComboBox", 1139)]
+    [DataRow("ComboBox", 0)]
+    [DataRow("Button", 1136)]
+    [DataRow("Edit", 1136)]
+    public void FileNameEditRequiresTheFileTypeCombo(string typeClass, int typeId)
+    {
+        using var dialog = FakeCommonDialog.Classic("Edit", 1152, typeClass, typeId);
+
+        Assert.IsFalse(new ClassicFileDialogAdapter().CanHandle(dialog.Hwnd, "#32770", "someapp"));
     }
 
     [TestMethod]
