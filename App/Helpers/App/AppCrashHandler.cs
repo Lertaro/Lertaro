@@ -37,7 +37,7 @@ public static class AppCrashHandler
         try
         {
             MessageBox.Show(
-                string.Format(TranslationManager.Instance["Crash_Message"], source, ex?.Message, Logger.LogDir),
+                string.Format(TranslationManager.Instance["Crash_Message"], source, ex, Logger.LogDir),
                 TranslationManager.Instance["Crash_Title"],
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

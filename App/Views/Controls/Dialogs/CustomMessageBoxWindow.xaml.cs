@@ -25,7 +25,7 @@ public partial class CustomMessageBoxWindow : Window
 
         TxtTitle.Text = string.IsNullOrEmpty(caption) ? "Lertaro" : caption;
         TxtMessage.Text = messageBoxText;
-        BtnCopyError.Visibility = icon == MessageBoxImage.Error ? Visibility.Visible : Visibility.Collapsed;
+        BtnCopyError.Visibility = icon is MessageBoxImage.Error or MessageBoxImage.Warning ? Visibility.Visible : Visibility.Collapsed;
 
         SetupIcon(icon);
         SetupButtons(button);

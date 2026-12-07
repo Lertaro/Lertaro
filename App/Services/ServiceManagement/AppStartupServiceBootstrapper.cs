@@ -69,8 +69,7 @@ internal static class AppStartupServiceBootstrapper
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"Unable to read or save settings in:\n{Logger.UserDataDir}\n\n{ex.Message}",
-                "Lertaro", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            Views.Controls.Dialogs.StartupErrorDialog.Show($"Unable to read or save settings in:\n{Logger.UserDataDir}\n\n{ex}");
             return false;
         }
     }

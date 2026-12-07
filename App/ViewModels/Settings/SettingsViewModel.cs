@@ -113,7 +113,8 @@ public class SettingsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Views.Controls.Dialogs.CustomMessageBox.Show(ex.Message, TranslationManager.Instance["Service_Error"]);
+            Views.Controls.Dialogs.CustomMessageBox.Show(ex.Message, TranslationManager.Instance["Service_Error"],
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
         }
     }
 

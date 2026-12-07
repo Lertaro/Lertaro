@@ -91,8 +91,7 @@ public partial class App : Application
             // about other instances, so a data folder that had merely been relocated to another drive was
             // reported as a settings transfer in progress -- and left no trace to contradict it.
             Logger.Log($"[App] The settings session could not be started (data={Logger.UserDataDir}): {ex}", LogLevel.Error);
-            System.Windows.MessageBox.Show(SettingsStartupFailure.Describe(ex), "Lertaro",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            Views.Controls.Dialogs.StartupErrorDialog.Show(SettingsStartupFailure.Describe(ex));
             Shutdown(1);
             return;
         }
@@ -102,8 +101,7 @@ public partial class App : Application
         try { settings = UserSettings.ForceReload(); }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"Unable to load settings:\n{UserSettings.SettingsPath}\n\n{ex.Message}", "Lertaro",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            Views.Controls.Dialogs.StartupErrorDialog.Show($"Unable to load settings:\n{UserSettings.SettingsPath}\n\n{ex}");
             Shutdown(1);
             return;
         }
