@@ -66,7 +66,7 @@ public class CustomFilterQueryTokenProvider : IQueryTokenProvider
     public string? GetHighlightText(string token) => null;
 
     /// <summary>
-    /// The built-in 目录分类 rows. The rule text is the one category table's own glob form, so a keyword here
+    /// The built-in category filter rows. The rule text is the one category table's own glob form, so a keyword here
     /// and the quick window's filter tab cannot answer differently for the same file; the keywords themselves
     /// are what the user types, so they stay here.
     /// </summary>
@@ -78,7 +78,7 @@ public class CustomFilterQueryTokenProvider : IQueryTokenProvider
         Row("audio", SearchCategoryFilter.Audio),
         Row("zip", SearchCategoryFilter.Archive),
         // "app" was never one of the built-in keywords, so a user wanting "only programs" had to write their
-        // own rule; the quick window's 应用 tab already answered that question.
+        // own rule; the quick window's Applications tab already answered that question.
         Row("app", SearchCategoryFilter.Application),
     ];
 

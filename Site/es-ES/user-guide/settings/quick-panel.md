@@ -25,7 +25,7 @@ Cada origen representa un grupo independiente dentro del espacio de trabajo:
 
 - **Añadir carpeta**: Selecciona el directorio en disco.
 - **Modo de visualización**:
-  - **Archivos modificados recientemente** —— Consulta el índice en memoria en submilisegundos para mostrar cambios recientes (los más nuevos primero).
+  - **Archivos modificados recientemente** —— Consulta directamente el índice en memoria para mostrar cambios recientes (los más nuevos primero).
   - **Todo el contenido** —— Muestra todos los archivos, opcionalmente ordenados por fecha de modificación descendente o por nombre (útil como barra fija de accesos directos).
   - **Solo carpetas** —— Lista únicamente directorios.
   - **Solo archivos** —— Lista únicamente archivos.

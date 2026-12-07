@@ -68,9 +68,9 @@ Use `Lertaro.Plugin.Name` and `Lertaro.Plugin.Description` for literal text, or 
 
 ## 5. Release Build & Architecture Artifacts
 
-Run `make.bat` from the repository root on Windows with the .NET SDK and the [64-bit edition of Inno Setup 7](https://jrsoftware.org/isdl.php#v7) installed (the script verifies the compiler really is 7.x). It calls `:build_arch` twice: once with `ARCH=x64` (published with no RID, as it always has been) and once with `ARCH=arm64` (a cross-publish with `-r win-arm64 --self-contained false`), producing four files in `dist/`:
+Run `make.bat` from the repository root on Windows with the .NET SDK, PowerShell 7, the [64-bit edition of Inno Setup 7](https://jrsoftware.org/isdl.php#v7) installed (the script verifies the compiler really is 7.x), and `LERTARO_SIGNING_KEY` set to the base64-encoded ECDSA signing key matching the updater's public key. It calls `:build_arch` twice: once with `ARCH=x64` (published with no RID) and once with `ARCH=arm64` (a cross-publish with `-r win-arm64 --self-contained false`), producing six files in `dist/`:
 
-- `Lertaro-Setup.exe` and `Lertaro-Portable.zip` (x64).
-- `Lertaro-Setup-arm64.exe` and `Lertaro-Portable-arm64.zip` (arm64).
+- `Lertaro-Setup.exe`, `Lertaro-Portable.zip`, and `Lertaro-Portable.zip.sig` (x64).
+- `Lertaro-Setup-arm64.exe`, `Lertaro-Portable-arm64.zip`, and `Lertaro-Portable-arm64.zip.sig` (arm64).
 
 The two architectures ship as separate artifacts rather than one combined installer because the BrowserData plugin carries a native library, and its flat, deps.json-less load directory can hold only one architecture's native copy (see the header comment in the script). The arm64 installer differs from the x64 one in `Installer/installer.iss` in `ArchitecturesAllowed` (`arm64` vs `x64compatible`), `ArchitecturesInstallIn64BitMode`, `SetupArchitecture=x64` (set only for x64), the bundled .NET desktop runtime file and download URL, `PublishDir`, and the output file name; the payload inside each is native to its architecture. The release workflow hashes and uploads exactly these four names, and `UpdateAssetSelector` matches older installs by name — renaming an artifact would strand existing users. Keep artifact names aligned with `make.bat`, `Installer/installer.iss`, and the release workflow's asset list.

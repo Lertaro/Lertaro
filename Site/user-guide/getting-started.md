@@ -26,7 +26,7 @@ You can get the latest release from the official homepage. Each release provides
 
 When running Lertaro for the first time, it installs and launches a dedicated Windows service (service name `LertaroService`, binary `Lertaro.Service.exe`). Understanding this separation helps you get the most out of the system:
 
-- **Foreground App (UI & Interaction)**: Renders search windows, floating panels, action menus, keyboard hooks, and interactive previews. The foreground process keeps a low memory footprint and instant responsiveness.
+- **Foreground App (UI & Interaction)**: Renders search windows, floating panels, action menus, and interactive previews without elevated privileges. Global keyboard/mouse hooks and window adapters run in a separate Hook helper process (`Lertaro.Service.exe --hook`).
 - **Background Service (Indexing & Data)**: Runs with service privileges in the background, continuously monitoring NTFS / ReFS USN change journals, tracking filesystem events, managing network drives, and maintaining an in-memory index tree.
 - **Architectural Benefits**: Restarting, updating, or closing the UI never loses the background index or triggers full rescans. Heavy indexing tasks never stutter your keystrokes. You can check service status and health at any time under [**Settings → Service Status**](./settings/service-status).
 
@@ -46,7 +46,7 @@ All three window modes share the exact same underlying search engine, shortcut s
 
 ### Type to Search
 
-Simply open the search window and start typing. Results appear in real time (sub-millisecond latency). Search matching uses fuzzy jump matching by default — characters do not need to be contiguous. For advanced syntax, operators, and modifiers, see [**Search Syntax**](./search-syntax).
+Simply open the search window and start typing. Results update as you type using fuzzy jump matching by default — characters do not need to be contiguous. For advanced syntax, operators, and modifiers, see [**Search Syntax**](./search-syntax).
 
 ### Navigating & Opening Results
 

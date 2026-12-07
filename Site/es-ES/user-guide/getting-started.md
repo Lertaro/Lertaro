@@ -26,7 +26,7 @@ Puedes obtener la última versión en la página principal oficial. Cada versió
 
 Al ejecutar Lertaro por primera vez, se instala e inicia un servicio de Windows en segundo plano (nombre de servicio `LertaroService`, ejecutable `Lertaro.Service.exe`). Comprender este diseño te ayudará a aprovechar al máximo la herramienta:
 
-- **Aplicación en primer plano (UI e interacción)**: Renderiza las ventanas de búsqueda, paneles flotantes, menús de acción, interceptores de teclado y previsualizaciones instantáneas. Mantiene un bajo consumo de memoria y respuesta instantánea.
+- **Aplicación en primer plano (UI e interacción)**: Se ejecuta con permisos de usuario estándar y renderiza las ventanas de búsqueda, paneles flotantes, menús de acción y vistas previas. Los ganchos globales de teclado/ratón y los adaptadores de ventana se ejecutan en un proceso auxiliar independiente (`Lertaro.Service.exe --hook`).
 - **Servicio en segundo plano (Indexación y datos)**: Se ejecuta con privilegios de servicio en segundo plano, monitorizando los diarios de cambios USN de NTFS / ReFS, escuchando eventos en tiempo real de otros sistemas de archivos, gestionando recursos de red y manteniendo un árbol de índices en memoria.
 - **Ventajas arquitectónicas**: Reiniciar o actualizar la interfaz nunca borra el índice ni fuerza un reescaneo del disco. Las tareas pesadas de indexación nunca ralentizan tu escritura. Puedes comprobar el estado del servicio en cualquier momento en [**Configuración → Estado del servicio**](./settings/service-status).
 
@@ -46,7 +46,7 @@ Las tres modalidades comparten exactamente el mismo motor de búsqueda, combinac
 
 ### Escribe para buscar
 
-Abre la ventana de búsqueda y empieza a escribir. Los resultados aparecen en tiempo real con latencia de milisegundos. La búsqueda utiliza coincidencia difusa por defecto: los caracteres no necesitan ser consecutivos. Para consultar operadores y modificadores avanzados, consulta [**Sintaxis de búsqueda**](./search-syntax).
+Abre la ventana de búsqueda y empieza a escribir; los resultados se actualizan en tiempo real. La búsqueda utiliza coincidencia difusa por defecto: los caracteres no necesitan ser consecutivos. Para operadores y modificadores avanzados, consulta [**Sintaxis de búsqueda**](./search-syntax).
 
 ### Navegación y apertura de resultados
 

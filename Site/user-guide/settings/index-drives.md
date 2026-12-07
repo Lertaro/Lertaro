@@ -49,7 +49,7 @@ Exclusion rules filter search results and bound how far the network, WSL and fol
 The **level** decides what happens: **Exclude** hides the item, while **Low**, **Normal**, and **High** only change the order, and a high rule can be pinned to put its rows at the very top. Set the level in the drop-down on the right of the row, or write it as a prefix in the text: `!` exclude, `-` low, `+` high, nothing means normal. A leading backslash makes the prefix character literal.
 
 > [!NOTE]
-> The prefix is only stripped in the **Add** box and the **Bulk edit** box. Inline editing of an existing rule keeps the text literal, so change the level with the drop-down: a `!` left inside a wildcard rule becomes a character of the path, and since Windows paths contain no `!`, such a rule can never match anything and the page shows no error for it.
+> The prefix is only stripped in the **Add** box and the **Bulk edit** box. Inline editing of an existing rule keeps the text literal, so change the level with the drop-down: a `!` left inside a wildcard rule is matched as a literal `!` character in the path instead of acting as an Exclude prefix, and the page shows no error for it.
 
 Local drives apply the rules during search; network drives, WSL and custom folders skip excluded items while building the index and refresh after you apply. When an exclude rule covers a priority rule, a conflict banner appears above the list and the covered rule has no effect.
 

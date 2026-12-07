@@ -15,8 +15,9 @@ namespace Lertaro.Core.SearchIndex;
 ///   bits 5..7  MatchEvidenceGrade (1 ExactIdentity .. 4 SecondaryField)
 ///
 /// Bit layout of <see cref="SearchResult.RankScore"/>:
-///   holds <see cref="RankPolicy.DiagnosticScore"/> plus packed V3 sub-keys in low bits for zero-allocation
-///   comparison (AlwaysTop, FavoritePin, IsFavorite, PriorityOrder) inside <see cref="RankedSearchResultComparer"/>.
+///   bits 0..15 hold <see cref="RankPolicy.DiagnosticScore"/>, and bits 16+ pack V3 sub-keys
+///   (AlwaysTop, FavoritePin, IsFavorite, PriorityOrder) for allocation-free comparison inside
+///   <see cref="RankedSearchResultComparer"/>.
 /// </remarks>
 public static class SearchResultRanking
 {

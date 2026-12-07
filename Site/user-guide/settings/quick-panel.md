@@ -25,7 +25,7 @@ Each source represents a distinct group within the workspace:
 
 - **Add Folder**: Selects the target directory on disk.
 - **Display Mode**:
-  - **Recently modified files** — Queries the memory index in sub-milliseconds to show recently changed files (newest first).
+  - **Recently modified files** — Queries the in-memory index directly to show recently changed files (newest first).
   - **All contents** — Shows every file, optionally ordered by last modified date (descending) or by name (handy as a pinned shortcut launcher).
   - **Folders only** — Lists directories only.
   - **Files only** — Lists files only.

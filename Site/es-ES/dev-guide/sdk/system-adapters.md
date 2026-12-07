@@ -5,7 +5,7 @@ Este capítulo describe las interfaces de adaptador de `Lertaro.PluginSdk` para 
 Las cuatro viven en `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` y derivan de `IPluginComponent`, que es de donde procede el `Name` que el anfitrión lista en **Configuración → Plugins**: ninguna de estas interfaces declara `Name` por sí misma.
 
 > [!NOTE]
-> El anfitrión carga las implementaciones de `IActivePathCollector`, `IFileDialogAdapter` e `IInlineSearchAdapter` en el **proceso auxiliar Hook con privilegios elevados** para sortear el aislamiento UIPI de Windows al interactuar con ventanas ejecutadas por un administrador. Por eso sus miembros deben ser baratos y no interactivos: se ejecutan en la devolución de llamada de un gancho de teclado/ratón de bajo nivel, donde cualquier bloqueo que supere el `LowLevelHooksTimeout` del sistema descarta el gancho en silencio.
+> El anfitrión carga las implementaciones de `IActivePathCollector`, `IFileDialogAdapter` e `IInlineSearchAdapter` en el **proceso auxiliar Hook** (que se ejecuta sin elevación por defecto y solo se eleva cuando una cuenta administradora activa esa opción en Configuración para interactuar con ventanas elevadas). Por eso sus miembros deben ser baratos y no interactivos: se ejecutan en la devolución de llamada de un gancho de teclado/ratón de bajo nivel, donde cualquier bloqueo que supere el `LowLevelHooksTimeout` del sistema descarta el gancho en silencio.
 
 ## 1. Colector de carpetas abiertas `IOpenedFolderCollector`
 

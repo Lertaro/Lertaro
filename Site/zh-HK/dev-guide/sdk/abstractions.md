@@ -93,6 +93,18 @@ public interface IConfigurable
 
 將欄位的 Schema 鍵設為 `Icon` 並使用 `Text` 類型時，宿主會顯示圖示預覽並支援直接輸入 WPF Path Data。貼上完整 SVG/XML 文件時，宿主會擷取並合併所有 `<path d>` 值，只儲存轉換後的 WPF Path Data；圖示內容無效時會清空並透過主題化錯誤對話方塊提示。不需要圖示時，空值仍然有效。
 
+### 列表單條匯入匯出
+
+在宿主管理的 `Array` 欄位上設定 `AllowEntryTransfer = true`，即可顯示單條 JSON 匯入／匯出按鈕。預設關閉；僅支援由 `Boolean`、`Text`、`Hotkey`、`FilePath`、`FolderPath` 構成的平面 `SubFields`，不支援自訂讀寫委派、巢狀集合或控制項。自訂動作的 `Actions`、自訂指令的 `Commands` 與網頁搜尋的 `SearchSources` 已啟用。
+
+檔案為 UTF-8 JSON（匯出無 BOM，匯入接受可選 BOM），上限 1 MiB、深度上限 8 層。根物件包含 `format: "lertaro.plugin-config-entry"`、`version: 1`、穩定的 `pluginId`、宿主顯示的組件版本 `pluginVersion`、`settingKey`、`fields` 和 `item`。`fields` 是完整的欄位名到 `ConfigFieldType` 名稱的對映（例如 `"Path": "FilePath"`）；`item` 是欄位名到目前編輯值的對映。
+
+匯出始終包含全部欄位與尚未套用的修改。匯入要求欄位名及欄位類型與目前 schema 完全一致；外掛模組版本不同時，還必須提供全部欄位值，否則整條拒絕。同版本檔案缺少的值會套用目前預設值。型別錯誤、未知／重複屬性（含大小寫別名）、外掛／設定鍵不符或未知格式版本均會拒絕，不提供自動遷移。
+
+`Icon` 欄位會原樣保留 SVG/WPF 路徑資料（含尚未套用的修改），無效路徑會拒絕匯出且不清空原值；貼入圖示編輯器的完整 SVG 會先轉為路徑資料再匯出。不支援 data URI 或附件打包；一般檔案／資料夾路徑保留為參考（可含環境變數），不會讀取或執行目標。
+
+匯入只會附加並選取一條獨立項目，不執行指令；關鍵詞或快速鍵重複會顯示警告並允許保留。匯入後沿用設定的暫存流程：切換頁面保留，套用／確定提交，取消還原。匯出會先在目標目錄寫入暫存檔，寫入成功後才取代目標。
+
 `PluginConfigSchema` 亦支援設定 `OnSave` 與 `OnRollback` 生命週期委派：使用者按下**確定/套用**提交時觸發 `OnSave` 執行自訂持久化，取消或還原時觸發 `OnRollback` 復原狀態。
 
 ### 本地化選擇標籤

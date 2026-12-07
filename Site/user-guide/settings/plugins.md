@@ -46,7 +46,8 @@ The list that used to configure only the sidebar is gone. On first run its entri
 
 ### CoreExtensions Inline Search Window
 
-In **Settings → Plugins → CoreExtensions → Configure → Explorer Inline Window**, you can turn **Show shortcut commands in the inline window** off. The inline window is the one place a plugin shortcut command (the "快捷命令" group and the like) is listed ahead of the file results and takes the default selection, so Enter runs the command instead of opening the matched file; disabling it keeps inline searches purely about files. The quick and full windows are unaffected.
+In **Settings → Plugins → CoreExtensions → Configure → Explorer Inline Window**, you can turn **Show shortcut commands in the inline window** off. The inline window is the one place a plugin shortcut command (such as the Shortcut Commands group) is listed ahead of the file results and takes the default selection, so Enter runs the command instead of opening the matched file; disabling it keeps inline searches purely about files. The quick and full windows are unaffected.
+
 ### Browser Bookmarks & History
 
 The **Browser Bookmarks & History** plugin can search configured Chrome-family and Firefox-family profile folders. Its default triggers are `bb` for bookmarks and `bh` for history; both can be changed in the plugin configuration, as can whether bookmarks or history are indexed.

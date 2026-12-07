@@ -91,7 +91,7 @@ public sealed class JustifiedRowPanelTests
     [StaTestMethod]
     public void ASingleTab_IsLeftAlignedAndTakesNoGap()
     {
-        // A plugin list reduced to the host's own 全部 tab must not be centred, and must not divide by the
+        // A plugin list reduced to the host's own "All" tab must not be centred, and must not divide by the
         // zero gaps a one-item row has.
         var (panel, cells) = Build(40);
 

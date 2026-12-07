@@ -19,6 +19,7 @@ public interface IPlugin : IPluginComponent
 {
     // 插件主程序集入口点标识。两个 Website 成员都是可选的：
     // WebsiteUrl 为 null 时，设置卡片完全不显示链接。
+    Task PrepareForSettingsTransferAsync() => Task.CompletedTask;
     string? WebsiteUrl => null;
     string? WebsiteLabel => null;
 }

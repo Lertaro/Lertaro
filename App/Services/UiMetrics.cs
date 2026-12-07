@@ -51,8 +51,7 @@ public static class UiMetrics
     // when both lines show, tilting more toward the name than an even split while keeping the path line
     // (the smaller of the two) comfortably legible.
     public const double BaseResultNameFontSize = 16;
-    // 12.8 until section 四's ladder: a fractional size is what Display metrics snap unevenly, and the
-    // difference between 12.8 and 13 is invisible next to that.
+    // Whole-pixel size (replacing the earlier 12.8) to avoid uneven glyph snapping.
     public const double BaseResultPathFontSize = 13;
     public const double BaseResultIconSize = 42; // fixed size for the main window
 

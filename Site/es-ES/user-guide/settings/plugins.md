@@ -42,7 +42,8 @@ La lista que solo configuraba la barra lateral ya no existe. En la primera ejecu
 
 ### Ventana integrada de CoreExtensions
 
-En **Configuración → Plugins → CoreExtensions → Configurar → Ventana integrada del Explorador** puedes desactivar **Mostrar comandos rápidos en la ventana integrada**. La ventana integrada es el único sitio donde un comando rápido de un plugin (el grupo "快捷命令" y similares) aparece antes que los resultados de archivos y queda seleccionado por defecto, así que Enter ejecuta el comando en lugar de abrir el archivo coincidente; al desactivarlo, la búsqueda integrada se centra solo en archivos. Las ventanas rápida y principal no se ven afectadas.
+En **Configuración → Plugins → CoreExtensions → Configurar → Ventana integrada del Explorador** puedes desactivar **Mostrar comandos rápidos en la ventana integrada**. La ventana integrada es el único sitio donde un comando rápido de un plugin (como el grupo Comandos rápidos) aparece antes que los resultados de archivos y queda seleccionado por defecto, así que Enter ejecuta el comando en lugar de abrir el archivo coincidente; al desactivarlo, la búsqueda integrada se centra solo en archivos. Las ventanas rápida y principal no se ven afectadas.
+
 ### Marcadores e historial del navegador
 
 El plugin **Marcadores e historial del navegador** puede buscar carpetas de perfil configuradas de navegadores basados en Chromium y de Firefox. Sus activadores predeterminados son `bb` para marcadores y `bh` para historial; puedes cambiar ambos en la configuración del plugin y desactivar por separado la indexación de marcadores o historial.

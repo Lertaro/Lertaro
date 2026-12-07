@@ -142,6 +142,7 @@ public interface IFilePreviewProvider : IPluginComponent
     // Priority는 동률 처리에만 쓰입니다. 사용자가 설정해 둔 제공자 순서(설정 → 일반 →
     // 미리보기 및 썸네일)가 먼저 적용되고, Priority는 그 안에서 정렬하며 높은 쪽이 앞에 선다.
     int Priority => 0;
+    int GetPriority(string path, bool isDir) => Priority;
 
     bool CanPreview(string path, bool isDir);
     UIElement CreatePreview(string path, bool isDir);

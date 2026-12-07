@@ -38,10 +38,14 @@ For advanced users relying on third-party file managers, Lertaro offers dedicate
 | **XYplorer** | Supported | Middle-click in the file list area | Supported | Dedicated process communication |
 | **Files** | Supported | Middle-click in the file list area | Supported | Windows UI Automation framework |
 | **One Commander** | Supported | Middle-click in the file list area | Supported | Windows UI Automation framework |
+| **xplorer²** | Supported | Middle-click in the file list area | Supported | Win32 window and address-bar messages |
+| **Arke** | Supported | Middle-click in the file list area | Supported | `WM_COPYDATA` API |
+| **tessoa** | Supported (typing trigger off by default in plugin settings) | Middle-click in the file list area | Supported | Local named pipe (`tessoa.q.<pid>`) |
+| **Bulk Rename Utility** | Supported | Middle-click in the folder tree or file list | Supported | Win32 controls & accessibility |
 
 ### Directory Opus Exclusive Integration
 
-- **Recursive Folder Size Column (Lertaro Size)**: When "Enable Lertaro Size Column" is enabled, Lertaro installs a custom script column into Directory Opus. This column reads recursive folder sizes directly from Lertaro's in-memory index, displaying total folder sizes across entire drives in sub-seconds **with zero disk I/O**.
+- **Recursive Folder Size Column (Lertaro Size)**: When "Enable Lertaro Size Column" is enabled, Lertaro installs a custom script column into Directory Opus. This column reads recursive folder sizes directly from Lertaro's in-memory index without rescanning the disk.
 - **Persistent Format**: Add the "Lertaro Size" column in Directory Opus, then click **Folder → Folder Formats → Save → Save Format to All Folders** to make it permanent globally.
 
 ### Everything Compatibility Service (IPC)

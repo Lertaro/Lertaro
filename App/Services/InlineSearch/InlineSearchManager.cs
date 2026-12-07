@@ -349,11 +349,10 @@ public class InlineSearchManager : IDisposable
         var hostHwnd = _currentHostHwnd;
         _currentHostHwnd = IntPtr.Zero;
         win.ViewModel.Monitor.StopStatusTimer();
-        // Parked, not destroyed. A card built for every summon brings its view model, its visual tree and its
-        // first composition with it, and the user watches all of that (170-258ms of an on-screen window with
-        // nothing painted in it, scratch/blackprobe); dismissed, it also loses the folder listing it warmed.
-        // The parking coordinates are what keep window enumerators from reporting a hidden window's last
-        // rectangle -- see WindowParking.
+        // Hidden and parked rather than destroyed: rebuilding the window on every summon incurs full
+        // visual-tree construction and first composition latency and discards the warmed folder listing.
+        // Parking off-screen keeps window enumerators from picking up the hidden window's last
+        // on-screen rectangle (see WindowParking).
         win.RestoreKeyboardLayout();
         win.Hide();
         WindowParking.Park(win);

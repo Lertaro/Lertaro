@@ -47,8 +47,8 @@ public class StandardFileDialogAdapter : IFileDialogAdapter
     /// <remarks>
     /// The pane under the address bar first (<c>DUIViewWndClassName</c>), which is what the card is meant to
     /// cover and line its corner with; the shell view inside it (<c>SHELLDLL_DefView</c>) only when a dialog
-    /// has no such pane. The two differ by the list's own column header: measured on a live Rimage 添加文件
-    /// 夹, the pane is 370,550..1314,980 and the view 530,584..1314,980 -- the same right edge, a 34px lower
+    /// has no such pane. The two differ by the list's own column header: measured on a live Rimage "Add Folder"
+    /// dialog, the pane is 370,550..1314,980 and the view 530,584..1314,980 -- the same right edge, a 34px lower
     /// top -- so anchoring on the view hung the card off the header row instead of off the dialog's content.
     /// WPS reports its equivalent as one widget already (KcfdContentWidget), so this is also what makes the
     /// two dialogs of this family corner-align the same way.

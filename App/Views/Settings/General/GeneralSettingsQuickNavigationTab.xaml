@@ -7,11 +7,8 @@
              xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="700">
-    <!-- Split out of GeneralSettingsPage.xaml (the "Quick Navigation" tab) to keep that file under the
-         project's line-count convention. DataContext is inherited from the host page, so the
-         General.Xxx bindings below resolve exactly as they did when this content lived inline.
-         QuickNavItemTemplate/QuickNavIconButton moved here (not duplicated) since this tab was their
-         only consumer once it left the parent page. -->
+    <!-- GeneralSettingsPage "Quick Navigation" tab; inherits DataContext from the host page and owns
+         QuickNavItemTemplate/QuickNavIconButton. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

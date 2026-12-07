@@ -4,14 +4,14 @@
 
 ## 1. Los atajos globales no responden
 
-- **Comprobar el estado del servicio**: Accede a [**Configuración → Estado del servicio**](./settings/service-status) y confirma que el servicio de indexación en segundo plano está en ejecución. Aunque los atajos ordinarios los gestiona la App, el proceso elevado de intercepción depende del servicio.
-- **Aislamiento de privilegios (UIPI)**: Si la ventana en primer plano se ejecuta como administrador (p. ej., símbolo del sistema o Administrador de tareas elevados), Windows bloquea la intercepción de teclas desde procesos estándar. Lertaro eleva automáticamente su interceptor; asegúrate de que el servicio esté activo.
+- **Comprobar el estado del servicio**: Accede a [**Configuración → Estado del servicio**](./settings/service-status) y confirma que el servicio de indexación en segundo plano está en ejecución. El proceso auxiliar de ganchos se inicia mediante este servicio.
+- **Aislamiento de privilegios (UIPI)**: Si la ventana en primer plano se ejecuta como administrador (p. ej., símbolo del sistema o Administrador de tareas elevados), Windows bloquea la intercepción de teclas desde procesos estándar. Por defecto, Lertaro ejecuta el gancho sin privilegios elevados; para responder sobre ventanas elevadas, activa la opción de ejecutar el gancho con privilegios elevados en [**Configuración → General → Sistema**](./settings/general) (requiere cuenta de administrador y servicio en ejecución).
 - **Revisar la lista negra de procesos**: En [**Configuración → Atajos de teclado**](./settings/hotkeys-page#_3-lista-negra-de-procesos), comprueba si la aplicación activa está en la lista negra. Lertaro ignora intencionadamente los atajos mientras estas apps están en primer plano.
 - **Omisión en juegos y apps a pantalla completa**: Con juegos 3D o reproductores a pantalla completa exclusiva, los atajos se omiten por defecto para no interferir. Activa **Responder al enfocar aplicaciones a pantalla completa** en **Configuración → Atajos de teclado** si prefieres que respondan siempre.
 
 ## 2. Los resultados están desactualizados o incompletos
 
-- **Unidades NTFS / ReFS locales**: Se actualizan casi en tiempo real leyendo el diario de cambios USN del sistema de archivos.
+- **Unidades NTFS / ReFS locales**: Se actualizan de forma continua supervisando el diario de cambios USN del sistema de archivos.
 - **Unidades FAT32 / exFAT**: Se supervisan continuamente mediante eventos de cambio del sistema de archivos.
 - **Reconstrucción manual**: Si un corte de energía provocó inconsistencias en el índice, ve a [**Configuración → Indexación → Unidades locales**](./settings/index-drives) y pulsa **Reconstruir índice** en la unidad afectada.
 
@@ -72,7 +72,13 @@ Set-ProcessMitigation -Name 'D:\Lertaro\lff.exe' -Disable UserShadowStack
 
 - **Aplicar todas las actualizaciones de Windows disponibles** es la otra solución, y es justo lo que pide el mensaje de .NET. Si la aplicación sigue cerrándose de inmediato, recoge los registros como se describe en la sección siguiente y abre una incidencia.
 
-## 8. Consulta de registros y reporte de errores
+## 8. Orden de resultados inesperado
+
+En la búsqueda rápida, ejecuta la consulta, haz clic derecho en cualquier resultado y elige **Exportar los detalles de clasificación de esta página**. Lertaro guarda un archivo `.txt` de texto plano para toda la página visible sin necesidad de abrir ningún resultado. La acción aparece cuando **Configuración → General → Sistema → Permitir exportar detalles de clasificación** está activada (por defecto); desactivarla también evita generar la explicación en memoria.
+
+No se registra nada en segundo plano. Revisa el archivo exportado antes de compartirlo, ya que contiene la consulta, los nombres y las rutas en texto plano.
+
+## 9. Consulta de registros y reporte de errores
 
 Si el problema persiste, revisa los registros en [**Configuración → Estado del servicio**](./settings/service-status):
 

@@ -15,7 +15,7 @@ These rules apply whenever an agent edits, builds, tests, or deploys this reposi
 
         ```powershell
         # Stop the Lertaro Windows Service (requires Admin privileges)
-        powershell -Command "Start-Process net -ArgumentList 'stop Lertaro.Service' -Verb RunAs -WindowStyle Hidden"
+        powershell -Command "Start-Process net -ArgumentList 'stop LertaroService' -Verb RunAs -WindowStyle Hidden"
         # Force kill running processes
         taskkill /f /im Lertaro.App.exe
         taskkill /f /im Lertaro.Service.exe
@@ -71,7 +71,7 @@ These rules apply whenever an agent edits, builds, tests, or deploys this reposi
         - **Comments and documentation**: Comment-only or documentation-only changes do not require a subproject version bump. Inspect changed lines, not just filenames.
         - **New Plugin Exception**: For new plugins being released for the first time, their version number in their `.csproj` file should remain at `1.0.0` instead of being bumped.
         - **App Unconditional Bump Rule**: The `App` project version must **always** be bumped in every release, even if the App project itself has no direct code changes. Any modification to Core, Service, or any plugin constitutes a reason to bump the App version, since the App ships all components together.
-    - **Version Bump Rule**: Locate `<Version>X.Y.Z</Version>` inside the modified project's `.csproj` file and bump it to the next version. The version number must increment in decimal format (where Y and Z are treated as a two-digit decimal number; hence, adding 1 to the last segment carries over to the middle segment when it reaches 9, e.g., `1.6.3` -\> `1.6.4`, `1.0.9` -\> `1.1.0`, or `1.6.9` -\> `1.7.0`).
+    - **Version Bump Rule**: Locate `<Version>X.Y.Z</Version>` inside the modified project's `.csproj` file and bump it to the next version. The version number must increment in decimal format (where Y and Z are treated as a two-digit decimal number; hence, adding 1 to the last segment carries over to the middle segment when it reaches 9, e.g., `1.6.3` -> `1.6.4`, `1.0.9` -> `1.1.0`, or `1.6.9` -> `1.7.0`).
     - When releasing a new version, follow these steps in order:
         1. Run code formatting (`dotnet format`) first, then commit all functional/code modifications.
 
@@ -138,9 +138,9 @@ These rules apply whenever an agent edits, builds, tests, or deploys this reposi
     - Treat public commits as permanent disclosure: removing data from the origin does not remove copies already made in forks.
     - Before committing, scan any new or touched file for real paths/usernames/identifiers that slipped in from a live debugging session (screenshots, logs, pasted output) --- do not rely on remembering to substitute them as you write, verify at the end.
 16. **Never Hard-Wrap a CJK Paragraph in Markdown**
-    - **In `Site/**/\*.md`, a paragraph of Chinese or Japanese text goes on one line, however long.** Markdown joins the lines of a wrapped paragraph with a space when it renders, which is correct between Latin words and between a CJK character and a Latin one, but between two CJK characters it renders a space nobody wrote: `…专门负责文件索引。这`+`个拆分是有意为之的…`comes out as`…这 个拆分…`. Breaking a line is only safe where Latin sits on one side of the break.
+    - **In `Site/**/*.md`, a paragraph of Chinese or Japanese text goes on one line, however long.** Markdown joins the lines of a wrapped paragraph with a space when it renders, which is correct between Latin words and between a CJK character and a Latin one, but between two CJK characters it renders a space nobody wrote: `…专门负责文件索引。这` + `个拆分是有意为之的…` comes out as `…这 个拆分…`. Breaking a line is only safe where Latin sits on one side of the break.
     - Applies to `zh-CN`, `zh-HK`, `zh-TW` and `ja-JP`. `ko-KR`, `es-ES` and `en-US` are unaffected --- a break between two words there renders exactly the space those languages already want.
-    - **Never put a line break directly beside a `**`or`\_`.\*\* Whether those delimiters open or close depends on the characters either side of them, and a line break counts as whitespace there, so a break next to one can silently turn the emphasis into literal asterisks in the output. Applies both to breaking a line there and to joining one.
+    - **Never put a line break directly beside `**` or `_`.** Whether those delimiters open or close depends on the characters either side of them, and a line break counts as whitespace there, so a break next to one can silently turn the emphasis into literal asterisks in the output. Applies both to breaking a line there and to joining one.
     - **Write `[**text**](url)`, not `**[text](url)**`, when CJK or Hangul sits directly against it.** The outer form does not parse in that position and leaks literal `**` into the page --- the only construct found to break this way. Adding a space around the `**` also fixes it, but that is the space this rule exists to avoid.
     - Verify by building the site before and after (`npm run site:build` in `Site/`) and comparing the rendered output, not by reading the Markdown: the whole class of bug is invisible in the source. Count `<strong>`/`<em>` (must not move), literal `**` in the text (must not increase --- the exclusion-rule pages legitimately contain some, as glob wildcards), and matches of "CJK, space, CJK".
 17. **Mandatory All-Locale Synchronization for Site Documentation (`Site/`)**

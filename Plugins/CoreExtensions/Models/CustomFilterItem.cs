@@ -19,7 +19,7 @@ public class CustomFilterItem
     public string Keyword { get; set; } = string.Empty;
 
     /// <summary>
-    /// The name a row shows, so a row can read 文档 in one language and the keyword stay <c>doc</c> in every
+    /// The name a row shows, so a row can display a localized label while the keyword stays <c>doc</c> in every
     /// one. Empty means the keyword itself, which is what the sidebar list used to do unconditionally.
     /// </summary>
     public string Label { get; set; } = string.Empty;

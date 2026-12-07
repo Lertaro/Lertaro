@@ -5,7 +5,7 @@
 네 인터페이스는 모두 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`에 위치하고 `IPluginComponent`에서 파생됩니다. **설정 → 플러그인**에 나열되는 `Name`이 여기서 나오며, 이 인터페이스들 스스로 `Name`을 선언하지는 않습니다.
 
 > [!NOTE]
-> `IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter` 구현체는 관리자 권한으로 실행되는 창과 통신할 때 Windows UIPI 격리를 우회하기 위해 호스트에 의해 **특권 Hook 보조 프로세스**로 로드됩니다. 그래서 이 멤버들은 저렴하고 비대화적으로 동작해야 합니다. 저수준 키보드/마우스 후크 콜백에서 실행되며, 시스템의 `LowLevelHooksTimeout`을 넘는 지연은 후크를 조용히 떨어뜨리기 때문입니다.
+> `IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter` 구현체는 호스트에 의해 **Hook 보조 프로세스**로 로드됩니다(기본값은 일반 권한으로 실행되며, 관리자 계정이 설정에서 권한 상승 훅을 활성화한 경우에만 승격되어 관리자 창과 상호 작용합니다). 그래서 이 멤버들은 저렴하고 비대화적으로 동작해야 합니다. 저수준 키보드/마우스 후크 콜백에서 실행되며, 시스템의 `LowLevelHooksTimeout`을 넘는 지연은 후크를 조용히 떨어뜨리기 때문입니다.
 
 ## 1. 열린 폴더 수집기 `IOpenedFolderCollector`
 

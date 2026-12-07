@@ -6,11 +6,8 @@
              xmlns:services="clr-namespace:Lertaro.App.Services"
              mc:Ignorable="d"
              d:DesignHeight="400" d:DesignWidth="700">
-    <!-- Split out of HotkeySettingsPage.xaml (the "Blacklist" tab) to keep that file under the
-         project's line-count convention. DataContext is inherited from the host page: bindings here
-         (Blacklist.*) are HotkeySettingsViewModel/BlacklistSettingsViewModel members, same as before
-         extraction. Both cards are the one shared ProcessListEditorTemplate (see SettingsWindow.xaml),
-         which is also what the quick panel's per-workspace app list uses. -->
+    <!-- HotkeySettingsPage "Blacklist" tab; inherits HotkeySettingsViewModel DataContext from the host
+         page and uses the shared ProcessListEditorTemplate from SettingsWindow.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

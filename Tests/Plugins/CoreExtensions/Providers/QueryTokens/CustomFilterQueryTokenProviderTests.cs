@@ -210,7 +210,7 @@ public class CustomFilterQueryTokenProviderTests
     {
         // Idempotence matters more here than speed: the check runs on every read of the list, so a user who has
         // already been merged must not see a second write, and the shipped defaults must not gain row flags --
-        // the built-in type rows are already on, and a flagged default would show 文档 twice.
+        // the built-in type rows are already on, and a flagged default would show Documents twice.
         var saved = new Dictionary<string, object?>();
         PluginSettingsService.GetSettingFunc = (pluginId, key, fallback) => fallback;
         PluginSettingsService.SetSettingFunc = (pluginId, key, value) => saved[key] = value;
@@ -245,7 +245,7 @@ public class CustomFilterQueryTokenProviderTests
     [TestMethod]
     public void DefaultFilters_AlsoOfferTheAppKeywordThatTheFilterTabsAlreadyAnswer()
     {
-        // A user asking for "only programs" had to write their own rule; the quick window's 应用 tab already
+        // A user asking for "only programs" had to write their own rule; the quick window's Applications tab already
         // knew the answer, and now :@app gives the same one.
         var app = CustomFilterQueryTokenProvider.DefaultFilters().Single(f => f.Keyword == "app");
 

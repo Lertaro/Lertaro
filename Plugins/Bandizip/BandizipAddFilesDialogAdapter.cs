@@ -5,7 +5,7 @@ using Lertaro.Plugins.Bandizip.Win32;
 namespace Lertaro.Plugins.Bandizip;
 
 /// <summary>
-/// File-dialog integration for Bandizip's "选择" (choose files to add to archive) dialog: lets Lertaro's
+/// File-dialog integration for Bandizip's "Select" (choose files to add to archive) dialog: lets Lertaro's
 /// own path picker navigate it to a folder, same idea as BandizipExtractDialogAdapter but for a completely
 /// different dialog template -- this one has no ComboBox at all, just a plain Edit for the path, and (unlike
 /// the extract dialog) a plain WM_SETTEXT alone is enough to make its folder tree follow along, confirmed

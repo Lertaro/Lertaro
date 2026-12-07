@@ -4,7 +4,7 @@ using Lertaro.Plugins.Calendar.Data;
 namespace Lertaro.Plugins.Calendar.Tests;
 
 /// <summary>
-/// Covers <see cref="CalendarTextProvider"/>, the one-line 农历 answer the host's search-box clock shows.
+/// Covers <see cref="CalendarTextProvider"/>, the one-line lunar-calendar reading the host's search-box clock shows.
 /// </summary>
 /// <remarks>
 /// The provider reads the interface language through the same PluginSdk seam every other translated string
@@ -72,7 +72,7 @@ public sealed class CalendarTextProviderTests
     [TestMethod]
     public void GetCalendarText_ShowsNothingForALanguageWithoutAChineseCalendarLayer()
     {
-        // 农历, 节气 and the festival names are Chinese characters with no translation behind them, so the
+        // Lunar dates, solar terms, and festival names are Chinese strings with no translation behind them, so the
         // other interface languages get an empty answer and the host leaves its clock line alone.
         TranslationService.CurrentCultureFunc = () => "en-US";
 
@@ -83,7 +83,7 @@ public sealed class CalendarTextProviderTests
     public void GetCalendarText_ShowsNothingWhileThePluginsOwnSwitchIsOff()
     {
         // The switch lives in this plugin's settings, not the host's, so this is the whole of what a user
-        // turning the clock's 农历 off has to produce.
+        // turning the clock's lunar-calendar text off has to produce.
         UseChinese();
         UseClockSwitch(enabled: false);
 

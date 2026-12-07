@@ -37,9 +37,9 @@ public enum SearchCategoryFilter : byte
 /// Classified by extension rather than by shell association -- asking Windows what opens a file means a
 /// registry read per row, on a path that runs once per candidate row. An extension no category claims is
 /// returned as <c>null</c>, which keeps an unfamiliar file out of every narrow category instead of misfiling
-/// it. The lists below are deliberately the union of what the 自定义过滤器 rules and the old sidebar sets
+/// it. The lists below are deliberately the union of what the Custom Filters rules and the old sidebar sets
 /// already covered (WPS and OpenDocument formats, <c>.jxl</c>, <c>.tar.gz</c>-style archives), so a row the
-/// user could already ask for with <c>:@doc</c> is still a Document under the 文档 tab.
+/// user could already ask for with <c>:@doc</c> is still a Document under the Documents tab.
 /// </remarks>
 public static class SearchCategoryClassifier
 {
@@ -252,13 +252,13 @@ public static class SearchCategoryClassifier
 
         // Order matters the other way for a launchable row: the app indexer marks a Start Menu shortcut's row
         // (and its resolved target) as an application, so the path's own kind has to be asked first or a
-        // shortcut to a document would land under 应用 simply because the shell can launch it.
+        // shortcut to a document would land under Applications simply because the shell can launch it.
         return Classify(row.FullPath, row.IsDir)
             ?? (row.IsApplication ? SearchCategoryFilter.Application : null);
     }
 
     /// <summary>
-    /// The same category as a 自定义过滤器 rule string, for callers that express a category as globs
+    /// The same category as a Custom Filters rule string, for callers that express a category as globs
     /// (see <c>CustomFilterQueryTokenProvider</c>). Empty for the categories no glob can answer.
     /// </summary>
     public static string RuleOf(SearchCategoryFilter filter) => filter switch

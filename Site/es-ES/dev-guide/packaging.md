@@ -68,9 +68,9 @@ Use `Lertaro.Plugin.Name` y `Lertaro.Plugin.Description` para texto literal, o `
 
 ## 5. Compilación de Release y artefactos por arquitectura
 
-Antes de ejecutar `make.bat` desde la raíz del repositorio en Windows, instala el SDK de .NET y la [edición de 64 bits de Inno Setup 7](https://jrsoftware.org/isdl.php#v7) (el script comprueba que el compilador sea realmente 7.x). Llama a `:build_arch` dos veces: una con `ARCH=x64` (publicado sin RID, como siempre) y otra con `ARCH=arm64` (una publicación cruzada con `-r win-arm64 --self-contained false`), y genera cuatro archivos en `dist/`:
+Antes de ejecutar `make.bat` desde la raíz del repositorio en Windows, instala el SDK de .NET, PowerShell 7 y la [edición de 64 bits de Inno Setup 7](https://jrsoftware.org/isdl.php#v7) (el script comprueba que el compilador sea realmente 7.x), y configura `LERTARO_SIGNING_KEY` con la clave privada PEM en Base64 correspondiente a la clave pública del actualizador. Llama a `:build_arch` dos veces: una con `ARCH=x64` (publicado sin RID) y otra con `ARCH=arm64` (una publicación cruzada con `-r win-arm64 --self-contained false`), y genera seis archivos en `dist/`:
 
-- `Lertaro-Setup.exe` y `Lertaro-Portable.zip` (x64).
-- `Lertaro-Setup-arm64.exe` y `Lertaro-Portable-arm64.zip` (arm64).
+- `Lertaro-Setup.exe`, `Lertaro-Portable.zip` y `Lertaro-Portable.zip.sig` (x64).
+- `Lertaro-Setup-arm64.exe`, `Lertaro-Portable-arm64.zip` y `Lertaro-Portable-arm64.zip.sig` (arm64).
 
 Las dos arquitecturas se publican como artefactos separados y no como un instalador único porque el plugin BrowserData lleva una librería nativa, y su directorio de carga plano, sin `.deps.json`, solo puede alojar la copia nativa de una arquitectura (mira el comentario de cabecera del script). El instalador arm64 difiere del de x64 en `Installer/installer.iss` en `ArchitecturesAllowed` (`arm64` frente a `x64compatible`), `ArchitecturesInstallIn64BitMode`, `SetupArchitecture=x64` (solo en x64), el archivo del entorno de ejecución de .NET Desktop incluido y su URL de descarga, `PublishDir` y el nombre del archivo de salida; la carga útil de cada uno es nativa de su arquitectura. El flujo de publicación calcula las sumas de verificación y sube precisamente esos cuatro nombres, y `UpdateAssetSelector` empareja las instalaciones antiguas por nombre — cambiar el nombre de un artefacto dejaría sin actualización a los usuarios ya instalados. Mantén los nombres de los artefactos alineados con `make.bat`, `Installer/installer.iss` y la lista de recursos del flujo de publicación.

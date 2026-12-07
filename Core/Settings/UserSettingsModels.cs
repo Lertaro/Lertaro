@@ -180,8 +180,8 @@ public class SearchWindowSettings
     public double? RelativeLeft { get; set; }
     public double? RelativeTop { get; set; }
     // Replaces the quick window's empty-state placeholder text with date/time/day-of-week (see #101).
-    // The 农历 half of that line has no setting here on purpose: it is the Calendar plugin's own data and its
-    // own switch, so a plugin the user disabled is simply never asked for it (see ICalendarTextProvider).
+    // The lunar-calendar half of that line has no setting here on purpose: it is the Calendar plugin's
+    // own data and switch, so a disabled plugin is never asked for it (see ICalendarTextProvider).
     public bool ShowClock { get; set; } = false;
     // When the quick window is already open, pressing the global toggle hotkey again normally hides
     // it -- this opts into opening the full SearchWindow (carrying over the current query) instead.
@@ -196,13 +196,13 @@ public class SearchWindowSettings
     // QuickSearchWindowShowSupport.ShowWindow), so typing still replaces it rather than appending to it.
     // Off by default: the window is meant to start clean for the usual "summon and type" gesture.
     public bool KeepSearchText { get; set; } = false;
-    // Leaves the filter bar on the tab the last summon left it on instead of returning it to 全部 when this
-    // window hides. Session-only, like KeepSearchText: the tab is never written to the settings file, so a
-    // restart starts at 全部 whichever way this is set.
+    // Leaves the filter bar on the tab the last summon left it on instead of returning it to "All" when
+    // this window hides. Session-only, like KeepSearchText: the tab is never written to the settings
+    // file, so a restart starts at "All" whichever way this is set.
     public bool RememberCategoryFilter { get; set; } = false;
     // Shows the type filter bar under the quick window's search box. On by default -- it is the only way to
     // narrow a query to one kind of entry, and a user who never uses it can give the space back to the
-    // results. Hiding it also puts the filter back on 全部 (see SearchExecutionViewModel.RebuildCategories),
+    // results. Hiding it also puts the filter back on "All" (see SearchExecutionViewModel.RebuildCategories),
     // so a remembered tab cannot keep filtering with no visible control to clear it.
     public bool ShowCategoryFilter { get; set; } = true;
 }

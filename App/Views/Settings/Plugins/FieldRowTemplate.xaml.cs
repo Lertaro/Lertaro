@@ -103,8 +103,7 @@ public partial class PluginConfigFieldRowTemplate : ResourceDictionary
     /// page rather than move it, and nothing bubbles out on its own to fix that: that one has to be
     /// re-raised at the parent by hand. A column that CAN scroll has to be left alone, because its own
     /// ScrollViewer is the one that knows the system's wheel metrics -- answering for it here with
-    /// LineUp/LineDown moves a single line, 16px a notch against the 48px the wheel moves anywhere else
-    /// in the app (measured with scratch/arrayscroll).
+    /// LineUp/LineDown moves a single line (16px per notch instead of the standard 48px wheel step).
     /// </remarks>
     private void ArrayScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {

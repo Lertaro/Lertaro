@@ -38,10 +38,14 @@ Lertaro는 독립형 실행기로 동작하는 동시에 Windows 파일 탐색�
 | **XYplorer** | 지원 | 파일 목록 영역에서 휠클릭 | 지원 | 전용 프로세스 통신 |
 | **Files** | 지원 | 파일 목록 영역에서 휠클릭 | 지원 | Windows UI Automation 프레임워크 |
 | **One Commander** | 지원 | 파일 목록 영역에서 휠클릭 | 지원 | Windows UI Automation 프레임워크 |
+| **xplorer²** | 지원 | 파일 목록 영역에서 휠클릭 | 지원 | Win32 창 및 주소 표시줄 메시지 |
+| **Arke** | 지원 | 파일 목록 영역에서 휠클릭 | 지원 | `WM_COPYDATA` API |
+| **tessoa** | 지원(플러그인 설정에서 타이핑 트리거 기본 꺼짐) | 파일 목록 영역에서 휠클릭 | 지원 | 로컬 명명된 파이프(`tessoa.q.<pid>`) |
+| **Bulk Rename Utility** | 지원 | 폴더 트리 또는 파일 목록에서 휠클릭 | 지원 | Win32 컨트롤 및 접근성 API |
 
 ### Directory Opus 전용 연동
 
-- **재귀 폴더 크기 열 (Lertaro 크기)**: Directory Opus 플러그인에서 "Lertaro 크기 열 활성화"를 켜면 커스텀 스크립트 열이 설치됩니다. Lertaro의 인메모리 인덱스에서 폴더 크기를 직접 읽어오므로 **디스크 I/O가 전혀 없이** 드라이브 전체 폴더 용량을 즉시 확인할 수 있습니다.
+- **재귀 폴더 크기 열 (Lertaro 크기)**: Directory Opus 플러그인에서 "Lertaro 크기 열 활성화"를 켜면 커스텀 스크립트 열이 설치됩니다. Lertaro의 인메모리 인덱스에서 폴더 크기를 직접 읽어오므로 디스크를 다시 스캔하지 않고 폴더 용량을 표시합니다.
 - **영구 서식 저장**: Directory Opus 열 선택기에서 "Lertaro 크기"를 추가한 후 **폴더 → 폴더 서식 → 저장 → 모든 폴더에 서식 저장**을 클릭합니다.
 
 ### Everything 호환 서비스 (IPC)

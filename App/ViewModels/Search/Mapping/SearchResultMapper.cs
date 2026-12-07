@@ -230,7 +230,7 @@ public static class SearchResultMapper
 
         // A .lnk/.appref-ms is a file row that is also an application shortcut. Taking the better of
         // the two ranks keeps the user's "Applications first" order working for shortcuts the app provider
-        // never scanned (a folder that is not in 自定义应用搜索文件夹), and makes the mirrored "Files first"
+        // never scanned (a folder that is not in Custom Application Search Folders), and makes the mirrored "Files first"
         // order harmless instead of silently demoting every shortcut to the file rank. A .url keeps the
         // file rank: it points at a web page, so the application type has nothing to say about it.
         var shortcutTypeRank = SearchResultTypePriority.ShortcutRank(
@@ -258,7 +258,7 @@ public static class SearchResultMapper
                 triggeredTypeId = SearchResultTypePriority.ResolveTrigger(probe[0], UserSettings.Load().ResultTypeTriggers);
                 // The same precedence SearchDispatchController applies before it cuts the character off the
                 // searched text: a word some plugin owns outranks the character that merely starts it, or
-                // the exclusive filter below would compete a "set 路径" search on the leftover "et ". Read
+                // the exclusive filter below would compete a "set path" search on the leftover "et ". Read
                 // from the raw probe, since `query` has already had that word stripped out of it here. This
                 // is the quick/inline mapper, so the word inventory is the quick window's (Main).
                 if (triggeredTypeId != null && PluginTriggerQuery.ClaimsLeadingWord(probe, SearchWindowType.Main))

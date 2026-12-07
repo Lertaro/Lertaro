@@ -210,7 +210,7 @@ public sealed class SearchBarLayoutSettingsViewModelTests
 
     [TestMethod]
     public void TheFilterMemorySettingDefaultsToOff() =>
-        // Off is the requested default: the bar goes back to 全部 on every reopen, and keeping it where
+        // Off is the requested default: the bar goes back to "All" on every reopen, and keeping it where
         // the last summon left it is the opt in.
         Assert.IsFalse(new SearchWindowSettings().RememberCategoryFilter);
 

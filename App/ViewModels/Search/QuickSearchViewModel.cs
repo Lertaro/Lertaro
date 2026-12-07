@@ -63,12 +63,12 @@ public class QuickSearchViewModel : ViewModelBase, IDisposable
     public SearchExecutionViewModel Search { get; }
 
     /// <summary>
-    /// The filter tabs, in display order: 全部 first and the default. Owned by the search view model, which
+    /// The filter tabs, in display order: "All" first and the default. Owned by the search view model, which
     /// is where the query and the filter over it share one state.
     /// </summary>
     public IReadOnlyList<SidebarFilterItem> Categories => Search.Categories;
 
-    /// <summary>The active tab's predicate, null for 全部; what narrows the displayed page.</summary>
+    /// <summary>The active tab's predicate, null for "All"; what narrows the displayed page.</summary>
     public Func<ISearchResult, bool>? ActiveCategoryFilter => Search.ActiveCategoryFilter;
 
     /// <summary>The active tab.</summary>
@@ -302,11 +302,10 @@ public class QuickSearchViewModel : ViewModelBase, IDisposable
         var culture = System.Globalization.CultureInfo.GetCultureInfo(Services.TranslationManager.Instance.CurrentCulture);
         var now = DateTime.Now;
         var dayName = culture.DateTimeFormat.GetAbbreviatedDayName(now.DayOfWeek);
-        // The 农历 reading, with a 节气 or festival in its place when one falls on today, comes from whichever
-        // enabled plugin offers it -- the Calendar plugin does, see ICalendarTextProvider. The host owns no
-        // switch for it and keeps no lunar table: whether 农历 belongs on this line is the plugin's own
-        // setting, and a disabled plugin is never asked, so nothing shows while it is off. A plugin that
-        // answers with nothing leaves the line exactly as it was before any of this existed.
+        // The lunar-calendar reading, with a solar term or festival in its place when one falls on today,
+        // comes from whichever enabled plugin offers it -- the Calendar plugin does (see ICalendarTextProvider).
+        // The host owns no switch for it and keeps no lunar table: whether lunar text belongs on this line
+        // is the plugin's own setting, and a disabled plugin is never asked, so nothing shows while it is off.
         var calendar = CalendarTextService.Describe(now);
         var date = calendar.Length > 0 ? $"{now.ToString("d", culture)}（{calendar}）" : now.ToString("d", culture);
         // Leading space keeps the text off the caret, which otherwise renders flush against this

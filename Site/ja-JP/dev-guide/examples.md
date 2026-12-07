@@ -34,7 +34,7 @@
 ### 主な実装ポイント
 
 - **マルチ言語プロセス間ブリッジ**：C# (.NET)、Python 3.12、Node.js v20 LTS、および `.exe` 形式の Flow プラグインを実行。
-- **隔離された自己完結ランタイム**：ユーザーごとのデータフォルダーではなく、Lertaro の**共有データディレクトリ**（`SharedDataDirectory\FlowData\PythonEmbeded-{arch}`）に隔離された Python / Node.js ランタイムを配置します。各プラグインは、JSON-RPC を載せた**リダイレクトされた標準入出力**を介してインタープリターと通信します。名前付きパイプは使わず、システムの PATH にも一切手を入れません。
+- **隔離された自己完結ランタイム**：マシン共有データフォルダーではなく、**ユーザーごとのデータディレクトリ**（`UserDataDirectory\FlowData\PythonEmbeded-{arch}`）に隔離された Python / Node.js ランタイムを配置します（他ユーザーへの影響を防ぐため）。各プラグインは、JSON-RPC を載せた**リダイレクトされた標準入出力**を介してインタープリターと通信します。名前付きパイプは使わず、システムの PATH にも一切手を入れません。
 - **動的設定フォームと WebView2 リッチプレビュー**：外部プラグインの `SettingsTemplate.yaml`/`.json` を `PluginConfigSchema` に動的変換し、辞書や天気などのリッチな HTML プレビューを QuickLook 内に表示。
 
 ## 4. FileUnlocker —— ファイル占有解除アクション

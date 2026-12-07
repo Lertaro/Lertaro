@@ -277,11 +277,9 @@ public sealed class AppTypographyTests
         }
     }
 
-    // Section 四's font-size ladder. The cases that matter are the three ends of it: a computed size
-    // between two rungs, a size below the first rung (a deliberate floor, so it is only made whole rather
-    // than pushed up to 12, but made whole means rounded up -- the computed value is the smallest size the
-    // text stays legible at, so rounding down would put it under that floor), and a size past the top rung
-    // (nothing left to round up to, so only a whole number is asked for).
+    // Font-size ladder snapping: values between rungs round up to the next rung, values below the
+    // first rung round up to whole numbers (never down below the legibility floor), and values above
+    // the top rung round up to whole numbers.
     [TestMethod]
     [DataRow(12.0, 12.0, DisplayName = "on a rung stays there")]
     [DataRow(12.8, 14.0, DisplayName = "just over the first rung rounds up")]
@@ -318,12 +316,8 @@ public sealed class AppTypographyTests
     public void SnapFontSizeLeavesAnUnsetSizeAlone() =>
         Assert.IsTrue(double.IsNaN(AppTypography.SnapFontSize(double.NaN)), "a NaN size (an unset FontSize) must stay NaN rather than become a number");
 
-    // Section 四's whole-number rule, read back off the source instead of trusting the sweep that applied
-    // it: the first sweep claimed 19 of these were gone, and four half-point sizes were still in the tree
-    // plus one pinned by a test here -- all of them written as style setters, which is the spelling the
-    // sweep's own search did not use. A size set literally never passes through SnapFontSize, so nothing
-    // else keeps it off a half pixel. Scans both markup and code, because the size that survived longest
-    // sat in a preview provider written in C#.
+    // Verify literal font sizes in both XAML and C# remain whole numbers (literal sizes bypass
+    // SnapFontSize).
     [TestMethod]
     public void FontSizesInTheSourceAreWholeNumbers()
     {

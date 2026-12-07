@@ -5,14 +5,19 @@ Configuración general abarca el comportamiento central del sistema, las dimensi
 ## 1. Sistema
 
 - **Iniciar Lertaro al arrancar el sistema**: Inicia Lertaro automáticamente al iniciar sesión en Windows.
+- **Ejecutar el gancho de teclado con privilegios elevados**: Desactivado por defecto. Al activarlo en una cuenta de administrador, el servicio inicia el proceso auxiliar de ganchos elevado para que los atajos y la integración de diálogos funcionen también sobre ventanas elevadas (UIPI). Surte efecto al relanzar el gancho.
 - **Buscar actualizaciones al iniciar**: Comprueba automáticamente en línea si hay nuevas versiones al abrir la aplicación.
-- **Actualizaciones silenciosas**: Solo disponible cuando se ejecuta como administrador y "Buscar actualizaciones" está activo. Descarga e instala actualizaciones en segundo plano sin cuadros de diálogo molestos.
+- **Actualizaciones silenciosas**: Disponible en cuentas de administrador cuando "Buscar actualizaciones" está activo. Descarga e instala actualizaciones en segundo plano sin cuadros de diálogo molestos.
+- **Espejos de descarga de GitHub y tokens**: Permite configurar hasta 3 prefijos de espejo probados en orden antes de la descarga directa desde GitHub, además de tokens personales opcionales de GitHub / GitLab (las versiones de GitLab solo se consultan cuando hay un token de GitLab; los tokens nunca se envían a través de espejos).
 - **Habilitar aceleración por hardware**: Activada por defecto para Ajustes, Búsqueda completa y Vista previa. La búsqueda rápida, las tarjetas integradas y las notificaciones siempre usan renderizado por software para reducir la demora inicial. Desactívala si Lertaro impide volver a la gráfica integrada de un portátil con dos GPU. Requiere reiniciar.
 - **Ocultar icono de la bandeja del sistema**: Oculta el icono del área de notificación. El logotipo dentro de la barra de búsqueda rápida sigue desplegando el menú completo de la bandeja.
 - **Habilitar servicio de compatibilidad Everything (IPC)**: Emula el protocolo Win32 IPC de Everything para que Directory Opus, Total Commander y otras herramientas consulten el índice en memoria de Lertaro directamente.
 - **Habilitar coincidencia difusa**: Activado por defecto. Permite coincidencias no consecutivas; si se desactiva, solo coincidirán subcadenas continuas (ver [**Sintaxis de búsqueda**](../search-syntax)). Surte efecto inmediato.
+- **OR tiene mayor prioridad que AND (heredado)**: Desactivado por defecto (prioridad estándar AND primero). Actívalo para restaurar el orden anterior al mezclar espacios y `|`.
 - **Mantener el contenido del cuadro de búsqueda al cerrar**: Desactivada por defecto. Conserva la consulta al cerrar la búsqueda rápida o pulsar `Esc` en la ventana completa, que se cierra con una sola pulsación. Al reabrir, el texto queda **seleccionado por completo** para sustituirlo al escribir. Solo se conserva durante esta sesión.
-- **Mostrar las carpetas abiertas actualmente en la búsqueda integrada**: Cuando la ventana integrada está acoplada a un cuadro de diálogo de archivos, muestra las carpetas abiertas actualmente en ese diálogo cuando la consulta está vacía. Está activado de forma predeterminada.
+- **Abrir carpetas en nuevas pestañas del Explorador**: Abre carpetas en una nueva pestaña de una ventana existente del Explorador de Windows cuando sea compatible.
+- **Mostrar las carpetas abiertas actualmente en la búsqueda integrada**: Cuando la ventana integrada está acoplada a un diálogo de archivos y la consulta está vacía, muestra las carpetas abiertas actualmente en gestores de archivos compatibles (incluida la del propio diálogo). Activado por defecto.
+- **Gestor de archivos predeterminado**: Permite redirigir la acción de abrir carpeta a un gestor de archivos externo especificando su ejecutable y plantilla de argumentos (`%s` o `{}` se expande a la ruta ya entrecomillada).
 - **Ancho de la Ventana Integrada (%)**: Admite `20`–`100`. Salvo el valor predeterminado `60`, indica el porcentaje del ancho de la ventana anfitriona. `60` activa el tamaño automático: el mayor entre el 40% del anfitrión y un quinto de la pantalla. El mínimo es el mayor entre el 20% del anfitrión y un sexto de la pantalla; el máximo, el menor entre el ancho del anfitrión y el 90% de la pantalla.
 - **Filas de la Ventana Integrada (Ventana Normal)**: Muestra de 4 a 10 resultados al acoplarse a una ventana normal (10 de forma predeterminada). Los encabezados no cuentan. Ctrl+1–9 selecciona los resultados 1–9 y Ctrl+0 el décimo. Desplázate para ver las filas que no quepan.
 - **Filas de la Ventana Integrada (Selector de Archivos)**: Muestra de `4` a `10` resultados en diálogos Abrir, Guardar o Examinar; el valor predeterminado es `4`. Los encabezados, atajos y límites de altura funcionan como se indica arriba.
@@ -28,6 +33,7 @@ Permite ajustar con precisión las dimensiones geométricas y las prioridades de
 
 - **Ancho de la barra (Píxeles)**: Rango `300–1200px`, por defecto `570px`.
 - **Alto de la barra (Píxeles)**: Rango `45–120px`, por defecto `60px`. Este valor escala proporcionalmente el tamaño de los iconos, el alto de fila y la tipografía para mantener la armonía visual.
+- **Pantalla predeterminada**: Elige un monitor fijo para la ventana de búsqueda rápida o deja que siga al puntero del ratón.
 - **Mostrar reloj en la barra de búsqueda**: Sustituye el texto de sugerencia por la fecha y hora actuales cuando la barra está vacía. Desaparece al empezar a escribir.
 - **Abrir ventana principal al pulsar de nuevo el atajo**: Si la Ventana rápida ya está abierta, pulsar de nuevo su atajo transfiere la búsqueda activa a la Ventana principal.
 - **Bloquear posición**: Evita que la barra se mueva accidentalmente al arrastrarla con el ratón.
@@ -39,7 +45,7 @@ Permite ajustar con precisión las dimensiones geométricas y las prioridades de
 ### Prioridad de tipos de resultado y activadores
 
 - **Lista de ordenación de prioridades**: Arrastra Aplicaciones, Ajustes del sistema, Archivos y Carpetas al orden deseado. Desempata después del grado, la prioridad, el uso y la posición. Poner aplicaciones o ajustes antes de archivos y carpetas hace que los nombres exactos de estos últimos compitan como coincidencias fuertes. Consulta [Sintaxis de búsqueda](../search-syntax).
-- **Carácter activador exclusivo**: Asigna un prefijo de un solo carácter (p. ej. `;` para Filtros de archivos) para aislar las búsquedas a ese tipo concreto.
+- **Carácter activador exclusivo**: Asigna un prefijo de un solo carácter (p. ej. `;` para Aplicaciones) para aislar las búsquedas a ese tipo concreto.
 - **Exportación de detalles de ordenación**: En la ventana rápida, haz clic derecho en cualquier resultado y elige **Exportar los detalles de ordenación de esta página** para escribir un archivo de texto de toda la página mostrada. El ajuste **Permitir exportar los detalles de ordenación** está activado por defecto.
 
 ## 3. Ventana de búsqueda principal
@@ -47,6 +53,7 @@ Permite ajustar con precisión las dimensiones geométricas y las prioridades de
 Configura las dimensiones predeterminadas y la vista de tabla para la ventana principal (`Ctrl+F`):
 
 - **Ancho / Alto de la ventana (Píxeles)**: Ancho `640–2000px` (por defecto `854px`), alto `400–1400px` (por defecto `480px`).
+- **Pantalla predeterminada**: Elige un monitor fijo para la ventana de búsqueda completa o deja que siga al puntero del ratón.
 - **Permitir solo una ventana principal**: Al volver a abrir la ventana principal, enfoca la existente en lugar de duplicarla.
 - **Cerrar al repetir el atajo**: Desactivado por defecto, pulsar de nuevo el atajo global con la ventana completa en primer plano vuelve a la ventana de búsqueda rápida manteniendo la consulta actual, alternando entre ambas ventanas hasta pulsar `Esc`. Si se activa, al pulsarlo de nuevo se cierra directamente la ventana completa. En ambos casos, si la ventana completa está visible pero sin foco, el atajo solo la trae de vuelta al frente.
 - **Restablecer configuración de ventana**: Vuelve a los tamaños predeterminados de fábrica.

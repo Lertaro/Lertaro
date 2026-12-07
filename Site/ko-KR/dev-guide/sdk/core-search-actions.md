@@ -19,6 +19,7 @@ public interface IPlugin : IPluginComponent
 {
     // 플러그인 어셈블리 메인 진입점. 두 웹사이트 멤버는 모두 선택 사항이고,
     // WebsiteUrl이 null이면 설정 카드에는 링크가 아예 표시되지 않는다.
+    Task PrepareForSettingsTransferAsync() => Task.CompletedTask;
     string? WebsiteUrl => null;
     string? WebsiteLabel => null;
 }

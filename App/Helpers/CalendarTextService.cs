@@ -8,7 +8,7 @@ namespace Lertaro.App.Helpers;
 /// Asks the loaded plugins to describe a day in calendar terms, for the quick window's clock line.
 /// </summary>
 /// <remarks>
-/// The 农历 date, the 节气 and the festival names come from the Calendar plugin's tables; the host carries no
+/// The lunar-calendar date, solar terms, and festival names come from the Calendar plugin's tables; the host carries no
 /// copy of them (see <see cref="ICalendarTextProvider"/>). The first provider that answers wins, so a second
 /// calendar plugin with its own conventions contributes the text rather than racing the first one's.
 /// </remarks>

@@ -54,7 +54,7 @@ internal static class SearchResultExecutionHelper
     // hands them the box text as typed. Only a searchable-item row is re-derived from the stripped form,
     // because the mapper that produced it (SearchableItemMapper) is the only rebuild path that can
     // reproduce a row from it: re-deriving it while skipping the second of the two strips made Enter
-    // rebuild "set 路径" against a row that says "路径", fail to find the row the user was pointing at,
+    // rebuild "set path" against a row that says "path", fail to find the row the user was pointing at,
     // and do nothing at all -- so both strips are applied here, in the order the pipeline applies them.
     internal static string ResolveSearchQuery(AppSearchResult result, string query, bool isInlineWindow,
         IReadOnlyDictionary<string, string> triggers) =>

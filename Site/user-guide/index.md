@@ -1,6 +1,6 @@
 # User Guide
 
-Welcome to the official Lertaro User Guide! Lertaro is a file search launcher and productivity tool built for Windows. By maintaining an in-memory index tree in the background (via NTFS/ReFS USN change journals and realtime filesystem event listeners), it delivers sub-millisecond query responses across millions of items.
+Welcome to the official Lertaro User Guide! Lertaro is a file search launcher and productivity tool built for Windows. By maintaining an in-memory index in the background (via NTFS/ReFS USN change journals and filesystem event watchers), it searches local files, folders, and apps quickly without walking the disk on every query.
 
 - **[Getting Started](./getting-started)** —— Installation, portable usage, architecture overview, three window modes (Quick / Full / Inline), and essential operations.
 - **[Search Syntax](./search-syntax)** —— Fuzzy matching, operators (`!` exclude, `'` exact, `^` prefix, `$` suffix, `|` OR), drive prefixes, path mode, and multilingual pinyin aliases.

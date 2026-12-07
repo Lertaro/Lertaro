@@ -243,11 +243,11 @@ internal static class WPSDialogAutomation
 
     /// <summary>
     /// Navigates by typing the path into the dialog's address row, for the dialogs that have no file-name
-    /// field to type into -- WPS's 上传到云 and 导入文件夹 among them, whose bottom row holds nothing but their
+    /// field to type into -- WPS's "Upload to Cloud" and "Import Folder" among them, whose bottom row holds nothing but their
     /// own buttons.
     /// </summary>
     /// <remarks>
-    /// Measured end to end against a live 上传到云: a posted click in the row's empty strip
+    /// Measured end to end against a live "Upload to Cloud" dialog: a posted click in the row's empty strip
     /// (KcfdLocSpaceButton) replaces the whole breadcrumb with a KcfdLocNavigationLineEdit, SetValue puts the
     /// path into that, and a posted Enter navigates the dialog to it.
     ///
@@ -256,7 +256,7 @@ internal static class WPSDialogAutomation
     ///
     /// Focus is confirmed before the keystroke for the same reason the file-name route confirms the
     /// foreground first: an Enter that the field does not take is an Enter the dialog's default button does,
-    /// and this dialog's default button is 上传. Backing out with Escape is what keeps a failure here from
+    /// and this dialog's default button is "Upload". Backing out with Escape is what keeps a failure here from
     /// leaving a foreign path sitting in the user's address row.
     /// </remarks>
     internal static bool TryNavigateThroughLocationBar(IntPtr dialogHwnd, string path)

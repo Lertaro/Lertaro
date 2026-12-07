@@ -1,7 +1,6 @@
-// Every piece of UI "chrome" text (nav, sidebar, theme labels, custom homepage buttons) lives here,
-// keyed by locale. Nothing in config.mjs or the theme/*.vue components hardcodes a language string —
-// they all look up a key in this dictionary via the active locale. Page *content* (the manual prose
-// itself) stays as separate per-locale Markdown files, which is normal VitePress i18n, not this file.
+// Shared UI "chrome" text (nav, sidebar, theme labels, download dropdown, custom homepage buttons),
+// keyed by locale. Page prose stays in per-locale Markdown files; homepage practical sections and
+// the architecture diagram define their own localized copy inside their Vue components.
 export const dictionary = {
   'en-US': {
     // Top nav + sidebar (ids match navSchema.js)
@@ -242,7 +241,7 @@ export const dictionary = {
     ugSettingsQuickLaunch: '快速啟動',
     ugSettingsQuickPanel: '快速面板',
     ugSettingsPlugins: '外掛',
-    ugSettingsLocalSend: 'LocalSend 局域網傳輸',
+    ugSettingsLocalSend: 'LocalSend 區域網路傳輸',
     ugSettingsServiceStatus: '執行狀態',
     ugSettingsAppearance: '外觀',
     ugSettingsAbout: '關於',

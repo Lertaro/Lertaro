@@ -82,11 +82,10 @@ public class UserSettings
     // the installation and cannot be deleted from here (that directory is closed to Users for writing), so
     // "shown once" has to be remembered somewhere the App owns.
     public long LastReportedUpdateResultUtcTicks { get; set; }
-    // Applied only to QuickSearchWindow (in SourceInitialized, before the first render pass), not
-    // process-wide -- see GitHub issue #82
-    // (NVIDIA Advanced Optimus GPU hot-switch blocked by this window's persistent DirectX composition
-    // surface, since it's created once at startup and only ever hidden, never closed). Requires a
-    // restart to take effect, since the window's HwndTarget.RenderMode is only set once at load.
+    // Applies to Settings, Full Search, and Preview windows; summoned cards (Quick Search, inline
+    // cards, notifications) always use software composition via CardRenderMode to cut first-frame
+    // latency. Disable this if hardware composition prevents a dual-GPU laptop from switching to
+    // integrated graphics (issue #82). Requires a restart to take effect.
     public bool EnableHardwareAcceleration { get; set; } = true;
 
     // Off makes every bare query term a contiguous-substring match instead of a subsequence one
@@ -200,7 +199,7 @@ public class UserSettings
     /// <summary>
     /// User-chosen display order for the Actions menu's own sections -- the built-in group ("__builtin__",
     /// or "static::{GroupName}" for a static action that sets a custom GroupName) plus one id per
-    /// IDynamicActionProvider (e.g. the Custom Actions/自定义动作 group), most-preferred first. A section
+    /// IDynamicActionProvider (e.g. the Custom Actions group), most-preferred first. A section
     /// whose id isn't listed here yet falls back to its natural position: built-in first, then dynamic
     /// providers by ascending Priority -- see ActionMenuBuilder's own ordering.
     /// </summary>
@@ -228,8 +227,8 @@ public class UserSettings
     /// same type-id ResultTypeOrder above uses, value is a single character (an entry is only present
     /// when the user actually configured one). When the FIRST character the user types matches a
     /// configured trigger, only that type's candidates enter the ranked competition in
-    /// SearchResultMapper.BuildQuickResults -- Favorites/history are unaffected, since they're
-    /// hardcoded top-priority regardless of any of this. See SearchResultTypePriority.ResolveTrigger.
+    /// SearchResultMapper.BuildQuickResults -- history and Windows Recent are skipped while a trigger
+    /// is active, whereas matching favorites still join the list. See SearchResultTypePriority.ResolveTrigger.
     /// Quick window only, same scope as ResultTypeOrder.
     /// </summary>
     public Dictionary<string, string> ResultTypeTriggers { get; set; } = new();

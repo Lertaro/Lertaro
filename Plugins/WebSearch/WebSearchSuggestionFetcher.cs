@@ -8,14 +8,14 @@ internal static class WebSearchSuggestionFetcher
 {
     private static readonly TimeSpan SuggestionDebounce = TimeSpan.FromMilliseconds(200);
 
-    // The keys these endpoints put the text under, tried in this order: 哔哩哔哩's items carry both a
+    // The keys these endpoints put the text under, tried in this order: Bilibili's items carry both a
     // clean "value" and a "name" wrapped in the highlight markup, so "value" has to come first.
     private static readonly string[] SuggestionTextKeys = ["value", "q", "word", "term", "keyword", "suggestion", "query", "text", "name"];
 
     private const int MaxSearchDepth = 8;
     private const int MaxSuggestionLength = 200;
 
-    // The highlight markup these endpoints wrap the matched part in (哔哩哔哩: <em
+    // The highlight markup these endpoints wrap the matched part in (Bilibili: <em
     // class="suggest_high_light">) never reaches a row, and each suggestion stays on one line.
     private static readonly Regex SuggestionMarkup = new(@"<[^>]{0,64}>", RegexOptions.Compiled);
     private static readonly Regex SuggestionWhitespace = new(@"\s+", RegexOptions.Compiled);
@@ -162,7 +162,7 @@ internal static class WebSearchSuggestionFetcher
     }
 
     // The first array, depth first, that holds any text: whatever wrappers a site puts around its list,
-    // 哔哩哔哩's result.tag and api.bilibili.com's data.result.tag among them.
+    // Bilibili's result.tag and api.bilibili.com's data.result.tag among them.
     private static List<string> FirstTextList(JsonElement element, int depth = 0)
     {
         var none = new List<string>();
@@ -187,8 +187,8 @@ internal static class WebSearchSuggestionFetcher
         return none;
     }
 
-    // One item of a suggestion list as its text: a string, the first string of an array (淘宝's
-    // [["词","数"]]), or the first known key of an object.
+    // One item of a suggestion list as its text: a string, the first string of an array (Taobao's
+    // [["word","count"]]), or the first known key of an object.
     private static string? ItemText(JsonElement item)
     {
         if (item.ValueKind == JsonValueKind.String)

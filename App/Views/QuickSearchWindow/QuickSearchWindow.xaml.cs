@@ -54,10 +54,6 @@ public partial class QuickSearchWindow : Window, ISearchWindow, IHasVisibleConte
         InitializeComponent();
         // Nothing between the XAML's declaration of the handle and the surface this window needs it for.
         ApplySurface();
-        // No text-formatting override here any more: this window used to put its search box on Ideal, on
-        // its own, to "smooth" the input (d7f6cd49) -- which took the one element the user actually reads
-        // off the Display metrics every other element in the process renders with. Section 五 of the plan
-        // is what settled that: Display is the app's own default (App.xaml.cs), so the box follows it.
         ThemedWindowIconHelper.Apply(this);
         SystemMenuBlocker.Attach(this);
         _viewModel = new QuickSearchViewModel();
@@ -91,13 +87,9 @@ public partial class QuickSearchWindow : Window, ISearchWindow, IHasVisibleConte
         WindowParking.Park(this);
     }
 
-    // Section 五 asked what this window should set, and the answer is: nothing. TextRenderingMode stays
-    // Auto, which is the mode that follows the system's own font-smoothing choice rather than overriding
-    // it, and layout rounding and pixel snapping come from AppTypography.OnRootLoaded. TextFormattingMode
-    // is no longer forced either -- App.xaml.cs used to override its metadata to Display, and this window
-    // had an Ideal override against that, deleted on the reasoning that the app default already covered
-    // it. With the app default back at WPF's own Ideal, that deletion is what put the box back where its
-    // override wanted it, so the two removals agree rather than cancel.
+    // TextRenderingMode and TextFormattingMode remain at WPF defaults (Auto and Ideal) so text
+    // measurement and rendering stay consistent; layout rounding and pixel snapping come from
+    // AppTypography.OnRootLoaded.
 
     public ShellMenuPresenter? MenuPresenter => _menuPresenter;
     public QuickSearchViewModel ViewModel => _viewModel;

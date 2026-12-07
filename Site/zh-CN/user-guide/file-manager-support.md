@@ -38,10 +38,14 @@ Lertaro 既是一款独立的桌面启动器，也支持嵌入各类文件资源
 | **XYplorer** | 支持 | 文件列表区域点击鼠标中键 | 支持 | 专用进程接口通信 |
 | **Files** | 支持 | 文件列表区域点击鼠标中键 | 支持 | Windows UI Automation 现代化自动化接口 |
 | **One Commander** | 支持 | 文件列表区域点击鼠标中键 | 支持 | Windows UI Automation 现代化自动化接口 |
+| **xplorer²** | 支持 | 文件列表区域点击鼠标中键 | 支持 | Win32 窗口与地址栏消息 |
+| **Arke** | 支持 | 文件列表区域点击鼠标中键 | 支持 | `WM_COPYDATA` 接口 |
+| **tessoa** | 支持（插件设置中默认关闭打字触发） | 文件列表区域点击鼠标中键 | 支持 | 本地命名管道（`tessoa.q.<pid>`） |
+| **Bulk Rename Utility** | 支持 | 目录树或文件列表区域点击鼠标中键 | 支持 | Win32 控件与辅助功能接口 |
 
 ### Directory Opus 专属集成
 
-- **递归文件夹大小列（Lertaro 大小）**：启用 Directory Opus 插件中的“启用 Lertaro 大小列”后，Lertaro 会自动向 Directory Opus 注入自定义脚本列。该列直接从 Lertaro 的内存索引读取文件夹递归总容量，**完全无需扫描磁盘**即可秒级呈现整个磁盘所有文件夹的实际体积。
+- **递归文件夹大小列（Lertaro 大小）**：启用 Directory Opus 插件中的“启用 Lertaro 大小列”后，Lertaro 会自动向 Directory Opus 注入自定义脚本列。该列直接从 Lertaro 的内存索引读取文件夹递归总容量，无需重新扫描磁盘。
 - **持久化配置**：在 Directory Opus 的列选择器中添加“Lertaro 大小”列后，依次点击**文件夹 → 文件夹格式 → 保存 → 将格式保存给所有文件夹**即可全局生效。
 
 ### Everything 兼容服务 (IPC)

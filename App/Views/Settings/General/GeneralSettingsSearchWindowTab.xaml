@@ -7,9 +7,7 @@
              xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="700">
-    <!-- Split out of GeneralSettingsPage.xaml (the "Search Window" tab) to keep that file under the
-         project's line-count convention. DataContext is inherited from the host page, so the
-         General.Xxx bindings below resolve exactly as they did when this content lived inline. -->
+    <!-- GeneralSettingsPage "Search Window" tab; inherits DataContext from the host page. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

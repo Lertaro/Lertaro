@@ -17,7 +17,6 @@ No todas las filas tienen menú. No está disponible en la fila **Ver más**, en
 | **Ejecutar como administrador** | `Ctrl+Shift+Enter` | Inicia la aplicación seleccionada con privilegios de administrador elevados. |
 | **Copiar ruta completa** | `Ctrl+Shift+C` | Copia la ruta absoluta (p. ej. `D:\Projects\app.exe`) al portapapeles. |
 | **Copiar nombre** | `Shift+C` | Copia al portapapeles los nombres de los archivos o carpetas seleccionados, sin sus rutas. |
-| **Copiar archivo** | `Ctrl+C` | Coloca el archivo en el portapapeles, listo para pegarlo en el Explorador o cualquier carpeta. |
 | **Cortar / Copiar archivo** | `Ctrl+X` / `Ctrl+C` | Coloca el archivo en el portapapeles, listo para pegarlo en el Explorador o cualquier carpeta. Si hay texto seleccionado en el cuadro de búsqueda, estas teclas siguen siendo órdenes sobre el texto. |
 | **Pegar en esta carpeta** | `Ctrl+V` | Cuando una carpeta está resaltada, pega los archivos del portapapeles directamente en ese directorio; cuando un archivo está resaltado, pega en su carpeta contenedora. Necesita una lista real de archivos en el portapapeles, así que pegar texto en la consulta no se ve afectado. |
 | **Eliminar (Papelera de reciclaje)** | `Delete` | Mueve el archivo o carpeta seleccionado a la Papelera de reciclaje de Windows de forma segura. Una tecla aislada solo llega a la acción cuando el cursor ya está al final de la consulta, y después llega la confirmación nativa de la Papelera. |

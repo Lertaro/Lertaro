@@ -247,7 +247,7 @@ public class QuickSearchWindowController
             if (!UserSettings.Load().SearchWindow.KeepSearchText) _window.ViewModel.SearchQuery = string.Empty;
 
             // The filter bar is a lens over the query rather than part of it, so by default the summon it
-            // belonged to is the only thing that holds it: the next one opens at 全部, the way a window that
+            // belonged to is the only thing that holds it: the next one opens at "All", the way a window that
             // had just been created would. RememberCategoryFilter is the opt out.
             if (!UserSettings.Load().SearchWindow.RememberCategoryFilter) _window.ViewModel.Search.ResetCategoryFilter();
 

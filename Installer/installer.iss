@@ -16,14 +16,9 @@
   #define Arch "x64"
 #endif
 
-; The x64 installer deliberately keeps its unsuffixed name. Existing installs and the release assets
-; they update from are matched by name (see UpdateAssetSelector), so renaming it would strand them.
-;
-; The arm64 suffix uses an underscore rather than a hyphen to keep the portable zip it is paired with
-; sorting after the x64 one: GitHub returns a release's assets sorted by name in byte order, '-' (0x2D)
-; falls below '.' (0x2E), and installs predating UpdateAssetSelector take the first asset ending in
-; ".zip". Only the zip name actually decides that, but both artifacts carry the same suffix so there is
-; one convention to keep rather than two, and no hyphen sitting here to be copied back onto the zip.
+; The x64 installer keeps its unsuffixed name, and the arm64 artifacts use the "-arm64" suffix.
+; Existing installs match release assets by name (see UpdateAssetSelector and make.bat), so keep
+; these names stable.
 #if Arch == "arm64"
   #define ArchSuffix "-arm64"
   #define SetupArchitectures "arm64"

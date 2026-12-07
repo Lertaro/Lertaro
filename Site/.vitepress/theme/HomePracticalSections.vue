@@ -9,45 +9,45 @@ const content = computed(() => {
   if (lang.value === 'zh-CN') {
     return {
       archTitle: '三进程隔离架构与运行模型',
-      archSubtitle: '严格划分特权边界，确保系统级检索性能与前台 UI 的极致稳定性',
+      archSubtitle: '清晰划分权限边界，隔离底层索引、桌面界面与窗口挂钩',
       archLink: '阅读完整架构设计文档 →',
       proc1Role: 'SYSTEM 服务',
       proc1Name: 'Lertaro.Service',
-      proc1Desc: '以 LocalSystem 权限常驻后台，直接读取 NTFS / ReFS 底层 USN Journal 与 $MFT，监听 FAT32 / exFAT 变动，并通过命名管道提供高性能只读数据检索。',
+      proc1Desc: '以 LocalSystem 权限在后台运行，读取 NTFS / ReFS 的 USN Journal 与 $MFT，监听 FAT32 / exFAT 变动，并通过命名管道提供只读索引查询。',
       proc2Role: '用户态前台',
       proc2Name: 'Lertaro.App',
-      proc2Desc: '标准用户 Session 桌面程序，承载快速搜索居中浮窗、完整主窗口、设置中心、动作菜单以及插件管理，不持有任何多余系统特权。',
+      proc2Desc: '标准用户会话桌面程序，承载快速搜索浮窗、完整搜索窗口、设置中心、动作菜单与插件管理，不持有额外系统特权。',
       proc3Role: '窗口与钩子',
       proc3Name: 'Lertaro.Service --hook',
-      proc3Desc: '独立特权辅助进程，托管低级全局键盘与鼠标监听，突破 Windows UIPI 权限隔离以无缝嵌入管理员权限对话框，同时隔离异常崩溃风险。',
+      proc3Desc: '独立辅助进程，负责低级全局键鼠监听与窗口适配。默认以普通用户权限运行；管理员账户可在设置中按需启用提权，以跨 UIPI 适配管理员窗口。',
 
       compatTitle: '系统兼容与生态支持',
-      compatSubtitle: '开箱即用的深度桌面集成与外部生产力工具协同',
+      compatSubtitle: '面向 Windows 桌面工作流的集成与外部工具协作',
       osTitle: '🖥️ 操作系统支持',
-      osDesc: '完美适配 Windows 10 与 Windows 11，原生提供 x64（主流 PC）与 ARM64（如高通骁龙 Windows 笔记本）编译版本。',
+      osDesc: '支持 Windows 10 与 Windows 11，提供原生 x64（Intel / AMD）与 ARM64（Windows on ARM）版本。',
       fmTitle: '📂 文件管理器挂载',
-      fmDesc: '支持自动挂载并实时感知当前工作路径：Windows 文件资源管理器、Total Commander、Directory Opus 与 OneCommander。',
+      fmDesc: '支持 Windows 文件资源管理器、Total Commander、Directory Opus、XYplorer、xplorer²、Files、OneCommander、Arke、tessoa 等工具。',
       toolsTitle: '🔌 生产力工具联动',
-      toolsDesc: '原生无缝调用 QuickLook (Alt+P) 文件即时预览，支持 LocalSend 局域网传输，并提供 Flow Launcher 社区插件桥接支持。',
+      toolsDesc: '按 Alt+P 使用内置预览面板（可选接入第三方 QuickLook），内置 LocalSend 局域网传输，并提供 Flow Launcher 社区插件桥接。',
 
       faqTitle: '常见问题与解答',
-      faqSubtitle: '针对架构设计、系统服务与使用模式的核心技术解答',
+      faqSubtitle: '关于进程架构、系统服务、便携版与联网行为的说明',
       faqs: [
         {
           q: '为什么需要安装后台 Windows 服务？',
-          a: '后台服务以 LocalSystem 权限直接读取 NTFS/ReFS 磁盘底层的 USN Journal，无需用户在前台频繁弹窗赋予管理员权限，既保证了全盘变更监听的高性能，又避免了让前台 UI 进程持有不必要的系统高特权。'
+          a: '后台服务以 LocalSystem 权限读取 NTFS / ReFS 的 USN Journal 与 MFT，无需每次打开界面都弹出 UAC 确认，同时避免让前台 UI 进程持有不必要的系统特权。'
         },
         {
-          q: 'Lertaro 与 Everything、Listary 的主要区别与定位是什么？',
-          a: 'Lertaro 专注于像 Listary 一样深度挂载文件对话框与即时模糊查找，同时具备 Everything 级别的底层 USN 秒级索引性能，并提供现代 .NET 10 开放插件生态与即时磁盘空间分析。'
+          q: 'Lertaro 与 Everything、Listary 的主要区别是什么？',
+          a: 'Lertaro 将文件对话框集成、快速导航与模糊搜索，与后台 USN / MFT 索引、.NET 10 开源插件生态及内置磁盘空间分析整合在同一套工具中。'
         },
         {
           q: '便携版（Portable）与安装版（Installer）有什么区别？',
-          a: '安装版会自动注册并管理后台索引服务，适合长期作为系统主力检索工具；便携版完全免安装解压即用，若需要后台全盘索引服务也可在设置中心一键按需注册与卸载。'
+          a: '安装版由向导自动配置运行时与系统集成；便携版解压后运行，首次启动同样需要管理员确认以安装后台索引服务并锁定程序目录，卸载删除前需先运行 portable-cleanup.bat 清理服务。'
         },
         {
-          q: '检索数据会上传到云端或产生网络遥测吗？',
-          a: '完全不会。Lertaro 为 100% 本地纯离线运行工具，不包含任何后台遥测、数据统计上报或强制云端连接，严格保障本地隐私安全。'
+          q: '检索数据会上传到云端或产生遥测吗？',
+          a: '不会。本地文件索引与检索完全离线运行，不包含遥测或统计上报。网页搜索、翻译与更新检查等功能按需联网，LocalSend 仅使用局域网。'
         }
       ],
 
@@ -65,53 +65,53 @@ const content = computed(() => {
   } else if (lang.value === 'zh-HK' || lang.value === 'zh-TW') {
     return {
       archTitle: '三程序隔離架構與運行模型',
-      archSubtitle: '嚴格劃分特權邊界，確保系統級檢索效能與前景 UI 的極致穩定性',
-      archLink: '閱讀完整架構設計文檔 →',
+      archSubtitle: '清楚劃分權限邊界，隔離底層索引、桌面介面與視窗掛鉤',
+      archLink: '閱讀完整架構設計文件 →',
       proc1Role: 'SYSTEM 服務',
       proc1Name: 'Lertaro.Service',
-      proc1Desc: '以 LocalSystem 權限常駐背景，直接讀取 NTFS / ReFS 底層 USN Journal 與 $MFT，監聽 FAT32 / exFAT 變動，並透過具名管道提供高效能唯讀資料檢索。',
+      proc1Desc: '以 LocalSystem 權限在背景執行，讀取 NTFS / ReFS 的 USN Journal 與 $MFT，監聽 FAT32 / exFAT 異動，並透過具名管道提供唯讀索引查詢。',
       proc2Role: '使用者態前景',
       proc2Name: 'Lertaro.App',
-      proc2Desc: '標準使用者 Session 桌面程式，承載快速搜尋置中浮動視窗、完整主視窗、設定中心、動作選單以及外掛管理，不持有任何多餘系統特權。',
+      proc2Desc: '標準使用者工作階段桌面程式，承載快速搜尋浮動視窗、完整搜尋視窗、設定中心、動作選單與外掛管理，不持有額外系統特權。',
       proc3Role: '視窗與掛鉤',
       proc3Name: 'Lertaro.Service --hook',
-      proc3Desc: '獨立特權輔助程序，託管低階全域鍵盤與滑鼠監聽，突破 Windows UIPI 權限隔離以無縫嵌入管理員權限對話方塊，同時隔離異常當機風險。',
+      proc3Desc: '獨立輔助程序，負責低階全域鍵鼠監聽與視窗配接。預設以一般使用者權限執行；管理員帳戶可在設定中按需啟用提權，以跨 UIPI 適配管理員視窗。',
 
       compatTitle: '系統相容與生態支援',
-      compatSubtitle: '開箱即用的深度桌面整合與外部生產力工具協同',
+      compatSubtitle: '面向 Windows 桌面工作流的整合與外部工具協作',
       osTitle: '🖥️ 作業系統支援',
-      osDesc: '完美適配 Windows 10 與 Windows 11，原生提供 x64（主流 PC）與 ARM64（如高通驍龍 Windows 筆記型電腦）編譯版本。',
+      osDesc: '支援 Windows 10 與 Windows 11，提供原生 x64（Intel / AMD）與 ARM64（Windows on ARM）版本。',
       fmTitle: '📂 檔案管理員掛載',
-      fmDesc: '支援自動掛載並即時感知目前工作路徑：Windows 檔案總管、Total Commander、Directory Opus 與 OneCommander。',
+      fmDesc: '支援 Windows 檔案總管、Total Commander、Directory Opus、XYplorer、xplorer²、Files、OneCommander、Arke、tessoa 等工具。',
       toolsTitle: '🔌 生產力工具連動',
-      toolsDesc: '原生無縫調用 QuickLook (Alt+P) 檔案即時預覽，支援 LocalSend 區域網路傳輸，並提供 Flow Launcher 社群外掛橋接支援。',
+      toolsDesc: '按 Alt+P 使用內建預覽面板（可選接入第三方 QuickLook），內建 LocalSend 區域網路傳輸，並提供 Flow Launcher 社群外掛橋接。',
 
       faqTitle: '常見問題與解答',
-      faqSubtitle: '針對架構設計、系統服務與使用模式的核心技術解答',
+      faqSubtitle: '關於程序架構、系統服務、可攜版與連線行為的說明',
       faqs: [
         {
           q: '為什麼需要安裝背景 Windows 服務？',
-          a: '背景服務以 LocalSystem 權限直接讀取 NTFS/ReFS 磁碟底層的 USN Journal，無需使用者在前景頻繁彈窗賦予管理員權限，既保證了全盤變更監聽的高效能，又避免了讓前景 UI 程序持有不必要的系統高特權。'
+          a: '背景服務以 LocalSystem 權限讀取 NTFS / ReFS 的 USN Journal 與 MFT，無需每次開啟介面都彈出 UAC 確認，同時避免讓前景 UI 程序持有不必要的系統特權。'
         },
         {
-          q: 'Lertaro 與 Everything、Listary 的主要區別與定位是什麼？',
-          a: 'Lertaro 專注於像 Listary 一樣深度掛載檔案對話方塊與即時模糊查找，同時具備 Everything 等級的底層 USN 秒級索引效能，並提供現代 .NET 10 開放外掛生態與即時磁碟空間分析。'
+          q: 'Lertaro 與 Everything、Listary 的主要區別是什麼？',
+          a: 'Lertaro 將檔案對話方塊整合、快速導航與模糊搜尋，與背景 USN / MFT 索引、.NET 10 開源外掛生態及內建磁碟空間分析整合在同一套工具中。'
         },
         {
-          q: '便攜版（Portable）與安裝版（Installer）有什麼區別？',
-          a: '安裝版會自動註冊並管理背景索引服務，適合長期作為系統主力檢索工具；便攜版完全免安裝解壓即用，若需要背景全盤索引服務也可在設定中心一鍵按需註冊與解除安裝。'
+          q: '可攜版（Portable）與安裝版（Installer）有什麼區別？',
+          a: '安裝版由精靈自動設定執行階段與系統整合；可攜版解壓後執行，首次啟動同樣需要管理員確認以安裝背景索引服務並鎖定程式目錄，刪除前需先執行 portable-cleanup.bat 清理服務。'
         },
         {
-          q: '檢索資料會上傳到雲端或產生網路遙測嗎？',
-          a: '完全不會。Lertaro 為 100% 本機純離線運行工具，不包含任何背景遙測、資料統計回報或強制雲端連線，嚴格保障本機隱私安全。'
+          q: '檢索資料會上傳到雲端或產生遙測嗎？',
+          a: '不會。本機檔案索引與檢索完全離線執行，不包含遙測或統計回報。網頁搜尋、翻譯與更新檢查等功能按需連線，LocalSend 僅使用區域網路。'
         }
       ],
 
       commTitle: '開源社群與參與貢獻',
-      commSubtitle: 'Lertaro 採用開源協議發布，歡迎參與程式碼貢獻、外掛開發與問題反饋',
+      commSubtitle: 'Lertaro 採用開源協議發布，歡迎參與程式碼貢獻、外掛開發與問題回饋',
       commGithubTitle: 'GitHub 原始碼倉庫',
       commGithubDesc: '查看專案原始碼、Release 發行版與提交歷程',
-      commIssuesTitle: '提交反饋與建議',
+      commIssuesTitle: '提交回饋與建議',
       commIssuesDesc: '遇到 Bug 或有新功能想法？歡迎提交 Issue 與討論',
       commDevTitle: '外掛開發指南',
       commDevDesc: '基於 .NET 10 SDK 撰寫你的第一個專屬擴充外掛',
@@ -121,45 +121,45 @@ const content = computed(() => {
   } else if (lang.value === 'ja-JP') {
     return {
       archTitle: '3 プロセス分離アーキテクチャ',
-      archSubtitle: '特権境界を厳格に分離し、システム全体の安定性と安全性を最大化',
+      archSubtitle: '権限境界を分け、バックグラウンドインデックス・UI・ウィンドウフックを分離',
       archLink: 'アーキテクチャの詳細ドキュメントを見る →',
       proc1Role: 'SYSTEM サービス',
       proc1Name: 'Lertaro.Service',
-      proc1Desc: 'LocalSystem 権限でバックグラウンド常駐。NTFS / ReFS の USN ジャーナルと $MFT を直接読み取り、名前付きパイプを通じて超高速な読み取り専用データを提供。',
+      proc1Desc: 'LocalSystem 権限でバックグラウンド常駐し、NTFS / ReFS の USN ジャーナルと $MFT を読み取り、FAT32 / exFAT の変更監視と名前付きパイプによる検索応答を担います。',
       proc2Role: 'ユーザーアプリ',
       proc2Name: 'Lertaro.App',
-      proc2Desc: '標準ユーザー権限で動作する WPF デスクトップアプリ。クイック検索バー、メイン検索ウィンドウ、設定画面、プラグイン実行を安全に担当。',
+      proc2Desc: '標準ユーザー権限で動作する WPF デスクトップアプリ。クイック検索、フル検索ウィンドウ、設定画面、アクションメニュー、プラグイン管理を担当します。',
       proc3Role: 'フック＆統合',
       proc3Name: 'Lertaro.Service --hook',
-      proc3Desc: '独立した特権補助プロセス。低レベルキーボードフックを管理し、UIPI 権限の壁を越えて管理者権限ダイアログともクラッシュ耐性を保ちながら連携。',
+      proc3Desc: 'キーボード・マウスフックとウィンドウ連携を担う独立補助プロセス。既定では標準権限で動作し、管理者アカウントが設定で有効にした場合のみ昇格して管理者ウィンドウに対応します。',
 
       compatTitle: 'システム互換性とツール連携',
-      compatSubtitle: 'Windows デスクトップとの緊密な統合と外部ツールの活用',
+      compatSubtitle: 'Windows デスクトップ作業向けの統合と外部ツール連携',
       osTitle: '🖥️ OS サポート',
-      osDesc: 'Windows 10 および Windows 11 に対応。x64（一般的な PC）および ARM64（Snapdragon 搭載 PC）のネイティブバイナリを提供。',
+      osDesc: 'Windows 10 および Windows 11 に対応。x64（Intel / AMD）と ARM64（Windows on ARM）のネイティブバイナリを提供します。',
       fmTitle: '📂 ファイラー統合',
-      fmDesc: 'エクスプローラー、Total Commander、Directory Opus、OneCommander に自動吸着し、作業フォルダーをリアルタイム検出。',
+      fmDesc: 'エクスプローラー、Total Commander、Directory Opus、XYplorer、xplorer²、Files、OneCommander、Arke、tessoa などに対応。',
       toolsTitle: '🔌 外部ツール連携',
-      toolsDesc: 'Alt+P キーでの QuickLook プレビュー、LocalSend による LAN ファイル転送、Flow Launcher プラグインとの相互運用に対応。',
+      toolsDesc: 'Alt+P で内蔵プレビューパネルを表示（独立版 QuickLook との任意連携にも対応）。LocalSend LAN 転送や Flow Launcher プラグインブリッジも備えています。',
 
       faqTitle: 'よくある質問 (FAQ)',
-      faqSubtitle: 'アーキテクチャ、バックグラウンドサービス、機能に関する技術的解説',
+      faqSubtitle: 'プロセス構成、バックグラウンドサービス、ポータブル版、通信についての案内',
       faqs: [
         {
           q: 'なぜバックグラウンド Windows サービスが必要なのですか？',
-          a: 'NTFS/ReFS の USN ジャーナルを LocalSystem 権限で直接読み取るためです。UAC 昇格ダイアログなしで安全かつ高速に変更を監視でき、UI アプリに不要な権限を持たせません。'
+          a: 'NTFS / ReFS の USN ジャーナルと MFT を LocalSystem 権限で読み取ることで、起動ごとの UAC 確認を避けつつ UI プロセスに不要な特権を持たせないためです。'
         },
         {
           q: 'Everything や Listary との主な違いは何ですか？',
-          a: 'Lertaro は Listary のようなファイルダイアログへの直接ドッキングとあいまい検索を備えつつ、Everything 級の高速 USN インデックスとモダンな .NET 10 プラグイン機構、容量分析を兼ね備えています。'
+          a: 'Lertaro はファイルダイアログ統合・クイックナビゲーション・あいまい検索に加え、USN / MFT バックグラウンドインデックス、.NET 10 プラグイン機構、内蔵の容量分析を 1 つにまとめています。'
         },
         {
           q: 'ポータブル版とインストーラー版の違いは何ですか？',
-          a: 'インストーラー版はバックグラウンドサービスを自動登録します。ポータブル版は解凍後すぐに利用でき、必要に応じて設定画面からサービスを登録・解除できます。'
+          a: 'インストーラー版はランタイムや統合設定を自動構成します。ポータブル版は展開して起動できますが、初回起動時にサービス登録のための管理者承認とフォルダー保護が行われます。削除前に portable-cleanup.bat を実行してください。'
         },
         {
-          q: '検索データがクラウドに送信されることはありますか？',
-          a: '一切ありません。Lertaro は 100% 完全ローカルで動作し、テレメトリ送信や外部通信は一切行いません。'
+          q: '検索データがクラウドに送信されたりテレメトリが収集されたりしますか？',
+          a: 'いいえ。ローカルファイルのインデックスと検索はオフラインで完結し、テレメトリは送信しません。Web 検索・翻訳・更新確認は必要時のみインターネットを使い、LocalSend はローカルネットワークを使います。'
         }
       ],
 
@@ -177,45 +177,45 @@ const content = computed(() => {
   } else if (lang.value === 'ko-KR') {
     return {
       archTitle: '3 프로세스 격리 아키텍처',
-      archSubtitle: '권한 경계를 엄격히 구분하여 최고 수준의 검색 성능과 데스크톱 안정성 확보',
+      archSubtitle: '권한 경계를 분리해 백그라운드 인덱싱, 데스크톱 UI, 창 훅을 격리',
       archLink: '아키텍처 상세 문서 보기 →',
       proc1Role: 'SYSTEM 서비스',
       proc1Name: 'Lertaro.Service',
-      proc1Desc: 'LocalSystem 권한으로 상주하며 NTFS / ReFS USN Journal 및 $MFT를 직접 파싱하고 네임드 파이프를 통해 초고속 인덱스 검색 서비스를 제공합니다.',
+      proc1Desc: 'LocalSystem 권한으로 백그라운드에서 실행되며 NTFS / ReFS의 USN 저널과 $MFT를 읽고 FAT32 / exFAT 변경 사항을 감시하며 명명된 파이프로 읽기 전용 검색을 제공합니다.',
       proc2Role: '사용자 UI 앱',
       proc2Name: 'Lertaro.App',
-      proc2Desc: '표준 사용자 세션의 WPF 데스크톱 프로그램으로 퀵 검색창, 메인 윈도우, 설정 센터, 액션 메뉴 및 플러그인을 안전하게 구동합니다.',
+      proc2Desc: '표준 사용자 세션에서 동작하는 WPF 데스크톱 앱으로 빠른 검색, 전체 검색 창, 설정, 동작 메뉴, 플러그인 관리를 담당합니다.',
       proc3Role: '창 도킹 및 Hook',
       proc3Name: 'Lertaro.Service --hook',
-      proc3Desc: '독립 특권 보조 프로세스로 전역 키보드/마우스 훅을 관리하며, UIPI 권한 격리를 우회하여 관리자 권한 대화상자에도 안전하게 도킹합니다.',
+      proc3Desc: '전역 키보드·마우스 훅과 창 어댑터를 담당하는 독립 보조 프로세스입니다. 기본은 표준 권한으로 실행되며, 관리자 계정이 설정에서 켠 경우에만 권한을 상승시켜 관리자 창을 지원합니다.',
 
       compatTitle: '시스템 호환성 및 생태계 연동',
-      compatSubtitle: '강력한 Windows 데스크톱 통합 및 서드파티 생산성 도구 연계',
+      compatSubtitle: 'Windows 데스크톱 작업 흐름 통합과 외부 도구 연동',
       osTitle: '🖥️ 운영체제 지원',
-      osDesc: 'Windows 10 및 Windows 11 완벽 지원. x64(일반 PC) 및 ARM64(Windows on ARM) 네이티브 바이너리 동시 제공.',
+      osDesc: 'Windows 10 및 Windows 11을 지원하며 x64(Intel / AMD)와 ARM64(Windows on ARM) 네이티브 빌드를 제공합니다.',
       fmTitle: '📂 파일 관리자 연동',
-      fmDesc: 'Windows 파일 탐색기, Total Commander, Directory Opus, OneCommander의 작업 디렉토리를 실시간 감지하여 자동 도킹.',
+      fmDesc: 'Windows 파일 탐색기, Total Commander, Directory Opus, XYplorer, xplorer², Files, OneCommander, Arke, tessoa 등을 지원합니다.',
       toolsTitle: '🔌 생산성 도구 연동',
-      toolsDesc: 'Alt+P를 통한 QuickLook 파일 즉시 미리보기, LocalSend 로컬 네트워크 전송, Flow Launcher 커뮤니티 플러그인 호환.',
+      toolsDesc: 'Alt+P로 내장 미리보기 패널을 열고(독립 QuickLook 브리지 선택 가능), LocalSend LAN 전송과 Flow Launcher 커뮤니티 플러그인 브리지를 지원합니다.',
 
       faqTitle: '자주 묻는 질문 (FAQ)',
-      faqSubtitle: '아키텍처 설계, 백그라운드 서비스 및 사용 방식에 대한 핵심 기술 안내',
+      faqSubtitle: '프로세스 구조, 백그라운드 서비스, 포터블 버전, 네트워크 동작 안내',
       faqs: [
         {
           q: '왜 백그라운드 Windows 서비스가 필요한가요?',
-          a: 'NTFS/ReFS의 USN 저널을 LocalSystem 권한으로 직접 읽기 위함입니다. UAC 팝업 없이 초고속으로 파일 변경을 감지하며, UI 프로세스에 불필요한 시스템 권한을 부여하지 않아 안전합니다.'
+          a: 'LocalSystem 권한으로 NTFS / ReFS의 USN 저널과 MFT를 읽어 매번 UAC 확인을 띄우지 않으면서도, UI 프로세스에는 불필요한 시스템 권한을 주지 않기 위해서입니다.'
         },
         {
           q: 'Everything, Listary와의 주요 차이점은 무엇인가요?',
-          a: 'Lertaro는 Listary와 같은 네이티브 파일 대화상자 도킹 및 퍼지 검색을 지원하면서도, Everything 수준의 USN 저널 인덱싱 속도, 최신 .NET 10 플러그인 SDK, 실시간 디스크 공간 분석을 함께 제공합니다.'
+          a: 'Lertaro는 파일 대화상자 통합, 빠른 탐색, 퍼지 검색에 더해 백그라운드 USN / MFT 인덱싱, .NET 10 오픈소스 플러그인 SDK, 내장 디스크 공간 분석을 하나로 제공합니다.'
         },
         {
           q: '포터블 버전과 인스톨러 버전의 차이는 무엇인가요?',
-          a: '인스톨러 버전은 백그라운드 서비스를 자동 등록합니다. 포터블 버전은 무설치로 즉시 실행할 수 있으며, 필요 시 설정 센터에서 서비스를 원클릭으로 등록할 수 있습니다.'
+          a: '인스톨러 버전은 런타임과 시스템 통합을 자동으로 구성합니다. 포터블 버전은 압축을 풀어 바로 실행할 수 있지만 첫 실행 시 서비스 등록을 위한 관리자 승인과 폴더 보호가 수행되며, 삭제 전 portable-cleanup.bat를 실행해야 합니다.'
         },
         {
-          q: '검색 데이터가 외부 서버로 전송되나요?',
-          a: '전혀 전송되지 않습니다. Lertaro는 100% 로컬 오프라인 전용 도구이며 원격 측정 및 외부 통신이 일체 없습니다.'
+          q: '검색 데이터가 클라우드로 전송되거나 원격 측정이 수집되나요?',
+          a: '아니요. 로컬 파일 인덱싱과 검색은 오프라인으로 동작하며 원격 측정을 수집하지 않습니다. 웹 검색, 번역, 업데이트 확인은 필요할 때만 인터넷을 사용하며 LocalSend는 로컬 네트워크만 사용합니다.'
         }
       ],
 
@@ -232,103 +232,103 @@ const content = computed(() => {
     }
   } else if (lang.value === 'es-ES') {
     return {
-      archTitle: 'Arquitectura de Aislamiento de 3 Procesos',
-      archSubtitle: 'Separación estricta de privilegios para máxima estabilidad y rendimiento en Windows',
+      archTitle: 'Arquitectura de aislamiento de 3 procesos',
+      archSubtitle: 'Separa privilegios entre la indexación en segundo plano, la interfaz de usuario y el gancho de ventanas',
       archLink: 'Ver documento de arquitectura completo →',
       proc1Role: 'Servicio SYSTEM',
       proc1Name: 'Lertaro.Service',
-      proc1Desc: 'Servicio en segundo plano con privilegios LocalSystem. Lee directamente el USN Journal y $MFT en NTFS/ReFS y sirve búsquedas mediante canalizaciones con nombre (Named Pipes).',
-      proc2Role: 'App de Usuario',
+      proc1Desc: 'Se ejecuta en segundo plano como LocalSystem para leer el USN Journal y $MFT en NTFS/ReFS, vigilar cambios en FAT32/exFAT y atender consultas de solo lectura por canalizaciones con nombre.',
+      proc2Role: 'App de usuario',
       proc2Name: 'Lertaro.App',
-      proc2Desc: 'Aplicación WPF en la sesión de usuario estándar. Aloja la barra de búsqueda rápida, ventana principal, configuración, menú de acciones y plugins sin privilegios elevados.',
-      proc3Role: 'Hook y Diálogos',
+      proc2Desc: 'Aplicación WPF en sesión estándar de usuario que aloja la búsqueda rápida, la ventana completa, la configuración, los menús de acciones y los plugins sin privilegios elevados.',
+      proc3Role: 'Hook y diálogos',
       proc3Name: 'Lertaro.Service --hook',
-      proc3Desc: 'Proceso auxiliar aislado que gestiona el gancho de teclado global y supera el aislamiento UIPI para acoplarse a ventanas con privilegios de administrador con total estabilidad.',
+      proc3Desc: 'Proceso auxiliar independiente para los ganchos globales de teclado/ratón y adaptadores de ventana. Se ejecuta sin elevación por defecto; las cuentas de administrador pueden activar la elevación en Configuración para ventanas elevadas.',
 
-      compatTitle: 'Compatibilidad y Herramientas Soportadas',
-      compatSubtitle: 'Integración profunda con el sistema y herramientas de productividad externas',
-      osTitle: '🖥️ Sistemas Operativos',
-      osDesc: 'Compatible con Windows 10 y Windows 11. Compilaciones nativas para x64 (PC estándar) y ARM64 (Windows on ARM).',
-      fmTitle: '📂 Gestores de Archivos',
-      fmDesc: 'Detección de ruta activa y acople automático en el Explorador de Windows, Total Commander, Directory Opus y OneCommander.',
-      toolsTitle: '🔌 Ecosistema y Productividad',
-      toolsDesc: 'Vista previa instantánea con QuickLook (Alt+P), transferencias con LocalSend y compatibilidad con plugins de Flow Launcher.',
+      compatTitle: 'Compatibilidad y ecosistema',
+      compatSubtitle: 'Integración con flujos de trabajo de escritorio en Windows y herramientas externas',
+      osTitle: '🖥️ Sistemas operativos',
+      osDesc: 'Compatible con Windows 10 y Windows 11, con compilaciones nativas para x64 (Intel / AMD) y ARM64 (Windows on ARM).',
+      fmTitle: '📂 Gestores de archivos',
+      fmDesc: 'Compatible con el Explorador de Windows, Total Commander, Directory Opus, XYplorer, xplorer², Files, OneCommander, Arke, tessoa y más.',
+      toolsTitle: '🔌 Ecosistema y productividad',
+      toolsDesc: 'Panel de vista previa integrado con Alt+P (con puente opcional para QuickLook), transferencias LAN con LocalSend y puente para plugins de Flow Launcher.',
 
-      faqTitle: 'Preguntas Frecuentes (FAQ)',
-      faqSubtitle: 'Respuestas técnicas sobre arquitectura, servicios del sistema y funcionamiento',
+      faqTitle: 'Preguntas frecuentes (FAQ)',
+      faqSubtitle: 'Aclaraciones sobre arquitectura, servicio en segundo plano, versión portable y red',
       faqs: [
         {
-          q: '¿Por qué se requiere un servicio de Windows en segundo plano?',
-          a: 'El servicio lee el USN Journal a nivel de LocalSystem sin solicitar ventanas UAC en primer plano. Garantiza un rendimiento óptimo sin otorgar privilegios innecesarios a la interfaz de usuario.'
+          q: '¿Por qué se utiliza un servicio de Windows en segundo plano?',
+          a: 'El servicio lee el USN Journal y la MFT como LocalSystem sin pedir confirmaciones UAC repetidas y mantiene la interfaz de usuario sin privilegios innecesarios.'
         },
         {
           q: '¿En qué se diferencia Lertaro de Everything y Listary?',
-          a: 'Lertaro combina la integración en diálogos nativos y búsqueda difusa estilo Listary con la velocidad de indexación USN de Everything, añadiendo un SDK en .NET 10 y análisis de espacio en disco.'
+          a: 'Lertaro combina la integración en diálogos de archivos, la navegación rápida y la búsqueda difusa con un índice en segundo plano basado en USN/MFT, un SDK de plugins en .NET 10 y un analizador de espacio en disco.'
         },
         {
-          q: '¿Cuál es la diferencia entre la versión instalable y la portable?',
-          a: 'El instalador registra automáticamente el servicio. La versión portable se ejecuta directamente tras descomprimir y permite registrar el servicio desde la configuración si se desea.'
+          q: '¿Cuál es la diferencia entre el instalador y la versión portable?',
+          a: 'El instalador configura el runtime y la integración automáticamente. La versión portable se descomprime y ejecuta, pero el primer inicio también pide permiso de administrador para registrar el servicio y proteger la carpeta; ejecuta portable-cleanup.bat antes de borrarla.'
         },
         {
-          q: '¿Se recopilan o transmiten datos de búsqueda a la nube?',
-          a: 'En absoluto. Lertaro es 100% local y offline, sin telemetría ni conexiones externas de ningún tipo.'
+          q: '¿Se envían datos de búsqueda a la nube o telemetría?',
+          a: 'No. La indexación y búsqueda local funcionan sin conexión y sin telemetría. La búsqueda web, la traducción y la comprobación de actualizaciones usan internet solo cuando corresponde, y LocalSend usa la red local.'
         }
       ],
 
-      commTitle: 'Comunidad y Contribución',
+      commTitle: 'Comunidad y contribución',
       commSubtitle: 'Lertaro es un proyecto de código abierto. Agradecemos contribuciones, sugerencias y desarrollo de plugins',
       commGithubTitle: 'Repositorio en GitHub',
       commGithubDesc: 'Explora el código fuente, versiones publicadas e historial',
-      commIssuesTitle: 'Reportar Errores y Sugerencias',
-      commIssuesDesc: '¿Tienes una idea o encontraste un bug? Abre un Issue',
-      commDevTitle: 'Guía de Plugins',
+      commIssuesTitle: 'Reportar errores y sugerencias',
+      commIssuesDesc: '¿Tienes una idea o encontraste un error? Abre un Issue',
+      commDevTitle: 'Guía de plugins',
       commDevDesc: 'Crea tu primera extensión con el SDK de .NET 10',
-      commDonateTitle: 'Donaciones y Soporte',
+      commDonateTitle: 'Donaciones y soporte',
       commDonateDesc: 'Si Lertaro mejora tu productividad, apoya el proyecto'
     }
   } else {
     // English default
     return {
       archTitle: '3-Process Isolation Architecture',
-      archSubtitle: 'Strict privilege boundaries ensure sub-millisecond search performance and uncompromised UI stability',
+      archSubtitle: 'Clear privilege boundaries separate background indexing, the desktop UI, and window hooks',
       archLink: 'Read full architecture documentation →',
       proc1Role: 'SYSTEM Service',
       proc1Name: 'Lertaro.Service',
-      proc1Desc: 'Runs as LocalSystem in the background to directly read NTFS/ReFS USN Change Journals and $MFT tables, serving high-throughput read-only search queries via named pipes.',
+      proc1Desc: 'Runs as LocalSystem in the background to read NTFS/ReFS USN Change Journals and $MFT tables, monitor FAT32/exFAT changes, and serve read-only queries over named pipes.',
       proc2Role: 'User-Mode UI',
       proc2Name: 'Lertaro.App',
-      proc2Desc: 'Standard user-session WPF application hosting the Quick Search bar, Full Search window, settings center, action menus, and plugin loader with zero elevated rights.',
+      proc2Desc: 'Standard user-session WPF application hosting the Quick Search bar, Full Search window, settings center, action menus, and plugin loader without elevated privileges.',
       proc3Role: 'Hook & Docking',
       proc3Name: 'Lertaro.Service --hook',
-      proc3Desc: 'Isolated privileged helper managing global keyboard hooks, bypassing UIPI security boundaries to attach seamlessly to elevated admin dialogs without crash propagation.',
+      proc3Desc: 'Isolated helper managing global keyboard/mouse hooks and window adapters. Runs unelevated by default; administrator accounts can opt into elevation in Settings to interact with elevated windows across UIPI.',
 
       compatTitle: 'Compatibility & Supported Integrations',
-      compatSubtitle: 'Deep desktop integration and native collaboration with external productivity tools',
+      compatSubtitle: 'Desktop workflow integration and collaboration with external tools',
       osTitle: '🖥️ Operating Systems',
-      osDesc: 'Fully optimized for Windows 10 and Windows 11, with native builds for both x64 (standard PCs) and ARM64 (Windows on ARM).',
+      osDesc: 'Supports Windows 10 and Windows 11, with native builds for both x64 (Intel / AMD) and ARM64 (Windows on ARM).',
       fmTitle: '📂 File Managers',
-      fmDesc: 'Automatic active path detection and docking support for Windows File Explorer, Total Commander, Directory Opus, and OneCommander.',
+      fmDesc: 'Supports Windows File Explorer, Total Commander, Directory Opus, XYplorer, xplorer², Files, OneCommander, Arke, tessoa, and more.',
       toolsTitle: '🔌 Productivity Ecosystem',
-      toolsDesc: 'Seamless Alt+P preview via QuickLook, local network sharing with LocalSend, and cross-ecosystem Flow Launcher plugin compatibility.',
+      toolsDesc: 'Built-in preview panel via Alt+P (with an optional QuickLook bridge), local network transfers with LocalSend, and Flow Launcher plugin compatibility.',
 
       faqTitle: 'Frequently Asked Questions (FAQ)',
-      faqSubtitle: 'Technical explanations on architecture, system service, and workflow patterns',
+      faqSubtitle: 'Key details on process isolation, the background service, portable installs, and network usage',
       faqs: [
         {
           q: 'Why does Lertaro use a background Windows Service?',
-          a: 'The background service reads low-level NTFS/ReFS USN Change Journals under LocalSystem without prompting frequent UAC dialogs in the UI, keeping full-disk change monitoring fast and isolating high privileges from the user interface.'
+          a: 'The background service reads NTFS/ReFS USN Change Journals and MFT data under LocalSystem without repeated UAC prompts, while keeping high privileges out of the user interface process.'
         },
         {
           q: 'How does Lertaro differ from Everything and Listary?',
-          a: 'Lertaro unites deep file dialog docking and jump fuzzy search (like Listary) with raw USN sub-millisecond indexing (like Everything), while offering a modern .NET 10 Plugin SDK and real-time Treemap disk space visualization.'
+          a: 'Lertaro combines file dialog docking, Quick Navigation, and fuzzy search with background USN/MFT indexing, an open .NET 10 Plugin SDK, and a built-in Treemap disk space analyzer.'
         },
         {
           q: 'What is the difference between Installer and Portable versions?',
-          a: 'The Installer automatically registers and manages the background indexing service. The Portable version runs immediately upon unzipping and allows one-click service registration inside settings if needed.'
+          a: 'The Installer sets up the runtime and system integration automatically. The Portable edition unzips into a folder, but first launch still asks for administrator approval to install the indexing service and lock the folder; run portable-cleanup.bat before deleting it.'
         },
         {
-          q: 'Are search queries or file data transmitted to the cloud?',
-          a: 'Never. Lertaro is 100% local and offline. There is zero telemetry, analytics reporting, or cloud communication of any kind.'
+          q: 'Are search queries or file data sent to the cloud?',
+          a: 'No. Local file indexing and search work offline with zero telemetry. Optional features such as web search, translation, and update checks use the internet as needed, and LocalSend uses your local network.'
         }
       ],
 

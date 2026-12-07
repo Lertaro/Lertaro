@@ -9,7 +9,7 @@ namespace Lertaro.App.Tests.Services.InlineSearch;
 // was docked to -- raw GWL_HWNDPARENT, see InlineSearchWindow.HostOnto. The system destroys an owned window along
 // with its owner, and WPF reads that WM_DESTROY as a close. So a card dismissed while still docked to a file
 // dialog goes away with that dialog, and the window the manager kept holding is one that Show and EnsureHandle
-// both refuse to touch: the "关闭窗口后，无法设置可见性" crash report on the next summon. What the fix relies on is
+// both refuse to touch: the "Cannot set Visibility after window has closed" crash report on the next summon. What the fix relies on is
 // measured here on real windows -- the dock is what kills the parked card, releasing it is what saves it, and the
 // handle test that gates every deferred Show is what tells the two states apart.
 [TestClass]

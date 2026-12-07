@@ -20,6 +20,7 @@ public interface IPlugin : IPluginComponent
     // Punto de entrada principal del ensamblado del plugin. Los dos miembros de sitio web
     // son opcionales: con WebsiteUrl en null la tarjeta de Configuración no muestra
     // enlace alguno.
+    Task PrepareForSettingsTransferAsync() => Task.CompletedTask;
     string? WebsiteUrl => null;
     string? WebsiteLabel => null;
 }

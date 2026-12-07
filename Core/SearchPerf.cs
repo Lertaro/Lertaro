@@ -7,7 +7,7 @@ namespace Lertaro.Core;
 // purpose. Every call site is per search or per paint -- never per row -- so the cost when the level is
 // Info is a handful of Stopwatch reads.
 //
-// Turn it on: App's 日志级别 = Debug, and ServiceLogLevel = "debug" in machine-settings.json
+// Turn it on: App's Log Level = Debug, and ServiceLogLevel = "debug" in machine-settings.json
 // (%ProgramData%\Lertaro, or Data\Machine beside a portable copy). Grep the two logs for "[Perf]".
 internal static class SearchPerf
 {

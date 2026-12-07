@@ -1,6 +1,6 @@
 # Guía del usuario
 
-¡Te damos la bienvenida a la Guía oficial del usuario de Lertaro! Lertaro es un lanzador de búsqueda de archivos y una herramienta de productividad diseñada a medida para Windows. Al mantener un árbol de índices en memoria en segundo plano (mediante diarios de cambios USN de NTFS/ReFS y eventos del sistema de archivos en tiempo real), ofrece respuestas de búsqueda en submilisegundos en millones de archivos.
+¡Te damos la bienvenida a la Guía oficial del usuario de Lertaro! Lertaro es un buscador de archivos y lanzador de productividad para Windows. Al mantener un índice en memoria en segundo plano (mediante los diarios de cambios USN de NTFS/ReFS y supervisores de eventos del sistema de archivos), encuentra archivos, carpetas y aplicaciones sin volver a recorrer el disco en cada consulta.
 
 - **[Primeros pasos](./getting-started)** —— Instalación, versión portátil, resumen de arquitectura, tres modalidades de ventana (Rápida / Principal / Incrustada) y operaciones básicas.
 - **[Sintaxis de búsqueda](./search-syntax)** —— Coincidencia difusa, operadores (`!` exclusión, `'` exacta, `^` prefijo, `$` sufijo, `|` OR), prefijos de unidad, modo ruta y alias de pinyin.

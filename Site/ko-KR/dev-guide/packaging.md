@@ -68,9 +68,9 @@ Lertaro/
 
 ## 5. 릴리스 빌드 및 아키텍처별 산출물
 
-Windows에서 저장소 루트의 `make.bat`을 실행하기 전에 .NET SDK와 [64비트 Inno Setup 7](https://jrsoftware.org/isdl.php#v7)을 설치해야 합니다(스크립트가 컴파일러가 실제로 7.x인지 확인합니다). 스크립트는 `:build_arch`를 두 번 호출합니다. `ARCH=x64`(RID 없이 게시, 예전과 똑같이) 한 번, `ARCH=arm64`(`-r win-arm64 --self-contained false`로 크로스 게시) 한 번이며, `dist/`에 생성되는 파일은 네 개입니다.
+Windows에서 저장소 루트의 `make.bat`을 실행하기 전에 .NET SDK, PowerShell 7, [64비트 Inno Setup 7](https://jrsoftware.org/isdl.php#v7)을 설치하고(스크립트가 컴파일러가 실제로 7.x인지 확인합니다), 업데이터 공개 키와 일치하는 `LERTARO_SIGNING_KEY`(개인 키 PEM 파일의 Base64)를 설정해야 합니다. 스크립트는 `:build_arch`를 두 번 호출합니다. `ARCH=x64`(RID 없이 게시) 한 번, `ARCH=arm64`(`-r win-arm64 --self-contained false`로 크로스 게시) 한 번이며, `dist/`에 생성되는 파일은 여섯 개입니다.
 
-- `Lertaro-Setup.exe` 및 `Lertaro-Portable.zip`(x64).
-- `Lertaro-Setup-arm64.exe` 및 `Lertaro-Portable-arm64.zip`(arm64).
+- `Lertaro-Setup.exe`, `Lertaro-Portable.zip`, `Lertaro-Portable.zip.sig`(x64).
+- `Lertaro-Setup-arm64.exe`, `Lertaro-Portable-arm64.zip`, `Lertaro-Portable-arm64.zip.sig`(arm64).
 
 두 아키텍처가 통합 설치 프로그램 하나 대신 별도 산출물로 게시되는 이유는 BrowserData 플러그인이 네이티브 라이브러리를 함께 싣기 때문입니다. 그 평면이고 `.deps.json`이 없는 로드 디렉토리에 놓일 수 있는 네이티브 복사본은 하나뿐입니다(스크립트 상단 주석 참조). arm64 설치 프로그램은 `Installer/installer.iss`에서 x64판과 다음이 다릅니다: `ArchitecturesAllowed`(`arm64` 대 `x64compatible`), `ArchitecturesInstallIn64BitMode`, `SetupArchitecture=x64`(x64에만 설정), 함께 번들되는 .NET 데스크톱 런타임 파일과 다운로드 주소, `PublishDir`, 출력 파일명. 각 안에 담긴 페이로드는 자기 아키텍처의 네이티브입니다. 릴리스 워크플로는 정확히 이 네 이름의 해시를 계산하고 업로드하며, `UpdateAssetSelector`는 이름으로 이전 설치본을 업데이트 채널에 대응시키므로 이름을 바꾸면 이미 설치된 사용자가 끊깁니다. 산출물 이름은 `make.bat`, `Installer/installer.iss`, 릴리스 워크플로의 자산 목록과 일치하게 유지하세요.

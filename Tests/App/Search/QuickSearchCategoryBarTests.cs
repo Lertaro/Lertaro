@@ -78,7 +78,7 @@ public sealed class QuickSearchCategoryBarTests
         var before = vm.SelectedCategory;
 
         // Providers hand back new instances on every call, so identity has to be the row's id: a user
-        // mid-filter would otherwise be bounced to 全部 by any refresh under them.
+        // mid-filter would otherwise be bounced to "All" by any refresh under them.
         vm.Search.RebuildCategories();
 
         Assert.AreNotSame(before, vm.SelectedCategory, "the row object is a new one after a rebuild");
@@ -111,7 +111,7 @@ public sealed class QuickSearchCategoryBarTests
     {
         // The quick window calls this on every hide unless the user opted into remembering the tab, so what is
         // worth pinning is that the reset lands on the host's own tab and takes the narrowing off the pipeline
-        // with it -- a summon that reads 全部 but filters as 文档 is the failure this exists to prevent.
+        // with it -- a summon that reads "All" but filters as "Documents" is the failure this exists to prevent.
         using var vm = new QuickSearchViewModel();
         vm.SelectedCategory = new SidebarFilterItem
         {

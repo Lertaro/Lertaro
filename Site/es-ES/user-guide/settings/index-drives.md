@@ -49,7 +49,7 @@ Las reglas de exclusión filtran los resultados de búsqueda y limitan hasta dó
 El **nivel** decide qué ocurre: **Excluir** oculta el elemento y **Baja**, **Normal** y **Alta** solo cambian el orden; una regla alta puede fijarse al principio marcando la casilla. El nivel se elige en el desplegable de la derecha de la fila o se escribe como prefijo: `!` excluir, `-` bajo, `+` alto, sin prefijo normal. Una barra invertida inicial hace literal el prefijo.
 
 > [!NOTE]
-> El prefijo solo se retira en el cuadro **Añadir...** y en **Edición por lotes**. Al editar una regla existente en su propia fila el texto se toma al pie de la letra, así que cambia el nivel con el desplegable: un `!` que queda dentro de un comodín se convierte en un carácter de la ruta y, como las rutas de Windows no llevan `!`, esa regla no puede coincidir con nada y la página no muestra ningún error.
+> El prefijo solo se retira en el cuadro **Añadir...** y en **Edición por lotes**. Al editar una regla existente en su propia fila el texto se toma al pie de la letra, así que cambia el nivel con el desplegable: un `!` que queda dentro de un comodín se trata como el carácter literal `!` en la ruta en lugar de como prefijo de exclusión, y la página no muestra ningún error.
 
 En discos locales las reglas se aplican durante la búsqueda; en discos de red, WSL y carpetas personalizadas el índice omite lo excluido y se actualiza al aplicar. Cuando una exclusión cubre una regla de prioridad, aparece un aviso de conflictos sobre la lista y la regla cubierta no surte efecto.
 

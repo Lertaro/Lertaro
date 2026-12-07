@@ -2,8 +2,8 @@
 layout: home
 hero:
   name: Lertaro
-  text: 高性能で拡張可能な Windows 向けローカル検索システム
-  tagline: USN ジャーナルと列指向インメモリインデックスにより、数百万のファイルを検索・実行。ファイルダイアログへの統合とプラグインに対応。
+  text: 拡張可能な Windows 向けローカルファイル検索ツール
+  tagline: バックグラウンド USN / MFT インデックス、ピンイン対応あいまい検索、ファイルダイアログ統合、オープンな .NET 10 プラグイン SDK を備えています。
   image:
     src: /logo.svg
     alt: Lertaro Logo
@@ -12,27 +12,27 @@ securityWarning:
   details: "安全のため、Lertaro は下記の公式リンクからのみダウンロードしてください。未確認のソースやリポジトリから入手したファイルは実行しないでください。"
 features:
   - icon: 💡
-    title: Listary のオープンソース代替
-    details: 拡張性を備えたオープンソースのファイル検索・ランチャーツール。
+    title: オープンソースの検索＆ランチャー
+    details: .NET 10 と WPF で構築された、拡張可能な Windows 向けファイル検索・ランチャーツールです。
   - icon: ⚡
-    title: USN & MFT 低レベルインデックス
-    details: NTFS / ReFS の USN ジャーナルと $MFT を直接読み取り高速インデックスを構築。FAT32 / exFAT 変更監視やネットワーク共有キャッシュにも対応。
+    title: USN & MFT バックグラウンドインデックス
+    details: NTFS では MFT からインデックスを構築し、NTFS / ReFS の変更を USN ジャーナルで追跡。FAT32 / exFAT 監視やネットワーク共有キャッシュにも対応します。
   - icon: 🎯
     title: fzf あいまい一致とエイリアス
-    details: 文字飛びあいまい一致やパス絞り込みトークンに対応し、非 ASCII エイリアス変換により多言語ファイルを快適に検索。
+    details: 文字飛びあいまい一致やドライブ・パス・種類フィルターに対応。ピンインやアクセント除去エイリアスにより多言語ファイル名も探せます。
   - icon: 🖱️
-    title: 標準ファイルダイアログ統合
-    details: Windows 標準の「開く / 名前を付けて保存」ダイアログやエクスプローラー、Total Commander に自動吸着し、選択とパスを双方向同期。
+    title: ダイアログ＆ファイラー統合
+    details: Windows の開く/保存ダイアログ、エクスプローラー、Total Commander、Directory Opus など多数のファイルマネージャーと連携します。
   - icon: 🎬
-    title: アクションメニュー & QuickLook プレビュー
-    details: Ctrl+O でアクションメニューや Windows 右クリックメニューを展開。Alt+P で QuickLook によるファイル即時プレビューが可能。
+    title: アクションメニューと内蔵プレビュー
+    details: Ctrl+O でファイル操作と標準右クリックメニューを開き、Alt+P で内蔵プレビューパネルを切り替えます（独立版 QuickLook 連携にも対応）。
   - icon: 📊
-    title: 即時ディスク容量分析
-    details: 既存のインデックスからインタラクティブなツリーマップを即時生成し、再スキャンなしで大容量フォルダーを特定・整理。
+    title: インデックス活用の容量分析
+    details: 既存のメモリインデックスからツリーマップを生成し、ディスクを再スキャンせずに大きなフォルダーやファイルを確認できます。
   - icon: 🧩
-    title: 拡張可能なプラグイン SDK
-    details: .NET 10 による公式 C# プラグイン SDK を提供し、Flow Launcher コミュニティプラグインとの互換性も確保。
+    title: オープンなプラグイン SDK
+    details: .NET 10 の公式 C# SDK で検索ソース、アクション、アダプター、UI 拡張を作成でき、Flow Launcher コミュニティプラグインとも連携します。
   - icon: 🛡️
-    title: 3 プロセス分離と完全オフライン保護
-    details: SYSTEM サービス、WPF アプリ、Hook プロセスを完全分離。100% ローカル動作でテレメトリを一切送信しません。
+    title: 3 プロセス分離とオフライン重視のプライバシー
+    details: インデックスサービス、デスクトップ UI、フック補助プロセスを分離。ローカル検索はオフラインかつテレメトリなしで動作し、Web 検索や更新確認などは必要時のみ通信します。
 ---

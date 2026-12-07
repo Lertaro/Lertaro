@@ -2,8 +2,8 @@
 layout: home
 hero:
   name: Lertaro
-  text: 高性能、可扩展的 Windows 本地检索系统
-  tagline: 基于 USN 日志与列式内存索引，毫秒级定位文件与启动应用，兼具文件对话框挂载与开放插件生态。
+  text: 可扩展的 Windows 本地文件搜索与启动工具
+  tagline: 基于后台 USN / MFT 索引与模糊匹配，支持中文拼音搜索、文件对话框集成与开放的 .NET 10 插件生态。
   image:
     src: /logo.svg
     alt: Lertaro Logo
@@ -12,27 +12,27 @@ securityWarning:
   details: "为确保安全，请仅通过下方官方链接下载 Lertaro。请勿运行来自未经验证的来源或仓库的文件。"
 features:
   - icon: 💡
-    title: Listary 的开源替代
-    details: 可扩展的开源文件检索与启动工具，替代并扩展传统商业级桌面检索工作流。
+    title: 开源文件搜索与效率启动器
+    details: 面向 Windows 的开源文件检索与启动工具，基于 .NET 10 与 WPF 构建，支持按需扩展。
   - icon: ⚡
-    title: USN 与 MFT 底层索引
-    details: 基于 Windows NTFS / ReFS 底层 USN Journal 与 $MFT 机制快速构建索引，支持 FAT32 / exFAT 变动监听与网络驱动器缓存。
+    title: USN 与 MFT 后台索引
+    details: 读取 NTFS 的 MFT 建立索引，并通过 USN Journal 跟踪 NTFS / ReFS 变更，同时支持 FAT32 / exFAT 变动监听与网络共享缓存。
   - icon: 🎯
-    title: fzf 模糊匹配与拼音别名
-    details: 支持字符跳跃模糊命中与路径定向操作符，内置拼音别名引擎，支持中文文件名首字母与全拼检索。
+    title: fzf 模糊匹配与多语言别名
+    details: 支持字符跳跃模糊匹配、盘符/路径与类型筛选，内置拼音及重音别名引擎，便于检索中文与多语言文件名。
   - icon: 🖱️
-    title: 原生文件对话框挂载
-    details: 自动挂载于 Windows 原生“打开 / 另存为”对话框及 Explorer、Total Commander，双向同步选中状态与当前工作路径。
+    title: 文件对话框与管理器集成
+    details: 支持 Windows 原生打开/保存对话框、文件资源管理器、Total Commander、Directory Opus 等多种文件管理器。
   - icon: 🎬
-    title: 动作菜单与 QuickLook 预览
-    details: 选中条目按 Ctrl+O 呼出完整动作菜单与原生 Shell 右键，按下 Alt+P 即可通过 QuickLook 即时预览文档与影音。
+    title: 动作菜单与内置预览面板
+    details: 按 Ctrl+O 呼出动作菜单与原生 Shell 右键菜单，按 Alt+P 开关内置预览面板（可选接入第三方 QuickLook）。
   - icon: 📊
-    title: 即时磁盘空间透视分析
-    details: 基于已有内存索引直接生成矩形树（Treemap）空间占用图，免去漫长重新扫描磁盘的过程，支持快速定位大文件。
+    title: 基于索引的磁盘空间分析
+    details: 直接利用已有内存索引生成矩形树图（Treemap），无需重新扫描磁盘即可逐层查看大文件和文件夹。
   - icon: 🧩
     title: 开放插件 SDK 与生态兼容
-    details: 提供基于 .NET 10 的官方 C# 插件开发接口，并支持桥接运行 Flow Launcher 社区插件与自定义工作流。
+    details: 提供 .NET 10 官方 C# 插件 SDK，支持扩展搜索源、动作与窗口适配，并内置 Flow Launcher 社区插件桥接。
   - icon: 🛡️
-    title: 三进程架构与离线隐私
-    details: SYSTEM 索引服务、用户态 App 与独立 Hook 进程安全隔离；纯本地运行，不收集任何用户隐私数据。
+    title: 三进程隔离与离线优先隐私
+    details: 索引服务、桌面界面与钩子进程彼此隔离。本地索引与检索离线运行且零遥测；联网插件与更新检查仅按需连接。
 ---

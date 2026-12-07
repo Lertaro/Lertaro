@@ -8,8 +8,8 @@ namespace Lertaro.Plugins.Calendar;
 /// Describes a day in Chinese-calendar terms for the host's own search-box clock line.
 /// </summary>
 /// <remarks>
-/// The host shows a date and time in the quick window's empty placeholder slot; this is what puts 农历, the
-/// 节气 and the festivals beside it. Answered from the same <see cref="ChineseCalendar"/> the month grid and
+/// The host shows a date and time in the quick window's empty placeholder slot; this appends the lunar date,
+/// solar terms, and festivals beside it. Answered from the same <see cref="ChineseCalendar"/> the month grid and
 /// the trigger-word row are built from, so the three can never disagree about what day it is -- which is the
 /// whole reason the host asks a plugin instead of carrying a lunar table of its own.
 /// </remarks>

@@ -141,6 +141,7 @@ public interface IFilePreviewProvider : IPluginComponent
     // 只負責打破平手。使用者設定的提供者順序（設定 → 一般 → 預覽與縮圖）會先套用，
     // Priority 只是在該順序內部再排序，數值較大者在前。
     int Priority => 0;
+    int GetPriority(string path, bool isDir) => Priority;
 
     bool CanPreview(string path, bool isDir);
     UIElement CreatePreview(string path, bool isDir);

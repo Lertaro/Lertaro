@@ -193,8 +193,8 @@ public partial class CalendarView : UserControl
 
         MonthTitleText.Text = CalendarText.MonthTitle(_year, _month);
 
-        // Outside the Chinese interface languages the whole lunar layer is withdrawn. 节气/节日 names and the
-        // 休/班 badges are almanac data with no translation behind them, so blanking only the lunar text would
+        // Outside the Chinese interface languages the whole lunar layer is withdrawn. Solar-term/festival names and the
+        // rest/workday badges are almanac data with no translation behind them, so blanking only the lunar text would
         // leave them on screen looking like an unfinished locale.
         var chinese = CalendarText.ShowsChineseCalendar;
         var display = chinese ? CalendarPlugin.LunarDisplaySetting() : ChineseCalendar.LunarHidden;

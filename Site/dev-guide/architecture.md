@@ -1,6 +1,6 @@
 # System Architecture
 
-Lertaro is built upon a multi-process isolation model and a layered architecture, delivering sub-millisecond retrieval and desktop integration while keeping the system stable and secure.
+Lertaro is built upon a multi-process isolation model and a layered architecture, keeping indexing, desktop UI, and window integration separated for security and stability.
 
 <ArchitectureDiagram />
 
@@ -22,17 +22,17 @@ To prevent single component failures from crashing the entire system and to mini
 
 ### 3. Global Keyboard Hook & Window Adapter Process (`Lertaro.Service --hook`)
 
-- **Identity**: Dedicated helper process started by the background service. It is launched **elevated only when the signed-in account is a genuine administrator**; otherwise it runs on the user's own token, so the bypass below is available on that machine only.
+- **Identity**: Dedicated helper process started by the background service. It runs on the user's own token by default, and is launched **elevated only when the signed-in account is an administrator and the user enables elevated hook under Settings → General → System**; otherwise the UIPI bypass below is inactive.
 - **Responsibilities**: Hosts low-level global keyboard hooks and mouse activity listeners.
-- **UIPI Bypass & Crash Isolation**: Windows User Interface Privilege Isolation (UIPI) prohibits lower-integrity user applications from sending messages to elevated administrator windows. By hosting window adapters ([`IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter`](./sdk/system-adapters)) inside this process, Lertaro can read and drive administrator-run Explorers, Total Commander, and file dialogs when the hook was started elevated. Furthermore, anti-cheat hooks or crashes cannot bring down the main UI.
+- **UIPI Bypass & Crash Isolation**: Windows User Interface Privilege Isolation (UIPI) prohibits lower-integrity user applications from sending messages to elevated administrator windows. By hosting window adapters ([`IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter`](./sdk/system-adapters)) inside this process, Lertaro can read and drive administrator-run Explorers, Total Commander, and file dialogs when the hook is running elevated. Furthermore, hook errors cannot bring down the main UI.
 
 ## 2. Shared Core Library (`Lertaro.Core`)
 
 `Lertaro.Core` is referenced simultaneously by the Service, App, and Hook processes, containing:
 
-- **fzf Fuzzy Matching Engine (`Core/SearchIndex/Fzf/*`)**: Optimized character jump matching, substring scoring, and highlight masks, coupled with `SearchQueryParser` for drive letters and path tokens.
-- **Columnar In-Memory Index (`Core/IndexV2/*`)**: High-performance memory-mapped columnar snapshots with an in-memory delta overlay for sub-millisecond searches across hundreds of millions of files.
-- **Binary IPC Protocols**: Standard serialized message structures (`SearchRequestMessage`, binary serializers) enabling zero-copy inter-process communication.
+- **fzf Fuzzy Matching Engine (`Core/SearchIndex/Fzf/*`)**: Character jump matching, substring scoring, and highlight masks, coupled with `SearchQueryParser` for drive letters and path tokens.
+- **Columnar In-Memory Index (`Core/IndexV2/*`)**: Memory-mapped columnar snapshots paired with an in-memory delta overlay for fast index queries and incremental updates.
+- **Binary IPC Protocols**: Compact binary message serializers (`SearchRequestMessage`, `SearchRequestBinarySerializer`) for inter-process communication.
 - **Multi-Process Logging (`Logger`)**: Structured logging output to `service.log`, `app.log`, and `hook.log`, presented uniformly within the Settings live log viewer.
 
 ## 3. Plugin Architecture & Lifecycle

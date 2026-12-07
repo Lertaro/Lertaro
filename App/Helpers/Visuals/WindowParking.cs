@@ -12,10 +12,8 @@ namespace Lertaro.App.Helpers.Visuals;
 /// that is actually being shown.
 /// </summary>
 /// <remarks>
-/// A card is parked by coordinate rather than by hiding it: hiding costs the next summon a full re-render of
-/// its visual tree, measured at 227-258ms for a card with the inline panel's content against 23-26ms for
-/// moving an already-visible one (scratch/blackprobe). Parking is therefore the dismissal, and a move out of
-/// the parking spot is the summon.
+/// A card is parked off-screen before Show/Hide transitions so WPF finishes a render pass before the
+/// window moves onto the visible monitor, avoiding a visible unpainted frame on summon.
 /// </remarks>
 internal static class WindowParking
 {

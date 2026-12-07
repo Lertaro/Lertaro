@@ -34,7 +34,7 @@
 ### 核心实现要点
 
 - **多语言跨进程桥接**：兼容 C# (.NET)、Python 3.12、Node.js v20 LTS 及独立 `.exe` 形式的 Flow Launcher 插件。
-- **纯净自包含环境**：把相互隔离的 Python 与 Node.js 运行时部署在 Lertaro 的**共享数据目录**下（`SharedDataDirectory\FlowData\PythonEmbeded-{arch}`），而非按用户划分的数据目录。每个插件通过**被重定向的标准输入/输出**与自己的解释器通信，其上承载 JSON-RPC——不存在命名管道，也完全不触碰系统 PATH。
+- **纯净自包含环境**：把相互隔离的 Python 与 Node.js 运行时部署在**按用户划分的数据目录**下（`UserDataDirectory\FlowData\PythonEmbeded-{arch}`），而非机器共享数据目录，避免不同用户间相互污染。每个插件通过**被重定向的标准输入/输出**与自己的解释器通信，其上承载 JSON-RPC——不存在命名管道，也完全不触碰系统 PATH。
 - **动态配置与富文本预览**：解析外部插件的 `SettingsTemplate.yaml`/`.json` 并动态映射为 `PluginConfigSchema`；在 QuickLook 预览面板中利用 WebView2 渲染外部插件返回的富文本卡片（如词典释义、实时天气等）。
 
 ## 4. FileUnlocker —— 解除文件占用动作

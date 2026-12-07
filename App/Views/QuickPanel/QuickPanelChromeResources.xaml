@@ -1,9 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- The panel's two small chrome buttons: the x on a workspace tab and the stay-open pin. Split out
-         of QuickPanelWindowResources.xaml purely to keep that file under the repo's per-file line limit,
-         and merged back into it, so everything that already merges those resources still sees these
-         without having to know they moved. -->
+    <!-- The panel's two small chrome buttons (workspace tab close and stay-open pin), merged into
+         QuickPanelWindowResources.xaml so existing consumers resolve them transparently. -->
     <!-- The stay-open pin. A ToggleButton with its own template, because a checked one paints the system
          accent straight over whatever style it is given: the same reason the settings page's own options
          button is a plain Button. The glyph carries the state, outline when the panel will dismiss

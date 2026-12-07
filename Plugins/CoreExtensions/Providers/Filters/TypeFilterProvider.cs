@@ -21,8 +21,8 @@ public class TypeFilterProvider : ISidebarFilterProvider
 
     // No extension table of its own: the rows below ask the one table the quick window's filter tabs and the
     // user-editable :@keyword rules also read, so a file the sidebar calls a document cannot be something
-    // else under the 文档 tab. These rows used to carry three shorter lists here, which is why the sidebar
-    // never offered 音频 or 压缩包 at all.
+    // else under the Documents tab. These rows used to carry three shorter lists here, which is why the sidebar
+    // never offered Audio or Archives at all.
     //
     // The row set, its order and its labels are also what the quick window's filter bar shows: that bar reads
     // these rows through ISidebarFilterProvider rather than keeping a list of its own, so turning a row off
@@ -47,7 +47,7 @@ public class TypeFilterProvider : ISidebarFilterProvider
 
         AddTypeRow(group, "Type_App", "Filter_TypeApp", ApplicationFilterEnabledKey, SearchCategoryFilter.Application,
             "M3.5 3.5h4v4h-4z M10 3.5h4v4h-4z M16.5 3.5h4v4h-4z M3.5 10h4v4h-4z M10 10h4v4h-4z M16.5 10h4v4h-4z M3.5 16.5h4v4h-4z M10 16.5h4v4h-4z M16.5 16.5h4v4h-4z");
-        // The gear the 设置 instant answers already paint, so one concept wears one shape.
+        // The gear icon that Settings instant answers already paint, so one concept wears one shape.
         AddTypeRow(group, "Type_Settings", "Filter_TypeSettings", SettingsFilterEnabledKey, SearchCategoryFilter.Settings,
             "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z");
 

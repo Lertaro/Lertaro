@@ -149,6 +149,7 @@ public interface IFilePreviewProvider : IPluginComponent
     // (Configuración → General → Vista previa y miniaturas); Priority ordena dentro de él,
     // con el valor más alto primero.
     int Priority => 0;
+    int GetPriority(string path, bool isDir) => Priority;
 
     bool CanPreview(string path, bool isDir);
     UIElement CreatePreview(string path, bool isDir);

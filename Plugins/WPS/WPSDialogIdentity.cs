@@ -29,7 +29,7 @@ internal static class WPSDialogIdentity
 
     /// <summary>
     /// The empty strip at the right end of the address row, and the row's editable form. Verified against a
-    /// live 上传到云: posting a click into the strip replaces the whole row (KcfdLocNavigationButtonEdit plus
+    /// live "Upload to Cloud" dialog: posting a click into the strip replaces the whole row (KcfdLocNavigationButtonEdit plus
     /// its breadcrumb) with a single <c>KcfdLocNavigationLineEdit</c> that takes a typed path and navigates on
     /// Enter. The dialogs whose bottom row has no file-name editor are driven this way.
     /// </summary>

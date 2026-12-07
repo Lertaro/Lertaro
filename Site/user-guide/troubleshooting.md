@@ -4,14 +4,14 @@ Encountering issues while using Lertaro? Follow these systematic steps to diagno
 
 ## 1. Global Hotkeys Not Responding
 
-- **Verify Background Service Status**: Go to [**Settings → Service Status**](./settings/service-status) and verify that the background indexing service is running. While general hotkeys are handled by the App, the elevated hook process depends on the background service.
-- **Administrative Privilege Isolation (UIPI)**: If the active foreground window is elevated (e.g. Administrator Terminal or Task Manager), Windows UIPI prevents standard-user processes from intercepting hotkeys. Lertaro automatically elevates its keyboard hook process via the service; ensure the service is running.
+- **Verify Background Service Status**: Go to [**Settings → Service Status**](./settings/service-status) and verify that the background indexing service is running. The hook helper process is launched by the background service.
+- **Administrative Privilege Isolation (UIPI)**: If the active foreground window is elevated (e.g. Administrator Terminal or Task Manager), Windows UIPI prevents standard-user processes from intercepting hotkeys. By default, Lertaro runs its keyboard hook at standard user privilege; to respond over elevated windows, enable **Run keyboard hook elevated** under [**Settings → General → System**](./settings/general) (requires an administrator account and a running background service).
 - **Check Process Blacklist**: In [**Settings → Hotkeys**](./settings/hotkeys-page#_3-process-blacklist), ensure the active application is not listed in the Process Blacklist. Blacklisted apps cause Lertaro to bypass global hotkeys intentionally.
 - **Fullscreen App Bypass**: When an application is running in exclusive fullscreen mode (e.g. 3D games or video players), Lertaro suppresses hotkeys by default. Enable **Respond when focused on full-screen applications** under **Settings → Hotkeys** if you wish to override this behavior.
 
 ## 2. Search Results Stale or Incomplete
 
-- **Local NTFS / ReFS Drives**: Updated in real time with near-zero latency by monitoring the filesystem's USN Change Journal.
+- **Local NTFS / ReFS Drives**: Updated continuously by monitoring the filesystem's USN Change Journal.
 - **FAT32 / exFAT Drives**: Tracked continuously via filesystem change events.
 - **Manual Reindex**: If an unexpected crash or sudden power cut caused index discrepancies, go to [**Settings → Indexing → Local Drives**](./settings/index-drives) and click **Rebuild Index** on the affected drive.
 

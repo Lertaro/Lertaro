@@ -1,6 +1,6 @@
 # Space Analyzer
 
-Lertaro includes a disk and directory **Space Analyzer**. Unlike traditional disk analyzers that require lengthy physical drive scans, it uses Lertaro's existing in-memory index tree to render storage breakdowns in seconds — even on drives hosting millions of files.
+Lertaro includes a disk and directory **Space Analyzer**. Unlike traditional disk analyzers that require full physical drive scans, it reuses Lertaro's existing in-memory index to display storage breakdowns without rescanning the disk.
 
 ## 1. Accessing Space Analyzer
 

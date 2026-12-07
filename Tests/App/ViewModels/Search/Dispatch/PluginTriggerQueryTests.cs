@@ -133,7 +133,7 @@ public sealed class PluginTriggerQueryTests
     }
 
     // A per-type trigger character only ever inspects ONE character, so a registered word has to win the
-    // token first: with "s" assigned to a type, "set 路径" would otherwise be cut down to "et 路径" and the
+    // token first: with "s" assigned to a type, "set path" would otherwise be cut down to "et path" and the
     // file search would run on text its owner never typed.
     [TestMethod]
     public void ClaimsLeadingWord_MultiCharacterWordOnTheToken_ClaimsIt()

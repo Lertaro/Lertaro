@@ -141,10 +141,9 @@ internal static class AppTypography
     {
         var root = (FrameworkElement)sender;
         if (!ReferenceEquals(root, e.OriginalSource)) return;
-        // exam/UI-improve.md section 四's rendering defaults, set on the root for the same reason the fonts
-        // below are: both properties inherit, so a root is all that has to be told, and popups -- which are
-        // separate visual roots -- get their own. Without this a line of text can be arranged on half a
-        // pixel and every glyph in it is resampled, which looks exactly like a font problem and is not one.
+        // Set layout rounding and pixel snapping on the visual root so every inherited descendant
+        // arranges text on whole pixels; popups are separate visual roots and receive the same hook.
+        // Without this, text can land on half a pixel and look blurred after resampling.
         root.UseLayoutRounding = true;
         root.SnapsToDevicePixels = true;
         // Preserve an explicit content language or font supplied by a plugin. Descendant icon and

@@ -355,7 +355,7 @@ public sealed class ExplorerActivePathPollerTests
     public void ADialogThisProcessCannotMeasure_IsReAskedWithoutWaitingForAClaim()
     {
         // A claim from the process that owns the WinEvent path is only one route into "a dialog is active
-        // here, and nothing here can measure it". Measured on a live Rimage 添加文件, the tracker sat in that
+        // here, and nothing here can measure it". Measured on a live Rimage "Add Files" dialog, the tracker sat in that
         // state for thirteen seconds without ever taking the claim branch, and the card hung over the middle
         // of the dialog until a focus change manufactured the fresh activation that finally matched an
         // adapter. So the repair keys on the state, and anything that observes it may ask -- the placement
@@ -384,7 +384,7 @@ public sealed class ExplorerActivePathPollerTests
         // The interesting state is not a missing adapter, it is a dialog claimed by one that has no file list
         // to report. The two adapters dividing the common dialogs do so on a child window built after the
         // dialog appears, so the registry's first answer is the wrong adapter -- and because ActiveAdapter is
-        // not null, an absence check calls this healthy. On a live Rimage 添加文件夹 the card sat there with
+        // not null, an absence check calls this healthy. On a live Rimage "Add Folder" dialog the card sat there with
         // list=none for the whole life of the dialog, and the only thing that ended it was a fresh activation.
         var hwnd = NextSentinel();
         FileDialogAdapterRegistry.Register(new LateReleasingAdapter(hwnd, claimsFirstAsks: 1));

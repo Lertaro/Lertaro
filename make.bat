@@ -140,9 +140,7 @@ if exist "%OUT%" (
 )
 mkdir "%OUT%"
 
-:: One publish per project, in the order Lertaro.slnx lists them: -o on a solution is NETSDK1194's
-:: unsupported shape, where every project writes into the same folder in whatever order MSBuild picks.
-:: The list is read from the solution file, so it cannot drift from it.
+:: Publish App, Service, and Cli in Release mode into the shared staging directory.
 echo.
 echo [1/4] Publishing App/Service/Cli in Release mode...
 dotnet publish "%ROOT%Lertaro.slnx" -c Release -o "%OUT%" %RIDARGS% -v quiet

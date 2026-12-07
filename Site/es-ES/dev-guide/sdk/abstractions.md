@@ -93,6 +93,18 @@ Los demás miembros de `PluginConfigField` son lo que el anfitrión muestra o pe
 
 Un campo de texto cuya clave de esquema es `Icon` se muestra con una vista previa del icono. Admite WPF Path Data directamente; al pegar un documento SVG/XML completo, el anfitrión extrae y combina todos los valores `<path d>` y guarda únicamente el WPF Path Data resultante. El contenido no válido se borra y se notifica mediante un cuadro de diálogo de error con el tema de Lertaro. Los valores vacíos siguen siendo válidos cuando no se desea ningún icono.
 
+### Importación y exportación de una sola entrada
+
+Establece `AllowEntryTransfer = true` en un campo `Array` administrado por el anfitrión para habilitar la importación y exportación JSON de una sola entrada. Está desactivado por defecto y solo admite hijos planos de tipo `Boolean`, `Text`, `Hotkey`, `FilePath` y `FolderPath`, sin delegados personalizados de lectura o escritura. Acciones personalizadas (`Actions`), Comandos personalizados (`Commands`) y Búsqueda web (`SearchSources`) lo tienen activado.
+
+El archivo es un objeto JSON UTF-8 (sin BOM al exportar; BOM opcional al importar), limitado a 1 MiB y profundidad 8. Sus propiedades obligatorias son `format: "lertaro.plugin-config-entry"`, `version: 1`, `pluginId`, `pluginVersion`, `settingKey`, `fields` e `item`. `fields` asigna cada nombre de campo a su `ConfigFieldType` (por ejemplo, `"Path": "FilePath"`); `item` asigna cada nombre de campo a su valor actual.
+
+La exportación incluye todos los campos y ediciones sin aplicar. La importación exige nombres y tipos de campo idénticos; si la versión del plugin difiere, también debe proporcionar todos los valores o se rechaza la entrada completa. Los archivos de la misma versión pueden omitir valores para usar los predeterminados. Los tipos incorrectos, propiedades desconocidas o duplicadas (incluidos alias de mayúsculas/minúsculas), identificadores distintos y versiones de formato desconocidas se rechazan sin migración automática.
+
+El campo `Icon` conserva los datos SVG/WPF Path Data literalmente, incluidas las ediciones sin aplicar; las rutas no válidas se rechazan sin borrar el icono actual. Los documentos SVG completos pegados en el editor se convierten a Path Data antes de exportar. No se admiten data URI ni adjuntos; las rutas de archivo o carpeta se conservan solo como referencias de texto sin leer ni ejecutar archivos.
+
+La importación añade y selecciona una entrada independiente sin ejecutar comandos; los conflictos de palabra clave o atajo muestran una advertencia pero siguen permitidos. Los cambios sobreviven al cambiar de página, se confirman con Aplicar/Aceptar y se revierten con Cancelar. La exportación escribe un archivo temporal en el directorio de destino y solo reemplaza el archivo final tras escribirse correctamente.
+
 `PluginConfigSchema` admite delegados de ciclo de vida `OnSave` y `OnRollback`: `OnSave` se ejecuta cuando el usuario pulsa **Aceptar/Aplicar** para confirmar los cambios, mientras que `OnRollback` restaura el estado cuando se cancelan o revierten.
 
 ### Etiquetas localizadas para opciones

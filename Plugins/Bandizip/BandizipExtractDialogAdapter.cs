@@ -5,7 +5,7 @@ using Lertaro.Plugins.Bandizip.Win32;
 namespace Lertaro.Plugins.Bandizip;
 
 /// <summary>
-/// File-dialog integration for Bandizip's "选择解压路径" (choose extract path) dialog: lets Lertaro's own
+/// File-dialog integration for Bandizip's "Select destination folder" (choose extract path) dialog: lets Lertaro's own
 /// path picker (the same one that drives native Open/Save dialogs -- see CoreExtensions' ClassicFileDialogAdapter
 /// / FolderBrowserDialogAdapter, and WinRAR's own WinRARExtractDialogAdapter) fill in the destination path
 /// field there. Detected purely by control structure (see BandizipDialogInterop.LooksLikeExtractDialog) --

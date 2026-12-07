@@ -1,6 +1,6 @@
 # Analizador de espacio
 
-Lertaro incluye un **Analizador de espacio (Space Analyzer)** para discos y carpetas. A diferencia de las herramientas tradicionales que requieren escaneos físicos completos de los sectores, aprovecha el árbol de índices en memoria de Lertaro para desglosar el almacenamiento en segundos, incluso en unidades con millones de archivos.
+Lertaro incluye un **Analizador de espacio (Space Analyzer)** para discos y carpetas. A diferencia de las herramientas tradicionales que requieren escanear todo el disco físico, reutiliza el índice en memoria de Lertaro para mostrar el desglose del espacio sin volver a escanear la unidad.
 
 ## 1. Acceso al Analizador de espacio
 

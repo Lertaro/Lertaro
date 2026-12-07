@@ -34,7 +34,7 @@ El plugin `FlowLauncherBridge` demuestra la creación de un sistema de puente a 
 ### Puntos clave de implementación
 
 - **Puente multiproceso y multilenguaje**: Ejecuta plugins escritos en C# (.NET), Python 3.12, Node.js v20 LTS y binarios `.exe`.
-- **Entornos autónomos aislados**: Despliega los entornos aislados de Python y Node.js bajo el **directorio de datos compartido** de Lertaro (`SharedDataDirectory\FlowData\PythonEmbeded-{arch}`), no en la carpeta de datos de cada usuario. Cada plugin habla con su intérprete a través de **la entrada/salida estándar redirigida** que transporta JSON-RPC: no hay tubería con nombre y nunca se toca la variable PATH del sistema.
+- **Entornos autónomos aislados**: Despliega los entornos aislados de Python y Node.js bajo el **directorio de datos por usuario** (`UserDataDirectory\FlowData\PythonEmbeded-{arch}`), no en la carpeta compartida del equipo, para evitar que un usuario afecte a otro. Cada plugin habla con su intérprete a través de **la entrada/salida estándar redirigida** que transporta JSON-RPC: no hay tubería con nombre y nunca se toca la variable PATH del sistema.
 - **Formularios dinámicos y vistas previas en WebView2**: Asigna formularios `SettingsTemplate.yaml`/`.json` a `PluginConfigSchema` y renderiza tarjetas interactivas (diccionarios, tiempo, etc.) dentro de QuickLook.
 
 ## 4. FileUnlocker —— Acción para liberar la ocupación de archivos

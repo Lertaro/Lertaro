@@ -32,3 +32,7 @@ Los temas se presentan en una cuadrícula interactiva. Cada tarjeta renderiza un
 ### Extensibilidad de temas mediante plugins
 
 Todos los temas cumplen las especificaciones estándar de `Lertaro.PluginSdk`. Los desarrolladores pueden crear y distribuir plugins de temas propios para añadir nuevas paletas a esta cuadrícula.
+
+## 3. Cadena de respaldo de fuentes de interfaz
+
+Debajo de la cuadrícula de temas puedes configurar una lista ordenada de familias tipográficas para la interfaz. Cada fuente cubre los glifos que falten en la anterior y el respaldo predeterminado Segoe UI / Global User Interface permanece al final. Déjala vacía para usar las fuentes predeterminadas del sistema.

@@ -143,6 +143,7 @@ public interface IFilePreviewProvider : IPluginComponent
     // Breaks ties only. The user's configured provider order (Settings → General →
     // Previews & Thumbnails) is applied first; Priority sorts inside it, higher first.
     int Priority => 0;
+    int GetPriority(string path, bool isDir) => Priority;
 
     bool CanPreview(string path, bool isDir);
     UIElement CreatePreview(string path, bool isDir);

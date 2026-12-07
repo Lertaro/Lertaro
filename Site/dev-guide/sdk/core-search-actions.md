@@ -19,6 +19,7 @@ public interface IPlugin : IPluginComponent
 {
     // Primary plugin assembly entry point. Both website members are optional: with
     // WebsiteUrl null the Settings card shows no link at all.
+    Task PrepareForSettingsTransferAsync() => Task.CompletedTask;
     string? WebsiteUrl => null;
     string? WebsiteLabel => null;
 }

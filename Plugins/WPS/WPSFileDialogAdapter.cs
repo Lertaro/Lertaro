@@ -29,8 +29,8 @@ public class WPSFileDialogAdapter : IFileDialogAdapter
 
     /// <summary>
     /// Which of the two shapes the matched dialog turned out to have. An Open/Save dialog has a file-name
-    /// editor in its bottom row, which takes a folder or a file; the folder-picking ones (WPS's 上传到云 and
-    /// 导入文件夹) have nothing but their own buttons there, so they can only ever be fed a directory -- and
+    /// editor in its bottom row, which takes a folder or a file; the folder-picking ones (WPS's "Upload to Cloud" and
+    /// "Import Folder") have nothing but their own buttons there, so they can only ever be fed a directory -- and
     /// through the address row rather than that row, see <see cref="NavigateTo"/>.
     /// </summary>
     /// <remarks>

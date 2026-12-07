@@ -12,7 +12,7 @@ namespace Lertaro.App.Helpers.Visuals;
 /// </summary>
 /// <remarks>
 /// The equal-width alternative (<see cref="UniformGrid"/>) is what the filter bar used, and it is the wrong
-/// shape for labels: every cell becomes as wide as the longest word, so a two-character 全部 sits in a field
+/// shape for labels: every cell becomes as wide as the longest word, so a short "All" tab sits in a field
 /// sized for Aplicaciones, and a locale with longer words than the space simply clips. Here each label takes
 /// the width it needs and the gaps carry the rest.
 ///

@@ -5,7 +5,7 @@
 これら 4 つはいずれも `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` に置かれ、`IPluginComponent` を継承します。ホストが **設定 → プラグイン** に並べる `Name` はそこから取得されます。これらのインターフェイス自身が `Name` を宣言することはありません。
 
 > [!NOTE]
-> `IActivePathCollector`、`IFileDialogAdapter`、`IInlineSearchAdapter` の実装は、管理者権限で実行されているウィンドウと対話する際に Windows の UIPI 隔離を越えられるよう、ホストによって **特権化した Hook ヘルパープロセス** にもロードされます。そのため、これらのメンバーは軽量で非対話的でなければなりません。ローレベルのキーボード／マウス Hook のコールバック上で実行され、システムの `LowLevelHooksTimeout` を超える遅延が発生すれば Hook は黙って破棄されるためです。
+> `IActivePathCollector`、`IFileDialogAdapter`、`IInlineSearchAdapter` の実装は、ホストによって **Hook ヘルパープロセス** にもロードされます（既定では標準権限で動作し、管理者アカウントが設定で昇格フックを有効にした場合のみ昇格して管理者ウィンドウと対話します）。そのため、これらのメンバーは軽量で非対話的でなければなりません。ローレベルのキーボード／マウス Hook のコールバック上で実行され、システムの `LowLevelHooksTimeout` を超える遅延が発生すれば Hook は黙って破棄されるためです。
 
 ## 1. 開かれているフォルダーコレクター `IOpenedFolderCollector`
 

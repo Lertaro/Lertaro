@@ -7,11 +7,8 @@
              xmlns:ctrl="clr-namespace:Lertaro.App.Views.Controls"
              mc:Ignorable="d"
              d:DesignHeight="550" d:DesignWidth="700">
-    <!-- Split out of HotkeySettingsPage.xaml (the "Global" tab) to keep that file under the project's
-         line-count convention. DataContext is inherited from the host page: this control's own bindings
-         are HotkeySettingsViewModel members, same as everything else on that page. SharedSizeGroup
-         "HotkeyLabel" still aligns across this control's Grids because Grid.IsSharedSizeScope on the
-         host page's outer StackPanel scopes by visual tree, not by NameScope/UserControl boundary. -->
+    <!-- HotkeySettingsPage "Global" tab; inherits HotkeySettingsViewModel DataContext from the host
+         page. SharedSizeGroup "HotkeyLabel" aligns across Grids via the host page's IsSharedSizeScope. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

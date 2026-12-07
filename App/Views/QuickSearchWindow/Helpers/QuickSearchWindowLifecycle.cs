@@ -38,9 +38,8 @@ public class QuickSearchWindowLifecycle
         // its DirectX composition surface stays alive for the whole process lifetime, which NVIDIA Advanced
         // Optimus treats as "GPU in use" and refuses to hot-switch around (GitHub #82). The other half is the
         // summon: a hardware target has to create and resize a surface, and a card that is being shown across a
-        // DPI boundary does that while it is already on screen. Software composition was measured never to be
-        // slower for a card (scratch/blackprobe) and it keeps ClearType, which is more than the layered-window
-        // route this app gave up can say.
+        // DPI boundary does that while it is already on screen. Software composition is at least as fast
+        // for a card and preserves ClearType, unlike a layered window.
         //
         // It is deliberately not gated on EnableHardwareAcceleration any more: that setting is an opt-out for
         // the windows the user sits inside (Settings, the full search window, QuickLook), and it cannot be the

@@ -34,7 +34,7 @@ The `FlowLauncherBridge` plugin demonstrates building a large-scale bridge syste
 ### Key Implementation Highlights
 
 - **Multi-Language IPC Bridge**: Runs Flow Launcher plugins written in C# (.NET), Python 3.12, Node.js v20 LTS, and standalone executables (`.exe`).
-- **Isolated Self-Contained Runtimes**: Deploys isolated Python and Node.js runtimes under Lertaro's **shared data directory** (`SharedDataDirectory\FlowData\PythonEmbeded-{arch}`), not the per-user data folder. Each plugin talks to its interpreter over **redirected standard input/output** carrying JSON-RPC — there is no named pipe, and the system PATH is never touched.
+- **Isolated Self-Contained Runtimes**: Deploys isolated Python and Node.js runtimes under the **per-user data directory** (`UserDataDirectory\FlowData\PythonEmbeded-{arch}`), not the shared machine folder (so one user cannot plant files loaded by another user's App). Each plugin talks to its interpreter over **redirected standard input/output** carrying JSON-RPC — there is no named pipe, and the system PATH is never touched.
 - **Dynamic Configuration & WebView2 Previews**: Dynamically maps external `SettingsTemplate.yaml`/`.json` forms to `PluginConfigSchema`, and renders rich interactive HTML/WebView2 previews (e.g. MDict definitions, weather cards) inside QuickLook.
 
 ## 4. FileUnlocker —— File occupation release action

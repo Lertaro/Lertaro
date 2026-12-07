@@ -8,11 +8,10 @@ using MessageBoxImage = System.Windows.MessageBoxImage;
 
 namespace Lertaro.App.Services;
 
-// "Select this item in Explorer" -- split out of FileExecutor to keep that file under the line-count
-// limit. Routes through the shell (SHOpenFolderAndSelectItems for the fallback, an already-open window's
-// own Navigate2 for the in-place case) so it respects the user's default file manager instead of always
-// opening explorer.exe. The live-window half of that -- ShellWindows COM, tab handles -- lives in
-// ExplorerShellWindowsHelper.
+// "Select this item in Explorer": routes through the shell (SHOpenFolderAndSelectItems for the
+// fallback, an already-open window's own Navigate2 for the in-place case) so it respects the user's
+// default file manager instead of always opening explorer.exe. The live-window half (ShellWindows
+// COM, tab handles) lives in ExplorerShellWindowsHelper.
 internal static class ExplorerLocateHelper
 {
     /// <summary>

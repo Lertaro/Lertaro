@@ -17,7 +17,6 @@ Not every row has a menu. It is withheld from the **Show More** row, plugin-prov
 | **Run as Administrator** | `Ctrl+Shift+Enter` | Launches the selected application or script with elevated administrative permissions. |
 | **Copy Full Path** | `Ctrl+Shift+C` | Copies the absolute path (e.g. `D:\Projects\app.exe`) to the clipboard. |
 | **Copy Name** | `Shift+C` | Copies the names of the selected files or folders to the clipboard, without their paths. |
-| **Copy File** | `Ctrl+C` | Places the file itself on the clipboard, ready to paste into Explorer or any folder. |
 | **Cut / Copy File** | `Ctrl+X` / `Ctrl+C` | Places the file itself on the clipboard, ready to paste into Explorer or any folder. With text selected in the search box these stay text commands. |
 | **Paste into Folder** | `Ctrl+V` | When a folder is highlighted, pastes clipboard files directly into that directory; when a file is highlighted, pastes into its parent folder. Needs a real file list on the clipboard, so pasting text into the query is unaffected. |
 | **Delete (Recycle Bin)** | `Delete` | Safely moves the selected file or directory to the Windows Recycle Bin. A bare key only reaches the action when the caret is already at the end of the query, and the native Recycle Bin confirmation follows. |

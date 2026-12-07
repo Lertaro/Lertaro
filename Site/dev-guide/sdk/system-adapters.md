@@ -5,7 +5,7 @@ This chapter introduces adapter interfaces in `Lertaro.PluginSdk` for deep windo
 All four live in `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` and derive from `IPluginComponent`, which is where the `Name` the host lists under **Settings → Plugins** comes from — none of these interfaces declares `Name` itself.
 
 > [!NOTE]
-> `IActivePathCollector`, `IFileDialogAdapter`, and `IInlineSearchAdapter` implementations are loaded into the **elevated Hook helper process** by the host to bypass Windows UIPI isolation when interacting with administrator-run windows. That is why their members must be cheap and non-interactive: they run on a low-level keyboard/mouse hook callback, where any stall past the system's `LowLevelHooksTimeout` silently drops the hook.
+> `IActivePathCollector`, `IFileDialogAdapter`, and `IInlineSearchAdapter` implementations are loaded into the **Hook helper process** by the host (which runs elevated only when the user enables elevated hook in Settings and is an administrator, allowing interaction with administrator-run windows across UIPI). That is why their members must be cheap and non-interactive: they run on a low-level keyboard/mouse hook callback, where any stall past the system's `LowLevelHooksTimeout` silently drops the hook.
 
 ## 1. Opened Folder Collector `IOpenedFolderCollector`
 

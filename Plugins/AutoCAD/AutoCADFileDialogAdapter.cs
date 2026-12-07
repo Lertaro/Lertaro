@@ -244,7 +244,7 @@ public sealed class AutoCADFileDialogAdapter : IFileDialogAdapter
     /// </summary>
     /// <remarks>
     /// Without this answer the card falls back to the dialog's own top-right corner, which for a dialog this
-    /// size sits in the caption and covers 关闭. Plain Win32 on purpose: the list is a real child window with
+    /// size sits in the caption and covers the Close button. Plain Win32 on purpose: the list is a real child window with
     /// a real rectangle, and this is asked again every time the dialog moves, so reaching into AutoCAD with
     /// UI Automation for it would be a cost paid on every one of those passes.
     /// </remarks>
@@ -252,7 +252,7 @@ public sealed class AutoCADFileDialogAdapter : IFileDialogAdapter
         TryGetDescendantBounds(hwnd, out bounds, ("SysListView32", 1), ("SHELLDLL_DefView", 0));
 
     /// <summary>
-    /// The 文件名 row, used only when no file list could be found -- the rung under the list in the
+    /// The file-name row, used only when no file list could be found -- the rung under the list in the
     /// positioner's own order. Reported because AutoCAD's Open dialog is a template this process has not
     /// measured, and a card over a dialog whose list it cannot see should still line up with the row the user
     /// is feeding rather than with the caption.

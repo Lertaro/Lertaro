@@ -46,27 +46,3 @@ be rebuilt to include new metadata declarations.
 - Provider-only assemblies are supported. Settings groups components by assembly;
   it uses static descriptions when no `IPlugin` description is available.
 
-## Bundled-plugin audit, 2026-10-07
-
-All 30 native entry projects declare a display name and description, resolve their
-translation keys in all seven shipped locales (210 locale dictionaries), and
-reference the host SDK without copying it. Their declarations match runtime
-properties, including the provider-only PinyinAlias entry. No native plugin has a
-project reference to another native entry DLL. `Flow.Launcher.Plugin` is the bridge's
-compatibility API library, not a 31st native plugin.
-
-Audited projects: AnimeThemes, AudioDeviceSelector, AutoCAD, Bandizip, BrowserData,
-Calendar, ContentSearch, CoreExtensions, CuratedThemes, CustomActions, CustomCommands,
-DirectoryOpus, FileFilters, Files, FileUnlocker, FlowLauncherBridge, FolderCascader,
-OneCommander, PinyinAlias, ProcessManager, QuickLookBridge, SpanishAlias,
-SystemSettings, TotalCommander, Translator, WebSearch, WindowSwitcher, WinRAR, WPS,
-and Xyplorer.
-
-The audit corrected SpanishAlias's missing runtime description and the loaded
-provider-only card's missing description. Native parameter access uses the SDK;
-the only plugin-side reference to `user-settings.json` is an explanatory comment.
-Calendar, ContentSearch and BrowserData check component enablement before their
-background work; complete shutdown still follows the restart contract. Flow's
-restart hook saves settings, disposes plugins and waits for external JSON-RPC
-sessions. This is a source and metadata audit, not an end-to-end test of every
-external application integration.

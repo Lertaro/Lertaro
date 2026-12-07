@@ -4,7 +4,7 @@ Lertaro includes a lightweight command-line companion named **`lff`** (Lertaro F
 
 ## 1. Why Choose lff
 
-- **Shared Index, Zero I/O Latency**: Unlike `fzf` or `find` that crawl disk sectors from scratch on every run, `lff` queries Lertaro's multimillion-item memory index tree in sub-milliseconds.
+- **Shared Index, No Rescanning**: Unlike `fzf` or `find` that walk directories on every run, `lff` queries Lertaro's existing in-memory index directly.
 - **Identical Search Syntax**: Inherits Lertaro's fuzzy jump matching, Chinese pinyin aliases, and modifier operators (see [**Search Syntax**](./search-syntax)).
 - **Fast Fail-Safe**: Automatically detects whether Lertaro App is running. If not, it prints a clear error message to `stderr` and exits immediately without hanging your terminal.
 
@@ -61,7 +61,7 @@ lff --search "report" --json
 
 The complete result set is sorted before `--limit` is applied. Without `--limit`, at most 20 results are printed. Plain output writes one path per line; `--json` writes one JSON array rather than NDJSON. Each JSON item includes the name, path, directory flag, drive, attributes, size, and creation, modification, and access timestamps. This mode uses the same search syntax as the interactive interface and requires the Lertaro App to be running.
 
-`--files` and `--folders` cannot be used together. `--path` limits the search to the specified directory and its descendants.
+`--files` and `--folders` cannot be used together. `--path` limits the search to the specified directory and its descendants. Use `lff --help` for usage, `lff --version` to print the version, or `lff --space-entries <directory>` to output indexed space entries for a directory as JSON.
 
 ## 5. Pre-filling Queries & Pipeline Input
 

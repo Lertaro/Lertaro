@@ -145,6 +145,7 @@ public interface IFilePreviewProvider : IPluginComponent
     // （設定 → 一般 → プレビューとサムネイル）が適用され、Priority はその中で
     // 高いものから並べる役割を持ちます。
     int Priority => 0;
+    int GetPriority(string path, bool isDir) => Priority;
 
     bool CanPreview(string path, bool isDir);
     UIElement CreatePreview(string path, bool isDir);

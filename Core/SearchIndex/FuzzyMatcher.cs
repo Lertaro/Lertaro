@@ -274,7 +274,7 @@ public static class FuzzyMatcher
     }
 
     // Stronger match wins, using the exact ladder both windows rank by (see MatchRank.CompareQuality).
-    // Tier being weakest means 英文 > 简拼 > 全拼 only separates texts that already agree on how tightly,
+    // Tier being weakest means literal > initials > full-pinyin only separates texts that already agree on how tightly,
     // where and how completely they matched.
     internal static bool IsStronger(MatchRank candidate, MatchRank incumbent)
     {

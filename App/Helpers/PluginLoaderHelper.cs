@@ -167,8 +167,9 @@ public static class PluginLoaderHelper
         });
     }
 
-    // Only the first character picks the block, so "Flow.Launcher 插件桥接" and "QuickLook 桥接" count as
-    // ASCII-led names and sort with the Latin block, whatever script follows.
+    // Only the first character picks the block, so localized names starting with Latin letters
+    // (such as "Flow.Launcher ..." or "QuickLook ...") sort with the Latin block regardless of
+    // what script follows.
     private static int LeadingNameBlock(string name) =>
         name.Length > 0 && (char.IsAsciiLetter(name[0]) || char.IsAsciiDigit(name[0])) ? 1 : 0;
 

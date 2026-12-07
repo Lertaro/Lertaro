@@ -210,7 +210,7 @@ public class SearchViewModel : ViewModelBase, IDisposable
     public ObservableCollection<DynamicSidebarGroupViewModel> DynamicSidebarGroups { get; } = new();
 
     // True when any item of the well-known result-type group is selected. Content-search results
-    // remain in _allResults, but a selected type (e.g. "文件") excludes them from the displayed projection.
+    // remain in _allResults, but a selected type (e.g. "Files") excludes them from the displayed projection.
     internal bool IsTypeFilterSelected =>
         DynamicSidebarGroups.Any(g => string.Equals(g.Id, "Type", StringComparison.OrdinalIgnoreCase) && g.HasSelection);
     public string AdvancedQuery
@@ -315,7 +315,7 @@ public class SearchViewModel : ViewModelBase, IDisposable
     private bool _refreshKeepsViewport;
     // The list currently being filtered/rendered. Normally _allResults itself; when a TYPE filter is
     // selected it is a filtered copy without the full-search-file-provider rows (e.g. ContentSearch
-    // hits), so selecting "文件" excludes those rows even if an earlier unfiltered render merged them.
+    // hits), so selecting "Files" excludes those rows even if an earlier unfiltered render merged them.
     private List<AppSearchResult>? _filterSource;
 
     private void ApplyFiltersAndRender(bool extendsContent, int unchangedPrefix)

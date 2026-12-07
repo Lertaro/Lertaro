@@ -1,6 +1,6 @@
 # Arquitectura del sistema
 
-Lertaro está construido sobre un modelo de aislamiento multiproceso y una arquitectura modular por capas, garantizando búsquedas en submilisegundos y una integración de escritorio con seguridad y estabilidad.
+Lertaro está construido sobre un modelo de aislamiento multiproceso y una arquitectura modular por capas, manteniendo separados la indexación, la interfaz de escritorio y la integración de ventanas por seguridad y estabilidad.
 
 <ArchitectureDiagram />
 
@@ -22,17 +22,17 @@ Para evitar que el fallo de un único componente provoque el cierre del sistema 
 
 ### 3. Proceso de interceptación de teclado y adaptadores (`Lertaro.Service --hook`)
 
-- **Identidad**: Proceso auxiliar iniciado por el servicio en segundo plano. Se lanza **elevado solo cuando la cuenta con la que se inició sesión es verdaderamente administradora**; en caso contrario se ejecuta con el token del propio usuario, así que la omisión descrita abajo solo está disponible en esa máquina.
+- **Identidad**: Proceso auxiliar iniciado por el servicio en segundo plano. Se ejecuta con el token del propio usuario por defecto y se lanza **elevado solo cuando la cuenta es administradora y el usuario activa la elevación del gancho en Configuración → General → Sistema**; en caso contrario la omisión de UIPI descrita abajo permanece inactiva.
 - **Responsabilidades**: Aloja los enlaces de teclado de bajo nivel y la escucha global de eventos de ratón.
-- **Omisión de UIPI y aislamiento de fallos**: El aislamiento de privilegios de interfaz (UIPI) de Windows impide que procesos de menor integridad envíen mensajes a ventanas elevadas. Al ejecutar los adaptadores de ventana ([`IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter`](./sdk/system-adapters)) dentro de este proceso, Lertaro puede leer y manejar instancias del Explorador y diálogos de archivos ejecutados como Administrador cuando el enlace se lanzó elevado. Los fallos en los enlaces de teclado tampoco afectan a la aplicación principal.
+- **Omisión de UIPI y aislamiento de fallos**: El aislamiento de privilegios de interfaz (UIPI) de Windows impide que procesos de menor integridad envíen mensajes a ventanas elevadas. Al ejecutar los adaptadores de ventana ([`IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter`](./sdk/system-adapters)) dentro de este proceso, Lertaro puede leer y manejar instancias del Explorador y diálogos de archivos ejecutados como Administrador cuando el enlace se ejecuta elevado. Los fallos en los enlaces de teclado tampoco afectan a la aplicación principal.
 
 ## 2. Librería central compartida (`Lertaro.Core`)
 
 `Lertaro.Core` es referenciada conjuntamente por los tres procesos, e incluye:
 
-- **Motor de coincidencia difusa fzf (`Core/SearchIndex/Fzf/*`)**: Coincidencia de caracteres dispersos, puntuación y cálculo de máscaras de resaltado optimizados, junto con `SearchQueryParser` para letras de unidad y patrones de ruta.
-- **Índice columnar en memoria (`Core/IndexV2/*`)**: Instantáneas columnares proyectadas en memoria combinadas con una capa de deltas en memoria para búsquedas instantáneas entre cientos de millones de archivos.
-- **Protocolos binarios IPC**: Estructuras de mensajes serializadas (`SearchRequestMessage`) para transferencias interproceso sin copias redundantes.
+- **Motor de coincidencia difusa fzf (`Core/SearchIndex/Fzf/*`)**: Coincidencia de caracteres dispersos, puntuación y cálculo de máscaras de resaltado, junto con `SearchQueryParser` para letras de unidad y patrones de ruta.
+- **Índice columnar en memoria (`Core/IndexV2/*`)**: Instantáneas columnares proyectadas en memoria combinadas con una capa de deltas en memoria para consultas rápidas y actualizaciones incrementales.
+- **Protocolos binarios IPC**: Serializadores binarios compactos (`SearchRequestMessage`, `SearchRequestBinarySerializer`) para comunicación entre procesos.
 - **Sistema de registro unificado (`Logger`)**: Emite registros hacia `service.log`, `app.log` y `hook.log`, accesibles de forma centralizada en el visor de registros.
 
 ## 3. Posición del sistema de plugins en la arquitectura

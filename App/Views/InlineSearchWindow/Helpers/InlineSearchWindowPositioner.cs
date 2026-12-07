@@ -122,8 +122,8 @@ public class InlineSearchWindowPositioner
     /// The caller places the card at its dock before this, which is what makes the target monitor's scale the
     /// one the parked frame is composed for: the landing pass then moves the card down into place without
     /// changing its size or its DPI context, so no surface has to be recreated while the user is looking at it.
-    /// Measured against a Show straight at the dock: 30ms of content after the card reaches the screen, instead
-    /// of 170-258ms (scratch/blackprobe).
+    /// Measured against showing straight at the dock: ~30ms to first painted content after the card
+    /// reaches the screen, instead of 170-258ms.
     /// </remarks>
     internal void Reveal()
     {

@@ -1,6 +1,6 @@
 # 系统架构设计
 
-Lertaro 采用多进程隔离与模块化分层设计，在实现毫秒级检索与窗口集成的同时，保证运行安全与稳定。
+Lertaro 采用多进程隔离与模块化分层设计，将后台索引、桌面界面与窗口挂钩彼此隔离，兼顾安全与稳定。
 
 <ArchitectureDiagram />
 
@@ -22,17 +22,17 @@ Lertaro 采用多进程隔离与模块化分层设计，在实现毫秒级检索
 
 ### 3. 全局键盘钩子与窗口适配进程（`Lertaro.Service --hook`）
 
-- **运行身份**：由后台服务拉起的独立辅助进程。它**仅在登录账户是真正的管理员时才提权启动**；否则它以当前用户自己的令牌运行，因此下文的权限突破只在这样的机器上可用。
+- **运行身份**：由后台服务拉起的独立辅助进程。默认以当前用户自己的令牌运行，**仅在登录账户是管理员且用户在“设置 → 通用 → 系统”中启用提权钩子时才提权启动**；否则下文针对管理员窗口的跨 UIPI 交互不会生效。
 - **职责范围**：托管低级全局键盘钩子（Low-Level Keyboard Hook）与鼠标全局监听。
-- **UIPI 权限突破与崩溃隔离**：在 Windows 安全体系中，低完整性级别的用户态进程无法向以管理员身份运行的高权限窗口发送窗口消息或模拟输入（UIPI 隔离）。通过在该 Hook 进程中运行窗口集成适配器（[`IActivePathCollector`、`IFileDialogAdapter`、`IInlineSearchAdapter`](./sdk/system-adapters)），只要钩子进程是以提权身份启动的，Lertaro 就能读取并操作由管理员身份启动的文件资源管理器、Total Commander 或第三方对话框。同时，即使底层钩子因第三方游戏的反作弊模块产生异常，也不会影响主 App 进程的正常运行。
+- **UIPI 权限突破与崩溃隔离**：在 Windows 安全体系中，低完整性级别的用户态进程无法向以管理员身份运行的高权限窗口发送窗口消息或模拟输入（UIPI 隔离）。通过在该 Hook 进程中运行窗口集成适配器（[`IActivePathCollector`、`IFileDialogAdapter`、`IInlineSearchAdapter`](./sdk/system-adapters)），当钩子进程以提权身份运行时，Lertaro 可以读取并操作由管理员身份启动的文件资源管理器、Total Commander 或第三方对话框。同时，底层钩子出现异常也不会拖垮主 App 进程。
 
 ## 2. 共享核心层（Shared Core Library）
 
 `Lertaro.Core` 是被 Service、App 和 Hook 进程同时引用的基础类库，主要包含以下关键模块：
 
-- **自研 fzf 模糊匹配引擎（`Core/SearchIndex/Fzf/*`）**：复刻并优化了知名 `fzf` 算法的跳跃字符模糊匹配、子串分段与字符级高亮计算，配合 `SearchQueryParser` 实现盘符定向与路径模式切分。
-- **列式内存索引（`Core/IndexV2/*`）**：采用内存映射列式快照（Columnar Snapshot）与内存增量覆盖层（Delta Overlay），实现亿级文件条目的亚毫秒级检索。
-- **二进制 IPC 通信契约**：定义了 `SearchRequestMessage`、`SearchResponseBinarySerializer` 等标准二进制数据协议，确保多进程间零拷贝高效序列化。
+- **自研 fzf 模糊匹配引擎（`Core/SearchIndex/Fzf/*`）**：实现基于 `fzf` 思路的跳跃字符模糊匹配、子串分段与字符级高亮计算，配合 `SearchQueryParser` 处理盘符定向与路径模式切分。
+- **列式内存索引（`Core/IndexV2/*`）**：采用内存映射列式快照（Columnar Snapshot）与内存增量覆盖层（Delta Overlay），支持快速索引检索与增量更新。
+- **二进制 IPC 通信契约**：定义了 `SearchRequestMessage`、`SearchRequestBinarySerializer` 等紧凑的二进制消息协议，用于多进程间高效通信。
 - **统一多进程日志系统（`Logger`）**：分别输出至 `service.log`、`app.log` 与 `hook.log`，并由 App 的设置中心日志查看器统一代理读取与呈现。
 
 ## 3. 插件系统在架构中的定位

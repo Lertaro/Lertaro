@@ -68,9 +68,9 @@ Lertaro/
 
 ## 5. リリースビルドとアーキテクチャ別成果物
 
-Windows でリポジトリのルートから `make.bat` を実行する前に、.NET SDK と[64 ビット版 Inno Setup 7](https://jrsoftware.org/isdl.php#v7)をインストールしてください（スクリプトはコンパイラが実際に 7.x であることを検証します）。スクリプトは `:build_arch` を 2 回呼び出し、1 回目は `ARCH=x64`（従来どおり RID なしで公開）、2 回目は `ARCH=arm64`（`-r win-arm64 --self-contained false` でのクロス公開）を処理して、`dist/` に 4 つのファイルを生成します。
+Windows でリポジトリのルートから `make.bat` を実行する前に、.NET SDK、PowerShell 7、[64 ビット版 Inno Setup 7](https://jrsoftware.org/isdl.php#v7)をインストールし（スクリプトはコンパイラが実際に 7.x であることを検証します）、アップデーターの公開鍵に対応する `LERTARO_SIGNING_KEY`（秘密鍵 PEM ファイルの Base64）を設定してください。スクリプトは `:build_arch` を 2 回呼び出し、1 回目は `ARCH=x64`（RID なしで公開）、2 回目は `ARCH=arm64`（`-r win-arm64 --self-contained false` でのクロス公開）を処理して、`dist/` に 6 つのファイルを生成します。
 
-- `Lertaro-Setup.exe` と `Lertaro-Portable.zip`（x64）。
-- `Lertaro-Setup-arm64.exe` と `Lertaro-Portable-arm64.zip`（arm64）。
+- `Lertaro-Setup.exe`、`Lertaro-Portable.zip`、`Lertaro-Portable.zip.sig`（x64）。
+- `Lertaro-Setup-arm64.exe`、`Lertaro-Portable-arm64.zip`、`Lertaro-Portable-arm64.zip.sig`（arm64）。
 
 2 つのアーキテクチャを 1 つのインストーラーにまとめず別の成果物として公開するのは、BrowserData プラグインがネイティブライブラリを同梱しており、そのフラットで `.deps.json` を持たない読み込みディレクトリに置けるネイティブコピーは 1 つのアーキテクチャ分だけだからです（スクリプト冒頭のコメントを参照）。arm64 インストーラーが x64 のものと異なるのは `Installer/installer.iss` 内の `ArchitecturesAllowed`（`arm64` と `x64compatible`）、`ArchitecturesInstallIn64BitMode`、`SetupArchitecture=x64`（x64 のみ設定）、同梱する .NET デスクトップランタイムのファイルとダウンロード URL、`PublishDir`、出力ファイル名であり、それぞれの内部にあるペイロードはそのアーキテクチャ向けのネイティブビルドです。リリース ワークフローはこの 4 つの名前をそのままハッシュ化してアップロードし、`UpdateAssetSelector` は名前で見分けられるため、成果物名を変えると既存のインストール先が更新を取り込めなくなります。成果物名は `make.bat`、`Installer/installer.iss`、リリース ワークフローの資産リストと一致させてください。

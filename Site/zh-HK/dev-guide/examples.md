@@ -34,7 +34,7 @@
 ### 核心實作要點
 
 - **多語言跨程序橋接**：相容 C# (.NET)、Python 3.12、Node.js v20 LTS 及獨立 `.exe` 形式的 Flow Launcher 外掛模組。
-- **純淨自包含環境**：將隔離的 Python 與 Node.js 執行階段部署在 Lertaro 的**共用資料目錄**（`SharedDataDirectory\FlowData\PythonEmbeded-{arch}`）之下，而非個別使用者資料夾。每個外掛模組都是透過**重新導向的標準輸入/輸出**與自己的直譯器溝通，其上承載 JSON-RPC——沒有具名管道，也完全不碰系統 PATH。
+- **純淨自包含環境**：將隔離的 Python 與 Node.js 執行階段部署在**個別使用者資料目錄**（`UserDataDirectory\FlowData\PythonEmbeded-{arch}`）之下，而非機器共用資料目錄，避免不同使用者之間互相影響。每個外掛模組都是透過**重新導向的標準輸入/輸出**與自己的直譯器溝通，其上承載 JSON-RPC——沒有具名管道，也完全不碰系統 PATH。
 - **動態設定與富文本預覽**：剖析外部外掛模組的 `SettingsTemplate.yaml`/`.json` 並動態對應為 `PluginConfigSchema`；在 QuickLook 預覽面板中利用 WebView2 轉譯外部外掛模組返回的富文本卡片（如詞典釋義、即時天氣等）。
 
 ## 4. FileUnlocker —— 解除檔案佔用動作

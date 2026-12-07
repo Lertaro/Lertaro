@@ -5,7 +5,7 @@
 这四类接口全部位于 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`，并都派生自 `IPluginComponent`——宿主在**设置 → 插件**中列出的 `Name` 就来自它；这些接口自己都不声明 `Name`。
 
 > [!NOTE]
-> `IActivePathCollector`、`IFileDialogAdapter` 与 `IInlineSearchAdapter` 的实现会被宿主加载进**特权 Hook 辅助进程**，以便在与以管理员身份运行的窗口交互时跨越 Windows UIPI 隔离。这也正是它们的成员必须廉价且不可交互的原因：它们运行在低级键盘/鼠标钩子回调上，任何超过系统 `LowLevelHooksTimeout` 的停顿都会把钩子静默丢弃。
+> `IActivePathCollector`、`IFileDialogAdapter` 与 `IInlineSearchAdapter` 的实现会被宿主加载进 **Hook 辅助进程**（该进程默认以普通用户权限运行，仅当管理员用户在设置中启用提权钩子时才提权运行以跨 UIPI 适配管理员窗口）。这也正是它们的成员必须廉价且不可交互的原因：它们运行在低级键盘/鼠标钩子回调上，任何超过系统 `LowLevelHooksTimeout` 的停顿都会把钩子静默丢弃。
 
 ## 1. 已打开文件夹收集器 `IOpenedFolderCollector`
 

@@ -38,9 +38,8 @@
                      implicit templates and converters the shared styles above reach for, and a
                      StaticResource that goes missing only fails when the window is opened. -->
                 <ResourceDictionary Source="../../Resources/DataTemplates.xaml"/>
-                <!-- The panel's own row, tile and group-header styles. Last, so they win over the
-                     shared dictionaries above; split into a file of their own only to keep this one
-                     under the repo's per-file line limit. -->
+                <!-- The panel's own row, tile and group-header styles; loaded last so they override
+                     the shared dictionaries above. -->
                 <ResourceDictionary Source="QuickPanelWindowResources.xaml"/>
                 <ResourceDictionary Source="QuickPanelGroupResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>

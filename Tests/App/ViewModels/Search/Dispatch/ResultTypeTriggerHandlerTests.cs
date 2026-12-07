@@ -4,7 +4,7 @@ namespace Lertaro.App.Tests.ViewModels.Search.Dispatch;
 
 // Pins the quick window's per-type trigger CHARACTER strip. The rule is TriggerWord's (where the text
 // starts) plus one piece of policy of its own: a configured trigger WORD outranks a character that merely
-// starts the same token, because "set 路径" cut down to "et 路径" is text its owner never typed. That
+// starts the same token, because "set path" cut down to "et path" is text its owner never typed. That
 // precedence is the part a running window cannot show, and the part that used to be wrong -- hence the pure
 // Match under test rather than the handler, which reads UserSettings and the plugin registry.
 [TestClass]

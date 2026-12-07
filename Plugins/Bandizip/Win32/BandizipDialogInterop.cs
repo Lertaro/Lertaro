@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Lertaro.Plugins.Bandizip.Win32;
 
-// Raw Win32 plumbing for Bandizip's "选择解压路径" (choose extract path) dialog. Nothing here reads window
+// Raw Win32 plumbing for Bandizip's choose-extract-path dialog. Nothing here reads window
 // titles -- Bandizip is localized, so caption/control label text varies by language, but the dialog's
 // compiled resource control IDs (below) don't. Confirmed by live-inspecting an actual open dialog
 // (GetWindow/GetDlgCtrlID walk plus direct SendMessage experiments) rather than assumed from documentation.
@@ -93,7 +93,7 @@ internal static class BandizipDialogInterop
     public const int EditId = 1001;
     public const int TreeViewId = 1024;
 
-    // Bandizip's "选择" (choose files to add to archive) dialog -- a completely different dialog template
+    // Bandizip's choose-files-to-add-to-archive dialog -- a completely different dialog template
     // from the extract-path one above (no ComboBox at all: the path field is a plain Edit, confirmed live),
     // but reuses the SAME tree-view control ID (1024) as the extract dialog. ListViewId/OpenButtonId round
     // out the fingerprint so this never false-matches some other #32770 Bandizip happens to show (About,

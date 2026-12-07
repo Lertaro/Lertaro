@@ -19,6 +19,7 @@ public interface IPlugin : IPluginComponent
 {
     // 外掛模組主組件的進入點。兩個網站成員都是選填的：當 WebsiteUrl 為 null 時，
     // 設定卡片完全不會顯示連結。
+    Task PrepareForSettingsTransferAsync() => Task.CompletedTask;
     string? WebsiteUrl => null;
     string? WebsiteLabel => null;
 }

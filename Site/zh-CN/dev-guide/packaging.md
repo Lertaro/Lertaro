@@ -68,9 +68,9 @@ Lertaro/
 
 ## 5. Release 构建与架构产物
 
-在 Windows 上从仓库根目录运行 `make.bat` 前，需要安装 .NET SDK 和[64 位 Inno Setup 7](https://jrsoftware.org/isdl.php#v7)（脚本会校验编译器确实是 7.x）。脚本先后调用两次 `:build_arch`：一次 `ARCH=x64`（不带 RID 发布，一如既往），一次 `ARCH=arm64`（以 `-r win-arm64 --self-contained false` 交叉发布），在 `dist/` 产出四个文件：
+在 Windows 上从仓库根目录运行 `make.bat` 前，需要安装 .NET SDK、PowerShell 7 和[64 位 Inno Setup 7](https://jrsoftware.org/isdl.php#v7)（脚本会校验编译器确实是 7.x），并配置与更新器公钥匹配的 `LERTARO_SIGNING_KEY`（私钥 PEM 文件的 Base64）。脚本先后调用两次 `:build_arch`：一次 `ARCH=x64`（不带 RID 发布），一次 `ARCH=arm64`（以 `-r win-arm64 --self-contained false` 交叉发布），在 `dist/` 产出六个文件：
 
-- `Lertaro-Setup.exe` 与 `Lertaro-Portable.zip`（x64）。
-- `Lertaro-Setup-arm64.exe` 与 `Lertaro-Portable-arm64.zip`（arm64）。
+- `Lertaro-Setup.exe`、`Lertaro-Portable.zip` 与 `Lertaro-Portable.zip.sig`（x64）。
+- `Lertaro-Setup-arm64.exe`、`Lertaro-Portable-arm64.zip` 与 `Lertaro-Portable-arm64.zip.sig`（arm64）。
 
 两种架构之所以发布为独立产物而不是合成一个安装包，是因为 BrowserData 插件携带原生库，而那个平铺、无 `.deps.json` 的加载目录只能容纳一种架构的原生副本（见脚本头部注释）。arm64 安装包与 x64 安装包在 `Installer/installer.iss` 中的差别包括：`ArchitecturesAllowed`（`arm64` 对 `x64compatible`）、`ArchitecturesInstallIn64BitMode`、`SetupArchitecture=x64`（仅 x64 设置）、内嵌的 .NET 桌面运行时文件与下载地址、`PublishDir` 以及输出文件名；每个包内的应用程序载荷都是各自架构的原生版本。发布工作流按这四个名字计算哈希并上传，`UpdateAssetSelector` 也按名字为旧版本匹配更新通道，改名字会让已装用户失联——请保持产物命名与 `make.bat`、`Installer/installer.iss` 以及发布工作流的资源清单一致。

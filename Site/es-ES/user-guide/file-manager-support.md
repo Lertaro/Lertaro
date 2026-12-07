@@ -38,10 +38,14 @@ Para usuarios avanzados que utilicen exploradores de terceros, Lertaro ofrece pl
 | **XYplorer** | Compatible | Clic central en la lista de archivos | Compatible | Comunicación dedicada entre procesos |
 | **Files** | Compatible | Clic central en la lista de archivos | Compatible | Marco Windows UI Automation |
 | **One Commander** | Compatible | Clic central en la lista de archivos | Compatible | Marco Windows UI Automation |
+| **xplorer²** | Compatible | Clic central en la lista de archivos | Compatible | Mensajes Win32 de ventana y barra de direcciones |
+| **Arke** | Compatible | Clic central en la lista de archivos | Compatible | API `WM_COPYDATA` |
+| **tessoa** | Compatible (activación al escribir desactivada por defecto en el plugin) | Clic central en la lista de archivos | Compatible | Tubería con nombre local (`tessoa.q.<pid>`) |
+| **Bulk Rename Utility** | Compatible | Clic central en el árbol de carpetas o lista de archivos | Compatible | Controles Win32 y accesibilidad |
 
 ### Integración con Directory Opus
 
-- **Columna de tamaño recursivo (Lertaro Tamaño)**: Al activar "Habilitar columna de tamaño Lertaro", se instala una columna de script personalizada en Directory Opus. Lee los tamaños recursivos directamente del índice en memoria de Lertaro, mostrando el tamaño total de todas las carpetas **sin operaciones de E/S en disco**.
+- **Columna de tamaño recursivo (Lertaro Tamaño)**: Al activar "Habilitar columna de tamaño Lertaro", se instala una columna de script personalizada en Directory Opus. Lee los tamaños recursivos directamente del índice en memoria de Lertaro sin volver a escanear el disco.
 - **Guardado permanente**: Tras añadir la columna "Lertaro Tamaño", haz clic en **Carpeta → Formato de carpetas → Guardar → Guardar formato para todas las carpetas**.
 
 ### Servicio de compatibilidad con Everything (IPC)

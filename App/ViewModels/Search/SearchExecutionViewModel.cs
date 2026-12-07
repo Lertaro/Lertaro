@@ -37,7 +37,7 @@ public class SearchExecutionViewModel : ViewModelBase, IDisposable
     public SearchExecutionViewModel(QuickSearchViewModel mainVm, SearchService searchService)
     {
         _mainVm = mainVm;
-        // The list's own first row, not a second 全部 of the same shape: the bar selects by reference, so a
+        // The list's own first row, not a second "All" item of the same shape: the bar selects by reference, so a
         // look-alike would leave the row with nothing selected and no underline on the first paint.
         _selectedCategory = _categories[0];
         _engine = new SearchExecutionEngine(searchService, () => _selectedCategory.Category ?? SearchCategoryFilter.All);
@@ -134,7 +134,7 @@ public class SearchExecutionViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// The filter tabs: 全部 first, then the type rows the Core Extensions plugin's 类型设置 describes. This
+    /// The filter tabs: "All" first, then the type rows the Core Extensions plugin's type settings describe. This
     /// bar has no list of its own -- it reads the same <see cref="SidebarFilterItem"/> rows the full search
     /// window's sidebar builds, through the same provider list and the same per-row predicates -- so turning
     /// a row off, renaming a :@keyword or adding one changes this bar in the same step, and the two surfaces
@@ -161,7 +161,7 @@ public class SearchExecutionViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// The active tab's predicate, or null when the tab is 全部. Null is what the rest of the pipeline reads
+    /// The active tab's predicate, or null when the tab is "All". Null is what the rest of the pipeline reads
     /// as "no narrowing": the display cap, and the show-more row it feeds, apply to an unfiltered list and
     /// must not apply to a filtered one -- a tab that keeps every row is not the same thing as no tab, and
     /// handing <c>_ =&gt; true</c> downstream would silently disable the cap.
@@ -169,7 +169,7 @@ public class SearchExecutionViewModel : ViewModelBase, IDisposable
     public Func<ISearchResult, bool>? ActiveCategoryFilter =>
         ReferenceEquals(_selectedCategory, _categories[0]) ? null : _selectedCategory.MatchPredicate;
 
-    /// <summary>Puts the bar back on 全部, the way a window that was only just opened reads.</summary>
+    /// <summary>Puts the bar back on "All", the way a window that was only just opened reads.</summary>
     public void ResetCategoryFilter() => SelectedCategory = _categories[0];
 
     /// <summary>
@@ -184,9 +184,9 @@ public class SearchExecutionViewModel : ViewModelBase, IDisposable
         ShowCategoryBar = Core.UserSettings.Load().SearchWindow.ShowCategoryFilter;
 
         // Identity is the row's id, not the object: a provider hands back new instances every call, and a
-        // user mid-filter must not be bounced to 全部 because the list was refreshed under them.
+        // user mid-filter must not be bounced to "All" because the list was refreshed under them.
         // A HIDDEN bar is the exception: keeping a filter it applied would leave the user no control to clear
-        // it, so hiding the bar puts it back on 全部.
+        // it, so hiding the bar puts it back on "All".
         var keep = ShowCategoryBar
             ? rebuilt.FirstOrDefault(row => row.Id == _selectedCategory.Id) ?? rebuilt[0]
             : rebuilt[0];

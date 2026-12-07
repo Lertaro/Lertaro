@@ -9,9 +9,8 @@
              xmlns:core="clr-namespace:Lertaro.Core;assembly=Lertaro.Core"
              mc:Ignorable="d"
              d:DesignHeight="500" d:DesignWidth="520">
-    <!-- Split out of QuickPanelSettingsPage.xaml to keep that file under the project's line-count
-         convention. DataContext is the selected QuickPanelTabSettingsViewModel, handed down by the host
-         page, so every binding here is one of its members. -->
+    <!-- QuickPanelSettingsPage folder sources section; DataContext is the selected
+         QuickPanelTabSettingsViewModel from the host page. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

@@ -6,9 +6,7 @@
              xmlns:services="clr-namespace:Lertaro.App.Services"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="700">
-    <!-- Split out of GeneralSettingsPage.xaml (the "Preview Window" tab) to keep that file under the
-         project's line-count convention. DataContext is inherited from the host page, so the
-         General.Xxx bindings below resolve exactly as they did when this content lived inline. -->
+    <!-- GeneralSettingsPage "Preview Window" tab; inherits DataContext from the host page. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

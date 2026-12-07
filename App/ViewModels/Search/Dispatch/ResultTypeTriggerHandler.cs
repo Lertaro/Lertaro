@@ -56,7 +56,7 @@ internal sealed class ResultTypeTriggerHandler
     /// The FULL search window calls this too (with isInlineSearchContext: false and Main's word inventory),
     /// using only the stripped text: it re-runs what the user typed there or carried over from the quick
     /// window, so the trigger character must not be searched as literal text there either -- that is what made
-    /// one visible query ("，环境") answer differently in the two windows. The type the character names is
+    /// one visible query (e.g. ",env") answer differently in the two windows. The type the character names is
     /// deliberately dropped: that window selects types through its sidebar.
     /// </summary>
     internal static (string CleanQuery, string? TriggeredTypeId) Match(
@@ -73,8 +73,8 @@ internal sealed class ResultTypeTriggerHandler
         if (typeId == null)
             return (cleanQuery, null);
 
-        // A character trigger only ever inspects one character, so it would cut "set 路径" down to
-        // "et 路径" the moment anyone assigns "s" to a type: the file search runs on the mangled text and
+        // A character trigger only ever inspects one character, so it would cut "set path" down to
+        // "et path" the moment anyone assigns "s" to a type: the file search runs on the mangled text and
         // the word's own owner still recognises the raw input, so the user gets the provider's rows beside
         // garbage. A typed word that matches a registered trigger word outright wins over the character.
         // Consulted only once a character actually matches, so the common case (no type trigger at all,

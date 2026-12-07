@@ -21,7 +21,7 @@ public sealed class InlineSearchWindowPositionerTests
     [TestMethod]
     public void ADialogWithNothingToNameHangsOffItsOwnRightEdgeNotItsMiddle() =>
         // 1440 - 640 + 12. The dialog's own right edge is where its content pane's is, to within the pane's
-        // border: measured on Rimage's 添加文件夹 the two are 1205 and 1204. Centering was not a weaker
+        // border: measured on Rimage's "Add Folder" dialog the two are 1205 and 1204. Centering was not a weaker
         // answer, it was a DIFFERENT one, so every dialog left unmeasured sat across the middle of the
         // address bar and then snapped sideways whenever the measurement finally arrived.
         Assert.AreEqual(812, InlineSearchWindowPositioner.CalculatePhysLeft(
@@ -37,9 +37,9 @@ public sealed class InlineSearchWindowPositionerTests
     // The tests below use two real dialogs, measured off live windows with Lertaro's own probes at 96 DPI
     // (so physical px == DIP):
     //
-    //   Firefox's 另存为  -- #32770, GetWindowRect 184,314..1055,931, DWM frame 191,314..1048,924, its file
+    //   Firefox's "Save As" -- #32770, GetWindowRect 184,314..1055,931, DWM frame 191,314..1048,924, its file
     //                        list SHELLDLL_DefView at 352,438..1047,788.
-    //   WPS's 上传到云     -- 187,310..1147,958, file list KcfdContentWidget at 396,394..1147,818.
+    //   WPS's "Upload to Cloud" -- 187,310..1147,958, file list KcfdContentWidget at 396,394..1147,818.
     //
     // Card widths below are the ones those dialogs were measured with -- 571 for the Firefox dialog (857
     // wide), 640 for WPS -- and the placement does not care where a width came from, so they stay valid
@@ -104,11 +104,11 @@ public sealed class InlineSearchWindowPositionerTests
         Assert.AreEqual(-12, InlineSearchWindowPositioner.CalculatePhysTop(false, dock, null, 12));
     }
 
-    // AutoCAD's 图形另存为, measured off a live one with the same probe at 96 DPI: dialog 148,51..974,528,
-    // its shell file list (SysListView32 "FolderView") 285,115..695,433, and the 文件名 edit row
+    // AutoCAD's "Save Drawing As", measured off a live one with the same probe at 96 DPI: dialog 148,51..974,528,
+    // its shell file list (SysListView32 "FolderView") 285,115..695,433, and the file-name edit row
     // 365,466..851,480. Its adapter now answers the list, which is the whole difference between a card that
     // hangs inside the dialog below its caption and one that starts at the dialog's top edge -- the corner
-    // where it sat across 关闭, the report this came from.
+    // where it sat across the Close button, the report this came from.
     [TestMethod]
     public void ACardOverTheAutoCADDialogStartsBelowItsCaption()
     {

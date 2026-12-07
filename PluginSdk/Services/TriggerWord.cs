@@ -2,7 +2,7 @@ namespace Lertaro.PluginSdk.Services;
 
 /// <summary>
 /// Parses leading trigger words consistently for host stripping, actions, scopes, and instant providers.
-/// For example, "set 路径" supplies trigger "set" and argument "路径".
+/// For example, "set path" supplies trigger "set" and argument "path".
 ///
 /// Accept all Unicode whitespace, including U+3000 and non-breaking spaces. Collapse separators and trim
 /// the argument. Callers choose whether a bare trigger activates through TryMatch or TryMatchInvoked; the

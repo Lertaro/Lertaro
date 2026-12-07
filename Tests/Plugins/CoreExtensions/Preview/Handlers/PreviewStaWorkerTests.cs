@@ -2,10 +2,11 @@ using Lertaro.Plugins.CoreExtensions.Preview.Handlers;
 
 namespace Lertaro.Plugins.CoreExtensions.Tests.Preview.Handlers;
 
-// The whole of 乙 rests on three properties of this one apartment: work leaves the calling thread, it runs in an STA
-// that a window-creating preview handler can use, and a single long call cannot break what follows it. Each is pinned
-// here rather than inferred, because the failure mode they prevent (#459: Word's import prompt holding the WPF UI
-// thread for 17 seconds) only shows up on a machine with Office installed.
+// Preview hosting relies on three properties of this STA worker: work leaves the calling thread,
+// it runs in an STA that a window-creating preview handler can use, and a single long call cannot
+// break what follows it. Each is pinned here rather than inferred, because the failure mode they
+// prevent (#459: Word's import prompt holding the WPF UI thread for 17 seconds) only shows up on a
+// machine with Office installed.
 [STATestClass]
 public sealed class PreviewStaWorkerTests
 {

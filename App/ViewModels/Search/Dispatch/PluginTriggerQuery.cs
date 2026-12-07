@@ -171,7 +171,7 @@ internal static class PluginTriggerQuery
     /// Whether a registered multi-character word owns <paramref name="query"/>'s first token, with or
     /// without a term after it. The quick window consults this before applying a per-type trigger
     /// CHARACTER, which only ever inspects the first character it is given: configure "s" as a type trigger
-    /// and "set 路径" is cut down to "et 路径" -- the word its owner still needs is gone, the file search
+    /// and "set path" is cut down to "et path" -- the word its owner still needs is gone, the file search
     /// runs on garbage, and the collision report never sees it because it compares whole words. A word
     /// beats a character for the same reason a more specific prefix beats a less specific one.
     ///

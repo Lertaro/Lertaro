@@ -32,3 +32,7 @@ Themes are presented in an interactive card grid. Each card renders an accurate 
 ### Plugin Theme Extensibility
 
 All themes adhere to the standard UI theme specifications provided by `Lertaro.PluginSdk`. Third-party developers can create and distribute custom theme plugins to register new palettes in this grid.
+
+## 3. UI Font Fallback Chain
+
+Configure an ordered list of UI font families below the theme grid. Each font covers glyphs the preceding family lacks, and Lertaro's built-in Segoe UI / Global User Interface fallback remains at the end. Leave the list empty to use the default system UI fonts.

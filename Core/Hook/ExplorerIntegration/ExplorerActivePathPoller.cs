@@ -19,7 +19,7 @@ internal sealed class ExplorerActivePathPoller : IDisposable
     // The reason this exists: a dialog whose child controls are built AFTER it takes the foreground answers
     // "not a file dialog" to the single classification it gets, and nothing ever asks again -- re-identification
     // is gated on the foreground window having changed, and a dialog just sitting there produces no more
-    // events. Rimage's 添加文件夹 is the report that led here: measured once it had settled, that very window
+    // events. Rimage's "Add Folder" dialog is the report that led here: measured once it had settled, that very window
     // is a plain #32770 with a Breadcrumb Parent and an Edit #1152, which every adapter would claim, yet no
     // card appeared until the user moved the focus away and back -- the one thing that manufactures a fresh
     // foreground event. Asked by a timer instead of by an event, it is claimed as soon as it settles.

@@ -19,6 +19,7 @@ public interface IPlugin : IPluginComponent
 {
     // プラグインアセンブリのメインエントリポイント。ウェブサイト関連のメンバーは
     // どちらも省略可能で、WebsiteUrl が null なら設定カードにリンク自体が表示されません。
+    Task PrepareForSettingsTransferAsync() => Task.CompletedTask;
     string? WebsiteUrl => null;
     string? WebsiteLabel => null;
 }

@@ -54,7 +54,7 @@ public sealed class TypeFilterProviderTests
     [TestMethod]
     public void TypeFile_RegularFile_IsIncluded() => Assert.IsTrue(GetPredicate("Type_File")(new FakeResult { FullPath = @"D:\report.txt" }));
 
-    // The rows below are shaped the way the host builds them, because the 文件 tab's predicate is asked about
+    // The rows below are shaped the way the host builds them, because the Files tab's predicate is asked about
     // every row on the quick window's list, not only the index's (SearchResultMapper.BuildQuickResults filters
     // the instant pass and the ranked candidates with it), and the full window's sidebar counts with it too.
 
@@ -69,7 +69,7 @@ public sealed class TypeFilterProviderTests
     [TestMethod]
     public void TypeFile_ExtendedLengthPath_IsIncluded() => Assert.IsTrue(GetPredicate("Type_File")(new FakeResult { FullPath = @"\\?\C:\Users\me\Documents\plan.docx" }));
 
-    // A shortcut the index, history, a favorite or Recent found is a file: the 文件 tab keeps it whatever it
+    // A shortcut the index, history, a favorite or Recent found is a file: the Files tab keeps it whatever it
     // points at, while the narrower tabs file it by its target.
     [TestMethod]
     [DataRow(@"C:\Users\me\Desktop\Notepad++.lnk")]
@@ -106,8 +106,8 @@ public sealed class TypeFilterProviderTests
         new FakeResult { Name = "4", FullPath = "__INSTANT_RESULT__:Calculator:4", InstantActionArgument = "4", IsInstantResult = true }));
 
     // The process and window lists hand the mapper "path:<exe>" as their icon, and the mapper uses that icon
-    // path as the row's FullPath. The row is about the process or the window, not the .exe file -- under 文件
-    // and under 应用 alike.
+    // path as the row's FullPath. The row is about the process or the window, not the .exe file -- under Files
+    // and under Applications alike.
     private static FakeResult ExeIconRow(string action) =>
         new() { FullPath = @"C:\Program Files\Google\Chrome\Application\chrome.exe", InstantActionArgument = action, IsInstantResult = true };
 
@@ -134,7 +134,7 @@ public sealed class TypeFilterProviderTests
     public void TypeImage_FlowPluginRowWithAFallbackIconPath_IsExcluded() => Assert.IsFalse(GetPredicate("Type_Image")(FlowIconFallbackRow()));
 
     // An instant row whose Execute target is a file on disk is mapped as ResultKind "File", not as an instant
-    // result, with the target as both its path and its instant argument: a real file, for 文件 and for the
+    // result, with the target as both its path and its instant argument: a real file, for Files and for the
     // narrower tab its extension names.
     private static FakeResult InstantRealFileRow() => new() { FullPath = @"D:\notes\todo.txt", InstantActionArgument = @"D:\notes\todo.txt" };
 
@@ -173,7 +173,7 @@ public sealed class TypeFilterProviderTests
     [TestMethod]
     public void TypeDoc_RowWithoutIsInstantResult_IsIncluded() => Assert.IsTrue(GetPredicate("Type_Doc")(new SdkOnlyResult { FullPath = @"D:\notes\plan.docx" }));
 
-    // SearchableItemMapper's settings row is an instant result with a placeholder path, and 设置 is the one tab
+    // SearchableItemMapper's settings row is an instant result with a placeholder path, and Settings is the one tab
     // that files instant rows: the placeholder names the system settings provider.
     [TestMethod]
     public void TypeSettings_SystemSettingsRow_IsIncluded() => Assert.IsTrue(GetPredicate("Type_Settings")(
@@ -223,7 +223,7 @@ public sealed class TypeFilterProviderTests
         Assert.IsTrue(GetPredicate("Type_Doc")(row));
     }
 
-    // 设置 files an instant row only when it is a searchable item: a web search whose text names the Settings
+    // Settings files an instant row only when it is a searchable item: a web search whose text names the Settings
     // app is not a setting.
     [TestMethod]
     [DataRow("Search with Google: SystemSettings.exe")]
@@ -375,7 +375,7 @@ public sealed class TypeFilterProviderTests
     public void GetFilterGroups_ARowWithALabel_ReadsAsItsLabelAndNotItsKeyword()
     {
         // The keyword is what the user types and what @ references resolve against; the label is the row's
-        // display name, which is the only way a row can read 文档 while the keyword stays doc.
+        // display name, which is the only way a row can display a localized label while the keyword stays doc.
         PluginSettingsService.GetSettingFunc = (pluginId, key, fallback) => key == CustomFilterQueryTokenProvider.SettingKey
             ? new List<CustomFilterItem> { new() { Keyword = "notes", Label = "笔记", Rule = "*.md", ShowAsRow = true } }
             : fallback;
@@ -394,7 +394,7 @@ public sealed class TypeFilterProviderTests
         var ids = provider.GetFilterGroups().Single().Items.Select(i => i.Id).ToList();
 
         // This order IS the quick window's filter bar: the bar reads these rows rather than keeping a list of
-        // its own, so 应用 and 设置 -- which the bar had and the sidebar did not -- are rows here now too.
+        // its own, so Applications and Settings -- which the bar had and the sidebar did not -- are rows here now too.
         CollectionAssert.AreEqual(new[]
         {
             "Type_Folder", "Type_App", "Type_Settings", "Type_File",
@@ -436,7 +436,7 @@ public sealed class TypeFilterProviderTests
             {
                 Assert.IsTrue(item.MatchPredicate(sample),
                     $"{category} row must keep the row the classifier files as {category}: {sample.FullPath}");
-                // 文件 is the one row that keeps a file no narrower category claims.
+                // Files is the one row that keeps a file no narrower category claims.
                 if (category != SearchCategoryFilter.File)
                     Assert.IsFalse(item.MatchPredicate(new FakeResult { FullPath = @"D:\other.xyz" }),
                         "and nothing the classifier files nowhere");
@@ -464,7 +464,7 @@ public sealed class TypeFilterProviderTests
     {
         // WPS and OpenDocument formats, and .jxl: each was outside the sidebar's own shorter list while :@doc
         // and :@img already claimed it. A file the settings page calls a document cannot be anything else
-        // under the 文档 tab.
+        // under the Documents tab.
         Assert.IsTrue(GetPredicate("Type_Doc")(new FakeResult { FullPath = @"C:\简历.wps" }));
         Assert.IsTrue(GetPredicate("Type_Doc")(new FakeResult { FullPath = @"C:\paper.ods" }));
         Assert.IsTrue(GetPredicate("Type_Image")(new FakeResult { FullPath = @"C:\photo.jxl" }));
@@ -473,7 +473,7 @@ public sealed class TypeFilterProviderTests
         Assert.IsTrue(GetPredicate("Type_App")(new FakeResult { FullPath = @"C:\setup.msi" }));
 
         // A path's own kind outranks a row's claim to be launchable: the app indexer marks a Start Menu
-        // shortcut's row as an application, so without this a shortcut to a document would sit under 应用
+        // shortcut's row as an application, so without this a shortcut to a document would sit under Applications
         // purely because the shell can launch it.
         Assert.IsTrue(GetPredicate("Type_Doc")(new FakeResult { FullPath = @"C:\report.docx", IsApplication = true }));
         Assert.IsFalse(GetPredicate("Type_App")(new FakeResult { FullPath = @"C:\report.docx", IsApplication = true }));

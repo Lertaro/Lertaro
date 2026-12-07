@@ -49,7 +49,7 @@ public sealed class CalendarPlugin : IPlugin, IConfigurable
     internal const string ReminderSoundPathKey = "ReminderSoundPath";
 
     /// <summary>
-    /// Whether the quick window's clock line carries this plugin's 农历 reading. Owned here rather than in the
+    /// Whether the quick window's clock line carries this plugin's lunar-calendar reading. Owned here rather than in the
     /// host's own Layout settings on purpose: the text is this plugin's data, so switching it off belongs in
     /// the same page as the rest of the calendar's settings, and a plugin the user has disabled is never asked
     /// for it at all -- which is the difference the host-side flag could not express.
@@ -213,7 +213,7 @@ public sealed class CalendarPlugin : IPlugin, IConfigurable
     internal static bool ShowStatutoryHolidays() =>
         PluginSettingsService.GetSetting(PluginId, "ShowStatutoryHolidays", true);
 
-    /// <summary>Whether the clock line takes this plugin's 农历 reading. On unless turned off here.</summary>
+    /// <summary>Whether the clock line takes this plugin's lunar-calendar reading. On unless turned off here.</summary>
     internal static bool ShowLunarInClock() =>
         PluginSettingsService.GetSetting(PluginId, LunarInClockKey, true);
 

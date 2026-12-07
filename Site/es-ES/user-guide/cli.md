@@ -4,7 +4,7 @@ Lertaro incluye una herramienta complementaria de consola ligera denominada **`l
 
 ## 1. Por qué elegir lff
 
-- **Índice compartido, latencia de E/S cero**: A diferencia de `fzf` o `find` que recorren los sectores del disco desde cero en cada ejecución, `lff` consulta el índice en memoria de millones de elementos de Lertaro en submilisegundos.
+- **Índice compartido, sin volver a escanear**: A diferencia de `fzf` o `find`, que recorren directorios en cada ejecución, `lff` consulta directamente el índice en memoria de Lertaro.
 - **Sintaxis de búsqueda idéntica**: Hereda la coincidencia difusa con saltos, los alias de pinyin y los operadores de modificación de Lertaro (ver [**Sintaxis de búsqueda**](./search-syntax)).
 - **Cierre seguro inmediato**: Detecta automáticamente si Lertaro App está en ejecución. Si no es así, muestra un mensaje de error claro en `stderr` y sale de inmediato sin bloquear la terminal.
 
@@ -61,7 +61,7 @@ lff --search "report" --json
 
 El conjunto completo de resultados se ordena antes de aplicar `--limit`. Sin `--limit`, se imprimen como máximo 20 resultados. La salida normal escribe una ruta por línea; `--json` escribe un único array JSON, no NDJSON. Cada elemento JSON incluye nombre, ruta, indicador de directorio, unidad, atributos, tamaño y las marcas de tiempo de creación, modificación y acceso. Este modo usa la misma sintaxis de búsqueda que la interfaz interactiva y requiere que Lertaro App esté en ejecución.
 
-`--files` y `--folders` no se pueden usar a la vez. `--path` limita la búsqueda al directorio especificado y a todos sus descendientes.
+`--files` y `--folders` no se pueden usar a la vez. `--path` limita la búsqueda al directorio especificado y a todos sus descendientes. Usa `lff --help` para ver la ayuda, `lff --version` para mostrar la versión o `lff --space-entries <directorio>` para obtener en JSON las entradas de espacio indexadas de un directorio.
 
 ## 5. Búsquedas predefinidas y entrada por tubería
 

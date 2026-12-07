@@ -38,10 +38,14 @@ Lertaro 既是一款獨立的桌面啟動器，也支援嵌入各類檔案總管
 | **XYplorer** | 支援 | 檔案列表區域按一下滑鼠中鍵 | 支援 | 專用程序介面通訊 |
 | **Files** | 支援 | 檔案列表區域按一下滑鼠中鍵 | 支援 | Windows UI Automation 現代化自動化介面 |
 | **One Commander** | 支援 | 檔案列表區域按一下滑鼠中鍵 | 支援 | Windows UI Automation 現代化自動化介面 |
+| **xplorer²** | 支援 | 檔案列表區域按一下滑鼠中鍵 | 支援 | Win32 視窗與地址欄訊息 |
+| **Arke** | 支援 | 檔案列表區域按一下滑鼠中鍵 | 支援 | `WM_COPYDATA` 介面 |
+| **tessoa** | 支援（外掛設定中預設關閉打字觸發） | 檔案列表區域按一下滑鼠中鍵 | 支援 | 本機具名管道（`tessoa.q.<pid>`） |
+| **Bulk Rename Utility** | 支援 | 目錄樹或檔案列表區域按一下滑鼠中鍵 | 支援 | Win32 控制項與輔助功能介面 |
 
 ### Directory Opus 專屬整合
 
-- **遞迴資料夾大小欄（Lertaro 大小）**：啟用 Directory Opus 外掛模組中的「啟用 Lertaro 大小欄」後，Lertaro 會自動向 Directory Opus 注入自訂腳本欄。該欄直接從 Lertaro 的記憶體索引讀取資料夾遞迴總容量，**完全無需掃描磁碟**即可秒級呈現整個磁碟所有資料夾的實際體積。
+- **遞迴資料夾大小欄（Lertaro 大小）**：啟用 Directory Opus 外掛模組中的「啟用 Lertaro 大小欄」後，Lertaro 會自動向 Directory Opus 注入自訂腳本欄。該欄直接從 Lertaro 的記憶體索引讀取資料夾遞迴總容量，無需重新掃描磁碟。
 - **持久化設定**：在 Directory Opus 的欄選擇器中新增「Lertaro 大小」欄後，依次按一下**資料夾 → 資料夾格式 → 儲存 → 將格式儲存給所有資料夾**即可全域生效。
 
 ### Everything 相容服務 (IPC)

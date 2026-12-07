@@ -5,7 +5,7 @@
 這四個介面全數位於 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`，並繼承自 `IPluginComponent`；宿主列在**設定 → 外掛模組**下的 `Name` 就來自該基礎介面——這些介面沒有一個自行宣告 `Name`。
 
 > [!NOTE]
-> `IActivePathCollector`、`IFileDialogAdapter` 與 `IInlineSearchAdapter` 的實作會被宿主載入至**特權 Hook 輔助程序**中，以便在與以管理員身分執行的視窗互動時繞過 Windows UIPI 隔離。這正是它們的成員必須廉價、不帶任何互動的原因：它們運行在低階鍵盤/滑鼠掛鉤的回呼上，任何超過系統 `LowLevelHooksTimeout` 的停滯都會讓掛鉤被無聲地丟棄。
+> `IActivePathCollector`、`IFileDialogAdapter` 與 `IInlineSearchAdapter` 的實作會被宿主載入至 **Hook 輔助程序**（該程序預設以一般使用者權限運行，僅當管理員使用者於設定中啟用提權掛鉤時才提權運行以跨 UIPI 適配管理員視窗）。這正是它們的成員必須廉價、不帶任何互動的原因：它們運行在低階鍵盤/滑鼠掛鉤的回呼上，任何超過系統 `LowLevelHooksTimeout` 的停滯都會讓掛鉤被無聲地丟棄。
 
 ## 1. 已開啟資料夾收集器 `IOpenedFolderCollector`
 

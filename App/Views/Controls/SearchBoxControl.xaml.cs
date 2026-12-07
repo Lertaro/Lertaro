@@ -159,9 +159,8 @@ public partial class SearchBoxControl : UserControl
         // match, so the bigger text still fits) is what actually closes that gap; padding alone can't,
         // since content is vertically centered and just absorbs whatever padding leaves behind.
         //
-        // Snapped onto the font-size ladder (section 四): 0.4 of an arbitrary bar height lands on a
-        // fractional size more often than not, and the app renders with Display metrics, which snap glyph
-        // advances to whole pixels -- a fractional size turns that into visibly uneven letter spacing.
+        // Snap computed sizes onto the whole-number font-size ladder (0.4 of an arbitrary bar height
+        // is usually fractional).
         FontSize = Services.AppTypography.SnapFontSize(Math.Clamp(height * 0.4, 12.0, 36.0));
 
         // Vertical Padding:
