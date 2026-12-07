@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
+using System.IO.Pipes;
 using Lertaro.Core.Indexer.Usn;
+using Lertaro.Core.Tests.IndexV2;
 
 namespace Lertaro.Core.Tests.Indexer.Usn;
 
@@ -88,7 +90,42 @@ public sealed class UsnMetadataReaderTests
         Assert.IsTrue(UsnMetadataReader.IsUnavailableError(55));
         Assert.IsTrue(UsnMetadataReader.IsUnavailableError(1167));
         Assert.IsFalse(UsnMetadataReader.IsUnavailableError(2));
-        Assert.IsFalse(UsnMetadataReader.IsUnavailableError(87));
+        Assert.IsTrue(UsnMetadataReader.IsUnavailableError(87));
+        Assert.IsFalse(UsnMetadataReader.IsUnavailableError(6));
+    }
+
+    [TestMethod]
+    public void TryRead_UnsupportedFileIdQuery_PreservesUnavailableStatus()
+    {
+        // A pipe provides a real handle that rejects FileIdInfo with ERROR_INVALID_PARAMETER.
+        // This exercises the native failure and catch path without a registry/production override.
+        var name = $"lertaro-metadata-{Guid.NewGuid():N}";
+        using var pipe = new NamedPipeServerStream(name);
+        var result = UsnMetadataReader.TryRead($@"\\.\pipe\{name}", 0);
+
+        Assert.AreEqual(UsnMetadataReader.MetadataReadStatus.Unavailable, result.Status);
+        Assert.AreEqual(87, result.ErrorCode);
+    }
+
+    [TestMethod]
+    public void Refresh_UnsupportedFileIdQuery_KeepsExistingMetadata()
+    {
+        var name = $"lertaro-metadata-{Guid.NewGuid():N}";
+        using var pipe = new NamedPipeServerStream(name);
+        using var fixture = LiveIndexFixture.Build(@"\\.\pipe", new[]
+        {
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, name, FileRecordFlags.Hidden, 42, 100, 200, 300),
+        });
+
+        UsnMetadataReader.Refresh(fixture.Index, new HashSet<UInt128> { 2 });
+
+        var record = fixture.Index.ToStore().Records.Single(r => r.Id == 2);
+        Assert.AreEqual(42L, record.Size);
+        Assert.AreEqual(100U, record.CreationTimeUnixSeconds);
+        Assert.AreEqual(200U, record.LastWriteTimeUnixSeconds);
+        Assert.AreEqual(300U, record.LastAccessTimeUnixSeconds);
+        Assert.AreEqual(FileRecordFlags.Hidden, record.Flags);
     }
 
     [TestMethod]

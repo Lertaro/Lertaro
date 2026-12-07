@@ -63,8 +63,11 @@ internal static class UsnMetadataReader
     // volume arriving or going away answers ERROR_DEV_NOT_EXIST (55) / ERROR_LOCK_VIOLATION (33) for a
     // moment. Letting those throw aborted the whole USN batch after it had already been merged, which is
     // what put a monitor into its error loop and froze the index until a rebuild (see UsnMonitor).
+    // ERROR_INVALID_PARAMETER (87) from an individual metadata query must also leave the namespace
+    // batch usable (#597). Preserve the old values and log the path/code; this does not classify errors
+    // from FSCTL_READ_USN_JOURNAL, where the same code means the journal request itself failed.
     internal static bool IsUnavailableError(int errorCode) =>
-        errorCode is 5 or 21 or 31 or 32 or 33 or 55 or 109 or 121 or 1167 or 1235;
+        errorCode is 5 or 21 or 31 or 32 or 33 or 55 or 87 or 109 or 121 or 1167 or 1235;
 
     internal static bool IsNtfsInternalPath(string path)
     {

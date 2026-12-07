@@ -122,12 +122,13 @@ public class UsnMonitor : IDisposable
                         handle = await RecoverVolumeHandle(volumePath, handle, err);
                         if (handle.IsInvalid)
                             break;
-                        consecutiveUnexpectedErrors = 0;
                         continue;
                     }
 
-                    consecutiveUnexpectedErrors = 0;
                     await ProcessReadBuffer(outBuf, (int)bytesReturned, previousUsn);
+                    // A successful read/reopen is not a successful apply. Resetting before this await
+                    // let the same failing batch replay forever with the counter stuck at one (#597).
+                    consecutiveUnexpectedErrors = 0;
                 }
                 catch (OperationCanceledException)
                 {
