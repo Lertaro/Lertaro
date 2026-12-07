@@ -1,5 +1,5 @@
 {
-    "version": "5.14.3",
+    "version": "5.14.4",
     "description": "File search and productivity launcher for Windows.",
     "homepage": "https://github.com/Lertaro/Lertaro",
     "license": "MIT",
@@ -12,11 +12,11 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/Lertaro/Lertaro/releases/latest/download/Lertaro-Setup.exe#/setup.exe",
-            "hash": "b3b880b82485b6011f941f2420c218141db4128ce11d187955e2adedbef80843"
+            "hash": "8a16f949a1dc265aae1dea1e81c092f90ac4ecd6c0c5c8a066eddb8327d383a7"
         },
         "arm64": {
             "url": "https://github.com/Lertaro/Lertaro/releases/latest/download/Lertaro-Setup-arm64.exe#/setup.exe",
-            "hash": "e5dadd59ceaef11ee685d459befaa55c42a7ba6d19af22e296ef7a42646785a3"
+            "hash": "8e460bd1c83a16ea620a21aa29b0c3d73ec8363c1159aff7af825c8cdb11a398"
         }
     },
     "pre_install": "if (!$global -or !(is_admin)) { throw 'Use an administrator shell and scoop install --global lertaro/lertaro-np.' }",
