@@ -12,6 +12,12 @@ public interface IFilePreviewProvider : IPluginComponent
     int Priority => 0;
 
     /// <summary>
+    /// Gets the default priority for a particular file. Explicit user ordering takes precedence.
+    /// Providers that do not specialize this keep their existing <see cref="Priority"/>.
+    /// </summary>
+    int GetPriority(string path, bool isDir) => Priority;
+
+    /// <summary>
     /// Determines if this provider can build a preview for the given path.
     /// </summary>
     bool CanPreview(string path, bool isDir);

@@ -67,17 +67,16 @@ internal sealed class PluginManagerOrderedProviders
         => _resultColumnProviders.Select(p => (IResultColumnProvider)new FilteredResultColumnProvider(
             p, ComponentFilter.GetDllName(p), _manager));
 
-    internal IEnumerable<IFilePreviewProvider> FilePreviewProviders
-    {
-        get
-        {
-            var order = UserSettings.Load().FilePreviewProviderOrder;
-            return _previewProviders
-                .Where(p => IsEnabled(p, PluginComponentType.FilePreviewProvider))
-                .OrderBy(p => Rank(p, PluginComponentType.FilePreviewProvider, order))
-                .ThenByDescending(p => p.Priority);
-        }
-    }
+    internal IEnumerable<IFilePreviewProvider> FilePreviewProviders => GetFilePreviewProviders();
+
+    internal IEnumerable<IFilePreviewProvider> GetFilePreviewProviders(string? path = null, bool isDir = false) =>
+        OrderFilePreviewProviders(_previewProviders.Where(p => IsEnabled(p, PluginComponentType.FilePreviewProvider)),
+            UserSettings.Load().FilePreviewProviderOrder, path, isDir);
+
+    internal static IEnumerable<IFilePreviewProvider> OrderFilePreviewProviders(
+        IEnumerable<IFilePreviewProvider> providers, List<string> order, string? path = null, bool isDir = false) =>
+        providers.OrderBy(p => Rank(p, PluginComponentType.FilePreviewProvider, order))
+            .ThenByDescending(p => path == null ? p.Priority : p.GetPriority(path, isDir));
 
     internal IEnumerable<IThumbnailProvider> ThumbnailProviders
     {

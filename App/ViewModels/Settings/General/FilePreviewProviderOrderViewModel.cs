@@ -19,6 +19,7 @@ public class FilePreviewProviderOrderViewModel : ViewModelBase
     private readonly System.ComponentModel.PropertyChangedEventHandler _translationHandler;
 
     private readonly UserSettings _userSettings;
+    private string[] _savedOrder;
 
     public FilePreviewProviderOrderViewModel(UserSettings userSettings)
     {
@@ -30,6 +31,7 @@ public class FilePreviewProviderOrderViewModel : ViewModelBase
         {
             Items.Add(new FilePreviewProviderOrderItem(BuildId(provider), () => provider.Name));
         }
+        _savedOrder = Items.Select(x => x.Id).ToArray();
 
         MoveUpCommand = new RelayCommand<FilePreviewProviderOrderItem>(MoveUp);
         MoveDownCommand = new RelayCommand<FilePreviewProviderOrderItem>(MoveDown);
@@ -65,7 +67,14 @@ public class FilePreviewProviderOrderViewModel : ViewModelBase
         if (idx >= 0 && idx < Items.Count - 1) Items.Move(idx, idx + 1);
     }
 
-    public void Save() => _userSettings.FilePreviewProviderOrder = Items.Select(x => x.Id).ToList();
+    public void Save()
+    {
+        var order = Items.Select(x => x.Id).ToArray();
+        // Merely applying another setting must not turn file-specific defaults into a fixed order.
+        if (_savedOrder.SequenceEqual(order)) return;
+        _userSettings.FilePreviewProviderOrder = order.ToList();
+        _savedOrder = order;
+    }
 
     public void Cleanup() => TranslationManager.Instance.PropertyChanged -= _translationHandler;
 }

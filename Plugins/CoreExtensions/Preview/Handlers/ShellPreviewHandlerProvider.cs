@@ -16,25 +16,17 @@ public class ShellPreviewHandlerProvider : IFilePreviewProvider, IPreviewSession
 
     public string Name => TranslationService.Get("QuickLook_ShellPreviewProviderName");
 
-    // Above the greedy text fallback (5) and folder (10), below image (20) / PE (15) so those keep their
-    // fast self-drawn previews; this fills the gap for the rich formats they don't handle.
-    public int Priority => 12;
-
-    // Extensions already covered (and faster) by the lightweight built-in providers — leave them alone.
-    private static readonly HashSet<string> Skip = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".ico",
-        ".txt", ".log", ".cs", ".xml", ".json", ".md", ".js", ".ts", ".py",
-        ".html", ".css", ".ini", ".cfg", ".bat", ".cmd", ".sh", ".yml",
-        ".yaml", ".sql", ".csproj", ".sln", ".config", ".properties",
-        ".exe", ".dll"
-    };
+    // Prefer the lightweight text provider (5) for its known formats by default. Rich formats still
+    // precede its unknown-file heuristic, so a small RTF does not turn into raw source. User order wins.
+    public int Priority => 4;
+    public int GetPriority(string path, bool isDir) =>
+        TextPreviewProvider.IsKnownExtension(Path.GetExtension(path)) ? Priority : 12;
 
     public bool CanPreview(string path, bool isDir)
     {
         if (isDir || string.IsNullOrEmpty(path)) return false;
         var ext = Path.GetExtension(path);
-        if (string.IsNullOrEmpty(ext) || Skip.Contains(ext)) return false;
+        if (string.IsNullOrEmpty(ext)) return false;
         return PreviewHandlerRegistry.FindHandlerClsid(ext) != null;
     }
 

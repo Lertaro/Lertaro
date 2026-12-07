@@ -27,5 +27,6 @@ public sealed class MediaPreviewProviderTests
     public void CanPreview_Directory_ReturnsFalseEvenWithMediaExtension() => Assert.IsFalse(Provider.CanPreview(@"C:\movie.mp4", isDir: true));
 
     [TestMethod]
-    public void Priority_AboveShellPreviewHandlerProvider() => Assert.IsGreaterThan(new ShellPreviewHandlerProvider().Priority, Provider.Priority);
+    public void Priority_AboveShellPreviewHandlerProvider() =>
+        Assert.IsGreaterThan(new ShellPreviewHandlerProvider().GetPriority("sample.mp4", false), Provider.Priority);
 }

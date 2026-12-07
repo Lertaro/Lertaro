@@ -148,7 +148,7 @@ public partial class QuickLookWindow : Window
             UpdateHeader(path, isDir);
 
             // Priority-based selection stays authoritative: pick the winning provider first.
-            var provider = PluginManager.Instance.FilePreviewProviders
+            var provider = PluginManager.Instance.GetFilePreviewProviders(path, isDir)
                 .FirstOrDefault(p => PluginPerformanceMonitor.Measure(p, () => p.CanPreview(path, isDir)));
 
             // Only reuse in place when the SAME provider wins again and its control can re-point itself.

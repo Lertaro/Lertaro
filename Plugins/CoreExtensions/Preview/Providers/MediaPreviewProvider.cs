@@ -26,7 +26,7 @@ public class MediaPreviewProvider : IFilePreviewProvider
 
     public string Name => TranslationService.Get("QuickLook_MediaProviderName");
 
-    // Above ShellPreviewHandlerProvider (12) so this auto-playing control wins over whatever native
+    // Above the system preview's rich-format rank (12) so this auto-playing control wins over whatever native
     // IPreviewHandler Windows might have registered for a media file, and above PePreviewProvider (15)'s
     // tier generally -- extensions never overlap between the two so exact tie-break order doesn't matter.
     public int Priority => 15;

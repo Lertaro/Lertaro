@@ -220,6 +220,9 @@ public class PluginManager : PluginRegistry
     public IEnumerable<IFilePreviewProvider> FilePreviewProviders
         => _orderedProviders.FilePreviewProviders;
 
+    internal IEnumerable<IFilePreviewProvider> GetFilePreviewProviders(string path, bool isDir)
+        => _orderedProviders.GetFilePreviewProviders(path, isDir);
+
     public IEnumerable<IThumbnailProvider> ThumbnailProviders
         => _orderedProviders.ThumbnailProviders;
 
