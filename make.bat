@@ -30,6 +30,10 @@ mkdir "%DIST%"
 
 :: 3. Find the 64-bit Inno Setup 7 compiler (hoisted ahead of both passes)
 set "ISCC="
+set "SCOOP_ROOT=%SCOOP%"
+if not defined SCOOP_ROOT set "SCOOP_ROOT=%USERPROFILE%\scoop"
+set "SCOOP_GLOBAL_ROOT=%SCOOP_GLOBAL%"
+if not defined SCOOP_GLOBAL_ROOT set "SCOOP_GLOBAL_ROOT=%ProgramData%\scoop"
 
 if exist "C:\Program Files\Inno Setup 7\ISCC.exe" (
     set "ISCC=C:\Program Files\Inno Setup 7\ISCC.exe"
@@ -41,11 +45,23 @@ if exist "%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe" (
     goto :iscc_found
 )
 
+if exist "%SCOOP_ROOT%\apps\inno-setup\current\ISCC.exe" (
+    set "ISCC=%SCOOP_ROOT%\apps\inno-setup\current\ISCC.exe"
+    goto :iscc_found
+)
+
+if exist "%SCOOP_GLOBAL_ROOT%\apps\inno-setup\current\ISCC.exe" (
+    set "ISCC=%SCOOP_GLOBAL_ROOT%\apps\inno-setup\current\ISCC.exe"
+    goto :iscc_found
+)
+
 :iscc_not_found
 echo [Error] Inno Setup 7 compiler (ISCC.exe) not found.
 echo Checked paths:
 echo   1. C:\Program Files\Inno Setup 7\ISCC.exe
 echo   2. %LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe
+echo   3. %SCOOP_ROOT%\apps\inno-setup\current\ISCC.exe
+echo   4. %SCOOP_GLOBAL_ROOT%\apps\inno-setup\current\ISCC.exe
 echo.
 echo Please install Inno Setup 7.
 exit /b 1
