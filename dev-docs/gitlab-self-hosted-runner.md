@@ -10,6 +10,48 @@ GitLab job 使用 `windows` 标签，shell 为 PowerShell。runner 的服务端�
 
 构建耗时要用目标 runner 的实际测量，不套用另一机器的估算；外部平台配额、镜像内容和上传限额另行核实，不作为本仓库长期约束。
 
+### 本机安装、重建与启动
+
+新机器或重装系统丢失 `C:\gitlab-runner\config.toml` 后，无法复用旧 runner，需要重新下载并注册。
+
+1. **确认本机工具**：确保 `dotnet`、`pwsh`、`git` 在 `PATH` 中；Inno Setup 7 的 `ISCC.exe` 位于 `C:\Program Files\Inno Setup 7\ISCC.exe` 或 `%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe`（CI 也会尝试通过 `winget` 安装，但提前装好可避免首次构建失败）：
+
+```powershell
+winget install JRSoftware.InnoSetup.7 --force --silent --no-upgrade --accept-source-agreements
+```
+
+2. **下载 runner**：将 Windows 64 位二进制放到工作目录（如 `C:\gitlab-runner`）：
+
+```powershell
+New-Item -ItemType Directory -Force C:\gitlab-runner | Out-Null
+Invoke-WebRequest `
+  -Uri "https://s3.dualstack.us-east-1.amazonaws.com/gitlab-runner-downloads/latest/binaries/gitlab-runner-windows-amd64.exe" `
+  -OutFile "C:\gitlab-runner\gitlab-runner.exe"
+```
+
+3. **在 GitLab 创建并注册 runner**：打开项目 `Settings → CI/CD → Runners → New project runner`，标签填 `windows`，不要勾选允许运行无标签 job（重装重建时可顺手删除已离线的旧 runner）。拿到 `glrt-...` token 后在本机生成 `config.toml`：
+
+```powershell
+Set-Location C:\gitlab-runner
+.\gitlab-runner.exe register `
+  --non-interactive `
+  --url "https://gitlab.com" `
+  --token "<glrt-token>" `
+  --executor "shell" `
+  --shell "pwsh" `
+  --description "windows-local"
+```
+
+4. **前台启动并触发发布**：写一个 `C:\gitlab-runner\start.bat` 供发版前双击运行（或直接在终端执行 `.\gitlab-runner.exe run -c config.toml`）：
+
+```bat
+@echo off
+cd /d C:\gitlab-runner
+gitlab-runner.exe run -c config.toml
+```
+
+确认 GitLab Runners 页面中该 runner 变为 Online，且已按[签名契约](#签名契约)与[发布与保留](#发布与保留)配好 CI 变量（`LERTARO_SIGNING_KEY`，必要时加 `PACKAGE_TOKEN`）后，推送匹配 `^v\d+\.\d+` 的 tag（如 `git push <gitlab-remote> v5.x.x`）即会在本机实时执行 `build` 并自动上传到 GitLab Releases。
+
 ## 签名契约
 
 - GitHub 和 GitLab 均使用 `LERTARO_SIGNING_KEY`：整个私钥 PEM 文件的 base64。GitLab 使用普通 Variable；File 类型传的是路径，违反这个契约。GitHub 不再读取旧 `SIGNING_KEY` secret。
