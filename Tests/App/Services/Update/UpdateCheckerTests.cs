@@ -1,15 +1,11 @@
+using System.Net;
+using System.Net.Http;
 using Lertaro.App.Services.Update;
 using Lertaro.Core;
 
 namespace Lertaro.App.Tests.Services.Update;
 
-// Two release lines are polled now, and they answer in two different JSON shapes with two different ideas
-// of what an asset is. Everything downstream (UpdateAssetSelector, the installer, the ".sig" it appends)
-// sees one shape, so the mapping is where a silent break would land: a release that parses but carries no
-// downloadable asset looks exactly like "you are up to date".
-//
-// The network loop itself is not exercised here -- it owns a private HttpClient and the decisions it makes
-// are PickNewest and UsableSources, which are. Both endpoints are public and were checked live instead.
+// Both release lines and the GitHub rate-limit fallback map onto the same installer-facing shape.
 [TestClass]
 public sealed class UpdateCheckerTests
 {
@@ -56,6 +52,86 @@ public sealed class UpdateCheckerTests
 
     private static ReleaseAssetLink AssetNamed(ReleaseInfo release, string name)
         => release.Assets.Links.Single(a => a.Name == name);
+
+    [TestMethod]
+    [DataRow(HttpStatusCode.Forbidden, "X-RateLimit-Remaining", "0")]
+    [DataRow(HttpStatusCode.Forbidden, "Retry-After", "60")]
+    [DataRow(HttpStatusCode.TooManyRequests, null, null)]
+    public async Task CheckForUpdatesAsync_GitHubRateLimited_UsesPublicReleasePage(
+        HttpStatusCode status, string? header, string? value)
+    {
+        using var client = new HttpClient(new StubHandler(request =>
+        {
+            if (request.Method == HttpMethod.Head)
+            {
+                Assert.AreEqual("https://github.com/Lertaro/Lertaro/releases/latest", request.RequestUri!.AbsoluteUri);
+                Assert.IsNull(request.Headers.Authorization);
+                return ReleasePage("https://github.com/Lertaro/Lertaro/releases/tag/v5.14.4");
+            }
+
+            Assert.AreEqual("api.github.com", request.RequestUri!.Host);
+            Assert.AreEqual("Bearer", request.Headers.Authorization?.Scheme);
+            var response = new HttpResponseMessage(status);
+            if (header != null) response.Headers.Add(header, value!);
+            return response;
+        }));
+
+        var release = await UpdateChecker.CheckForUpdatesAsync(client, new UserSettings
+        {
+            GitHubUpdateToken = "test-token",
+            GitHubUpdateMirrors = ["https://mirror.example.com"],
+        });
+
+        Assert.IsNotNull(release);
+        Assert.AreEqual("v5.14.4", release.TagName);
+        Assert.AreEqual("https://github.com/Lertaro/Lertaro/releases/tag/v5.14.4", release.HtmlUrl);
+        const string downloadBase = "https://github.com/Lertaro/Lertaro/releases/download/v5.14.4/";
+        var x64 = AssetNamed(release, "Lertaro-Portable.zip");
+        CollectionAssert.AreEqual(
+            new[] { "https://mirror.example.com/" + downloadBase + x64.Name, downloadBase + x64.Name },
+            release.DownloadUrls(x64).ToArray());
+        Assert.AreEqual(downloadBase + "Lertaro-Portable-arm64.zip", AssetNamed(release, "Lertaro-Portable-arm64.zip").DownloadUrl);
+    }
+
+    [TestMethod]
+    [DataRow("https://example.com/Lertaro/Lertaro/releases/tag/v5.14.4")]
+    [DataRow("https://github.com/other/Lertaro/releases/tag/v5.14.4")]
+    [DataRow("https://github.com/Lertaro/Lertaro/releases/tag/nightly")]
+    public async Task CheckForUpdatesAsync_InvalidFallback_DoesNotOfferAnUpdate(string url)
+    {
+        using var client = new HttpClient(new StubHandler(request => request.Method == HttpMethod.Head
+            ? ReleasePage(url)
+            : new HttpResponseMessage(HttpStatusCode.TooManyRequests)));
+
+        var error = await Assert.ThrowsExactlyAsync<HttpRequestException>(
+            () => UpdateChecker.CheckForUpdatesAsync(client, new UserSettings()));
+        Assert.AreEqual(HttpStatusCode.TooManyRequests, error.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task CheckForUpdatesAsync_OrdinaryForbidden_DoesNotUseFallback()
+    {
+        using var client = new HttpClient(new StubHandler(request =>
+        {
+            Assert.AreEqual(HttpMethod.Get, request.Method);
+            return new HttpResponseMessage(HttpStatusCode.Forbidden);
+        }));
+
+        var error = await Assert.ThrowsExactlyAsync<HttpRequestException>(
+            () => UpdateChecker.CheckForUpdatesAsync(client, new UserSettings()));
+        Assert.AreEqual(HttpStatusCode.Forbidden, error.StatusCode);
+    }
+
+    private static HttpResponseMessage ReleasePage(string finalUrl) => new(HttpStatusCode.OK)
+    {
+        RequestMessage = new HttpRequestMessage(HttpMethod.Head, finalUrl),
+    };
+
+    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(respond(request));
+    }
 
     [TestMethod]
     public void UsableSources_NoToken_AsksGitHubOnly()

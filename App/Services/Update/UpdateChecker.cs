@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Runtime.ExceptionServices;
@@ -19,6 +20,9 @@ public class UpdateChecker
     // The one host GitLab's line lives on. A download address on it is the only kind the installer is
     // allowed to hand the user's token to (see UpdateInstaller.IsGitLabAddress).
     internal const string GitLabHost = "gitlab.com";
+
+    private const string GitHubReleasesUrl = "https://github.com/Lertaro/Lertaro/releases/";
+    private const string GitHubTagPath = "/Lertaro/Lertaro/releases/tag/";
 
     // Asked in this order, and both are asked even once the first answers: the two pipelines throttle
     // independently (36h each, and GitLab's additionally needs a self-hosted runner that may be offline),
@@ -52,9 +56,10 @@ public class UpdateChecker
     /// neither yields a usable release does the last failure propagate, with its original stack, because the
     /// About page prints that stack for the user who just pressed the button.
     /// </remarks>
-    public async Task<ReleaseInfo?> CheckForUpdatesAsync()
+    public Task<ReleaseInfo?> CheckForUpdatesAsync() => CheckForUpdatesAsync(_httpClient, Core.UserSettings.Load());
+
+    internal static async Task<ReleaseInfo?> CheckForUpdatesAsync(HttpClient httpClient, Core.UserSettings settings)
     {
-        var settings = Core.UserSettings.Load();
         var mirrors = Core.UpdateMirrorSettings.Normalize(settings.GitHubUpdateMirrors);
         var token = Core.UpdateMirrorSettings.NormalizeToken(settings.GitLabUpdateToken);
         var found = new List<ReleaseInfo>(Sources.Length);
@@ -65,9 +70,18 @@ public class UpdateChecker
             try
             {
                 using var request = UpdateInstaller.CreateRequest(source.Url, settings, isOriginalAddress: true);
-                using var response = await _httpClient.SendAsync(request);
-                response.EnsureSuccessStatusCode();
+                using var response = await httpClient.SendAsync(request);
+                if (source.IsGitHub && IsGitHubRateLimited(response))
+                {
+                    var fallback = await CheckGitHubReleasePageAsync(httpClient, mirrors);
+                    if (fallback != null)
+                    {
+                        found.Add(fallback);
+                        continue;
+                    }
+                }
 
+                response.EnsureSuccessStatusCode();
                 var json = await response.Content.ReadAsStringAsync();
                 var release = source.IsGitHub ? ParseGitHub(json, mirrors) : ParseGitLab(json);
                 if (release != null) found.Add(release);
@@ -83,6 +97,47 @@ public class UpdateChecker
         if (newest != null) return newest;
         if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
         return null;
+    }
+
+    private static bool IsGitHubRateLimited(HttpResponseMessage response) =>
+        response.StatusCode == HttpStatusCode.TooManyRequests ||
+        (response.StatusCode == HttpStatusCode.Forbidden &&
+         (response.Headers.RetryAfter != null ||
+          (response.Headers.TryGetValues("X-RateLimit-Remaining", out var remaining) && remaining.Contains("0"))));
+
+    private static async Task<ReleaseInfo?> CheckGitHubReleasePageAsync(HttpClient httpClient, IReadOnlyList<string> mirrors)
+    {
+        // The public page redirects to the latest published release without consuming REST API quota.
+        // Send no token and read no HTML; only the final URL matters.
+        using var request = new HttpRequestMessage(HttpMethod.Head, GitHubReleasesUrl + "latest");
+        using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        var uri = response.RequestMessage?.RequestUri;
+        if (!response.IsSuccessStatusCode || uri == null || uri.Scheme != Uri.UriSchemeHttps ||
+            !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || !uri.IsDefaultPort ||
+            uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 ||
+            !uri.AbsolutePath.StartsWith(GitHubTagPath, StringComparison.Ordinal))
+            return null;
+
+        var tag = Uri.UnescapeDataString(uri.AbsolutePath[GitHubTagPath.Length..]);
+        if (!Version.TryParse(tag.TrimStart('v', 'V'), out _)) return null;
+
+        // ponytail: The release workflow publishes these two ZIP names; the installer fetches each
+        // signature beside its ZIP. If artifact naming becomes dynamic, publish a release manifest.
+        var downloadBase = GitHubReleasesUrl + "download/" + Uri.EscapeDataString(tag) + "/";
+        return new ReleaseInfo
+        {
+            TagName = tag,
+            HtmlUrl = uri.AbsoluteUri,
+            Mirrors = mirrors,
+            Assets = new ReleaseAssets
+            {
+                Links =
+                [
+                    new ReleaseAssetLink { Name = "Lertaro-Portable.zip", Url = downloadBase + "Lertaro-Portable.zip" },
+                    new ReleaseAssetLink { Name = "Lertaro-Portable-arm64.zip", Url = downloadBase + "Lertaro-Portable-arm64.zip" },
+                ],
+            },
+        };
     }
 
     /// <summary>
