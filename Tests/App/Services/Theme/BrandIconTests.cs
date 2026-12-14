@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lertaro.App.Services.Theme;
 using Lertaro.App.Services.Tray;
+using Lertaro.PluginSdk.Windows;
 
 namespace Lertaro.App.Tests.Services.Theme;
 
@@ -28,6 +29,50 @@ public sealed class BrandIconTests
             var frame = Assert.IsInstanceOfType<BitmapFrame>(window.Icon);
             Assert.IsInstanceOfType<IconBitmapDecoder>(frame.Decoder);
             Assert.AreEqual(32, frame.PixelWidth);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [STATestMethod]
+    [DataRow(PluginWindowMode.Window)]
+    [DataRow(PluginWindowMode.Dialog)]
+    public void PluginWindow_DefaultLogoTracksAccentWithoutChangingNativeIcon(PluginWindowMode mode)
+    {
+        var window = new PluginWindow("Test", mode: mode);
+        try
+        {
+            var nativeIcon = window.Icon;
+            var logo = (System.Windows.Controls.Image)window.FindName("TitleBarLogo");
+            foreach (var brush in new[] { Brushes.DodgerBlue, Brushes.OrangeRed })
+            {
+                window.Resources["AccentBlue"] = brush;
+                var mark = Assert.IsInstanceOfType<DrawingImage>(logo.Source);
+                var group = Assert.IsInstanceOfType<DrawingGroup>(mark.Drawing);
+                var layer = Assert.IsInstanceOfType<GeometryDrawing>(group.Children[0]);
+                Assert.AreEqual(brush.Color, ((SolidColorBrush)layer.Brush).Color);
+                Assert.AreSame(nativeIcon, window.Icon);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [STATestMethod]
+    public void PluginWindow_ExplicitIconOverridesTheThemedLogo()
+    {
+        var custom = ThemedWindowIconHelper.GetFrame(16);
+        var window = new PluginWindow("Test", icon: custom);
+        try
+        {
+            window.Resources["AccentBlue"] = Brushes.OrangeRed;
+            var logo = (System.Windows.Controls.Image)window.FindName("TitleBarLogo");
+            Assert.AreSame(custom, logo.Source);
+            Assert.AreSame(custom, window.Icon);
         }
         finally
         {

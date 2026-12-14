@@ -54,9 +54,11 @@ public partial class PluginWindow : Window
         Width = width;
         Height = height;
 
-        var effectiveIcon = icon ?? GetDefaultIcon();
-        Icon = effectiveIcon;
-        TitleBarLogo.Source = effectiveIcon;
+        Icon = icon ?? GetDefaultIcon();
+        if (icon == null && TryFindResource("PluginWindowTitleLogo") is Style logoStyle)
+            TitleBarLogo.Style = logoStyle;
+        else
+            TitleBarLogo.Source = Icon;
         PluginWindowNativeBehavior.Configure(this, mode);
     }
 
