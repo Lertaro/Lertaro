@@ -78,7 +78,7 @@
                     </StackPanel>
                 </Border>
 
-                <ItemsControl ItemsSource="{Binding NetworkDrive.FolderIndexes}" ItemTemplate="{StaticResource FolderIndexTemplate}"/>
+                <ItemsControl x:Name="IndexRows" ItemsSource="{Binding NetworkDrive.FolderIndexes}" ItemTemplate="{StaticResource FolderIndexTemplate}"/>
             </StackPanel>
         </Border>
     </StackPanel>

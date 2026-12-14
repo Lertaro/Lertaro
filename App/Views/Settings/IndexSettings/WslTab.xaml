@@ -63,7 +63,7 @@
                                Foreground="{DynamicResource TextSecondary2}"/>
                 </Grid>
 
-                <ItemsControl ItemsSource="{Binding NetworkDrive.WslDrives}" ItemTemplate="{StaticResource WslDriveTemplate}"/>
+                <ItemsControl x:Name="IndexRows" ItemsSource="{Binding NetworkDrive.WslDrives}" ItemTemplate="{StaticResource WslDriveTemplate}"/>
             </StackPanel>
         </Border>
     </StackPanel>

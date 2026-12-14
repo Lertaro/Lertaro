@@ -153,7 +153,7 @@
                         <Grid Margin="0,0,0,8">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLaunch_ListTitle]}"
                                        FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                            <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLaunch_ClearList]}"
+                            <Button x:Name="BtnClearQuickLaunch" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLaunch_ClearList]}"
                                     Style="{StaticResource SettingsButton}" HorizontalAlignment="Right"
                                     Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}"
                                     Command="{Binding ClearCommand}"/>

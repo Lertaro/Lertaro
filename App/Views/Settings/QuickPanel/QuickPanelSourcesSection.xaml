@@ -67,11 +67,11 @@
                                 <Ellipse Grid.Row="2" Grid.Column="1" Width="2" Height="2" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
                             </Grid>
 
-                            <CheckBox Grid.Column="1" IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0"
+                            <CheckBox x:Name="RowSourceIsVisible" Grid.Column="1" IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0"
                                       ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_SourceVisibleTooltip]}"/>
 
                             <Grid Grid.Column="2">
-                                <TextBox Text="{Binding DisplayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox x:Name="RowSourceDisplayName" Text="{Binding DisplayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource RuleTextBox}"
                                          ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_SourceNameTooltip]}"/>
                                 <!-- The name this group will actually carry, shown while the box is
@@ -180,7 +180,7 @@
                                      blank (the selection matched on identity, not on the value) and would
                                      have had to be rebuilt on a language switch anyway. -->
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,6">
-                                    <ComboBox HorizontalAlignment="Left" MinWidth="200"
+                                    <ComboBox x:Name="RowSourceKind" HorizontalAlignment="Left" MinWidth="200"
                                               Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}"
                                               Style="{StaticResource SettingsComboBox}"
                                               ItemsSource="{Binding KindOptions}"
@@ -191,16 +191,16 @@
                                          question. The panel's own header toggle still overrides it, for the
                                          session it is pressed in; this is what the group opens as. Shares the
                                          panel's own wording by sharing its key. -->
-                                    <CheckBox Margin="14,0,0,0" VerticalAlignment="Center"
+                                    <CheckBox x:Name="RowSourceShowAsList" Margin="14,0,0,0" VerticalAlignment="Center"
                                               IsChecked="{Binding ShowAsList, Mode=TwoWay}"
                                               Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_ViewList]}"/>
-                                    <CheckBox Margin="14,0,0,0" VerticalAlignment="Center"
+                                    <CheckBox x:Name="RowSourceSortByModified" Margin="14,0,0,0" VerticalAlignment="Center"
                                               Visibility="{Binding IsRecentFiles, Converter={StaticResource InvertBoolToVis}}"
                                               IsChecked="{Binding SortByModified, Mode=TwoWay}"
                                               Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_SortByModified]}"/>
                                     <!-- Beside the display options rather than under the folder field: it is
                                          a thing this group does, not a property of the path. -->
-                                    <CheckBox Margin="14,0,0,0" VerticalAlignment="Center"
+                                    <CheckBox x:Name="RowSourceAcceptsDrops" Margin="14,0,0,0" VerticalAlignment="Center"
                                               Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}"
                                               IsChecked="{Binding AcceptsDrops, Mode=TwoWay}"
                                               ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_AcceptsDropsTooltip]}"
@@ -216,21 +216,21 @@
                                     <Button DockPanel.Dock="Right" Content="..." Style="{StaticResource SettingsButton}"
                                             MinWidth="0" Padding="4,0" Width="28" Height="26" Margin="4,0,0,0"
                                             Command="{Binding BrowseCommand}"/>
-                                    <TextBox Style="{StaticResource RuleTextBox}"
+                                    <TextBox x:Name="RowSourcePath" Style="{StaticResource RuleTextBox}"
                                              Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 </DockPanel>
 
                                 <TextBlock Grid.Row="2" Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}" Style="{StaticResource SourceFieldLabel}"
                                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_FilterPattern]}"/>
                                 <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,6" Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}">
-                                    <TextBox Width="150" Style="{StaticResource RuleTextBox}"
+                                    <TextBox x:Name="RowSourceFilterPattern" Width="150" Style="{StaticResource RuleTextBox}"
                                              Text="{Binding FilterPattern, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                         <ToolTipService.ToolTip>
                                             <TextBlock MaxWidth="420" TextWrapping="Wrap"
                                                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_FilterPatternTooltip]}"/>
                                         </ToolTipService.ToolTip>
                                     </TextBox>
-                                    <CheckBox Margin="14,0,0,0" VerticalAlignment="Center"
+                                    <CheckBox x:Name="RowSourceRecursive" Margin="14,0,0,0" VerticalAlignment="Center"
                                               Visibility="{Binding IsRecentFiles, Converter={StaticResource InvertBoolToVis}}"
                                               IsChecked="{Binding Recursive, Mode=TwoWay}"
                                               Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_Recursive]}"/>
@@ -239,13 +239,13 @@
                                 <TextBlock Grid.Row="3" Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}" Style="{StaticResource SourceFieldLabel}"
                                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_MaxItems]}"/>
                                 <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}">
-                                    <TextBox Width="64" Style="{StaticResource RuleTextBox}"
+                                    <TextBox x:Name="RowSourceMaxItems" Width="64" Style="{StaticResource RuleTextBox}"
                                              Text="{Binding MaxItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
                                     <TextBlock Margin="14,0,10,0" VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextSecondary}"
                                                Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_MaxAge]}"
                                                Visibility="{Binding IsRecentFiles, Converter={StaticResource BoolToVis}}"/>
-                                    <TextBox Width="64" Style="{StaticResource RuleTextBox}"
+                                    <TextBox x:Name="RowSourceMaxAgeMinutes" Width="64" Style="{StaticResource RuleTextBox}"
                                              Visibility="{Binding IsRecentFiles, Converter={StaticResource BoolToVis}}"
                                              Text="{Binding MaxAgeMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
                                 </StackPanel>
@@ -259,7 +259,7 @@
 
     <StackPanel>
         <DockPanel Margin="0,0,0,4">
-            <Button DockPanel.Dock="Right"
+            <Button x:Name="BtnAddFolder" DockPanel.Dock="Right"
                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_AddFolder]}"
                     Style="{StaticResource PrimarySettingsButton}"
                     Command="{Binding AddFolderCommand}"/>

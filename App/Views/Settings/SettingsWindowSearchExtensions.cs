@@ -18,7 +18,7 @@ internal static class SettingsWindowSearchExtensions
 
     internal static string BuildBreadcrumb(SettingsSearchEntry entry)
     {
-        var parts = new List<string> { TranslationManager.Instance[$"Settings_{entry.Section}"] };
+        var parts = new List<string> { TranslationManager.Instance[entry.Section == "LocalSend" ? "Settings_LocalSend_Title" : $"Settings_{entry.Section}"] };
         if (entry.TabLabelKey != null)
             parts.Add(TranslationManager.Instance[entry.TabLabelKey]);
         if (entry.SubTabLabelKey != null)
@@ -54,9 +54,14 @@ internal static class SettingsWindowSearchExtensions
             results.Add(new SettingsSearchResultItem(plugin.Name, pluginsSectionLabel, "Plugins", RevealPlugin,
                 Reveal: new SettingsSearchDynamicReveal("PluginsList", capturedPlugin)));
 
+            var componentNames = plugin.RawComponents.ToLookup(c => c.DisplayName);
             foreach (var component in plugin.RawComponents)
             {
-                results.Add(new SettingsSearchResultItem(component.DisplayName, $"{pluginsSectionLabel} › {plugin.Name}", "Plugins", RevealPlugin,
+                var breadcrumb = $"{pluginsSectionLabel} › {plugin.Name}";
+                if (componentNames[component.DisplayName].Count() > 1)
+                    breadcrumb += " › " + TranslationManager.Instance[$"Plugins_Type{component.ComponentType}"];
+
+                results.Add(new SettingsSearchResultItem(component.DisplayName, breadcrumb, "Plugins", RevealPlugin,
                     Reveal: new SettingsSearchDynamicReveal(string.Empty, component)));
             }
 

@@ -17,6 +17,27 @@ public sealed class PluginManagementViewModelTests
     public void Cleanup() => TranslationManager.Instance.CurrentCulture = _previousCulture;
 
     [TestMethod]
+    public void RuntimeStatusNameHeader_SortsBothWaysAndRestoresOriginalOrder()
+    {
+        var vm = new PluginManagementViewModel(new UserSettings());
+        try
+        {
+            foreach (var name in new[] { "B", "a", "C" })
+                vm.Plugins.Add(new PluginInfoViewModel(name, "1", name + ".dll", "1", [], []));
+            vm.EnsureRuntimeStatusesBuilt();
+            foreach (var order in new[] { "CBa", "aBC", "BaC" })
+            {
+                vm.SortRuntimeStatuses(nameof(PluginRuntimeStatusItemViewModel.Name));
+                Assert.AreEqual(order, string.Concat(vm.RuntimeStatuses.Select(row => row.Name)));
+            }
+        }
+        finally
+        {
+            vm.Cleanup();
+        }
+    }
+
+    [TestMethod]
     public void LanguageRefresh_NotifiesAndTranslatesBothSortLabels()
     {
         var translations = TranslationManager.Instance;

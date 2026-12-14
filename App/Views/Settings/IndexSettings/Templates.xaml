@@ -65,7 +65,7 @@
                     <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="13" Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
                         <!-- Only a high rule can pin, so the box appears and disappears with the level. -->
-                        <CheckBox IsChecked="{Binding AlwaysTop, Mode=TwoWay}" IsEnabled="{Binding CanPin}"
+                        <CheckBox x:Name="RowAlwaysTop" IsChecked="{Binding AlwaysTop, Mode=TwoWay}" IsEnabled="{Binding CanPin}"
                                   Visibility="{Binding CanPin, Converter={StaticResource BoolToVis}}"
                                   VerticalAlignment="Center" Margin="0,0,6,0"
                                   ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_AlwaysTopTooltip]}">
@@ -116,7 +116,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="40"/><ColumnDefinition Width="70"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEditEnabled}" VerticalAlignment="Center"/>
+                <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEditEnabled}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding Kind}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding State}" VerticalAlignment="Center"/>
@@ -145,13 +145,13 @@
                     <ColumnDefinition Width="1.4*" MinWidth="126"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}"
                           IsEnabled="{Binding CanEditEnabled}"
                           VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding Drive, StringFormat={}{0}:}" FontSize="13" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
-                <ComboBox Grid.Column="4"
+                <ComboBox x:Name="RowRefreshMode" Grid.Column="4"
                           Width="116"
                           HorizontalAlignment="Left"
                           VerticalAlignment="Center"
@@ -185,13 +185,13 @@
                     <ColumnDefinition Width="1.4*" MinWidth="126"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}"
                           IsEnabled="{Binding CanEditEnabled}"
                           VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding DistroName}" FontSize="13" VerticalAlignment="Center" ToolTip="{Binding UncPath}"/>
                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
-                <ComboBox Grid.Column="4"
+                <ComboBox x:Name="RowRefreshMode" Grid.Column="4"
                           Width="116"
                           HorizontalAlignment="Left"
                           VerticalAlignment="Center"
@@ -225,13 +225,13 @@
                     <ColumnDefinition Width="1.4*" MinWidth="126"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}"
                           IsEnabled="{Binding CanEditEnabled}"
                           VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" VerticalAlignment="Center" ToolTip="{Binding Path}"/>
                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
-                <ComboBox Grid.Column="4"
+                <ComboBox x:Name="RowRefreshMode" Grid.Column="4"
                           Width="116"
                           HorizontalAlignment="Left"
                           VerticalAlignment="Center"

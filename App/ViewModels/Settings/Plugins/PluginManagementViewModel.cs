@@ -132,6 +132,9 @@ public class PluginManagementViewModel : ViewModelBase
             string.IsNullOrEmpty(query) || FuzzyMatcher.IsMatch(query, status.Name));
         filtered = RuntimeStatusSortColumn switch
         {
+            nameof(PluginRuntimeStatusItemViewModel.Name) => RuntimeStatusSortDescending
+                ? filtered.OrderByDescending(status => status.Name, StringComparer.CurrentCultureIgnoreCase)
+                : filtered.OrderBy(status => status.Name, StringComparer.CurrentCultureIgnoreCase),
             nameof(PluginRuntimeStatusItemViewModel.InvocationCount) => RuntimeStatusSortDescending
                 ? filtered.OrderByDescending(status => status.InvocationCount)
                 : filtered.OrderBy(status => status.InvocationCount),

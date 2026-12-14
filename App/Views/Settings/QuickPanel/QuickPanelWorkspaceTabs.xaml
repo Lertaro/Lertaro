@@ -99,7 +99,7 @@
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
-                    <local:QuickPanelSourcesSection DataContext="{Binding SelectedTab}"/>
+                    <local:QuickPanelSourcesSection x:Name="SourceSection" DataContext="{Binding SelectedTab}"/>
                 </Border>
 
                 <StackPanel>

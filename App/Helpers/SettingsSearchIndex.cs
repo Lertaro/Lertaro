@@ -1,5 +1,6 @@
 using System.Windows;
 using Lertaro.App.ViewModels.Settings;
+using Lertaro.App.ViewModels.Settings.QuickPanel;
 
 namespace Lertaro.App.Helpers;
 
@@ -34,18 +35,32 @@ public static class SettingsSearchIndex
         // Index
         new("Settings_Index", "Index"),
         new("Settings_LocalDrive", "Index", vm => vm.LocalDrive.SelectedTab = "Local", "TabLocal"),
+        new("Index_Enable", "Index", vm => vm.LocalDrive.SelectedTab = "Local", "TabLocal/IndexRows/RowIndexEnabled", "Settings_LocalDrive",
+            IsVisible: vm => vm.LocalDrive.LocalDrives.Count > 0),
         new("Local_IndexStatus", "Index", vm => vm.LocalDrive.SelectedTab = "Local", "TabLocal/RowLocalRebuild", "Settings_LocalDrive"),
         new("Local_RebuildBtn", "Index", vm => vm.LocalDrive.SelectedTab = "Local", "TabLocal/RowLocalRebuild", "Settings_LocalDrive"),
         new("Settings_NetworkDrive", "Index", vm => vm.LocalDrive.SelectedTab = "Network", "TabNetwork"),
+        new("Index_Enable", "Index", vm => vm.LocalDrive.SelectedTab = "Network", "TabNetwork/IndexRows/RowIndexEnabled", "Settings_NetworkDrive",
+            IsVisible: vm => vm.NetworkDrive.NetworkDrives.Count > 0),
+        new("Index_RefreshMode", "Index", vm => vm.LocalDrive.SelectedTab = "Network", "TabNetwork/IndexRows/RowRefreshMode", "Settings_NetworkDrive",
+            IsVisible: vm => vm.NetworkDrive.NetworkDrives.Count > 0),
         new("Network_IndexStatus", "Index", vm => vm.LocalDrive.SelectedTab = "Network", "TabNetwork/RowNetworkRebuild", "Settings_NetworkDrive"),
         new("Network_RebuildBtn", "Index", vm => vm.LocalDrive.SelectedTab = "Network", "TabNetwork/RowNetworkRebuild", "Settings_NetworkDrive"),
         new("Network_WslSectionTitle", "Index", vm => vm.LocalDrive.SelectedTab = "Wsl", "TabWsl",
+            IsVisible: vm => vm.NetworkDrive.IsWslPanelVisible),
+        new("Index_Enable", "Index", vm => vm.LocalDrive.SelectedTab = "Wsl", "TabWsl/IndexRows/RowIndexEnabled", "Network_WslSectionTitle",
+            IsVisible: vm => vm.NetworkDrive.IsWslPanelVisible),
+        new("Index_RefreshMode", "Index", vm => vm.LocalDrive.SelectedTab = "Wsl", "TabWsl/IndexRows/RowRefreshMode", "Network_WslSectionTitle",
             IsVisible: vm => vm.NetworkDrive.IsWslPanelVisible),
         new("Network_IndexStatus", "Index", vm => vm.LocalDrive.SelectedTab = "Wsl", "TabWsl/RowWslRebuild", "Network_WslSectionTitle",
             IsVisible: vm => vm.NetworkDrive.IsWslPanelVisible),
         new("Network_RebuildBtn", "Index", vm => vm.LocalDrive.SelectedTab = "Wsl", "TabWsl/RowWslRebuild", "Network_WslSectionTitle",
             IsVisible: vm => vm.NetworkDrive.IsWslPanelVisible),
         new("Settings_FolderIndex", "Index", vm => vm.LocalDrive.SelectedTab = "Folders", "TabFolders"),
+        new("Index_Enable", "Index", vm => vm.LocalDrive.SelectedTab = "Folders", "TabFolders/IndexRows/RowIndexEnabled", "Settings_FolderIndex",
+            IsVisible: vm => vm.NetworkDrive.HasFolderIndexes),
+        new("Index_RefreshMode", "Index", vm => vm.LocalDrive.SelectedTab = "Folders", "TabFolders/IndexRows/RowRefreshMode", "Settings_FolderIndex",
+            IsVisible: vm => vm.NetworkDrive.HasFolderIndexes),
         new("Network_IndexStatus", "Index", vm => vm.LocalDrive.SelectedTab = "Folders", "TabFolders/RowFolderRebuild", "Settings_FolderIndex"),
         new("Network_RebuildBtn", "Index", vm => vm.LocalDrive.SelectedTab = "Folders", "TabFolders/RowFolderRebuild", "Settings_FolderIndex"),
         new("Folder_AddBtn", "Index", vm => vm.LocalDrive.SelectedTab = "Folders", "TabFolders/RowFolderRebuild", "Settings_FolderIndex"),
@@ -54,6 +69,9 @@ public static class SettingsSearchIndex
         new("Exclusions_SearchLow", "Index", vm => { vm.LocalDrive.SelectedTab = "Exclusions"; vm.Exclusions.Filter = "Low"; }, "TabExclusions/SubTabExclusionsLow", "Settings_Exclusions"),
         new("Exclusions_SearchNormal", "Index", vm => { vm.LocalDrive.SelectedTab = "Exclusions"; vm.Exclusions.Filter = "Normal"; }, "TabExclusions/SubTabExclusionsNormal", "Settings_Exclusions"),
         new("Exclusions_SearchHigh", "Index", vm => { vm.LocalDrive.SelectedTab = "Exclusions"; vm.Exclusions.Filter = "High"; }, "TabExclusions/SubTabExclusionsHigh", "Settings_Exclusions"),
+        new("Exclusions_AlwaysTop", "Index", vm => { vm.LocalDrive.SelectedTab = "Exclusions"; vm.Exclusions.Filter = "High"; },
+            "TabExclusions/IndexRows/RowAlwaysTop", "Settings_Exclusions", "Exclusions_SearchHigh",
+            vm => vm.Exclusions.Rules.Any(rule => rule.CanPin && !rule.IsEditing)),
 
         // General
         new("Settings_General", "General"),
@@ -98,6 +116,7 @@ public static class SettingsSearchIndex
         new("General_LayoutRememberFilter", "General", vm => vm.General.SelectedTab = "Layout", "TabLayout/RowLayoutRememberFilter", "General_LayoutTitle", "General_LayoutSectionTitle"),
         new("General_LayoutReset", "General", vm => vm.General.SelectedTab = "Layout", "TabLayout/RowLayoutReset", "General_LayoutTitle", "General_LayoutSectionTitle"),
         new("General_ResultTypeOrderTitle", "General", vm => vm.General.SelectedTab = "Layout", "TabLayout/RowResultTypeOrderList", "General_LayoutTitle"),
+        new("General_ResultTypeTrigger", "General", vm => vm.General.SelectedTab = "Layout", "TabLayout/ResultTypes/RowResultTypeTrigger", "General_LayoutTitle"),
         new("General_PreviewWindowTitle", "General", vm => vm.General.SelectedTab = "PreviewWindow", "TabPreviewWindow"),
         new("General_PreviewWindowWidth", "General", vm => vm.General.SelectedTab = "PreviewWindow", "TabPreviewWindow/RowPreviewWindowWidth", "General_PreviewWindowTitle"),
         new("General_PreviewWindowHeight", "General", vm => vm.General.SelectedTab = "PreviewWindow", "TabPreviewWindow/RowPreviewWindowHeight", "General_PreviewWindowTitle"),
@@ -180,15 +199,19 @@ public static class SettingsSearchIndex
         new("Favorites_AddCardTitle", "Favorites", TargetElementName: "RowAddCardTitle"),
         new("Favorites_FieldName", "Favorites", TargetElementName: "RowFieldName", TabLabelKey: "Favorites_AddCardTitle"),
         new("Favorites_FieldPath", "Favorites", TargetElementName: "RowFieldPath", TabLabelKey: "Favorites_AddCardTitle"),
-        new("Favorites_FieldHotkey", "Favorites", TargetElementName: "RowFieldHotkey", TabLabelKey: "Favorites_AddCardTitle"),
+        new("Favorites_FieldHotkey", "Favorites", TargetElementName: "FavoriteItems/RowFieldHotkey", TabLabelKey: "Favorites_ListTitle",
+            IsVisible: vm => vm.Favorites.Items.Any(item => !item.IsEditing)),
+        new("Common_ClearInvalid", "Favorites", TargetElementName: "BtnClearInvalid", IsVisible: vm => vm.Favorites.HasItems),
+        new("Favorites_ClearList", "Favorites", TargetElementName: "BtnClearFavorites", IsVisible: vm => vm.Favorites.HasItems),
         new("Favorites_ListTitle", "Favorites", TargetElementName: "RowListTitle"),
 
         // Quick launch
         new("Settings_QuickLaunch", "QuickLaunch"),
-        new("QuickLaunch_Title", "QuickLaunch"),
         new("QuickLaunch_Enabled", "QuickLaunch", TargetElementName: "RowQuickLaunchEnabled"),
         new("QuickLaunch_ShowShortcutBadges", "QuickLaunch", TargetElementName: "RowQuickLaunchShowShortcutBadges"),
         new("QuickLaunch_ItemsTitle", "QuickLaunch", vm => vm.QuickLaunch.SelectedSection = "Items", "RowQuickLaunchItemsTitle"),
+        new("QuickLaunch_ClearList", "QuickLaunch", vm => vm.QuickLaunch.SelectedSection = "Items", "BtnClearQuickLaunch", "QuickLaunch_ItemsTitle",
+            IsVisible: vm => vm.QuickLaunch.HasItems),
         new("QuickLaunch_SourceTitle", "QuickLaunch", vm => vm.QuickLaunch.SelectedSection = "Sources", "RowQuickLaunchSourceTitle"),
 
         // History -- Enable/Clear All live inside the shared HistoryListControl, instantiated once per
@@ -200,13 +223,36 @@ public static class SettingsSearchIndex
         new("Settings_History_Tab_Keyword", "History", vm => vm.History.SelectedTab = "Keyword", "TabKeywordHistory"),
         new("Settings_History_Enable", "History", vm => vm.History.SelectedTab = "Keyword", "TabKeywordHistory/ChkEnable", "Settings_History_Tab_Keyword"),
         new("Settings_History_Clear_All", "History", vm => vm.History.SelectedTab = "Keyword", "TabKeywordHistory/BtnClearAll", "Settings_History_Tab_Keyword"),
+        new("Settings_History_Tab_Associations", "History", vm => vm.History.SelectedTab = "Associations", "TabQueryAssociations"),
+        new("Settings_History_Enable", "History", vm => vm.History.SelectedTab = "Associations", "TabQueryAssociations/ChkEnable", "Settings_History_Tab_Associations"),
+        new("Settings_History_Clear_All", "History", vm => vm.History.SelectedTab = "Associations", "TabQueryAssociations/BtnClearAll", "Settings_History_Tab_Associations"),
 
         new("Settings_QuickPanel", "QuickPanel"),
         new("QuickPanel_Enabled", "QuickPanel", TargetElementName: "RowQuickPanelEnabled"),
-        new("QuickPanel_Workspaces", "QuickPanel", vm => { vm.QuickPanel.SelectedSection = "Workspaces"; vm.QuickPanel.SelectedSubTab = "Sources"; }),
-        new("QuickPanel_WorkspaceName", "QuickPanel", vm => { vm.QuickPanel.SelectedSection = "Workspaces"; vm.QuickPanel.SelectedSubTab = "Sources"; }, TargetElementName: "RowQuickPanelWorkspaceName"),
-        new("QuickPanel_ProcessesDesc", "QuickPanel", vm => { vm.QuickPanel.SelectedSection = "Workspaces"; vm.QuickPanel.SelectedSubTab = "Processes"; }, TargetElementName: "RowQuickPanelProcesses", TabLabelKey: "QuickPanel_Workspaces"),
-        new("QuickPanel_PluginTabs", "QuickPanel", vm => vm.QuickPanel.SelectedSection = "PluginTabs"),
+        new("QuickPanel_ThumbnailSize", "QuickPanel", TargetElementName: "RowQuickPanelThumbnailSize"),
+        new("QuickPanel_Workspaces", "QuickPanel", ShowSources),
+        new("QuickPanel_AddWorkspace", "QuickPanel", ShowSources, "BtnAddWorkspace", "QuickPanel_Workspaces"),
+        new("QuickPanel_DuplicateWorkspace", "QuickPanel", ShowSources, "BtnDuplicateWorkspace", "QuickPanel_Workspaces", IsVisible: HasWorkspace),
+        new("QuickPanel_WorkspaceName", "QuickPanel", ShowSources, "RowQuickPanelWorkspaceName", "QuickPanel_Workspaces", IsVisible: HasWorkspace),
+        new("QuickPanel_WorkspaceEnabledTooltip", "QuickPanel", ShowSources, "ListQuickPanelWorkspaces/RowWorkspaceEnabled", "QuickPanel_Workspaces", IsVisible: HasWorkspace),
+        new("QuickPanel_ProcessesDesc", "QuickPanel", vm => { vm.QuickPanel.SelectedSection = "Workspaces"; vm.QuickPanel.SelectedSubTab = "Processes"; },
+            "WorkspaceTabs/RowQuickPanelProcesses", "QuickPanel_Workspaces", "QuickPanel_TabProcesses", HasWorkspace),
+        new("QuickPanel_TabSources", "QuickPanel", ShowSources, "WorkspaceTabs/SourceSection", "QuickPanel_Workspaces", IsVisible: HasWorkspace),
+        new("QuickPanel_AddFolder", "QuickPanel", ShowSources, "WorkspaceTabs/SourceSection/BtnAddFolder", "QuickPanel_Workspaces", "QuickPanel_TabSources", HasWorkspace),
+        Source("QuickPanel_SourceVisibleTooltip", "RowSourceIsVisible", expand: false),
+        Source("QuickPanel_SourceName", "RowSourceDisplayName", expand: false),
+        Source("QuickPanel_SourceDisplay", "RowSourceKind", row => row.IsFolderSource),
+        Source("QuickPanel_ViewList", "RowSourceShowAsList"),
+        Source("QuickPanel_SortByModified", "RowSourceSortByModified", row => !row.IsRecentFiles),
+        Source("QuickPanel_AcceptsDrops", "RowSourceAcceptsDrops", row => row.IsFolderSource),
+        Source("QuickPanel_SourcePath", "RowSourcePath", row => row.IsFolderSource),
+        Source("QuickPanel_FilterPattern", "RowSourceFilterPattern", row => row.IsFolderSource),
+        Source("QuickPanel_Recursive", "RowSourceRecursive", row => row.IsFolderSource && !row.IsRecentFiles),
+        Source("QuickPanel_SourceLimit", "RowSourceMaxItems", row => row.IsFolderSource),
+        Source("QuickPanel_MaxAge", "RowSourceMaxAgeMinutes", row => row.IsFolderSource && row.IsRecentFiles),
+        new("QuickPanel_PluginTabs", "QuickPanel", vm => vm.QuickPanel.SelectedSection = "PluginTabs", IsVisible: vm => vm.QuickPanel.HasPluginTabs),
+        new("QuickPanel_ViewList", "QuickPanel", vm => vm.QuickPanel.SelectedSection = "PluginTabs", "QuickPanelPluginTabsList/RowPluginTabViewList",
+            "QuickPanel_PluginTabs", IsVisible: vm => vm.QuickPanel.HasPluginTabs),
 
         // LocalSend
         new("Settings_LocalSend_Title", "LocalSend"),
@@ -219,16 +265,44 @@ public static class SettingsSearchIndex
         new("Settings_LocalSend_CreateChecksums", "LocalSend", TargetElementName: "RowLocalSendCreateChecksums"),
         new("Settings_LocalSend_VerifyChecksums", "LocalSend", TargetElementName: "RowLocalSendVerifyChecksums"),
         new("Settings_LocalSend_QuickSave", "LocalSend", TargetElementName: "RowLocalSendQuickSave"),
-        new("Settings_LocalSend_DownloadDir", "LocalSend", TargetElementName: "RowLocalSendDownloadDir"),
+        new("Settings_LocalSend_DownloadDir", "LocalSend", TargetElementName: "RowLocalSendDownloadDir", IsVisible: vm => vm.LocalSend.QuickSave),
 
         // About
         new("Settings_About", "About"),
         new("About_Homepage", "About", TargetElementName: "RowHomepage"),
         new("About_UserGuide", "About", TargetElementName: "RowUserGuide"),
         new("About_CheckUpdate", "About", TargetElementName: "BtnCheckUpdate"),
+        new("About_ExportConfig", "About", TargetElementName: "BtnExportConfig", TabLabelKey: "About_ConfigSection"),
+        new("About_ImportConfig", "About", TargetElementName: "BtnImportConfig", TabLabelKey: "About_ConfigSection"),
+        new("About_RestoreConfig", "About", TargetElementName: "BtnRestoreConfig", TabLabelKey: "About_ConfigSection"),
         new("About_UserDataDir", "About", TargetElementName: "RowUserConfigDir"),
         new("About_MachineDataDir", "About", TargetElementName: "RowSystemConfigDir"),
     };
+
+    private static bool HasWorkspace(SettingsViewModel vm) => vm.QuickPanel.SelectedTab != null;
+
+    private static void ShowSources(SettingsViewModel vm)
+    {
+        vm.QuickPanel.SelectedSection = "Workspaces";
+        vm.QuickPanel.SelectedSubTab = "Sources";
+    }
+
+    // Match the first applicable row in the current workspace. Expanding options is UI-only;
+    // selecting another workspace would change the saved active workspace.
+    private static SettingsSearchEntry Source(string label, string target,
+        Func<QuickPanelSourceRowViewModel, bool>? matches = null, bool expand = true)
+    {
+        QuickPanelSourceRowViewModel? First(SettingsViewModel vm) =>
+            vm.QuickPanel.SelectedTab?.Sources.FirstOrDefault(row => matches == null || matches(row));
+
+        return new(label, "QuickPanel", vm =>
+        {
+            ShowSources(vm);
+            if (expand && First(vm) is { } source)
+                source.IsExpanded = true;
+        }, "WorkspaceTabs/SourceSection/ListQuickPanelSources/" + target,
+            "QuickPanel_Workspaces", "QuickPanel_TabSources", vm => First(vm) != null);
+    }
 }
 
 // A single row shown in the search results list -- either a static Entries match or a live match

@@ -73,7 +73,7 @@
                             <TextBlock Grid.Column="1" Text="&#xE71B;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="14" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="4,0,8,0"/>
                             <TextBlock Grid.Column="3" Text="{Binding Path}" FontSize="12" Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
-                            <ctrl:HotkeyRecorderControl Grid.Column="4" Value="{Binding Hotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" RequireModifier="True" HorizontalAlignment="Right"/>
+                            <ctrl:HotkeyRecorderControl x:Name="RowFieldHotkey" Grid.Column="4" Value="{Binding Hotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" RequireModifier="True" HorizontalAlignment="Right"/>
                             <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="&#xE74A;" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveUpTooltip]}" Style="{StaticResource FavIconButton}" Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                 <Button Content="&#xE74B;" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveDownTooltip]}" Style="{StaticResource FavIconButton}" Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
@@ -136,11 +136,6 @@
                         <!-- Headers -->
                         <TextBlock x:Name="RowFieldName" Grid.Row="0" Grid.Column="0" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_FieldName]}" FontSize="12" Foreground="{DynamicResource TextSecondary2}" Margin="0,0,0,4"/>
                         <TextBlock x:Name="RowFieldPath" Grid.Row="0" Grid.Column="1" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_FieldPath]}" FontSize="12" Foreground="{DynamicResource TextSecondary2}" Margin="8,0,0,4"/>
-                        <!-- The hotkey itself is assigned per row, next to that favorite, rather than
-                             here: a new favorite does not exist yet, so there is nothing to bind it to. -->
-                        <TextBlock x:Name="RowFieldHotkey" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_FieldHotkey]}"
-                                   FontSize="12" Foreground="{DynamicResource TextSecondary2}" HorizontalAlignment="Right" Margin="8,0,0,4"/>
-
                         <settings:PathEntryEditor Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" EntryName="{Binding NewName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" EntryPath="{Binding NewPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" BrowseFolderCommand="{Binding BrowseFolderCommand}" BrowseFileCommand="{Binding BrowseFileCommand}"/>
 
                         <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Margin="4,0,0,0">
@@ -165,16 +160,16 @@
                                    FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                     Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
-                            <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_ClearInvalid]}"
+                            <Button x:Name="BtnClearInvalid" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_ClearInvalid]}"
                                     Style="{StaticResource SettingsButton}"
                                     Command="{Binding ClearInvalidCommand}"/>
-                            <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_ClearList]}"
+                            <Button x:Name="BtnClearFavorites" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_ClearList]}"
                                     Style="{StaticResource SettingsButton}" Margin="8,0,0,0"
                                     Command="{Binding ClearCommand}"/>
                         </StackPanel>
                     </Grid>
 
-                    <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource FavItemTemplate}" helpers:DragReorder.IsEnabled="True">
+                    <ItemsControl x:Name="FavoriteItems" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource FavItemTemplate}" helpers:DragReorder.IsEnabled="True">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <VirtualizingStackPanel />

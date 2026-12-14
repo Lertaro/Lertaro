@@ -174,7 +174,7 @@
                         </StackPanel>
                     </Border>
 
-                    <ItemsControl ItemsSource="{Binding Exclusions.RulesView}" ItemTemplate="{StaticResource IndexRuleItemTemplate}"/>
+                    <ItemsControl x:Name="IndexRows" ItemsSource="{Binding Exclusions.RulesView}" ItemTemplate="{StaticResource IndexRuleItemTemplate}"/>
                     <TextBlock Margin="0,8,0,8" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_Empty]}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource SettingsHintText}">

@@ -1,0 +1,91 @@
+using Lertaro.App.Helpers;
+using Lertaro.App.ViewModels.Settings;
+using Lertaro.App.ViewModels.Settings.Plugins;
+using Lertaro.App.ViewModels.Settings.QuickPanel;
+using Lertaro.Core;
+
+namespace Lertaro.App.Tests.Views.Settings;
+
+[TestClass]
+[DoNotParallelize]
+public sealed class SettingsSearchTargetTests
+{
+    private readonly SettingsViewModel _vm = new();
+
+    [TestCleanup]
+    public void Cleanup() => _vm.Cleanup();
+
+    [TestMethod]
+    public void QueryAssociations_ActivatesItsOwnHistoryControls()
+    {
+        foreach (var target in new[] { "TabQueryAssociations", "TabQueryAssociations/ChkEnable", "TabQueryAssociations/BtnClearAll" })
+        {
+            _vm.History.SelectedTab = "Search";
+            var entry = SettingsSearchIndex.Entries.Single(e => e.TargetElementName == target);
+            entry.Activate!(_vm);
+            Assert.AreEqual("Associations", _vm.History.SelectedTab);
+        }
+    }
+
+    [TestMethod]
+    public void WorkspaceFields_OnlyExpandTheFirstApplicableSource()
+    {
+        var panel = _vm.QuickPanel;
+        var tab = new QuickPanelTabSettingsViewModel(new QuickPanelTab());
+        panel.SelectedTab = tab;
+        var recent = QuickPanelSourceRowViewModel.ForFolder(QuickPanelFolderSource.For("shell:Desktop"));
+        var folder = QuickPanelSourceRowViewModel.ForFolder(QuickPanelFolderSource.For("shell:Downloads", QuickPanelSourceKind.All));
+        tab.Sources.Clear();
+        tab.Sources.Add(recent);
+        var recursive = SettingsSearchIndex.Entries.Single(e => e.LabelKey == "QuickPanel_Recursive");
+        Assert.IsFalse(recursive.IsVisible!(_vm));
+        tab.Sources.Add(folder);
+        Assert.IsTrue(recursive.IsVisible(_vm));
+        Assert.IsFalse(folder.IsExpanded);
+        panel.SelectedSection = "PluginTabs";
+        panel.SelectedSubTab = "Processes";
+        recursive.Activate!(_vm);
+        Assert.AreSame(tab, panel.SelectedTab);
+        Assert.AreEqual("Workspaces", panel.SelectedSection);
+        Assert.AreEqual("Sources", panel.SelectedSubTab);
+        Assert.IsFalse(recent.IsExpanded);
+        Assert.IsTrue(folder.IsExpanded);
+
+        var processes = SettingsSearchIndex.Entries.Single(e => e.LabelKey == "QuickPanel_ProcessesDesc");
+        Assert.AreEqual("WorkspaceTabs/RowQuickPanelProcesses", processes.TargetElementName);
+        processes.Activate!(_vm);
+        Assert.AreEqual("Processes", panel.SelectedSubTab);
+        panel.SelectedTab = null;
+        Assert.IsFalse(processes.IsVisible!(_vm));
+        Assert.IsFalse(recursive.IsVisible(_vm));
+    }
+
+    [TestMethod]
+    public void ConditionalTargets_DoNotShiftSdkPositions()
+    {
+        var before = SettingsWindowSearchExtensions.BuildAllEntries(_vm, false);
+        foreach (var enabled in new[] { false, true })
+        {
+            _vm.LocalSend.QuickSave = enabled;
+            var live = SettingsWindowSearchExtensions.BuildAllEntries(_vm);
+            Assert.AreEqual(enabled, live.Any(x => x.TargetElementName == "RowLocalSendDownloadDir"));
+            Assert.AreEqual(_vm.QuickPanel.HasPluginTabs, live.Any(x => x.TargetElementName == "QuickPanelPluginTabsList/RowPluginTabViewList"));
+            var sdk = SettingsWindowSearchExtensions.BuildAllEntries(_vm, false);
+            CollectionAssert.AreEqual(before.Select(x => x.Label).ToArray(), sdk.Select(x => x.Label).ToArray());
+        }
+    }
+
+    [TestMethod]
+    public void DuplicateComponentNames_KeepDistinctBreadcrumbsAndTargets()
+    {
+        var first = new PluginComponentViewModel("c1", PluginComponentType.ActivePathCollector, "Explorer", true);
+        var second = new PluginComponentViewModel("c2", PluginComponentType.InlineSearchAdapter, "Explorer", true);
+        _vm.Plugins.Plugins.Clear();
+        _vm.Plugins.Plugins.Add(new PluginInfoViewModel("Test", "1", "Test.dll", "1", [first, second], []));
+        var entries = SettingsWindowSearchExtensions.BuildAllEntries(_vm).Where(x => x.Label == "Explorer").ToList();
+        Assert.HasCount(2, entries);
+        Assert.AreNotEqual(entries[0].SectionLabel, entries[1].SectionLabel);
+        Assert.AreSame(first, entries[0].Reveal!.GroupItem);
+        Assert.AreSame(second, entries[1].Reveal!.GroupItem);
+    }
+}

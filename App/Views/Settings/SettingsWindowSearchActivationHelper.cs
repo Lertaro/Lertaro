@@ -62,28 +62,43 @@ internal static class SettingsWindowSearchActivationHelper
         }
     }
 
-    private static FrameworkElement? ResolveNamedElement(FrameworkElement? root, string path)
+    internal static FrameworkElement? ResolveNamedElement(FrameworkElement? root, string path)
     {
         var current = root;
         foreach (var segment in path.Split('/'))
         {
-            if (current?.FindName(segment) is not FrameworkElement next)
-                return null;
-            current = next;
+            // A data template has its own name scope for each row. Skip collapsed editors
+            // and fields that don't apply to this row's type.
+            if (current is ItemsControl list)
+            {
+                var scope = list is System.Windows.Controls.ListBox { SelectedItem: { } selected }
+                    ? list.ItemContainerGenerator.ContainerFromItem(selected)
+                    : list;
+                current = scope == null ? null : FindDescendant(scope, element => element.Name == segment, visibleOnly: true);
+            }
+            else
+            {
+                current = current?.FindName(segment) as FrameworkElement;
+            }
         }
         return current;
     }
 
-    private static FrameworkElement? FindDescendantByDataContext(DependencyObject root, object dataContext)
+    private static FrameworkElement? FindDescendantByDataContext(DependencyObject root, object dataContext) =>
+        FindDescendant(root, element => ReferenceEquals(element.DataContext, dataContext));
+
+    private static FrameworkElement? FindDescendant(DependencyObject root, Func<FrameworkElement, bool> matches, bool visibleOnly = false)
     {
         var childCount = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
         for (var i = 0; i < childCount; i++)
         {
             var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
-            if (child is FrameworkElement { } fe && ReferenceEquals(fe.DataContext, dataContext))
+            if (visibleOnly && child is UIElement { Visibility: not Visibility.Visible })
+                continue;
+            if (child is FrameworkElement fe && matches(fe))
                 return fe;
 
-            if (FindDescendantByDataContext(child, dataContext) is FrameworkElement found)
+            if (FindDescendant(child, matches, visibleOnly) is FrameworkElement found)
                 return found;
         }
         return null;

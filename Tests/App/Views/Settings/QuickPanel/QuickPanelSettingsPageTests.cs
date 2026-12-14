@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 
+using Lertaro.App.Helpers;
 using Lertaro.App.ViewModels.Settings.QuickPanel;
 using Lertaro.Core;
 
@@ -57,6 +58,33 @@ public sealed class QuickPanelSettingsPageTests
         }
 
         Assert.IsEmpty(errors.Messages, string.Join(Environment.NewLine, errors.Messages));
+    }
+
+    [StaTestMethod]
+    public void SearchTargets_ResolveNestedControlsInTheSelectedWorkspace()
+    {
+        var vm = new QuickPanelSettingsViewModel(new UserSettings());
+        vm.AddTabCommand.Execute(null);
+        vm.AddTabCommand.Execute(null);
+        var tab = vm.SelectedTab!;
+        tab.Sources.Clear();
+        var recent = QuickPanelSourceRowViewModel.ForFolder(QuickPanelFolderSource.For("shell:Desktop"));
+        var folder = QuickPanelSourceRowViewModel.ForFolder(QuickPanelFolderSource.For("shell:Downloads", QuickPanelSourceKind.All));
+        recent.IsExpanded = folder.IsExpanded = true;
+        tab.Sources.Add(recent);
+        tab.Sources.Add(folder);
+        var page = new Lertaro.App.Views.Settings.QuickPanel.QuickPanelSettingsPage { DataContext = vm };
+        page.Measure(new Size(900, 700));
+        page.Arrange(new Rect(0, 0, 900, 700));
+        page.UpdateLayout();
+
+        FrameworkElement? Resolve(string key) => SettingsWindowSearchActivationHelper.ResolveNamedElement(
+            page, SettingsSearchIndex.Entries.Single(e => e.LabelKey == key).TargetElementName!);
+
+        Assert.AreSame(tab, Resolve("QuickPanel_WorkspaceEnabledTooltip")?.DataContext);
+        Assert.AreSame(recent, Resolve("QuickPanel_MaxAge")?.DataContext);
+        Assert.AreSame(folder, Resolve("QuickPanel_Recursive")?.DataContext);
+        Assert.AreSame(tab.Processes, (Resolve("QuickPanel_ProcessesDesc") as System.Windows.Controls.ContentControl)?.Content);
     }
 
     private sealed class BindingErrorListener : TraceListener

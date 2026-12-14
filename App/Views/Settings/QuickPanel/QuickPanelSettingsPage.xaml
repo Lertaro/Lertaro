@@ -84,7 +84,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_ThumbnailSize]}"
                            VerticalAlignment="Center" Margin="0,0,16,0"/>
-                <ComboBox Grid.Column="1" VerticalAlignment="Center"
+                <ComboBox x:Name="RowQuickPanelThumbnailSize" Grid.Column="1" VerticalAlignment="Center"
                           Style="{StaticResource SettingsComboBox}"
                           ItemsSource="{Binding ThumbnailIconSizeOptions}"
                           DisplayMemberPath="Label"
@@ -182,10 +182,10 @@
                              plugin array editor's master list does it. Five buttons in a strip under a
                              pane this narrow did not fit, and the last one was cut off. -->
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <Button DockPanel.Dock="Right" Content="&#xE8C8;" Style="{StaticResource RuleIconButton}"
+                            <Button x:Name="BtnDuplicateWorkspace" DockPanel.Dock="Right" Content="&#xE8C8;" Style="{StaticResource RuleIconButton}"
                                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_DuplicateWorkspace]}"
                                     Command="{Binding DuplicateTabCommand}"/>
-                            <Button DockPanel.Dock="Right" Content="&#xE710;" Style="{StaticResource RuleIconButton}"
+                            <Button x:Name="BtnAddWorkspace" DockPanel.Dock="Right" Content="&#xE710;" Style="{StaticResource RuleIconButton}"
                                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_AddWorkspace]}"
                                     Command="{Binding AddTabCommand}"/>
                             <TextBlock VerticalAlignment="Center"
@@ -245,7 +245,7 @@
                                             <Ellipse Grid.Row="2" Grid.Column="1" Width="2" Height="2" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
                                         </Grid>
 
-                                        <CheckBox Grid.Column="1" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                        <CheckBox x:Name="RowWorkspaceEnabled" Grid.Column="1" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0"
                                                   ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_WorkspaceEnabledTooltip]}"/>
                                         <TextBlock Grid.Column="2" Text="{Binding EffectiveName}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"
@@ -299,7 +299,7 @@
                             </Grid>
                         </StackPanel>
 
-                        <local:QuickPanelWorkspaceTabs/>
+                        <local:QuickPanelWorkspaceTabs x:Name="WorkspaceTabs"/>
                     </DockPanel>
                 </Grid>
             </Border>
@@ -333,7 +333,7 @@
                                         <!-- The one display choice a plugin tab has. A folder source is
                                              asked this on its own row in a workspace's source list; a
                                              plugin tab has no such row, so it is asked here. -->
-                                        <CheckBox Grid.Column="1" IsChecked="{Binding ShowAsList, Mode=TwoWay}"
+                                        <CheckBox x:Name="RowPluginTabViewList" Grid.Column="1" IsChecked="{Binding ShowAsList, Mode=TwoWay}"
                                                   Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_ViewList]}"/>
                                     </Grid>
                                 </Border>
