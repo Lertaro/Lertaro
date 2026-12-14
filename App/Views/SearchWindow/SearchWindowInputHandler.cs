@@ -62,17 +62,17 @@ public class SearchWindowInputHandler
             }
 
             e.Handled = true;
-            return;
         }
+    }
 
-        // The Menu/Application key mirrors right-click and enters the same in-window floating actions
-        // panel for keyboard users.
-        if (e.Key == Key.Apps)
-        {
-            _window.MenuPresenter?.EnterActionsMode(GetSelectedResults());
-            e.Handled = true;
-            return;
-        }
+    // Wait for the results list's keyboard menu request before moving focus to the action filter.
+    // Both text boxes keep their own edit menus. Mouse clicks select the target row separately.
+    public void HandleResultsContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (e.CursorLeft != -1 || e.CursorTop != -1) return;
+
+        _window.MenuPresenter.EnterActionsMode(GetSelectedResults());
+        e.Handled = _window.MenuPresenter.IsInActionsMode;
     }
 
     public void HandleWindowPreviewMouseDown(MouseButtonEventArgs e)
@@ -87,24 +87,6 @@ public class SearchWindowInputHandler
             return;
 
         _window.MenuPresenter.ExitActionsMode();
-    }
-
-    // WPF's ContextMenuService reacts to the Menu/Application key independently of the handler above --
-    // its class handler runs on PreviewKeyUp with handledEventsToo:true, so setting e.Handled on KeyDown
-    // above doesn't suppress it -- and opens the search box's own default Cut/Copy/Paste ContextMenu at
-    // the same time as our action panel. CursorLeft/CursorTop are both -1 specifically when this event
-    // was raised by a keyboard invocation (Apps key / Shift+F10) rather than an actual right-click, so
-    // this only suppresses the redundant native menu for that keyboard case, and only when our own
-    // flyout has something to show instead; a real right-click on the search box (e.g. to paste) is
-    // unaffected.
-    public void HandleSearchBoxContextMenuOpening(ContextMenuEventArgs e)
-    {
-        if (e.CursorLeft == -1 && e.CursorTop == -1
-            && _window.LstGridResultsControl.SelectedItem is AppSearchResult
-            && _window.MenuPresenter?.CanShowActionsMenu(GetSelectedResults()) == true)
-        {
-            e.Handled = true;
-        }
     }
 
     public void HandleTxtSearchBoxKeyDown(KeyEventArgs e)

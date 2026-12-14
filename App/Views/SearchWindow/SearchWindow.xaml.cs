@@ -100,6 +100,7 @@ public partial class SearchWindow : Window, ISearchWindow, IHasVisibleContentIns
         new SearchWindowHoverPreviewSupport(this, activeList);
         new SearchWindowSelectionSummary(activeList, TxtSelectedResultCount, this);
         activeList.KeyDown += LstGridResults_KeyDown;
+        activeList.ContextMenuOpening += _inputHandler.HandleResultsContextMenuOpening;
         activeList.MouseDoubleClick += LstGridResults_MouseDoubleClick;
         activeList.PreviewMouseRightButtonUp += LstGridResults_PreviewMouseRightButtonUp;
         activeList.PreviewMouseWheel += LstGridResults_PreviewMouseWheel;
@@ -128,7 +129,6 @@ public partial class SearchWindow : Window, ISearchWindow, IHasVisibleContentIns
         };
 
         ResultsPanelControl.ActionsListBox.PreviewMouseLeftButtonUp += _menuPresenter.HandleActionsPreviewMouseLeftButtonUp;
-        TxtSearchBoxControl.ContextMenuOpening += (s, e) => _inputHandler.HandleSearchBoxContextMenuOpening(e);
     }
 
     // ==========================================
