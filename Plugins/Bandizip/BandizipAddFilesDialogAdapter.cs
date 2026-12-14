@@ -9,7 +9,7 @@ namespace Lertaro.Plugins.Bandizip;
 /// own path picker navigate it to a folder, same idea as BandizipExtractDialogAdapter but for a completely
 /// different dialog template -- this one has no ComboBox at all, just a plain Edit for the path, and (unlike
 /// the extract dialog) a plain WM_SETTEXT alone is enough to make its folder tree follow along, confirmed
-/// live. Detected purely by control structure (see BandizipDialogInterop.LooksLikeAddFilesDialog) -- Bandizip
+/// live. Detected purely by control structure (see BandizipDialogInterop.FindAddFilesPathEdit) -- Bandizip
 /// is localized, so nothing here reads window titles or control label text.
 /// </summary>
 public class BandizipAddFilesDialogAdapter : IFileDialogAdapter
@@ -31,7 +31,7 @@ public class BandizipAddFilesDialogAdapter : IFileDialogAdapter
         if (!className.Equals("#32770", StringComparison.OrdinalIgnoreCase))
             return false;
 
-        return BandizipDialogInterop.LooksLikeAddFilesDialog(hwnd);
+        return BandizipDialogInterop.FindAddFilesPathEdit(hwnd) != IntPtr.Zero;
     }
 
     public string? GetCurrentPath(IntPtr hwnd)

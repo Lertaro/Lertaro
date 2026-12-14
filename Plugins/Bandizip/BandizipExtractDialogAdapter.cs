@@ -8,7 +8,7 @@ namespace Lertaro.Plugins.Bandizip;
 /// File-dialog integration for Bandizip's "Select destination folder" (choose extract path) dialog: lets Lertaro's own
 /// path picker (the same one that drives native Open/Save dialogs -- see CoreExtensions' ClassicFileDialogAdapter
 /// / FolderBrowserDialogAdapter, and WinRAR's own WinRARExtractDialogAdapter) fill in the destination path
-/// field there. Detected purely by control structure (see BandizipDialogInterop.LooksLikeExtractDialog) --
+/// field there. Detected purely by control structure (see BandizipDialogInterop.FindExtractControls) --
 /// Bandizip is localized, so nothing here reads window titles or control label text.
 /// </summary>
 public class BandizipExtractDialogAdapter : IFileDialogAdapter
@@ -38,7 +38,7 @@ public class BandizipExtractDialogAdapter : IFileDialogAdapter
         if (!className.Equals("#32770", StringComparison.OrdinalIgnoreCase))
             return false;
 
-        return BandizipDialogInterop.LooksLikeExtractDialog(hwnd);
+        return BandizipDialogInterop.FindExtractControls(hwnd).Combo != IntPtr.Zero;
     }
 
     // Reads the ComboBox itself, not its child Edit -- same reasoning as WinRARExtractDialogAdapter:
@@ -47,19 +47,15 @@ public class BandizipExtractDialogAdapter : IFileDialogAdapter
     // codebase.
     public string? GetCurrentPath(IntPtr hwnd)
     {
-        var combo = BandizipDialogInterop.FindPathCombo(hwnd);
+        var combo = BandizipDialogInterop.FindExtractControls(hwnd).Combo;
         return BandizipPathHelpers.NormalizeIfWellFormed(BandizipDialogInterop.GetText(combo));
     }
 
     // No file-to-folder resolution here -- same TargetIsFolderOnly/elevated-Hook reason as BandizipAddFilesDialogAdapter.NavigateTo.
     public bool NavigateTo(IntPtr hwnd, string targetPath)
     {
-        var edit = BandizipDialogInterop.FindPathEdit(hwnd);
-        var combo = BandizipDialogInterop.FindPathCombo(hwnd);
-        if (edit == IntPtr.Zero || combo == IntPtr.Zero) return false;
-
-        var result = BandizipDialogInterop.SetText(edit, targetPath);
-        if (!result) return false;
+        var (combo, edit) = BandizipDialogInterop.FindExtractControls(hwnd);
+        if (!BandizipDialogInterop.SetText(edit, targetPath)) return false;
 
         BandizipDialogInterop.NotifyEditChanged(combo);
         Thread.Sleep(AutoCompletePopupDelayMs);
@@ -83,7 +79,7 @@ public class BandizipExtractDialogAdapter : IFileDialogAdapter
 
     public bool RestoreFocus(IntPtr hwnd)
     {
-        var edit = BandizipDialogInterop.FindPathEdit(hwnd);
+        var edit = BandizipDialogInterop.FindExtractControls(hwnd).Edit;
         return edit != IntPtr.Zero && BandizipDialogInterop.SetForegroundAndFocus(hwnd, edit);
     }
 }

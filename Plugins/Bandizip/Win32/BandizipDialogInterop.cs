@@ -3,10 +3,7 @@ using System.Text;
 
 namespace Lertaro.Plugins.Bandizip.Win32;
 
-// Raw Win32 plumbing for Bandizip's choose-extract-path dialog. Nothing here reads window
-// titles -- Bandizip is localized, so caption/control label text varies by language, but the dialog's
-// compiled resource control IDs (below) don't. Confirmed by live-inspecting an actual open dialog
-// (GetWindow/GetDlgCtrlID walk plus direct SendMessage experiments) rather than assumed from documentation.
+// Bandizip dialog control IDs vary by release, but not by display language.
 internal static class BandizipDialogInterop
 {
     [DllImport("user32.dll")]
@@ -83,25 +80,6 @@ internal static class BandizipDialogInterop
     private const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
     private const int SW_HIDE = 0;
 
-    // Empirically, setting the Edit's text alone updates the display but the folder tree beside it doesn't
-    // follow (confirmed live) -- Bandizip only reacts to the same CBN_EDITCHANGE notification a real
-    // keystroke would generate, not to WM_SETTEXT by itself. Simulating that notification is what
-    // Windows Shell's autocomplete engine (attached to this same Edit for path history) ALSO reacts to,
-    // which pops up its own "AutoCompleteWindow" suggestion box as a side effect -- SuppressAutoComplete
-    // exists specifically to close that unwanted popup back down.
-    public const int ComboBoxId = 1021;
-    public const int EditId = 1001;
-    public const int TreeViewId = 1024;
-
-    // Bandizip's choose-files-to-add-to-archive dialog -- a completely different dialog template
-    // from the extract-path one above (no ComboBox at all: the path field is a plain Edit, confirmed live),
-    // but reuses the SAME tree-view control ID (1024) as the extract dialog. ListViewId/OpenButtonId round
-    // out the fingerprint so this never false-matches some other #32770 Bandizip happens to show (About,
-    // password prompt, ...).
-    public const int AddFilesPathEditId = 1339;
-    public const int AddFilesListViewId = 1094;
-    public const int AddFilesOpenButtonId = 1293;
-
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT
     {
@@ -129,44 +107,38 @@ internal static class BandizipDialogInterop
         }
     }
 
-    public static bool LooksLikeExtractDialog(IntPtr hWnd)
+    // Keep the IDs of each dialog template together. Bandizip 8 renumbered both dialogs.
+    public static (IntPtr Combo, IntPtr Edit) FindExtractControls(IntPtr dialog)
     {
-        bool hasCombo = false, hasEdit = false, hasTree = false;
-        foreach (var d in Descendants(hWnd))
-        {
-            var id = GetDlgCtrlID(d);
-            var cls = GetClassNameOf(d);
-            if (id == ComboBoxId && cls.Equals("ComboBox", StringComparison.OrdinalIgnoreCase)) hasCombo = true;
-            else if (id == EditId && cls.Equals("Edit", StringComparison.OrdinalIgnoreCase)) hasEdit = true;
-            else if (id == TreeViewId && cls.Equals("SysTreeView32", StringComparison.OrdinalIgnoreCase)) hasTree = true;
+        var combo = FindCombo(1026, 1032); // 8
+        if (combo == IntPtr.Zero) combo = FindCombo(1021, 1024); // 7
+        if (combo == IntPtr.Zero) return default;
 
-            if (hasCombo && hasEdit && hasTree) return true;
+        // 1001 is shared by editable combo boxes. Only the path combo's own edit is safe to write.
+        var edit = FindById(combo, 1001, "Edit");
+        return edit == IntPtr.Zero ? default : (combo, edit);
+
+        IntPtr FindCombo(int comboId, int treeId)
+        {
+            var field = FindById(dialog, comboId, "ComboBox");
+            return field != IntPtr.Zero && FindById(dialog, treeId, "SysTreeView32") != IntPtr.Zero
+                ? field : IntPtr.Zero;
         }
-        return false;
     }
 
-    public static bool LooksLikeAddFilesDialog(IntPtr hWnd)
+    public static IntPtr FindAddFilesPathEdit(IntPtr dialog)
     {
-        bool hasEdit = false, hasTree = false, hasList = false, hasOpenButton = false;
-        foreach (var d in Descendants(hWnd))
+        var edit = FindEdit(1476, 1032, 1141, 1418); // 8
+        return edit != IntPtr.Zero ? edit : FindEdit(1339, 1024, 1094, 1293); // 7
+
+        IntPtr FindEdit(int editId, int treeId, int listId, int openId)
         {
-            var id = GetDlgCtrlID(d);
-            var cls = GetClassNameOf(d);
-            if (id == AddFilesPathEditId && cls.Equals("Edit", StringComparison.OrdinalIgnoreCase)) hasEdit = true;
-            else if (id == TreeViewId && cls.Equals("SysTreeView32", StringComparison.OrdinalIgnoreCase)) hasTree = true;
-            else if (id == AddFilesListViewId && cls.Equals("SysListView32", StringComparison.OrdinalIgnoreCase)) hasList = true;
-            else if (id == AddFilesOpenButtonId && cls.Equals("Button", StringComparison.OrdinalIgnoreCase)) hasOpenButton = true;
-
-            if (hasEdit && hasTree && hasList && hasOpenButton) return true;
+            var field = FindById(dialog, editId, "Edit");
+            return field != IntPtr.Zero && FindById(dialog, treeId, "SysTreeView32") != IntPtr.Zero
+                && FindById(dialog, listId, "SysListView32") != IntPtr.Zero
+                && FindById(dialog, openId, "Button") != IntPtr.Zero ? field : IntPtr.Zero;
         }
-        return false;
     }
-
-    public static IntPtr FindPathEdit(IntPtr dialogHwnd) => FindById(dialogHwnd, EditId, "Edit");
-
-    public static IntPtr FindPathCombo(IntPtr dialogHwnd) => FindById(dialogHwnd, ComboBoxId, "ComboBox");
-
-    public static IntPtr FindAddFilesPathEdit(IntPtr dialogHwnd) => FindById(dialogHwnd, AddFilesPathEditId, "Edit");
 
     private static IntPtr FindById(IntPtr dialogHwnd, int id, string expectedClass)
     {
@@ -205,7 +177,7 @@ internal static class BandizipDialogInterop
     {
         var parent = GetParent(comboHwnd);
         if (parent == IntPtr.Zero) return;
-        var wParam = new IntPtr(ComboBoxId | (int)(CBN_EDITCHANGE << 16));
+        var wParam = new IntPtr(GetDlgCtrlID(comboHwnd) | (int)(CBN_EDITCHANGE << 16));
         SendMessage(parent, WM_COMMAND, wParam, comboHwnd);
     }
 
