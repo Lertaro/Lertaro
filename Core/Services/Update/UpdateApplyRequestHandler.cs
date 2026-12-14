@@ -1,10 +1,11 @@
+using System.Diagnostics;
 using System.IO.Pipes;
-
+using System.Security.Principal;
 using Lertaro.Core.Services.HookLaunch;
-
+using Lertaro.Core.Services.Installation;
 using Lertaro.Core.Services.Pipe;
-
 using Lertaro.Core.Wire;
+
 namespace Lertaro.Core.Services.Update;
 
 /// <summary>
@@ -23,7 +24,7 @@ namespace Lertaro.Core.Services.Update;
 internal static class UpdateApplyRequestHandler
 {
     private static readonly object UpdateGate = new();
-    private static System.Diagnostics.Process? _applier;
+    private static Process? _applier;
     /// <summary>Subdirectory of the install directory the verified payload is unpacked into for the copier.</summary>
     internal const string PayloadStagingFolderName = "update-payload";
 
@@ -43,7 +44,7 @@ internal static class UpdateApplyRequestHandler
         try
         {
             if (!PipeClientIdentity.TryGetClientProcessId(pipe, out var callerPid) ||
-                !PipeClientIdentity.TryGetClientSessionId(pipe, out var sessionId))
+                !PipeClientIdentity.TryGetClientSessionId(pipe, out var sessionId) || sessionId <= 0)
                 return Reject("Unable to identify caller.");
 
             if (!PipeClientIdentity.IsAuthorizedApp(pipe, administrator: true))
@@ -69,8 +70,17 @@ internal static class UpdateApplyRequestHandler
             // it owns it, and a delete by LocalSystem of a path someone else chose is a delete of anything.
             byte[]? zip = null, signature = null;
             string? readError = null;
+            string? callerHash = null;
             var read = false;
-            pipe.RunAsClient(() => read = UpdatePackage.TryReadStagedPackage(sourceDir, out zip, out signature, out readError));
+            pipe.RunAsClient(() =>
+            {
+                using var caller = WindowsIdentity.GetCurrent(ifImpersonating: true);
+                if (caller?.User is not { } user) return;
+                callerHash = CurrentUserIdentity.Hash(user.Value);
+                read = UpdatePackage.TryReadStagedPackage(sourceDir, out zip, out signature, out readError);
+            });
+            if (callerHash == null)
+                return Reject("Unable to identify the updating user.");
             if (!read)
                 return Reject(readError ?? "Unusable update package.");
 
@@ -81,14 +91,15 @@ internal static class UpdateApplyRequestHandler
             //
             // Recorded before the copier starts, because the copier stops this service and this service is
             // the only process that can hand the App back to the session at its own integrity level.
-            UpdateRelaunchMarker.Write(sessionId, DateTimeOffset.UtcNow);
+            var sessions = SelectAppSessions(installDir, sessionId, callerHash, RunningApps());
+            UpdateRelaunchMarker.Write(sessionId, sessions, DateTimeOffset.UtcNow);
 
             // No user profile, no PATH lookup for the host; the script also restricts module discovery.
             var system32 = Environment.GetFolderPath(Environment.SpecialFolder.System);
             var arguments = $"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{updaterScript}\" -Source \"{payloadDir}\" -Destination \"{installDir}\"";
             var powershell = Path.Combine(system32, "WindowsPowerShell", "v1.0", "powershell.exe");
             if (!SessionProcessLauncher.TryLaunch(sessionId, powershell, arguments, requestElevation: true,
-                    detachFromConsole: false, out var pid, out var error))
+                    detachFromConsole: false, out var pid, out var error, expectedUserHash: callerHash))
             {
                 // Nothing was copied and this service stays running, so the note would only make some later
                 // start of the service launch an App nobody asked for.
@@ -101,7 +112,7 @@ internal static class UpdateApplyRequestHandler
             var previous = _applier;
             _applier = null;
             previous?.Dispose();
-            var applier = System.Diagnostics.Process.GetProcessById(pid);
+            var applier = Process.GetProcessById(pid);
 
             // The App quits as soon as it is told Ok, and only the copier can bring it back. A copier that
             // dies within a moment -- blocked by an execution policy, refused elevation, a broken script --
@@ -136,6 +147,49 @@ internal static class UpdateApplyRequestHandler
             Logger.Log($"[UsnService] ApplyUpdate error: {ex.Message}", LogLevel.Error);
             return new PipeResponse { Kind = PipeResponseKind.Error, Message = ex.Message };
         }
+    }
+
+    // The updater closes this installation's App in every session, including disconnected desktops.
+    // Keep the verified caller first even if process enumeration races with its exit.
+    internal static Dictionary<int, string> SelectAppSessions(string installDir, int callerSession, string callerHash,
+        IEnumerable<(int Session, string? Image, string? UserHash)> running)
+    {
+        var sessions = new Dictionary<int, string> { [callerSession] = callerHash };
+        var app = Path.Combine(installDir, "Lertaro.App.exe");
+        foreach (var (session, image, userHash) in running)
+        {
+            if (session > 0 && userHash != null && app.Equals(image, StringComparison.OrdinalIgnoreCase))
+                sessions.TryAdd(session, userHash);
+        }
+        return sessions;
+    }
+
+    private static IEnumerable<(int Session, string? Image, string? UserHash)> RunningApps()
+    {
+        var apps = new List<(int, string?, string?)>();
+        Process[] processes;
+        try { processes = Process.GetProcessesByName("Lertaro.App"); }
+        catch (Exception ex)
+        {
+            Logger.Log($"[UpdateRelaunch] Could not enumerate other App sessions: {ex.Message}", LogLevel.Warn);
+            return apps;
+        }
+        foreach (var process in processes)
+        {
+            using (process)
+            {
+                try
+                {
+                    var sid = PipeClientIdentity.GetProcessUser(process);
+                    apps.Add((process.SessionId, process.MainModule?.FileName, sid == null ? null : CurrentUserIdentity.Hash(sid.Value)));
+                }
+                catch (Exception ex)
+                {
+                    Logger.Log($"[UpdateRelaunch] Could not inspect an App process: {ex.Message}", LogLevel.Warn);
+                }
+            }
+        }
+        return apps;
     }
 
     internal static FileStream AcquireUpdateLock(string installDirectory) =>

@@ -1,3 +1,7 @@
+using System.Diagnostics;
+using System.Security.Principal;
+using Lertaro.Core.Services.Installation;
+using Lertaro.Core.Services.Pipe;
 using Lertaro.Core.Services.HookLaunch;
 
 namespace Lertaro.Core.Tests.Services.HookLaunch;
@@ -10,6 +14,18 @@ public sealed class SessionProcessLauncherTests
     private static string Block(params string[] entries) => string.Join('\0', entries) + "\0\0";
 
     private static string[] Entries(string block) => block.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+
+    [TestMethod]
+    public void MatchesUser_RelaunchRequiresTheOriginalAppAccount()
+    {
+        using var process = Process.GetCurrentProcess();
+        using var identity = WindowsIdentity.GetCurrent();
+        var user = PipeClientIdentity.GetProcessUser(process);
+
+        Assert.IsNotNull(user);
+        Assert.IsTrue(SessionProcessLauncher.MatchesUser(identity.Token, CurrentUserIdentity.Hash(user.Value)));
+        Assert.IsFalse(SessionProcessLauncher.MatchesUser(identity.Token, CurrentUserIdentity.Hash("different-user")));
+    }
 
     [TestMethod]
     [DataRow(true, true, "LinkedAdminToken")]

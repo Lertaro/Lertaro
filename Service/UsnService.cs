@@ -91,7 +91,7 @@ public class UsnService : ServiceBase
     }
 
     /// <summary>
-    /// Hands the App back to the user after a silent update.
+    /// Restores the App in each session that was using this installation before the update.
     /// </summary>
     /// <remarks>
     /// The copier runs elevated, and an elevated process asking the session's (non-elevated) shell to start
@@ -106,7 +106,7 @@ public class UsnService : ServiceBase
     /// </remarks>
     private static void RelaunchAppAfterUpdate()
     {
-        if (!UpdateRelaunchMarker.TryTake(out var sessionId, DateTimeOffset.UtcNow))
+        if (!UpdateRelaunchMarker.TryTake(out var sessions, DateTimeOffset.UtcNow))
             return;
 
         // Always this install's own App, never a path from the note: see UpdateRelaunchMarker.TryTake.
@@ -114,14 +114,17 @@ public class UsnService : ServiceBase
         if (!File.Exists(appExePath))
             return;
 
-        if (!SessionProcessLauncher.TryLaunch(sessionId, appExePath, string.Empty, requestElevation: false,
-                detachFromConsole: true, out var pid, out var error))
+        foreach (var (sessionId, userHash) in sessions)
         {
-            Logger.Log($"[UsnService] Update finished but the App could not be started: {error}", LogLevel.Error);
-            return;
-        }
+            if (!SessionProcessLauncher.TryLaunch(sessionId, appExePath, string.Empty, requestElevation: false,
+                    detachFromConsole: true, out var pid, out var error, expectedUserHash: userHash))
+            {
+                Logger.Log($"[UsnService] Could not restore the App in session {sessionId}: {error}", LogLevel.Warn);
+                continue;
+            }
 
-        Logger.Log($"[UsnService] Started the updated App (PID {pid}) in session {sessionId}.");
+            Logger.Log($"[UsnService] Started the updated App (PID {pid}) in session {sessionId}.");
+        }
     }
 
     internal void TestStart() => OnStart(Array.Empty<string>());

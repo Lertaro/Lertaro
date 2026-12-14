@@ -41,12 +41,17 @@ internal static partial class PipeClientIdentity
     internal static bool IsCurrentUsersProcess(Process process)
     {
         using var currentProcess = Process.GetCurrentProcess();
-        if (process.SessionId != currentProcess.SessionId ||
-            OpenProcessToken(process.SafeHandle, 0x0008, out var token) == 0) return false;
+        if (process.SessionId != currentProcess.SessionId) return false;
+        using var current = WindowsIdentity.GetCurrent();
+        return current.User is { } user && GetProcessUser(process) == user;
+    }
+
+    internal static SecurityIdentifier? GetProcessUser(Process process)
+    {
+        if (OpenProcessToken(process.SafeHandle, 0x0008, out var token) == 0) return null;
         using (token)
         using (var identity = new WindowsIdentity(token.DangerousGetHandle()))
-        using (var current = WindowsIdentity.GetCurrent())
-            return identity.User == current.User;
+            return identity.User;
     }
 
     [LibraryImport("advapi32.dll", SetLastError = true)]

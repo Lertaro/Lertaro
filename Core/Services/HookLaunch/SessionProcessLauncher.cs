@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using Lertaro.Core.Services.Installation;
 
 using static Lertaro.Core.Services.HookLaunch.HookLaunchNativeMethods;
 
@@ -20,7 +21,8 @@ public static class SessionProcessLauncher
     /// instead, which is what a batch script needs: <c>timeout</c> and the like refuse to run when no
     /// console exists at all, and the updater is a batch script. The conhost that comes with it is hidden.
     /// </param>
-    public static bool TryLaunch(int sessionId, string exePath, string arguments, bool requestElevation, bool detachFromConsole, out int pid, out string? error)
+    public static bool TryLaunch(int sessionId, string exePath, string arguments, bool requestElevation, bool detachFromConsole,
+        out int pid, out string? error, string? expectedUserHash = null)
     {
         pid = 0;
         error = null;
@@ -37,6 +39,13 @@ public static class SessionProcessLauncher
             if (!WTSQueryUserToken((uint)sessionId, out userToken))
             {
                 error = $"WTSQueryUserToken failed (session {sessionId}, error {Marshal.GetLastWin32Error()}).";
+                return false;
+            }
+
+            // A session ID can be reused after sign-out. Verify the exact token used for the launch.
+            if (expectedUserHash != null && !MatchesUser(userToken, expectedUserHash))
+            {
+                error = $"The user in session {sessionId} changed during the update.";
                 return false;
             }
 
@@ -251,6 +260,12 @@ public static class SessionProcessLauncher
         {
             Marshal.FreeHGlobal(buffer);
         }
+    }
+
+    internal static bool MatchesUser(IntPtr token, string expectedUserHash)
+    {
+        using var identity = new WindowsIdentity(token);
+        return identity.User is { } user && CurrentUserIdentity.Hash(user.Value) == expectedUserHash;
     }
 
     private static bool IsTokenAdmin(IntPtr token)

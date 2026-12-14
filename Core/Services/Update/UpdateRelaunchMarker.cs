@@ -1,10 +1,10 @@
 using System.Security.Principal;
+using System.Text.Json;
 
 namespace Lertaro.Core.Services.Update;
 
 /// <summary>
-/// One-line note in the shared data directory saying "when this service comes back up, start the App in
-/// session N".
+/// One-shot list of sessions to restore when the service starts after an in-app update.
 /// </summary>
 /// <remarks>
 /// An update has to stop this service to unlock the files it replaces, so whatever has to happen after the
@@ -35,13 +35,13 @@ public static class UpdateRelaunchMarker
     /// Deleted first so the note is created afresh by this process and carries its owner: a note left
     /// behind by anyone else keeps that owner through an overwrite, and <see cref="TryTake"/> refuses it.
     /// </remarks>
-    public static void Write(int sessionId, DateTimeOffset now)
+    internal static void Write(int callerSession, Dictionary<int, string> sessions, DateTimeOffset now)
     {
         try
         {
             Directory.CreateDirectory(Logger.SharedDataDir);
             File.Delete(FilePath);
-            File.WriteAllText(FilePath, $"{now.UtcTicks}	{sessionId}");
+            File.WriteAllText(FilePath, Format(callerSession, sessions, now));
         }
         catch (Exception ex)
         {
@@ -74,9 +74,9 @@ public static class UpdateRelaunchMarker
     /// users, and one of them could otherwise pick the session. Which program starts is not read from the
     /// note at all; the caller always starts its own install's App.
     /// </remarks>
-    public static bool TryTake(out int sessionId, DateTimeOffset now)
+    public static bool TryTake(out Dictionary<int, string?> sessions, DateTimeOffset now)
     {
-        sessionId = 0;
+        sessions = [];
 
         string content;
         SecurityIdentifier? owner;
@@ -101,7 +101,7 @@ public static class UpdateRelaunchMarker
             return false;
         }
 
-        return TryParse(content, now, out sessionId);
+        return TryParse(content, now, out sessions);
     }
 
     /// <summary>
@@ -111,18 +111,14 @@ public static class UpdateRelaunchMarker
     internal static bool IsTrustedOwner(SecurityIdentifier owner) =>
         owner.IsWellKnown(WellKnownSidType.LocalSystemSid) || owner.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid);
 
-    /// <summary>
-    /// Splits the note's <c>ticks TAB session</c> and applies the freshness window. Split out of the file
-    /// read because the value being parsed came from another process's write, and that is the part worth
-    /// pinning down. A third field (the App path an older service wrote there) is accepted and ignored, so
-    /// the note written by the service being replaced still brings the App back. On any refusal the session
-    /// is left at zero, so a caller cannot read a session id out of a note that was just rejected.
-    /// </summary>
-    internal static bool TryParse(string content, DateTimeOffset now, out int sessionId)
-    {
-        sessionId = 0;
+    // Old services ignore the third field (formerly an executable path), so rollback still restores the caller.
+    internal static string Format(int callerSession, Dictionary<int, string> sessions, DateTimeOffset now) =>
+        $"{now.UtcTicks}\t{callerSession}\tv2:{JsonSerializer.Serialize(sessions)}";
 
-        var parts = content.Split('	', 3);
+    internal static bool TryParse(string content, DateTimeOffset now, out Dictionary<int, string?> sessions)
+    {
+        sessions = [];
+        var parts = content.Split('\t', 3);
         if (parts.Length < 2)
             return false;
 
@@ -143,7 +139,24 @@ public static class UpdateRelaunchMarker
             return false;
         }
 
-        sessionId = session;
-        return true;
+        if (parts.Length == 2 || !parts[2].StartsWith("v2:", StringComparison.Ordinal))
+        {
+            sessions[session] = null; // Legacy notes only identified the updater's session.
+            return true;
+        }
+
+        try
+        {
+            var saved = JsonSerializer.Deserialize<Dictionary<int, string?>>(parts[2].AsSpan(3));
+            if (saved == null || !saved.ContainsKey(session)) return false;
+            foreach (var (id, hash) in saved)
+            {
+                if (id <= 0 || hash is not { Length: 64 } || !hash.All(char.IsAsciiHexDigit))
+                    return false;
+            }
+            sessions = saved;
+            return true;
+        }
+        catch (JsonException) { return false; }
     }
 }
