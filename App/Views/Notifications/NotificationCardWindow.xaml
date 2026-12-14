@@ -95,7 +95,7 @@
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button x:Name="BtnReadAll" Style="{StaticResource TitleBarButton}" Content="&#xE73E;"
-                                    Margin="0,0,4,0" Click="BtnReadAll_Click"
+                                    Visibility="Collapsed" Margin="0,0,4,0" Click="BtnReadAll_Click"
                                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Notifications_ReadAll]}"
                                     AutomationProperties.Name="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Notifications_ReadAll]}"/>
                             <Button x:Name="BtnClose" Style="{StaticResource TitleBarButton}" Content="&#xE894;"

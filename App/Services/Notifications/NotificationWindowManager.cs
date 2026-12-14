@@ -170,11 +170,12 @@ internal sealed class NotificationWindowManager(
         }
 
         var bottom = area.Bottom - EdgeMarginDip;
-        foreach (var runner in _runners.Values
-                     .Where(r => r.Item.EffectivePosition == NotificationPosition.CardStack)
-                     .OrderBy(r => r.Item.Sequence))
+        var cards = _runners.Values.Where(r => r.Item.EffectivePosition == NotificationPosition.CardStack)
+            .OrderBy(r => r.Item.Sequence).ToArray();
+        foreach (var runner in cards)
         {
-            var card = runner.Window;
+            var card = (NotificationCardWindow)runner.Window;
+            card.BtnReadAll.Visibility = cards.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
             // The card's own XAML holds it to CardMaxHeightDip, which is why this pass normally measures nothing.
             // What is left here is the rarer half-the-screen guard for a work area so short that a card could not
             // be read at all, and that changes only when the display does -- so the layout is flushed just then,

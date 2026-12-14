@@ -36,12 +36,17 @@ internal static class TessoaNavigation
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception) { return false; }
     }
 
+    internal static string? ResolveExecutable(TessoaWindow? window = null)
+    {
+        var configured = PluginSettingsService.GetSetting(TessoaPlugin.Id, "ExecutablePath", "");
+        var observed = window?.Image ?? (string.IsNullOrWhiteSpace(configured) ? TessoaWindow.Visible().FirstOrDefault()?.Image : null);
+        return Resolve(configured, observed);
+    }
+
     internal static bool Navigate(TessoaWindow? window, string path, bool reveal)
     {
         if (!TessoaQuery.IsPath(path)) return false;
-        var configured = PluginSettingsService.GetSetting(TessoaPlugin.Id, "ExecutablePath", "");
-        var observed = window?.Image ?? (string.IsNullOrWhiteSpace(configured) ? TessoaWindow.Visible().FirstOrDefault()?.Image : null);
-        var exe = Resolve(configured, observed);
+        var exe = ResolveExecutable(window);
         path = Path.TrimEndingDirectorySeparator(path);
         if (exe == null || !(Directory.Exists(path) || (reveal && File.Exists(path)))) return false;
         var tabs = window == null ? null : TessoaQuery.Read(window, "query-tabs");

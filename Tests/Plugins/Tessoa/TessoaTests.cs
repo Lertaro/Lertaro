@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.IO.Pipes;
 using System.Text;
+using Lertaro.PluginSdk.Abstractions;
+using Lertaro.PluginSdk.Services;
 
 [assembly: Parallelize(Scope = ExecutionScope.MethodLevel)]
 
@@ -72,17 +74,40 @@ public sealed class TessoaTests
     [TestMethod]
     [DataRow(null)]
     [DataRow("unexpected response")]
-    public void MissingOrInvalidWindowReplyDoesNotLaunch(string? tabs)
-    {
-        Assert.IsFalse(TessoaNavigation.Send("tessoa.exe", @"C:\", false, 42, tabs,
+    public void MissingOrInvalidWindowReplyDoesNotLaunch(string? tabs) => Assert.IsFalse(TessoaNavigation.Send("tessoa.exe", @"C:\", false, 42, tabs,
             _ => throw new AssertFailedException("An unconfirmed window must not trigger program-wide navigation.")));
-    }
 
     [TestMethod]
     public void ExplicitMissingPathNeverFallsBackToDiscovery()
     {
         Assert.IsNull(TessoaNavigation.Resolve(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "tessoa.exe"), null));
         Assert.IsFalse(new TessoaAdapter().CanTrigger(123, ""));
+    }
+
+    [TestMethod, DoNotParallelize]
+    public void MenuActionRequiresACompatibleExecutableEvenForAnExistingFolder()
+    {
+        var previous = PluginSettingsService.GetSettingFunc;
+        try
+        {
+            var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "tessoa.exe");
+            PluginSettingsService.GetSettingFunc = (_, _, _) => missing;
+            var action = new TessoaPlugin().GetActions().Single();
+            Assert.IsFalse(action.CanExecute([new FolderResult()]));
+        }
+        finally
+        {
+            PluginSettingsService.GetSettingFunc = previous;
+        }
+    }
+
+    private sealed class FolderResult : ISearchResult
+    {
+        public string Name => "Temp";
+        public string FullPath => Path.GetTempPath();
+        public string ContextDirectory => FullPath;
+        public bool IsDir => true;
+        public bool IsApplication => false;
     }
 
     [TestMethod]
@@ -108,7 +133,7 @@ public sealed class TessoaTests
         await server.ReadExactlyAsync(request, limit.Token);
         CollectionAssert.AreEqual(expected, request);
         const string folder = @"D:\测试 folder";
-        byte[] body = scenario switch { "path" => Encoding.UTF8.GetBytes(folder), "utf8" => [0xff], _ => [] };
+        var body = scenario switch { "path" => Encoding.UTF8.GetBytes(folder), "utf8" => [0xff], _ => [] };
         BinaryPrimitives.WriteInt32LittleEndian(prefix, scenario switch { "oversize" => int.MaxValue, "negative" => -1, "short" => 7, _ => body.Length });
         await server.WriteAsync(prefix.AsMemory(0, 1), limit.Token);
         await server.WriteAsync(prefix.AsMemory(1), limit.Token);

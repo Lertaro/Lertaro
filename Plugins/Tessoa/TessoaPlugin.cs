@@ -29,12 +29,14 @@ internal sealed class OpenInTessoaAction : ISearchResultAction
     public string DisplayName => TranslationService.Get("Tessoa_Open");
     public ImageSource? Icon => null;
     public bool IsVisibleInSearch(IReadOnlyList<ISearchResult> results, SearchWindowType windowType) => false;
-    public bool CanExecute(IReadOnlyList<ISearchResult> results) => results.Count == 1 && TessoaQuery.IsPath(results[0].FullPath)
+    public bool CanExecute(IReadOnlyList<ISearchResult> results) => HasTarget(results) && TessoaNavigation.ResolveExecutable() != null;
+
+    private static bool HasTarget(IReadOnlyList<ISearchResult> results) => results.Count == 1 && TessoaQuery.IsPath(results[0].FullPath)
         && (results[0].IsDir ? Directory.Exists(results[0].FullPath) : File.Exists(results[0].FullPath));
 
     public void Execute(IReadOnlyList<ISearchResult> results, IPluginSearchWindow view)
     {
-        if (!CanExecute(results)) return;
+        if (!HasTarget(results)) return;
         var path = results[0].FullPath;
         var reveal = !results[0].IsDir;
         _ = Task.Run(() =>
