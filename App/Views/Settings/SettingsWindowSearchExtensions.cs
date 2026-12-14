@@ -26,17 +26,44 @@ internal static class SettingsWindowSearchExtensions
         return string.Join(" › ", parts);
     }
 
+    // The SDK omits conditional rows. Every dynamic index (including hotkeys and quick panel)
+    // depends on the plugin block, and activation needs the actual objects bound to this window.
+    internal static async Task<SettingsSearchResultItem?> ResolveEntryAsync(SettingsViewModel vm, int index)
+    {
+        if (index < 0) return null;
+
+        var entries = BuildStaticEntries(null);
+        if (index >= entries.Count)
+        {
+            await vm.Plugins.LoadAsync();
+            AddDynamicEntries(entries, vm);
+        }
+        return entries.ElementAtOrDefault(index);
+    }
+
     internal static List<SettingsSearchResultItem> BuildAllEntries(SettingsViewModel? vm, bool evaluateConditionalVisibility = true)
+    {
+        var entries = BuildStaticEntries(evaluateConditionalVisibility ? vm : null);
+        AddDynamicEntries(entries, vm);
+        return entries;
+    }
+
+    private static List<SettingsSearchResultItem> BuildStaticEntries(SettingsViewModel? vm)
     {
         var results = new List<SettingsSearchResultItem>();
         foreach (var entry in SettingsSearchIndex.Entries)
         {
-            if (entry.IsVisible != null && (!evaluateConditionalVisibility || vm == null || !entry.IsVisible(vm)))
+            if (entry.IsVisible != null && (vm == null || !entry.IsVisible(vm)))
                 continue;
 
             results.Add(new SettingsSearchResultItem(TranslationManager.Instance[entry.LabelKey], BuildBreadcrumb(entry), entry.Section, entry.Activate, entry.TargetElementName));
         }
 
+        return results;
+    }
+
+    private static void AddDynamicEntries(List<SettingsSearchResultItem> results, SettingsViewModel? vm)
+    {
         var pluginsSectionLabel = TranslationManager.Instance["Settings_Plugins"];
         var plugins = vm?.Plugins.Plugins ?? (IEnumerable<PluginInfoViewModel>)PluginLoaderHelper.BuildPluginList(UserSettings.Load());
         // SDK navigation uses positions in the canonical list. The live page may sink disabled
@@ -145,8 +172,6 @@ internal static class SettingsWindowSearchExtensions
             results.Add(new SettingsSearchResultItem(capturedTab.Name, $"{quickPanelSectionLabel} › {quickPanelPluginTabsLabel}", "QuickPanel", SelectPluginTabSection,
                 Reveal: new SettingsSearchDynamicReveal("QuickPanelPluginTabsList", capturedTab)));
         }
-
-        return results;
     }
 
     public static void OnSettingsSearchTextChanged(this SettingsWindow window)

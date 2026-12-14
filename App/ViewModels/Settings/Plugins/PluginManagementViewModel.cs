@@ -55,22 +55,14 @@ public class PluginManagementViewModel : ViewModelBase
 
     public ObservableCollection<PluginInfoViewModel> Plugins { get; }
 
-    private bool _loaded;
+    private Task? _loadTask;
 
-    /// <summary>
-    /// Builds the plugin list off the UI thread, once.
-    /// </summary>
-    /// <remarks>
-    /// The scan is reflection-heavy and the page is opened while the user waits, so it runs on the thread pool
-    /// and the rows are added when it returns. Safe to call repeatedly: the second call is a no-op, which is
-    /// what lets both the page's Loaded handler and any later trigger ask for it without coordinating.
-    /// </remarks>
-    public async Task LoadAsync()
+    // The page and an SDK settings jump can race to request the same scan. Both need the
+    // populated collection and initial selection before they can use the result.
+    public Task LoadAsync() => _loadTask ??= LoadPluginsAsync();
+
+    private async Task LoadPluginsAsync()
     {
-        if (_loaded)
-            return;
-        _loaded = true;
-
         var list = await Task.Run(() => PluginLoaderHelper.BuildPluginList(_userSettings)).ConfigureAwait(true);
 
         foreach (var plugin in list)

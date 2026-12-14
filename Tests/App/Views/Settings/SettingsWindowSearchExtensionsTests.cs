@@ -25,6 +25,56 @@ public sealed class SettingsWindowSearchExtensionsTests
     }
 
     [TestMethod]
+    public async Task ResolveEntryAsync_ColdWindow_WaitsForLivePluginFields()
+    {
+        var vm = new SettingsViewModel();
+        try
+        {
+            var field = new PluginConfigFieldViewModel("test", new PluginConfigField
+            {
+                Key = "Key", LabelKey = "Test field", FieldType = ConfigFieldType.Text
+            }, new UserSettings());
+            var plugin = new PluginInfoViewModel("Test", "1.0", "Test.dll", "1.0", [], [field]);
+            // Supply a deterministic plugin when the scan finishes, even in an empty test directory.
+            vm.Plugins.PluginsReordered += () =>
+            {
+                vm.Plugins.Plugins.Clear();
+                vm.Plugins.Plugins.Add(plugin);
+            };
+            var firstDynamic = SettingsSearchIndex.Entries.Count(entry => entry.IsVisible == null);
+            var entry = SettingsWindowSearchExtensions.ResolveEntryAsync(vm, firstDynamic + 1);
+            var pageLoad = vm.Plugins.LoadAsync();
+            var item = await entry;
+            Assert.IsTrue(pageLoad.IsCompletedSuccessfully);
+            Assert.AreSame(field, item?.Reveal?.GroupItem);
+            item!.Activate!(vm);
+            Assert.AreSame(plugin, vm.Plugins.SelectedPlugin);
+            Assert.IsTrue(plugin.IsConfigTab);
+            Assert.AreSame(pageLoad, vm.Plugins.LoadAsync());
+        }
+        finally
+        {
+            vm.Cleanup();
+        }
+    }
+
+    [TestMethod]
+    public async Task ResolveEntryAsync_StaticEntry_SkipsConditionalRowsAndPluginScan()
+    {
+        var vm = new SettingsViewModel();
+        try
+        {
+            var scanned = false;
+            vm.Plugins.PluginsReordered += () => scanned = true;
+            var index = SettingsSearchIndex.Entries.Count(entry => entry.IsVisible == null) - 1;
+            var item = await SettingsWindowSearchExtensions.ResolveEntryAsync(vm, index);
+            Assert.AreEqual(SettingsWindowSearchExtensions.BuildAllEntries(vm, false)[index], item);
+            Assert.IsFalse(scanned);
+        }
+        finally { vm.Cleanup(); }
+    }
+
+    [TestMethod]
     public void BuildAllEntries_IncludesPluginConfigFields()
     {
         var settings = new UserSettings();

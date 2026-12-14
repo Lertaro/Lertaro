@@ -10,7 +10,7 @@ namespace Lertaro.App;
 internal static class SettingsWindowSearchActivationHelper
 {
     // Internal: called by SettingsWindowSearchExtensions.OnSettingsSearchKeyDown / OnSettingsSearchResultsMouseUp
-    // and SettingsWindow.JumpToEntry.
+    // and AppWindowManager.ShowSettingsWindowEntry.
     internal static void ActivateSearchResult(this SettingsWindow window, SettingsSearchResultItem item)
     {
         if (window.DataContext is SettingsViewModel vm)

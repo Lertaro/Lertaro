@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Lertaro.App.Helpers;
 using Lertaro.App.Helpers.Visuals;
+using Lertaro.App.ViewModels.Settings;
 using Lertaro.App.Views.QuickSearchWindow.Helpers;
 using Lertaro.Core;
 
@@ -15,83 +16,72 @@ public static class AppWindowManager
     private static extern IntPtr GetForegroundWindow();
 
     private static SettingsWindow? _settingsWindow;
+    private static int _settingsRequest;
     private static SearchWindow? _searchWindow;
 
     public static void ShowSettingsWindow(string? targetSection = null)
     {
-        // Application.Current goes null once the app has started (or finished) shutting down --
-        // reachable when a caller queued this before exit and only actually runs afterward (e.g. the
-        // startup update-check's "new version found" prompt is a modal ShowDialog, so the user can
-        // still click Exit on the tray icon while it's up; by the time ShowDialog returns and this
-        // runs, Shutdown may have already torn Application.Current down). Nothing useful to show at
-        // that point -- just no-op instead of crashing on Application.Current.Dispatcher.
-        if (System.Windows.Application.Current == null) return;
-
-        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
         {
-            if (_settingsWindow == null)
-            {
-                _settingsWindow = new SettingsWindow();
-                _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-            }
-
-            // Select the target section before the window becomes visible/restored -- doing it after
-            // Show() let the window briefly render whatever section was already selected (the default,
-            // or whatever was left over from a previous open) before flipping to the requested one,
-            // which read as a jarring flash instead of opening straight into the right place.
+            var window = BeginSettingsRequest();
             if (!string.IsNullOrEmpty(targetSection))
-            {
-                _settingsWindow.SelectSection(targetSection);
-            }
+                window.SelectSection(targetSection);
 
-            if (!_settingsWindow.IsVisible)
-            {
-                // First show only (see ParkUntilPainted): the settings tree is the biggest in the app, and an
-                // opaque borderless window is the class background until that first frame is presented.
-                WindowParking.ParkUntilPainted(_settingsWindow, WindowCentering.CenterOnCursorScreen);
-                _settingsWindow.Show();
-            }
-
-            if (_settingsWindow.WindowState == WindowState.Minimized)
-                _settingsWindow.WindowState = WindowState.Normal;
-
-            _settingsWindow.Activate();
-            _settingsWindow.FocusSearchBox();
+            ShowAndActivateSettings(window);
+            window.FocusSearchBox();
         });
     }
 
-    // Jumps straight to one specific setting (section + tab + row highlight), not just its section.
-    // The index comes from the host's searchable settings entries and is validated by the window.
     public static void ShowSettingsWindowEntry(int entryIndex)
     {
-        if (System.Windows.Application.Current == null) return;
-
-        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
         {
-            if (_settingsWindow == null)
-            {
-                _settingsWindow = new SettingsWindow();
-                _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-            }
-
-            // Same before-Show ordering as ShowSettingsWindow, for the same reason (see its own
-            // comment) -- JumpToEntry's own highlight/scroll step is separately deferred internally
-            // (ActivateSearchResult), so it still lands correctly once layout has actually happened.
-            _settingsWindow.JumpToEntry(entryIndex);
-
-            if (!_settingsWindow.IsVisible)
-            {
-                // First show only (see ParkUntilPainted): the settings tree is the biggest in the app, and an
-                // opaque borderless window is the class background until that first frame is presented.
-                WindowParking.ParkUntilPainted(_settingsWindow, WindowCentering.CenterOnCursorScreen);
-                _settingsWindow.Show();
-            }
-
-            if (_settingsWindow.WindowState == WindowState.Minimized)
-                _settingsWindow.WindowState = WindowState.Normal;
-
-            _settingsWindow.Activate();
+            _ = ShowSettingsEntryAsync(BeginSettingsRequest(), entryIndex);
         });
+    }
+
+    private static SettingsWindow BeginSettingsRequest()
+    {
+        ++_settingsRequest;
+        if (_settingsWindow == null)
+        {
+            _settingsWindow = new SettingsWindow();
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        }
+        return _settingsWindow;
+    }
+
+    private static async Task ShowSettingsEntryAsync(SettingsWindow window, int index)
+    {
+        var request = _settingsRequest;
+        try
+        {
+            var vm = (SettingsViewModel)window.DataContext;
+            var item = await SettingsWindowSearchExtensions.ResolveEntryAsync(vm, index);
+            // The scan may finish after the window closed or a newer request chose another entry.
+            if (window != _settingsWindow || request != _settingsRequest) return;
+            if (item != null) window.ActivateSearchResult(item);
+            ShowAndActivateSettings(window);
+        }
+        catch (Exception ex)
+        {
+            Logger.Log($"[Settings] Could not open entry {index}: {ex}", LogLevel.Error);
+        }
+    }
+
+    // Select the section before Show so the previous page never flashes on screen.
+    private static void ShowAndActivateSettings(SettingsWindow window)
+    {
+        if (!window.IsVisible)
+        {
+            WindowParking.ParkUntilPainted(window, WindowCentering.CenterOnCursorScreen);
+            window.Show();
+        }
+
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+
+        window.Activate();
     }
 
     public static void ShowQuickLaunchItemEditor(string path)
