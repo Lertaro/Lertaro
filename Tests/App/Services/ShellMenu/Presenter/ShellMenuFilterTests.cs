@@ -110,6 +110,71 @@ public sealed class ShellMenuFilterTests
     private static ActionMenuItem Header(string title) => new() { IsSectionHeader = true, SectionTitle = title };
 
     [TestMethod]
+    public void Apply_DuplicateHeadingBecomesOneSelectableSubmenu()
+    {
+        var header = Header("快捷菜单");
+        var shell = new ActionMenuItem { Text = "快捷菜单", HasSubMenu = true, SearchChildren = true };
+        List<ActionMenuItem> items = [Header("内置操作"), Item("打开"), header, shell, Header("文件"), Item("复制")];
+
+        var result = ShellMenuFilter.Apply(items, "");
+
+        Assert.HasCount(5, result);
+        Assert.AreSame(shell, result[2]);
+        Assert.IsTrue(shell.IsGroupAction);
+        Assert.IsFalse(shell.IsSectionHeader);
+        Assert.AreSame(items[4], result[3]);
+        Assert.AreSame(header, items[2]);
+        Assert.IsTrue(header.IsSectionHeader);
+        Assert.AreSame(shell, Assert.ContainsSingle(ShellMenuFilter.Apply(items, "快捷菜单")));
+    }
+
+    [TestMethod]
+    public void Apply_SearchMatchingSubmenuAndItsChildrenKeepsOneGroupAction()
+    {
+        var shell = new ActionMenuItem { Text = "快捷菜单", HasSubMenu = true, SearchChildren = true, SubMenuHandle = new(42) };
+        var header = Header(shell.Text);
+        var shortcut = Item("创建快捷方式");
+        List<ActionMenuItem> root = [header, shell];
+        Dictionary<IntPtr, List<ActionMenuItem>> children = new()
+        {
+            [shell.SubMenuHandle] = [Item("打开"), Separator(), shortcut]
+        };
+
+        var expanded = ShellMenuPageCache.WithSearchChildren(root, "快捷", children);
+        var result = ShellMenuFilter.Apply(expanded, "快捷");
+
+        CollectionAssert.AreEqual(new[] { shell, shortcut }, result);
+        Assert.IsTrue(shell.IsGroupAction);
+        CollectionAssert.AreEqual(new[] { header, shortcut }, ShellMenuFilter.Apply(expanded, "创建"));
+        Assert.AreSame(shell, Assert.ContainsSingle(ShellMenuFilter.Apply(root, "")));
+    }
+
+    [TestMethod]
+    public void CollapseDuplicateHeaders_PreservesExistingDividerBetweenGroupActions()
+    {
+        var first = Item("First");
+        var divider = Separator();
+        var second = Item("Second");
+        List<ActionMenuItem> items = [Header("First"), first, divider, Header("Second"), second];
+
+        ShellMenuFilter.CollapseDuplicateHeaders(items);
+
+        CollectionAssert.AreEqual(new[] { first, divider, second }, items);
+        Assert.IsTrue(first.IsGroupAction);
+        Assert.IsTrue(second.IsGroupAction);
+    }
+
+    [TestMethod]
+    public void Apply_RestoresGroupWhenSearchClears()
+    {
+        List<ActionMenuItem> items = [Header("Shell"), Item("Copy"), Separator(), Item("Shell"), Item("Properties")];
+
+        Assert.IsTrue(Assert.ContainsSingle(ShellMenuFilter.Apply(items, "Shell")).IsGroupAction);
+        CollectionAssert.AreEqual(items, ShellMenuFilter.Apply(items, ""));
+        Assert.IsFalse(items[3].IsGroupAction);
+    }
+
+    [TestMethod]
     public void Apply_EmptyFilter_ReturnsAllItemsWithCleanup()
     {
         var items = new List<ActionMenuItem> { Item("Copy"), Item("Paste") };

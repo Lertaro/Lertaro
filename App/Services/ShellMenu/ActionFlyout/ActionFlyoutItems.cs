@@ -6,6 +6,7 @@ using MenuItem = System.Windows.Controls.MenuItem;
 using Application = System.Windows.Application;
 
 using Lertaro.App.Services.Plugin;
+using Lertaro.App.Services.ShellMenu.Presenter;
 namespace Lertaro.App.Services.ShellMenu.ActionFlyout;
 
 /// <summary>
@@ -50,6 +51,7 @@ internal static class ActionFlyoutItems
     {
         var menuItems = new List<MenuItem>();
 
+        ShellMenuFilter.CollapseDuplicateHeaders(finalItems);
         foreach (var item in finalItems)
         {
             if (item.IsSectionHeader || item.IsSeparator)

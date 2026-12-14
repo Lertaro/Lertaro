@@ -23,7 +23,8 @@ public static class ShellMenuFilter
     public static List<ActionMenuItem> Apply(List<ActionMenuItem> rawItems, string filter)
     {
         var filtered = rawItems;
-        if (!string.IsNullOrWhiteSpace(filter))
+        var searching = !string.IsNullOrWhiteSpace(filter);
+        if (searching)
         {
             // The standard match contract (FuzzyMatcher.IsMatch): same FzfPattern.Parse-based
             // multi-keyword splitting, fuzzy subsequence matching, and pinyin/alias fallback (with
@@ -86,6 +87,35 @@ public static class ShellMenuFilter
             return new List<ActionMenuItem>();
         }
 
+        CollapseDuplicateHeaders(cleanItems, searching);
         return cleanItems;
+    }
+
+    // Keep the action itself selectable and preserve the original sections for sorting and deferred search.
+    internal static void CollapseDuplicateHeaders(List<ActionMenuItem> items, bool searching = false)
+    {
+        for (var i = 0; i < items.Count; i++)
+        {
+            var action = items[i];
+            if (!action.IsNormalItem) continue;
+            action.IsGroupAction = false;
+            if (i == 0 || !items[i - 1].IsSectionHeader ||
+                !string.Equals(items[i - 1].SectionTitle, action.Text, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var next = i + 1;
+            while (next < items.Count && items[next].IsSeparator) next++;
+            if (next < items.Count && !items[next].IsSectionHeader)
+            {
+                // Search appends matching shell commands below their parent. A divider from the
+                // native menu must not separate the clickable heading from its first result.
+                if (!searching || !action.SearchChildren) continue;
+                items.RemoveRange(i + 1, next - i - 1);
+            }
+
+            action.IsGroupAction = true;
+            items.RemoveAt(i - 1);
+            i--;
+        }
     }
 }

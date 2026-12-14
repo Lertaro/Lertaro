@@ -81,7 +81,6 @@
                               HorizontalContentAlignment="Left"
                               converters:ScrollViewerHelper.BubbleMouseWheel="True">
 				<TextBlock VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextPrimary}"
                            converters:TextHighlighter.Text="{Binding Text}"
                            converters:TextHighlighter.HighlightText="{Binding SearchQuery}"
                            converters:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
@@ -90,7 +89,12 @@
 					<TextBlock.Style>
 						<Style TargetType="TextBlock">
 							<Setter Property="FontSize" Value="13"/>
+							<Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
 							<Style.Triggers>
+								<DataTrigger Binding="{Binding IsGroupAction}" Value="True">
+									<Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+									<Setter Property="FontSize" Value="12"/>
+								</DataTrigger>
 								<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=Title}" Value="Lertaro">
 									<Setter Property="FontSize" Value="{Binding ScaledTextFontSize}"/>
 								</DataTrigger>

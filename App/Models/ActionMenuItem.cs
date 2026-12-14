@@ -30,6 +30,7 @@ public class ActionMenuItem : INotifyPropertyChanged
     public uint CommandId { get; set; }
     public bool IsSeparator { get; set; }
     public bool IsSectionHeader { get; set; }
+    public bool IsGroupAction { get; internal set; }
     public string SectionTitle { get; set; } = string.Empty;
     // Stable, non-localized id for a section header (see ActionMenuBuilder.BuildStaticGroupId/
     // BuildDynamicGroupId) -- SectionTitle alone can't be persisted as a user-chosen order key, since
@@ -111,13 +112,13 @@ public class ActionMenuItem : INotifyPropertyChanged
     public double ScaledIconSize => Math.Round(BaseIconSize * Services.UiMetrics.IconRelativeFontScale);
     // Onto the font-size ladder where the icon scale pushes a size past its base: these ride the same
     // scaling factor as the result rows, so they can land on a fractional size for the same reason.
-    public double ScaledTextFontSize => Services.AppTypography.SnapFontSize(BaseTextFontSize * Services.UiMetrics.IconRelativeFontScale);
+    public double ScaledTextFontSize => IsGroupAction ? ScaledSectionFontSize : Services.AppTypography.SnapFontSize(BaseTextFontSize * Services.UiMetrics.IconRelativeFontScale);
     public double ScaledSectionFontSize => Services.AppTypography.SnapFontSize(BaseSectionFontSize * Services.UiMetrics.IconRelativeFontScale);
     public double ScaledShortcutFontSize => Services.AppTypography.SnapFontSize(BaseShortcutFontSize * Services.UiMetrics.IconRelativeFontScale);
 
     public bool IsNormalItem => !IsSeparator && !IsSectionHeader;
 
     public Visibility IconVisibility => Icon != null ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility PlaceholderVisibility => (Icon == null && !IsSeparator && !IsSectionHeader) ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility PlaceholderVisibility => Icon == null && IsNormalItem && !IsGroupAction ? Visibility.Visible : Visibility.Collapsed;
     public Visibility SectionHeaderVisibility => IsSectionHeader ? Visibility.Visible : Visibility.Collapsed;
 }
