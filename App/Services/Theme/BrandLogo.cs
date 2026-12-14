@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Media;
 using Application = System.Windows.Application;
 using Color = System.Windows.Media.Color;
@@ -52,7 +51,7 @@ public static class BrandLogo
     static readonly Color FallbackAccent = Color.FromRgb(0x05, 0x77, 0xbc);
 
     /// <summary>The mark in the current theme's accent, at 32x32 DIP.</summary>
-    public static ImageSource Create() => Create(CurrentAccent());
+    public static ImageSource Create() => Create(ResolveAccent(Application.Current?.TryFindResource("AccentBlue")));
 
     /// <summary>The mark at 32x32 DIP in one flat color.</summary>
     public static ImageSource Create(Color accent)
@@ -66,8 +65,8 @@ public static class BrandLogo
         return image;
     }
 
-    static Color CurrentAccent() =>
-        (Application.Current?.TryFindResource("AccentBlue") as SolidColorBrush)?.Color ?? FallbackAccent;
+    internal static Color ResolveAccent(object? accentBlue) =>
+        (accentBlue as SolidColorBrush)?.Color ?? FallbackAccent;
 
     static Geometry Parsed(string data)
     {
