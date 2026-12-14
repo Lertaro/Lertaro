@@ -49,6 +49,7 @@ public static class BrandLogo
     static readonly Geometry[] Layers = [BarTop, BarMiddle, BarBottom, Lens, Gloss];
 
     static readonly Color FallbackAccent = Color.FromRgb(0x05, 0x77, 0xbc);
+    public static ImageSource Fallback { get; } = Create(FallbackAccent);
 
     /// <summary>The mark in the current theme's accent, at 32x32 DIP.</summary>
     public static ImageSource Create() => Create(ResolveAccent(Application.Current?.TryFindResource("AccentBlue")));

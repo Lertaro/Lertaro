@@ -8,7 +8,54 @@
              xmlns:theme="clr-namespace:Lertaro.App.Services.Theme"
              mc:Ignorable="d" 
              d:DesignHeight="50" d:DesignWidth="600">
-    
+    <UserControl.Resources>
+        <Style x:Key="SearchLogo" TargetType="Image">
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="Source" Value="{x:Static theme:BrandLogo.Fallback}"/>
+            <Setter Property="theme:ThemedWindowIconHelper.IconBrush" Value="{DynamicResource AccentBlue}"/>
+            <Setter Property="Opacity" Value="0.6"/>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True"/>
+                        <Condition Binding="{Binding IsIconClickable, ElementName=root}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Opacity" Value="0.8"/>
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding IsStayOpen, ElementName=root}" Value="True">
+                    <Setter Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <!-- Service warnings take priority over hover and Stay Open. -->
+                <DataTrigger Binding="{Binding IsServiceRunning, ElementName=root}" Value="False">
+                    <Setter Property="theme:ThemedWindowIconHelper.IconBrush" Value="{DynamicResource WarningBrush}"/>
+                    <Setter Property="Opacity" Value="0.8"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DataContext.IsSearching, ElementName=root}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.25" To="0.8" Duration="0:0:0.6" AutoReverse="True" RepeatBehavior="Forever">
+                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <!-- Replace the loop and return to the current state's opacity. -->
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" Duration="0:0:0.2" FillBehavior="Stop"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
     <Grid x:Name="SearchRow">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/><!-- Left Icon Column -->
@@ -19,6 +66,8 @@
 
             <!-- Left Icon Grid (Visible only when IsIconOnLeft is True) -->
             <Grid Grid.Column="0" Margin="0,0,11,0" VerticalAlignment="Center"
+                  Width="{Binding LeftIconSize, ElementName=root}" Height="{Binding LeftIconSize, ElementName=root}"
+                  MaxHeight="{Binding ActualHeight, ElementName=SearchRow}" Background="Transparent"
                   MouseRightButtonUp="Icon_MouseRightButtonUp"
                   MouseLeftButtonDown="Icon_MouseLeftButtonDown" MouseLeftButtonUp="Icon_MouseLeftButtonUp" MouseMove="Icon_MouseMove" MouseUp="Icon_MouseUp"
                   ToolTip="{Binding IconClickHint, ElementName=root}">
@@ -39,57 +88,7 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <!-- The mark is transparent at rest; this outline carries Stay Open, hover and warnings. -->
-                <Border Width="{Binding LeftIconSize, ElementName=root}" Height="{Binding LeftIconSize, ElementName=root}"
-                        MaxHeight="{Binding ActualHeight, ElementName=SearchRow}" VerticalAlignment="Center"
-                        BorderThickness="1" CornerRadius="3" SnapsToDevicePixels="True" UseLayoutRounding="True">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="BorderBrush" Value="Transparent"/>
-                            <Setter Property="Opacity" Value="1"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsStayOpen, ElementName=root}" Value="True">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
-                                    <Setter Property="Opacity" Value="1.0"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsSearching}" Value="True">
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard x:Name="LeftLogoBreathe">
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.6" AutoReverse="True" RepeatBehavior="Forever">
-                                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
-                                    <DataTrigger.ExitActions>
-                                        <StopStoryboard BeginStoryboardName="LeftLogoBreathe"/>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" FillBehavior="Stop"/>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                </DataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True"/>
-                                        <Condition Binding="{Binding IsIconClickable, ElementName=root}" Value="True"/>
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
-                                    <Setter Property="Opacity" Value="1"/>
-                                </MultiDataTrigger>
-                                <!-- Service warnings take priority over hover and Stay Open. -->
-                                <DataTrigger Binding="{Binding IsServiceRunning, ElementName=root}" Value="False">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-                                    <Setter Property="Opacity" Value="0.8"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Image x:Name="LeftBrandIcon" theme:ThemedWindowIconHelper.UseAppIcon="True"
-                           Stretch="Uniform" VerticalAlignment="Center"/>
-                </Border>
+                <Image x:Name="LeftBrandIcon" Style="{StaticResource SearchLogo}"/>
             </Grid>
 
             <!-- Actions Label -->
@@ -179,10 +178,9 @@
             </TextBlock>
 
             <!-- Right Icon Grid (Visible only when IsIconOnLeft is False) -->
-            <!-- MouseUp rather than a middle-specific event, because WPF has none: the handler checks
-                 ChangedButton itself. Only this icon carries it, matching the indicator above: Stay Open
-                 is a quick-window feature and this is the logo that window shows. -->
             <Grid Grid.Column="3" Margin="11,0,0,0" VerticalAlignment="Center"
+                  Width="{Binding RightIconSize, ElementName=root}" Height="{Binding RightIconSize, ElementName=root}"
+                  MaxHeight="{Binding ActualHeight, ElementName=SearchRow}" Background="Transparent"
                   MouseRightButtonUp="Icon_MouseRightButtonUp"
                   MouseLeftButtonDown="Icon_MouseLeftButtonDown" MouseLeftButtonUp="Icon_MouseLeftButtonUp" MouseMove="Icon_MouseMove"
                   MouseUp="Icon_MouseUp"
@@ -204,66 +202,7 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <!-- Keep one image in place while searching (issue #132). -->
-                <Border Width="{Binding RightIconSize, ElementName=root}" Height="{Binding RightIconSize, ElementName=root}"
-                        MaxHeight="{Binding ActualHeight, ElementName=SearchRow}" VerticalAlignment="Center"
-                        BorderThickness="1" CornerRadius="3" SnapsToDevicePixels="True" UseLayoutRounding="True">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="BorderBrush" Value="Transparent"/>
-                            <Setter Property="Opacity" Value="1"/>
-                            <Style.Triggers>
-                                <!-- Stay Open and hover share an outline without recoloring the icon. -->
-                                <DataTrigger Binding="{Binding IsStayOpen, ElementName=root}" Value="True">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
-                                    <Setter Property="Opacity" Value="1.0"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsSearching}" Value="True">
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard x:Name="RightLogoBreathe">
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                 From="0.25" To="1" Duration="0:0:0.6"
-                                                                 AutoReverse="True" RepeatBehavior="Forever">
-                                                    <DoubleAnimation.EasingFunction>
-                                                        <SineEase EasingMode="EaseInOut"/>
-                                                    </DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
-                                    <DataTrigger.ExitActions>
-                                        <StopStoryboard BeginStoryboardName="RightLogoBreathe"/>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <!-- FillBehavior="Stop": see the left-icon block's identical fix. -->
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" FillBehavior="Stop"/>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                </DataTrigger>
-                                <!-- Hover highlight: only when this window has actually wired up
-                                     IconLeftClicked (IsIconClickable): otherwise hovering would light
-                                     up an icon that does nothing when clicked. -->
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True"/>
-                                        <Condition Binding="{Binding IsIconClickable, ElementName=root}" Value="True"/>
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
-                                    <Setter Property="Opacity" Value="1"/>
-                                </MultiDataTrigger>
-                                <!-- Service warnings take priority over hover and Stay Open. -->
-                                <DataTrigger Binding="{Binding IsServiceRunning, ElementName=root}" Value="False">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-                                    <Setter Property="Opacity" Value="0.8"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Image x:Name="RightBrandIcon" theme:ThemedWindowIconHelper.UseAppIcon="True"
-                           Stretch="Uniform" VerticalAlignment="Center"/>
-                </Border>
+                <Image x:Name="RightBrandIcon" Style="{StaticResource SearchLogo}"/>
             </Grid>
         </Grid>
 </UserControl>

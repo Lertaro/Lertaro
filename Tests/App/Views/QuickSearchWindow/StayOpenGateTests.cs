@@ -1,42 +1,43 @@
-using System.Globalization;
 using System.IO;
 using System.Xml.Linq;
+using System.Windows.Media;
+using Lertaro.App.Services.Theme;
 
 namespace Lertaro.App.Tests.Views.QuickSearchWindow;
 
-// Inspect both logo declarations; parsing XML prevents comments from satisfying a markup contract.
 [TestClass]
+[DoNotParallelize]
 public sealed class StayOpenGateTests
 {
-    [TestMethod]
-    public void BrandBlueHoverAndStayOpenNeverOverrideTheServiceWarning()
+    [STATestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ServiceWarningOverridesStayOpenAndTracksThemeChanges(bool onLeft)
     {
-        var styles = LoadSearchBox().Descendants().Where(e => e.Name.LocalName == "Style")
-            .Where(e => e.Descendants().Any(t => (string?)t.Attribute("Binding") == "{Binding IsStayOpen, ElementName=root}")).ToList();
-        Assert.HasCount(2, styles, "both logos need the indicator");
-        foreach (var style in styles)
-        {
-            var triggers = style.Elements().Single(e => e.Name.LocalName == "Style.Triggers").Elements().ToList();
-            var stayOpen = triggers.Single(e => (string?)e.Attribute("Binding") == "{Binding IsStayOpen, ElementName=root}");
-            var serviceDown = triggers.Single(e => (string?)e.Attribute("Binding") == "{Binding IsServiceRunning, ElementName=root}");
-            Assert.AreEqual("True", (string?)stayOpen.Attribute("Value"));
-            Assert.AreEqual("False", (string?)serviceDown.Attribute("Value"));
-            Assert.IsLessThan(triggers.IndexOf(serviceDown), triggers.IndexOf(stayOpen), "the last matching WPF trigger wins");
+        var control = new SearchBoxControl { IsIconOnLeft = onLeft, Width = 600, Height = 40 };
+        control.Resources["AccentBlue"] = Brushes.Blue;
+        control.Resources["WarningBrush"] = Brushes.Orange;
+        control.Measure(new System.Windows.Size(600, 40));
+        control.Arrange(new System.Windows.Rect(0, 0, 600, 40));
+        var logo = Assert.IsInstanceOfType<System.Windows.Controls.Image>(
+            control.FindName(onLeft ? "LeftBrandIcon" : "RightBrandIcon"));
+        Assert.AreEqual(0.6, logo.Opacity);
+        Assert.AreSame(Brushes.Blue, ThemedWindowIconHelper.GetIconBrush(logo));
 
-            // State is carried by the OUTLINE and the opacity, never by a fill: the ICO colors are preserved, so
-            // the resting state is a transparent border and Stay Open is the accent colour rather than a brand
-            // hex of its own. Both logos are expected to say exactly this.
-            Assert.AreEqual("Transparent", ValueOf(style, "BorderBrush"));
-            Assert.AreEqual(1.0, OpacityOf(style), "the logo is fully opaque at rest");
-            Assert.AreEqual("{DynamicResource AccentBlue}", ValueOf(stayOpen, "BorderBrush"));
-            Assert.AreEqual(1.0, OpacityOf(stayOpen));
-            Assert.AreEqual("{DynamicResource WarningBrush}", ValueOf(serviceDown, "BorderBrush"));
-            Assert.AreEqual(0.8, OpacityOf(serviceDown), "the warning dims the logo as well as recolouring the outline");
+        control.IsStayOpen = true;
+        Assert.AreEqual(1.0, logo.Opacity);
+        control.IsServiceRunning = false;
+        Assert.AreEqual(0.8, logo.Opacity);
+        Assert.AreSame(Brushes.Orange, ThemedWindowIconHelper.GetIconBrush(logo));
 
-            var hover = style.Descendants().Single(e => e.Name.LocalName == "MultiDataTrigger");
-            Assert.IsLessThan(triggers.IndexOf(serviceDown), triggers.IndexOf(hover), "hover must not hide the service warning");
-            Assert.AreEqual("{DynamicResource AccentBlue}", ValueOf(hover, "BorderBrush"));
-        }
+        control.Resources["AccentBlue"] = Brushes.Green;
+        control.Resources["WarningBrush"] = Brushes.Red;
+        Assert.AreSame(Brushes.Red, ThemedWindowIconHelper.GetIconBrush(logo));
+        control.IsServiceRunning = true;
+        Assert.AreSame(Brushes.Green, ThemedWindowIconHelper.GetIconBrush(logo));
+        Assert.AreEqual(1.0, logo.Opacity);
+        control.IsStayOpen = false;
+        Assert.AreEqual(0.6, logo.Opacity);
     }
 
     [TestMethod]
@@ -47,13 +48,6 @@ public sealed class StayOpenGateTests
         CollectionAssert.AreEquivalent(new[] { "0", "3" }, logos.Select(e => (string?)e.Attribute("Grid.Column")).ToArray());
         Assert.IsTrue(logos.All(e => e.Name.LocalName == "Grid"));
     }
-
-    /// <summary>The value a style or trigger gives one property, e.g. the outline a state paints.</summary>
-    private static string? ValueOf(XElement owner, string property) =>
-        (string?)owner.Elements().Single(e => (string?)e.Attribute("Property") == property).Attribute("Value");
-
-    // Numeric, so "1" and "1.0" are the same statement about opacity rather than a spelling contest.
-    private static double OpacityOf(XElement owner) => double.Parse(ValueOf(owner, "Opacity")!, CultureInfo.InvariantCulture);
 
     private static XDocument LoadSearchBox()
     {

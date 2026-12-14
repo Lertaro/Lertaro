@@ -34,10 +34,8 @@
                                 </Grid.ColumnDefinitions>
                                 <Rectangle Grid.Column="0" Height="5" Width="40" RadiusX="2.5" RadiusY="2.5" Opacity="0.4"
                                            Fill="{Binding TextSecondary}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                <Border x:Name="BrandLogo" Grid.Column="1" Width="12" Height="12" Margin="6,0,0,0"
-                                        BorderThickness="1" CornerRadius="2" VerticalAlignment="Center">
-                                    <Image Source="{Binding Logo}"/>
-                                </Border>
+                                <Image Grid.Column="1" Width="10" Height="10" Margin="7,0,1,0"
+                                       Source="{Binding Logo}" Opacity="0.6" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
 
@@ -80,11 +78,7 @@
             </Grid>
         </StackPanel>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsMouseOver}" Value="True">
-                <Setter TargetName="BrandLogo" Property="BorderBrush" Value="{Binding LogoAccent}"/>
-            </DataTrigger>
             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
-                <Setter TargetName="BrandLogo" Property="BorderBrush" Value="{Binding LogoAccent}"/>
                 <Setter TargetName="CardBorder" Property="BorderBrush" Value="{Binding Accent}"/>
                 <Setter TargetName="SelectedBadge" Property="Visibility" Value="Visible"/>
             </DataTrigger>

@@ -17,7 +17,6 @@ public sealed class ThemeCardOption
     public bool IsDark { get; }
     public Brush Accent { get; }
     public ImageSource Logo { get; }
-    public SolidColorBrush LogoAccent { get; }
     public Brush CardBg { get; }
     // The card's own border, not the currently active theme's -- using {DynamicResource BorderColor}
     // here would ring every card in whatever gray the ACTIVE theme happens to use, clashing with
@@ -46,9 +45,7 @@ public sealed class ThemeCardOption
         IsDark = theme.IsDark;
         var res = theme.GetResources();
         Accent = ResolveBrush(res, "AccentColor");
-        LogoAccent = new SolidColorBrush(BrandLogo.ResolveAccent(res["AccentBlue"]));
-        LogoAccent.Freeze();
-        Logo = BrandLogo.Create(LogoAccent.Color);
+        Logo = BrandLogo.Create(BrandLogo.ResolveAccent(res["AccentBlue"]));
         CardBg = ResolveBrush(res, "CardBackground");
         CardBorder = ResolveBrush(res, "CardBorderBrush");
         SearchBg = ResolveBrush(res, "ControlBackground");

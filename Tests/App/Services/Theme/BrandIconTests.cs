@@ -45,11 +45,14 @@ public sealed class BrandIconTests
     }
 
     [STATestMethod]
-    public void UseAppIcon_AttachedPropertyAssignsTheMark()
+    public void IconBrush_PaintsTheMarkWithTheSuppliedColor()
     {
         var image = new System.Windows.Controls.Image();
-        ThemedWindowIconHelper.SetUseAppIcon(image, true);
-        Assert.IsInstanceOfType<DrawingImage>(image.Source);
+        ThemedWindowIconHelper.SetIconBrush(image, Brushes.Orange);
+        var mark = Assert.IsInstanceOfType<DrawingImage>(image.Source);
+        var group = Assert.IsInstanceOfType<DrawingGroup>(mark.Drawing);
+        var layer = Assert.IsInstanceOfType<GeometryDrawing>(group.Children[0]);
+        Assert.AreEqual(Colors.Orange, ((SolidColorBrush)layer.Brush).Color);
     }
 
     [STATestMethod]

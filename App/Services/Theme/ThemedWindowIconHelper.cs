@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media.Imaging;
+using Brush = System.Windows.Media.Brush;
 using Image = System.Windows.Controls.Image;
 
 namespace Lertaro.App.Services.Theme;
@@ -52,15 +53,16 @@ public static class ThemedWindowIconHelper
         }
     }
 
-    public static readonly DependencyProperty UseAppIconProperty = DependencyProperty.RegisterAttached(
-        "UseAppIcon", typeof(bool), typeof(ThemedWindowIconHelper),
-        new PropertyMetadata(false, (sender, e) =>
+    // Search logos follow their own dynamic brush, including warnings across theme changes.
+    public static readonly DependencyProperty IconBrushProperty = DependencyProperty.RegisterAttached(
+        "IconBrush", typeof(Brush), typeof(ThemedWindowIconHelper),
+        new PropertyMetadata(null, (sender, e) =>
         {
-            if (sender is Image image && (bool)e.NewValue) Apply(image);
+            if (sender is Image image) image.Source = BrandLogo.Create(BrandLogo.ResolveAccent(e.NewValue));
         }));
 
-    public static bool GetUseAppIcon(Image image) => (bool)image.GetValue(UseAppIconProperty);
-    public static void SetUseAppIcon(Image image, bool value) => image.SetValue(UseAppIconProperty, value);
+    public static Brush? GetIconBrush(Image image) => (Brush?)image.GetValue(IconBrushProperty);
+    public static void SetIconBrush(Image image, Brush? value) => image.SetValue(IconBrushProperty, value);
 
     internal static BitmapFrame GetFrame(double pixelSize) =>
         Frames.Value.FirstOrDefault(frame => frame.PixelWidth >= pixelSize) ?? Frames.Value[^1];

@@ -42,7 +42,7 @@ public sealed class ThemeCardOptionTests
     }
 
     [TestMethod]
-    public void LogoAndItsBorderUseThePreviewThemesAccentBlue()
+    public void LogoUsesThePreviewThemesAccentBlue()
     {
         var theme = new FakeTheme();
         theme.Resources["AccentColor"] = Brushes.Blue;
@@ -51,8 +51,6 @@ public sealed class ThemeCardOptionTests
         var option = new ThemeCardOption(theme);
 
         Assert.IsTrue(option.Logo.IsFrozen);
-        Assert.IsTrue(option.LogoAccent.IsFrozen);
-        Assert.AreEqual(Colors.DarkOrange, option.LogoAccent.Color);
         var logo = Assert.IsInstanceOfType<DrawingImage>(option.Logo);
         var layers = Assert.IsInstanceOfType<DrawingGroup>(logo.Drawing).Children;
         foreach (var layer in layers.Cast<GeometryDrawing>())
