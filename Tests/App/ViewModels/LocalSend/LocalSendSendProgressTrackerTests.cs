@@ -94,7 +94,7 @@ public sealed class LocalSendSendProgressTrackerTests
             File.WriteAllText(file, "test");
             var tracker = new LocalSendSendProgressTracker();
 
-            tracker.PrepareFiles([folder]);
+            tracker.PrepareFiles(LocalSendFileSource.Expand(folder, CancellationToken.None));
 
             Assert.HasCount(1, tracker.Items);
             Assert.AreEqual("folder/nested/test.txt", tracker.Items[0].DisplayName);

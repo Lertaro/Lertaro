@@ -25,22 +25,16 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
         string? initialText = null,
         LocalSendSendMode? initialMode = null)
     {
-        var hasFiles = initialFiles != null && initialFiles.Any();
+        if (initialFiles != null)
+            foreach (var path in initialFiles)
+                CollectedItems.Add(new LocalSendCollectedItem(path, System.IO.Directory.Exists(path)));
+        var hasFiles = CollectedItems.Count != 0;
         var hasText = !string.IsNullOrEmpty(initialText);
         _isFromAction = hasFiles || hasText;
         _currentStep = _isFromAction ? 1 : 0;
         _selectedMode = initialMode == LocalSendSendMode.Text || (initialMode == null && hasText && !hasFiles) ? 1 : 0;
-        TargetFiles = new ObservableCollection<string>(initialFiles ?? Array.Empty<string>());
         _textToSend = initialText ?? string.Empty;
         DiscoveredDevices = new ReadOnlyObservableCollection<LocalSendSendDeviceItem>(_discoveredDevices);
-        if (hasFiles)
-        {
-            foreach (var f in initialFiles!)
-            {
-                var isDir = System.IO.Directory.Exists(f);
-                CollectedItems.Add(new LocalSendCollectedItem(f, isDir));
-            }
-        }
         CancelCommand = new RelayCommand(ExecuteCancel);
         _discoveryService = LocalSendServiceManager.Instance.DiscoveryService;
         if (_discoveryService != null)
@@ -68,7 +62,6 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
         set
         {
             if (!SetProperty(ref _selectedMode, value)) return;
-            if (_selectedMode == 1) TargetFiles.Clear();
             OnPropertyChanged(nameof(IsFilesMode));
             OnPropertyChanged(nameof(IsTextMode));
             OnPropertyChanged(nameof(CanGoNextStep));
@@ -80,7 +73,7 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
     public int CurrentStep { get => _currentStep; set => SetProperty(ref _currentStep, value); }
     public bool IsFromAction => _isFromAction;
     public ObservableCollection<LocalSendCollectedItem> CollectedItems { get; } = new();
-    public ObservableCollection<string> TargetFiles { get; }
+    internal IReadOnlyList<LocalSendCollectedItem> TargetFiles => IsFilesMode ? CollectedItems : [];
     public ObservableCollection<LocalSendSendFileItem> TransferItems => _progressTracker.Items;
     public ReadOnlyObservableCollection<LocalSendSendDeviceItem> DiscoveredDevices { get; }
     public string ConfirmedCounterText => $"({_progressTracker.ConfirmedCount}/{_progressTracker.Items.Count})";
@@ -90,19 +83,29 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
         set { if (SetProperty(ref _textToSend, value)) OnPropertyChanged(nameof(CanGoNextStep)); }
     }
     public bool CanGoNextStep => IsFilesMode ? CollectedItems.Count > 0 : !string.IsNullOrWhiteSpace(_textToSend);
-    public void AddPaths(IEnumerable<string> paths)
+    public bool AddPaths(IEnumerable<string> paths)
     {
         SelectedMode = 0; // Auto switch to Files mode when dropping/adding files
+        var found = false;
         foreach (var p in paths)
         {
             if (string.IsNullOrEmpty(p)) continue;
-            if (CollectedItems.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase))) continue;
             var isDir = System.IO.Directory.Exists(p);
-            if (isDir || System.IO.File.Exists(p))
-            {
+            if (!isDir && !System.IO.File.Exists(p)) continue;
+            found = true;
+            if (!CollectedItems.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase)))
                 CollectedItems.Add(new LocalSendCollectedItem(p, isDir));
-            }
         }
+        OnPropertyChanged(nameof(CanGoNextStep));
+        return found;
+    }
+    internal void AddImage(string extension, byte[] data)
+    {
+        var stem = $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}";
+        var name = stem + extension;
+        for (var n = 2; CollectedItems.Any(i => string.Equals(i.DisplayName, name, StringComparison.OrdinalIgnoreCase)); n++)
+            name = $"{stem}-{n}{extension}";
+        CollectedItems.Add(new LocalSendCollectedItem(name, false) { ImageBytes = data });
         OnPropertyChanged(nameof(CanGoNextStep));
     }
     public void SetMode(LocalSendSendMode mode, string? text = null, bool proceed = false)
@@ -120,20 +123,13 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
     }
     public void ProceedToStep1()
     {
-        TargetFiles.Clear();
-        if (IsFilesMode)
-        {
-            _textToSend = string.Empty;
-            foreach (var item in CollectedItems)
-            {
-                TargetFiles.Add(item.Path);
-            }
-        }
+        if (IsFilesMode) _textToSend = string.Empty;
         CurrentStep = 1;
     }
     public void ReturnToStep0()
     {
         if (IsSending) return;
+        ReleaseImageTransfer();
         _pendingProgress = null;
         _progressTracker.Items.Clear();
         _isFromAction = false;
@@ -163,8 +159,8 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
             if (_cts.IsCancellationRequested) break;
             var deviceItem = selectedDevices[dIdx];
             var devHeader = selectedDevices.Count > 1 ? $"[{dIdx + 1}/{selectedDevices.Count}] {deviceItem.Alias}: " : string.Empty;
-            var res = await SendToSingleDeviceAsync(deviceItem, devHeader);
-            if (res != LocalSendSendResult.Success) allSuccess = false;
+            LastSendResult = await SendToSingleDeviceAsync(deviceItem, devHeader);
+            if (LastSendResult != LocalSendSendResult.Success) allSuccess = false;
         }
         IsSending = false;
         SpeedText = string.Empty;
@@ -192,7 +188,6 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
                     item.Device, TextToSend, item.Pin, _cts?.Token ?? CancellationToken.None);
                 if (result == LocalSendSendResult.Success)
                 {
-                    LastSendResult = LocalSendSendResult.Success;
                     _progressTracker.MarkConfirmed(new LocalSendFileConfirmationArgs("text", textName, 1, 1), TranslationManager.Instance["Settings_LocalSend_Completed"]);
                     NotifyTransferListChanged();
                 }
@@ -204,10 +199,10 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
             }
             else
             {
-                var filesList = TargetFiles.ToList();
+                var filesList = TargetFiles.SelectMany(i => i.Expand(_cts!.Token)).ToList();
                 _progressTracker.PrepareFiles(filesList);
                 NotifyTransferListChanged();
-                (result, errDetails) = await LocalSendServiceManager.Instance.SendFilesAsync(
+                (result, errDetails) = await LocalSendServiceManager.Instance.SendSourcesAsync(
                     item.Device, filesList, item.Pin,
                     args =>
                     {
@@ -256,19 +251,7 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
             HandleResult(result, errDetails);
             return result;
         }
-        catch (OperationCanceledException)
-        {
-            if (_cts != null && _cts.IsCancellationRequested)
-            {
-                _progressTracker.MarkPending(TranslationManager.Instance["Settings_LocalSend_Canceled"]);
-                NotifyTransferListChanged();
-                return LocalSendSendResult.Canceled;
-            }
-            _progressTracker.MarkPending(TranslationManager.Instance["Settings_LocalSend_Declined"]);
-            NotifyTransferListChanged();
-            return LocalSendSendResult.Declined;
-        }
-        catch (ObjectDisposedException)
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
         {
             if (_cts != null && _cts.IsCancellationRequested)
             {
@@ -289,7 +272,6 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
     }
     private void HandleResult(LocalSendSendResult result, string? errDetails)
     {
-        LastSendResult = result;
         if (result != LocalSendSendResult.Success)
         {
             _progressTracker.MarkPending(LocalSendSendPresentation.GetStatus(result, errDetails, string.Empty));
@@ -299,8 +281,15 @@ public sealed class LocalSendSendViewModel : ViewModelBase, IDisposable
     private void NotifyTransferListChanged() => OnPropertyChanged(nameof(ConfirmedCounterText));
     public ICommand CancelCommand { get; }
     private void ExecuteCancel() { try { _cts?.Cancel(); } catch (ObjectDisposedException) { } }
+    private void ReleaseImageTransfer()
+    {
+        if (_cts != null && CollectedItems.Any(i => i.ImageBytes != null) && LocalSendServiceManager.Instance.HasRetryableFileSend)
+            LocalSendServiceManager.Instance.ReleaseFileSendClient();
+    }
     public void Dispose()
     {
+        ReleaseImageTransfer();
+        CollectedItems.Clear();
         _discoveryService?.DeviceListChanged -= OnDiscoveredDevicesChanged;
         try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
         _cts?.Dispose();

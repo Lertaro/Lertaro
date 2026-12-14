@@ -9,6 +9,40 @@ namespace Lertaro.Core.Tests.Services.LocalSend;
 public class LocalSendClientTests
 {
     [TestMethod]
+    public async Task SendSourcesAsync_MixedImageAndFolder_PreservesBytesChecksumAndRelativePath()
+    {
+        var directory = Directory.CreateTempSubdirectory("localsend-mixed-");
+        var download = directory.CreateSubdirectory("received");
+        using var receiver = new LocalSendServer { DownloadDirectory = download.FullName, QuickSave = true };
+        using var sender = new LocalSendServer { IdentityCertificate = LocalSendCertificate.CreateEphemeral() };
+        string? checksum = null;
+        receiver.UploadRequested += (_, args) =>
+        {
+            checksum = args.Dto.Files.Values.Single(f => f.FileName == "clipboard.gif").Sha256;
+            args.Respond(true);
+        };
+        receiver.Start(GetFreePort());
+        try
+        {
+            var folder = directory.CreateSubdirectory("album");
+            File.WriteAllText(Path.Combine(folder.CreateSubdirectory("nested").FullName, "test.txt"), "example");
+            var bytes = Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==");
+            using var client = new LocalSendClient(sender);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var result = await client.SendSourcesAsync("127.0.0.1", receiver.ActualPort, false,
+                new LocalSendDeviceInfo { Alias = "Sender" },
+                [new LocalSendFileSource("clipboard.gif", bytes), .. LocalSendFileSource.Expand(folder.FullName + Path.DirectorySeparatorChar, deadline.Token)],
+                token: deadline.Token, targetVersion: "2.2");
+
+            Assert.AreEqual(LocalSendSendResult.Success, result, client.LastError);
+            Assert.AreEqual(LocalSendChecksum.Compute(bytes), checksum);
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(Path.Combine(download.FullName, "clipboard.gif")));
+            Assert.AreEqual("example", File.ReadAllText(Path.Combine(download.FullName, "album", "nested", "test.txt")));
+        }
+        finally { receiver.Stop(); directory.Delete(true); }
+    }
+
+    [TestMethod]
     public async Task SendFilesAsync_MissingSelectedItem_DoesNotSilentlySendTheRest()
     {
         var directory = Directory.CreateTempSubdirectory("localsend-selection-");

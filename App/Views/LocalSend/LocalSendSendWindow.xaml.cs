@@ -168,6 +168,11 @@ public partial class LocalSendSendWindow : Window
     {
         base.OnPreviewKeyDown(e);
         if (e.Key == Key.Escape || e.SystemKey == Key.Escape) e.Handled = true;
+        if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && _vm.CurrentStep == 0 && _vm.IsFilesMode)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) CollectPanel.AddFromClipboard();
+        }
     }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)

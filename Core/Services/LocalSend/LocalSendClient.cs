@@ -111,38 +111,54 @@ public sealed class LocalSendClient : IDisposable
         return await UploadPendingFilesAsync(null, null, token).ConfigureAwait(false);
     }
 
-    public async Task<LocalSendSendResult> SendFilesAsync(
+    public Task<LocalSendSendResult> SendFilesAsync(
         string targetIp, int targetPort, bool https, LocalSendDeviceInfo senderInfo, IReadOnlyList<string> filePaths,
+        string? pin = null, Action<LocalSendSendProgressArgs>? onProgress = null,
+        Action<LocalSendFileConfirmationArgs>? onFileConfirmed = null, CancellationToken token = default, string? targetVersion = null) =>
+        SendSourcesAsync(targetIp, targetPort, https, senderInfo,
+            filePaths.SelectMany(path => LocalSendFileSource.Expand(path, token)), pin, onProgress, onFileConfirmed, token, targetVersion);
+
+    internal async Task<LocalSendSendResult> SendSourcesAsync(
+        string targetIp, int targetPort, bool https, LocalSendDeviceInfo senderInfo, IEnumerable<LocalSendFileSource> sources,
         string? pin = null, Action<LocalSendSendProgressArgs>? onProgress = null,
         Action<LocalSendFileConfirmationArgs>? onFileConfirmed = null, CancellationToken token = default, string? targetVersion = null)
     {
         _pendingFileTransfer = null;
-        if (filePaths.Count == 0) return LocalSendSendResult.Error;
-
-        var expandedItems = new List<(string absolutePath, string relativePath)>();
+        var filesDict = new Dictionary<string, LocalSendFileDto>();
+        var pending = new List<LocalSendPendingFile>();
+        var legacy = LocalSendApiRoute.UsesV1(targetVersion);
         try
         {
-            foreach (var p in filePaths)
+            var files = sources as IReadOnlyList<LocalSendFileSource> ?? sources.ToList();
+            if (files.Count == 0) return LocalSendSendResult.Error;
+            for (var i = 0; i < files.Count; i++)
             {
                 token.ThrowIfCancellationRequested();
-                if (File.Exists(p))
+                var source = files[i];
+                var id = $"file_{i}_{Guid.NewGuid():N}";
+                string? sha256 = null;
+                if (!legacy && _createChecksums)
                 {
-                    expandedItems.Add((p, Path.GetFileName(p)));
+                    sha256 = source.Bytes is { } data ? LocalSendChecksum.Compute(data)
+                        : await LocalSendChecksum.ComputeFileAsync(source.File!.FullName, token,
+                            bytes => onProgress?.Invoke(new LocalSendSendProgressArgs(source.Name, bytes, source.Size,
+                                i + 1, files.Count, LocalSendTransferStage.CalculatingChecksum))).ConfigureAwait(false);
                 }
-                else if (Directory.Exists(p))
+
+                filesDict[id] = new LocalSendFileDto
                 {
-                    var fullPath = Path.GetFullPath(p);
-                    var parentDir = Path.GetDirectoryName(fullPath);
-                    var baseDir = string.IsNullOrEmpty(parentDir) ? fullPath : parentDir;
-                    foreach (var f in Directory.EnumerateFiles(fullPath, "*", SearchOption.AllDirectories))
+                    Id = id,
+                    FileName = source.Name,
+                    Size = source.Size,
+                    FileType = LocalSendClientHelper.GetFileType(Path.GetExtension(source.Name), legacy),
+                    Sha256 = sha256,
+                    Metadata = source.File is not { } file ? null : new LocalSendFileMetadataDto
                     {
-                        token.ThrowIfCancellationRequested();
-                        var relPath = Path.GetRelativePath(baseDir, f).Replace('\\', '/');
-                        expandedItems.Add((f, relPath));
+                        LastModified = file.LastWriteTimeUtc,
+                        LastAccessed = file.LastAccessTimeUtc
                     }
-                }
-                else
-                    throw new FileNotFoundException("Selected file or directory is unavailable.", p);
+                };
+                pending.Add(new LocalSendPendingFile(id, filesDict[id], source.OpenRead));
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -155,50 +171,7 @@ public sealed class LocalSendClient : IDisposable
             return LocalSendSendResult.Error;
         }
 
-        if (expandedItems.Count == 0) return LocalSendSendResult.Error;
-
-        var filesDict = new Dictionary<string, LocalSendFileDto>();
-        var pathMap = new Dictionary<string, string>();
-        var legacy = LocalSendApiRoute.UsesV1(targetVersion);
-        for (var i = 0; i < expandedItems.Count; i++)
-        {
-            var (path, relPath) = expandedItems[i];
-            var fi = new FileInfo(path);
-            var id = $"file_{i}_{Guid.NewGuid():N}";
-            string? sha256;
-            try
-            {
-                sha256 = legacy || !_createChecksums ? null : await LocalSendChecksum.ComputeFileAsync(path, token,
-                    bytes => onProgress?.Invoke(new LocalSendSendProgressArgs(relPath, bytes, fi.Length, i + 1,
-                        expandedItems.Count, LocalSendTransferStage.CalculatingChecksum))).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-                return LocalSendSendResult.Canceled;
-            }
-            catch (Exception ex)
-            {
-                LastError = ex.Message;
-                return LocalSendSendResult.Error;
-            }
-
-            filesDict[id] = new LocalSendFileDto
-            {
-                Id = id,
-                FileName = relPath,
-                Size = fi.Length,
-                FileType = LocalSendClientHelper.GetFileType(fi.Extension, legacy),
-                Sha256 = sha256,
-                Metadata = new LocalSendFileMetadataDto
-                {
-                    LastModified = fi.LastWriteTimeUtc,
-                    LastAccessed = fi.LastAccessTimeUtc
-                }
-            };
-            pathMap[id] = path;
-        }
-
-        onProgress?.Invoke(new LocalSendSendProgressArgs(string.Empty, 0, 0, 0, expandedItems.Count,
+        onProgress?.Invoke(new LocalSendSendProgressArgs(string.Empty, 0, 0, 0, pending.Count,
             LocalSendTransferStage.WaitingForConfirmation));
         var prepareDto = new LocalSendPrepareUploadRequestDto { Info = LocalSendProtocolMapper.CreateInfoRegister(senderInfo), Files = filesDict };
         var (prepResult, sessionId, tokens, usedHttps, prepErr) = await LocalSendClientHelper.PrepareUploadAsync(_httpClient, JsonOptions, targetIp, targetPort, https, prepareDto, pin, token, targetVersion).ConfigureAwait(false);
@@ -219,8 +192,7 @@ public sealed class LocalSendClient : IDisposable
             SessionId = sessionId,
             TargetVersion = targetVersion,
             Tokens = tokens,
-            Files = filesDict.Select(pair => new LocalSendPendingFile(
-                pair.Key, pair.Value, () => File.OpenRead(pathMap[pair.Key]))).ToArray()
+            Files = pending
         };
         return await UploadPendingFilesAsync(onProgress, onFileConfirmed, token).ConfigureAwait(false);
     }

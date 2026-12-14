@@ -109,13 +109,7 @@ public sealed class LocalSendServiceManager : IDisposable
 
     public void Stop()
     {
-        LocalSendClient? fileSendClient;
-        lock (_fileSendClientLock)
-        {
-            fileSendClient = _fileSendClient;
-            _fileSendClient = null;
-        }
-        fileSendClient?.Dispose();
+        ReleaseFileSendClient();
         _discoveryService?.Stop();
         _discoveryService?.Dispose();
         _discoveryService = null;
@@ -125,10 +119,28 @@ public sealed class LocalSendServiceManager : IDisposable
         _server = null;
     }
 
-    public async Task<(LocalSendSendResult Result, string? ErrorDetails)> SendFilesAsync(
+    internal void ReleaseFileSendClient()
+    {
+        LocalSendClient? client;
+        lock (_fileSendClientLock)
+        {
+            client = _fileSendClient;
+            _fileSendClient = null;
+        }
+        client?.Dispose();
+    }
+
+    public Task<(LocalSendSendResult Result, string? ErrorDetails)> SendFilesAsync(
         LocalSendDeviceInfo targetDevice, IReadOnlyList<string> filePaths, string? pin = null,
         Action<LocalSendSendProgressArgs>? onProgress = null, Action<LocalSendFileConfirmationArgs>? onFileConfirmed = null,
-        CancellationToken token = default)
+        CancellationToken token = default) =>
+        SendSourcesAsync(targetDevice, filePaths.SelectMany(path => LocalSendFileSource.Expand(path, token)),
+            pin, onProgress, onFileConfirmed, token);
+
+    internal async Task<(LocalSendSendResult Result, string? ErrorDetails)> SendSourcesAsync(
+        LocalSendDeviceInfo targetDevice, IEnumerable<LocalSendFileSource> sources, string? pin,
+        Action<LocalSendSendProgressArgs>? onProgress, Action<LocalSendFileConfirmationArgs>? onFileConfirmed,
+        CancellationToken token)
     {
         LocalSendClient client;
         lock (_fileSendClientLock)
@@ -138,7 +150,7 @@ public sealed class LocalSendServiceManager : IDisposable
             _fileSendClient = client;
         }
         var senderInfo = _server?.DeviceInfo ?? new LocalSendDeviceInfo { Alias = Environment.MachineName };
-        var res = await client.SendFilesAsync(targetDevice.IpAddress, targetDevice.Port, targetDevice.Https, senderInfo, filePaths, pin, onProgress, onFileConfirmed, token, targetDevice.Version).ConfigureAwait(false);
+        var res = await client.SendSourcesAsync(targetDevice.IpAddress, targetDevice.Port, targetDevice.Https, senderInfo, sources, pin, onProgress, onFileConfirmed, token, targetDevice.Version).ConfigureAwait(false);
         return (res, client.LastError);
     }
 

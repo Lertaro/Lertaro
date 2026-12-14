@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.IO;
 using Lertaro.Core.Services.LocalSend;
 using Lertaro.Core.Services.LocalSend.Models;
 
@@ -11,28 +10,14 @@ internal sealed class LocalSendSendProgressTracker
     internal ObservableCollection<LocalSendSendFileItem> Items { get; } = [];
     internal int ConfirmedCount => Items.Count(item => item.IsConfirmed);
 
-    internal void PrepareFiles(IEnumerable<string> paths)
+    internal void PrepareFiles(IEnumerable<LocalSendFileSource> files)
     {
         Items.Clear();
-        foreach (var path in paths)
-        {
-            if (File.Exists(path))
+        foreach (var file in files)
+            Items.Add(new LocalSendSendFileItem
             {
-                Add(path, Path.GetFileName(path));
-            }
-            else if (Directory.Exists(path))
-            {
-                var fullPath = Path.GetFullPath(path);
-                var parent = Path.GetDirectoryName(fullPath);
-                var baseDirectory = string.IsNullOrEmpty(parent) ? fullPath : parent;
-                try
-                {
-                    foreach (var file in Directory.GetFiles(fullPath, "*", SearchOption.AllDirectories))
-                        Add(file, Path.GetRelativePath(baseDirectory, file).Replace('\\', '/'));
-                }
-                catch { }
-            }
-        }
+                DisplayName = file.Name, Size = file.Size, SizeText = LocalSendServerHelper.FormatBytes(file.Size)
+            });
     }
 
     internal void PrepareText(string text, string displayName)
@@ -84,12 +69,6 @@ internal sealed class LocalSendSendProgressTracker
             item.ShowProgress = true;
             item.StatusText = statusText;
         }
-    }
-
-    private void Add(string path, string displayName)
-    {
-        var size = new FileInfo(path).Length;
-        Items.Add(new LocalSendSendFileItem { DisplayName = displayName, Size = size, SizeText = LocalSendServerHelper.FormatBytes(size) });
     }
 
     private bool TryGet(int index, out LocalSendSendFileItem item)

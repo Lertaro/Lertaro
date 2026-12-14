@@ -39,22 +39,34 @@ public partial class LocalSendCollectPanel : WpfUserControl
         if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.FolderName)) ViewModel?.AddPaths([dialog.FolderName]);
     }
 
-    // A screenshot has no path, and the send reads only paths, so the clipboard's pixels have to become a
-    // file before anything can be added here.
-    private void AddClipboardImage_Click(object sender, RoutedEventArgs e)
+    private void AddClipboard_Click(object sender, RoutedEventArgs e) => AddFromClipboard();
+
+    internal void AddFromClipboard()
     {
-        if (ViewModel is not { } vm) return;
-        if (ClipboardImageHelper.TryWriteTempPng() is not { } path)
+        if (ViewModel is not { CurrentStep: 0, IsFilesMode: true } vm) return;
+        try
         {
-            NotificationService.Show(new NotificationRequest
-            {
-                Message = TranslationManager.Instance["Settings_LocalSend_ClipboardHasNoImage"],
-                Position = NotificationPosition.BottomNotice,
-            }, typeof(LocalSendCollectPanel).Assembly);
-            return;
+            if (System.Windows.Clipboard.GetDataObject() is { } data && TryAddClipboard(vm, data)) return;
+        }
+        catch (Exception ex)
+        {
+            Core.Logger.Log($"[LocalSend] Clipboard read failed: {ex.GetType().Name}", Core.LogLevel.Warn);
         }
 
-        vm.AddPaths([path]);
+        NotificationService.Show(new NotificationRequest
+        {
+            Message = TranslationManager.Instance["Settings_LocalSend_ClipboardUnavailable"],
+            Position = NotificationPosition.BottomNotice,
+        }, typeof(LocalSendCollectPanel).Assembly);
+    }
+
+    internal static bool TryAddClipboard(LocalSendSendViewModel vm, System.Windows.IDataObject data)
+    {
+        if (data.GetData(System.Windows.DataFormats.FileDrop, false) is string[] paths && vm.AddPaths(paths)) return true;
+
+        if (ClipboardImageHelper.Read(data) is not { } image) return false;
+        vm.AddImage(image.Extension, image.Data);
+        return true;
     }
 
     private void RemoveItem_Click(object sender, RoutedEventArgs e)

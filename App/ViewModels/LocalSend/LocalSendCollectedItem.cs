@@ -1,7 +1,9 @@
+using Lertaro.Core.Services.LocalSend;
+
 namespace Lertaro.App.ViewModels.LocalSend;
 
 /// <summary>
-/// A file or directory collected in the first step of LocalSendSendWindow.
+/// A file, directory or clipboard image collected in the first step of LocalSendSendWindow.
 /// </summary>
 public sealed class LocalSendCollectedItem
 {
@@ -10,6 +12,12 @@ public sealed class LocalSendCollectedItem
         Path = path;
         IsFolder = isFolder;
     }
+
+    internal byte[]? ImageBytes { get; init; }
+
+    internal IEnumerable<LocalSendFileSource> Expand(CancellationToken token) => ImageBytes is { } bytes
+        ? [new LocalSendFileSource(DisplayName, bytes)]
+        : LocalSendFileSource.Expand(Path, token);
 
     public string Path { get; }
     public bool IsFolder { get; }

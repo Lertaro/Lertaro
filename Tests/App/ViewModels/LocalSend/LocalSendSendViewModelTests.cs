@@ -99,9 +99,22 @@ public sealed class LocalSendSendViewModelTests
 
             Assert.HasCount(1, viewModel.CollectedItems);
             Assert.HasCount(1, viewModel.TargetFiles);
-            Assert.AreEqual(path, viewModel.TargetFiles[0]);
+            Assert.AreEqual(path, viewModel.TargetFiles[0].Path);
         }
         finally { File.Delete(path); }
+    }
+
+    [TestMethod]
+    public async Task StartSendBatchAsync_RemovedFileDoesNotReportSuccessOrSendOnlyTheImage()
+    {
+        var path = Path.GetTempFileName();
+        using var vm = new LocalSendSendViewModel([path]);
+        File.Delete(path);
+        vm.AddImage(".gif", "GIF89a"u8.ToArray());
+        await vm.StartSendBatchAsync([new LocalSendSendDeviceItem(new LocalSendDeviceInfo())]);
+        Assert.AreEqual(LocalSendSendResult.Error, vm.LastSendResult);
+        Assert.IsFalse(vm.IsSending);
+        Assert.IsEmpty(vm.TransferItems);
     }
 
     [TestMethod]

@@ -20,4 +20,4 @@ Lertaro includes a built-in transmission engine natively compatible with the ope
 - **Hotkey Activation**: Inside the Quick Search Window, press the default shortcut **`Ctrl+S`** (rebindable under [**Settings → Hotkeys**](./hotkeys-page)) to summon the standalone LocalSend sender window.
 - **Mode Switching**: Toggle between **[Send Files / Folders]** and **[Send Text]** modes at the top of the sender window.
 - **Drag-and-Drop Staging**: Drag files directly from Lertaro search results, Quick Panel workspaces, or File Explorer into the sender window. The radar discovers online devices on the LAN; click any target device card to start sending.
-- **Clipboard Image**: **[Add Image From Clipboard]** writes the screenshot or picture the clipboard now holds out as a temporary PNG and adds it to the list, so it never has to be saved to disk first.
+- **Clipboard** — In Files mode, click **[Add from Clipboard]** or press Ctrl+V to paste files, folders, or images. Lertaro reads files directly and keeps clipboard images in memory. It uses the original image format when available and encodes bitmap pixels as PNG without creating a temporary file.
