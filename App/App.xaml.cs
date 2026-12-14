@@ -285,9 +285,9 @@ public partial class App : Application
             var startupThemeId = settings.ThemeFollowSystem
                 ? ThemeManager.Instance.ResolveLightDarkThemeId(SystemThemeWatcher.IsSystemLight, settings)
                 : settings.Theme;
+            ThemeManager.Instance.ThemeChanged += ThemedWindowIconHelper.RepaintBrandMarks;
             ThemeManager.Instance.Initialize(startupThemeId);
             ThemeManager.Instance.InitializeSystemFollow();
-            ThemeManager.Instance.ThemeChanged += ThemedWindowIconHelper.RepaintBrandMarks;
             Logger.Log($"[App] ThemeManager initialized with theme: {startupThemeId}");
         }
         catch (Exception ex)

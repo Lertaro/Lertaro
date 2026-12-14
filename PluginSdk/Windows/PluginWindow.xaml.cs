@@ -54,7 +54,11 @@ public partial class PluginWindow : Window
         Width = width;
         Height = height;
 
-        Icon = icon ?? GetDefaultIcon();
+        if (icon == null && TryFindResource("LertaroWindowIcon") is ImageSource)
+            SetResourceReference(IconProperty, "LertaroWindowIcon");
+        else
+            Icon = icon ?? GetDefaultIcon();
+
         if (icon == null && TryFindResource("PluginWindowTitleLogo") is Style logoStyle)
             TitleBarLogo.Style = logoStyle;
         else
