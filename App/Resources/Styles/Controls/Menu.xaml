@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals"
                     xmlns:services="clr-namespace:Lertaro.App.Services">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="../Tokens/Colors.xaml"/>
@@ -106,14 +107,10 @@
                             </Grid>
                         </Border>
 
-                        <!-- Submenu Popup. Opaque, so its rows render ClearType like the menu they hang off
-                             (a layered popup cannot). The painted corner and the fade go with it: an opaque
-                             popup paints its uncovered client area black, which a radius turns into four
-                             black wedges, and WPF coerces PopupAnimation to None once it is not transparent. -->
-                        <Popup x:Name="PART_Popup"
-                               Placement="Right"
-                               Focusable="False"
-                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                        <helpers:MenuPopup x:Name="PART_Popup"
+                                           Placement="Right"
+                                           Focusable="False"
+                                           IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
                             <Border Background="{DynamicResource MenuBackground}"
                                     BorderBrush="{DynamicResource MenuBorderBrush}"
                                     BorderThickness="1"
@@ -126,7 +123,7 @@
                                     <ItemsPresenter KeyboardNavigation.TabNavigation="Cycle"/>
                                 </ScrollViewer>
                             </Border>
-                        </Popup>
+                        </helpers:MenuPopup>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="HasItems" Value="True">
@@ -195,13 +192,7 @@
 
     <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="{x:Type Separator}" BasedOn="{StaticResource {x:Type Separator}}"/>
 
-    <!-- The shape of a menu hosted in its own opaque Popup rather than in a ContextMenu: a Menu laid out
-         as a vertical column (Menu has no Orientation, so its horizontal item panel has to be replaced),
-         inside the same one-pixel bordered card the ContextMenu template used to paint. Square on
-         purpose, because nothing rounds a Popup's own HWND and an opaque popup paints its uncovered
-         client area black, so a painted radius would read as four black wedges. Extracted here since
-         ActionFlyout and the quick-nav right-click menu each build this in code today; the tray menu is
-         the first caller to use it instead of a third copy. -->
+    <!-- MenuPopup lets DWM clip the opaque surface. A painted radius would leave black corners. -->
     <ItemsPanelTemplate x:Key="VerticalMenuItemsPanel">
         <StackPanel/>
     </ItemsPanelTemplate>

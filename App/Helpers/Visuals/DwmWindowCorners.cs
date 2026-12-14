@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace Lertaro.App.Helpers.Visuals;
 
@@ -8,15 +9,10 @@ namespace Lertaro.App.Helpers.Visuals;
 /// Asks the desktop window manager to round a borderless window's own corners, so the rounding is the
 /// window's shape rather than a painted trick inside it.
 /// </summary>
-/// <remarks>
-/// A window rounds itself only on Windows 11 and newer; the call is skipped where it does not exist and the
-/// corners stay square there. The benefit over a transparent window with a rounded Border is what this
-/// project needed for notifications: content is clipped by the real window shape, the compositor owns the
-/// corners, and text gets ClearType back because the window is no longer a layered one.
-/// </remarks>
 public static class DwmWindowCorners
 {
     private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwaBorderColor = 34;
     private const int DwmwcpRound = 2;
 
     [DllImport("dwmapi.dll")]
@@ -41,6 +37,17 @@ public static class DwmWindowCorners
 
         return Set(hwnd);
     }
+
+    internal static void ApplyMenuCorners(IntPtr hwnd, System.Windows.Media.Brush? borderBrush)
+    {
+        if (!Set(hwnd) || borderBrush is not SolidColorBrush brush) return;
+
+        // DWM draws its own outline when rounding. Match the WPF border.
+        var colorRef = ToColorRef(brush.Color);
+        DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref colorRef, sizeof(int));
+    }
+
+    internal static int ToColorRef(System.Windows.Media.Color color) => color.R | (color.G << 8) | (color.B << 16);
 
     private static bool Set(IntPtr hwnd)
     {

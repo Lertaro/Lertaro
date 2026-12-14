@@ -209,16 +209,10 @@
 						<Border x:Name="ItemBorder" Background="Transparent" CornerRadius="6" Margin="6,2,6,2" Padding="8,0,8,0" VerticalAlignment="Stretch">
 							<ContentPresenter ContentSource="Header" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
 						</Border>
-						<Popup x:Name="PART_Popup"
-						       Placement="Right"
-						       Focusable="False"
-						       IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
-							<!-- Opaque, so this popup is not a layered window: a layered one cannot render
-							     ClearType, which is the whole point of the migration. That costs the painted
-							     corner: an opaque popup paints the client area it does not cover black, so a
-							     radius would leave four black wedges: and the shadow, which a popup cannot get
-							     from DWM either. PopupAnimation goes with them: WPF coerces it to None once the
-							     popup is not transparent. -->
+						<helpers:MenuPopup x:Name="PART_Popup"
+						                   Placement="Right"
+						                   Focusable="False"
+						                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
 							<Border Background="{DynamicResource MenuBackground}"
 							        BorderBrush="{DynamicResource MenuBorderBrush}"
 							        BorderThickness="1"
@@ -228,7 +222,7 @@
 									<ItemsPresenter KeyboardNavigation.TabNavigation="Cycle"/>
 								</ScrollViewer>
 							</Border>
-						</Popup>
+						</helpers:MenuPopup>
 					</Grid>
 					<ControlTemplate.Triggers>
 						<!-- Single highlight color for both mouse hover and keyboard selection (WPF sets

@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Lertaro.App.Helpers.Visuals;
 using Lertaro.PluginSdk.Abstractions;
 using Lertaro.PluginSdk.Abstractions.Plugins;
 using MenuItem = System.Windows.Controls.MenuItem;
@@ -133,21 +134,15 @@ public static class PluginContextMenuHelper
         {
             var border = new Border
             {
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(6),
+                Style = (Style)Application.Current.FindResource("MenuPopupChrome"),
                 Child = rightClickMenu
             };
-            border.SetResourceReference(Border.BackgroundProperty, "MenuBackground");
-            border.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
-            // Square, deliberately: nothing rounds a Popup's own HWND (WindowSurface and DWM round a Window),
-            // so an opaque flyout cannot carry painted corners -- the popup's uncovered corner pixels would
-            // paint as black, not as desktop. These menus lose the rounding Windows 11 gives real windows.
 
             // A Popup is its own top-level HWND, and AllowsTransparency is what makes that HWND layered --
             // which is what cost every row in this menu its ClearType. It is opaque instead. PopupAnimation
             // went with it: Fade animates that same window's opacity, which on an opaque window dims the
             // menu rather than fading it in.
-            _currentRightClickPopup = new Popup
+            _currentRightClickPopup = new MenuPopup
             {
                 PlacementTarget = menuItem,
                 Placement = PlacementMode.MousePoint,

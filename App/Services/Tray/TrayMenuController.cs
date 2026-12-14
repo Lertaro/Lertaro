@@ -168,7 +168,7 @@ internal sealed class TrayMenuController : IDisposable
         // StaysOpen false is what used to dismiss the ContextMenu on a click anywhere outside it, and the
         // same mouse capture does it here. No PopupAnimation: on an opaque surface a fade dims the menu
         // instead of fading it in.
-        _popup = new Popup
+        _popup = new MenuPopup
         {
             StaysOpen = false,
             Child = chrome

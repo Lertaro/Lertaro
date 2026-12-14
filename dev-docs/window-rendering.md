@@ -8,7 +8,7 @@
 - 不再全局强制 `TextFormattingMode=Display`。文本测量与实际排版必须一致；只改渲染模式、不改 `FormattedText` 的测量方式，会造成宽度偏差。
 - 根节点通过 `AppTypography` 开启 `UseLayoutRounding / SnapsToDevicePixels`。计算字号使用 `SnapFontSize` 向上取档或取整；这首先是尺寸约定，不应再解释成 Ideal 模式下清晰度的充分条件。
 - 顶层轮廓用 `CornerRadiusWindow=8`、内层带区 7 的资源约定。最大化后还原也读资源，不写第二份常量。DWM 请求需要 HWND，构造期调用应延后到 `SourceInitialized`。
-- 不透明 Popup 必须覆盖整个客户区；圆角留下的空角可能变黑。弹出层使用方角，不把顶层窗口的 DWM 圆角方案照搬过去。
+- 不透明 Popup 的内容必须填满整个客户区，直接给 Border 画圆角会留下黑角。[MenuPopup](../App/Helpers/Visuals/MenuPopup.cs) 每次打开时从子元素取得当前 HWND，向 DWM 请求圆角并同步主题边框色。系统不支持时保留矩形边界。
 - 整窗或内容根淡出不能用于掩盖首帧；内部高亮动画与整窗透明度是不同层。文字模糊还要检查容器缩放、位图缓存和分数滚动偏移。
 
 ## 首帧与位置

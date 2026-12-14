@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Lertaro.App.Helpers;
+using Lertaro.App.Helpers.Visuals;
 using Lertaro.Core;
 using Lertaro.PluginSdk.Helpers;
 using Lertaro.PluginSdk.Abstractions;
@@ -123,15 +124,9 @@ public static class ActionFlyout
 
         var border = new Border
         {
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(6),
+            Style = (Style)Application.Current.FindResource("MenuPopupChrome"),
             Child = menu
         };
-        border.SetResourceReference(Border.BackgroundProperty, "MenuBackground");
-        border.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
-        // Square, deliberately: nothing rounds a Popup's own HWND (WindowSurface and DWM round a Window), so
-        // an opaque flyout cannot carry painted corners -- the popup's uncovered corner pixels would paint
-        // as black, not as desktop. These menus lose the rounding Windows 11 gives the app's real windows.
 
         // anchor must be an element that outlives the flyout. A Popup goes away with its PlacementTarget,
         // so anchoring to something WPF can recycle -- a virtualized list's row container being the trap
@@ -142,7 +137,7 @@ public static class ActionFlyout
         // is what cost every row in this menu its ClearType. It is opaque instead. PopupAnimation went with
         // it: Fade animates that same window's opacity, which on an opaque window dims the menu rather than
         // fading it in.
-        _popup = new Popup
+        _popup = new MenuPopup
         {
             PlacementTarget = anchor,
             Placement = placement,

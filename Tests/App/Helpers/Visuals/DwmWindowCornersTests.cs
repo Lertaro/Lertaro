@@ -1,5 +1,4 @@
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -41,6 +40,13 @@ public sealed class DwmWindowCornersTests
         if (untouchedPreference == DwmwcpRound)
             Assert.Inconclusive("this platform rounds chromeless windows by default, so nothing here can tell an applied request from none");
         Assert.AreNotEqual(untouchedPreference, askedPreference, "the request has to be what changed the contour");
+    }
+
+    [TestMethod]
+    public void MenuBorderUsesColorRefByteOrder()
+    {
+        var color = System.Windows.Media.Color.FromRgb(0x12, 0x34, 0x56);
+        Assert.AreEqual(0x563412, DwmWindowCorners.ToColorRef(color));
     }
 
     // The painted contour is a second curve drawn inside the one the window manager cuts, and it only
