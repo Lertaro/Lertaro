@@ -26,6 +26,7 @@ public sealed class WindowParkingTests
 
         Assert.AreEqual(WindowParking.OffScreen, window.Left, "Left alone keeps Windows using CW_USEDEFAULT for x and ignoring y");
         Assert.AreEqual(WindowParking.OffScreen, window.Top);
+        Assert.IsTrue(WindowParking.IsParked(window));
     }
 
     // A parked window is still a visible top-level window, so what keeps it out of the Alt+Tab list is the
@@ -69,7 +70,8 @@ public sealed class WindowParkingTests
 
         try
         {
-            Assert.AreEqual(WindowParking.OffScreen, window.Top, "the card is shown one screen-height above where it belongs");
+            Assert.IsTrue(window.Top + window.ActualHeight <= SystemParameters.VirtualScreenTop);
+            Assert.IsTrue(WindowParking.IsParked(window));
             Assert.AreEqual(1920, window.Left, "and its x is left where the caller placed it: that column is its target monitor");
             Assert.IsTrue(window.IsVisible, "shown, not merely positioned -- WPF has to have something to render to");
             Assert.IsFalse(landed, "the landing pass is queued, not run inside the call");
@@ -109,8 +111,8 @@ public sealed class WindowParkingTests
 
         try
         {
-            Assert.AreEqual(WindowParking.OffScreen, window.Top,
-                "the window is in the parking row at the instant it becomes visible");
+            Assert.IsTrue(window.Top + window.ActualHeight <= SystemParameters.VirtualScreenTop);
+            Assert.IsTrue(WindowParking.IsParked(window));
             Assert.AreEqual(700, window.Left, "and only vertically: the x is what keeps its monitor's scale");
         }
         finally
@@ -121,6 +123,7 @@ public sealed class WindowParkingTests
                 new Action(() => frame.Continue = false));
             Dispatcher.PushFrame(frame);
             Assert.AreEqual(300, window.Top, "and it is back where WPF put it once the render queue has been through");
+            Assert.IsFalse(WindowParking.IsParked(window));
             window.Close();
         }
     }

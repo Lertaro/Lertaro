@@ -33,6 +33,16 @@ internal static class WindowParking
     /// from exactly that.</summary>
     internal const double OffScreen = -32000;
 
+    internal static bool IsParked(Window window)
+    {
+        // At 150% DPI Windows clamps -32000 DIPs to -32768 physical pixels. WPF then
+        // reports -21845.33 DIPs. Only Y is parked during the first render.
+        var hwnd = new WindowInteropHelper(window).Handle;
+        return hwnd != IntPtr.Zero && GetWindowRect(hwnd, out var rect)
+            ? rect.Top <= OffScreen
+            : window.Top == OffScreen;
+    }
+
     /// <summary>Parks both coordinates, never one alone. A window whose Left is still unset is created with
     /// CW_USEDEFAULT for x, and Windows then ignores y as well -- which puts the window at the cascade position
     /// near the top of the screen, visibly and unpainted. Once a window has a real x, parking y alone is
@@ -72,7 +82,7 @@ internal static class WindowParking
     }
 
     /// <summary>
-    /// Shows a card one screen-height above its target and places it after a render pass. Set its target X
+    /// Shows a card in the parking row and places it after a render pass. Set its target X
     /// first: parking only Y preserves the nearest monitor and DPI. Moving into place must not resize or
     /// recreate the surface.
     ///
@@ -152,7 +162,7 @@ internal static class WindowParking
                 // if anything re-applies that placement behind our back, this is the only place that can tell.
                 // The two look identical on a machine whose compositor shows the desktop through an unpainted
                 // window instead of the class background, which is why this is not left to be inferred.
-                var held = window.Top <= OffScreen;
+                var held = IsParked(window);
                 // Restored in physical pixels rather than by writing the captured DIP Top back: that number was
                 // read at the scale the window was created with, and by now the window has been resized to its
                 // monitor's own scale, so the same DIP means a different place. See WindowCentering for what that

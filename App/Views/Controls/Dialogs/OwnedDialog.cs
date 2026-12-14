@@ -57,7 +57,7 @@ internal static class OwnedDialog
     // for a dialog, even when it was not declared as a menu anchor (issue #516).
     internal static bool CanOwnADialog(Window window) => window is not ITransientHostWindow
         && IsAlive(window) && window.IsVisible && window.Opacity > 0
-        && window.WindowState != WindowState.Minimized && window.Top != WindowParking.OffScreen;
+        && window.WindowState != WindowState.Minimized && !WindowParking.IsParked(window);
 
     /// <summary>Shows <paramref name="dialog"/> modally and defers closing its owner until it returns.</summary>
     /// <remarks>

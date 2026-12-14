@@ -18,9 +18,11 @@ public sealed class QuickSearchCategoryBarTests
     public void BuildQuickResults_CategoryFiltersBothInstantAndIndexedRows()
     {
         var instant = new SearchResultMapper.InstantPassCache { Collected = true };
-        var audio = new AppSearchResult { Name = "song", FullPath = @"D:\song.mp3", ResultKind = "InstantResult" };
+        var audio = new AppSearchResult { Name = "song", FullPath = @"D:\song.mp3", ResultKind = "File" };
         instant.Rows.Add(audio);
-        instant.Rows.Add(new AppSearchResult { Name = "document", FullPath = @"D:\document.txt", ResultKind = "InstantResult" });
+        instant.Rows.Add(new AppSearchResult { Name = "document", FullPath = @"D:\document.txt", ResultKind = "File" });
+        // An instant action can borrow an audio file's icon without being an audio file.
+        instant.Rows.Add(new AppSearchResult { Name = "action", FullPath = @"D:\icon.mp3", ResultKind = "InstantResult" });
         var predicate = AudioRow().MatchPredicate;
 
         var early = instant.GetRows(predicate);
@@ -30,7 +32,7 @@ public sealed class QuickSearchCategoryBarTests
 
         Assert.AreSame(audio, Assert.ContainsSingle(early));
         CollectionAssert.AreEqual(new[] { @"D:\song.mp3", @"D:\song-file.mp3" }, final.Select(row => row.FullPath).ToArray());
-        Assert.HasCount(2, instant.Rows, "Filtering must not destroy the original provider results.");
+        Assert.HasCount(3, instant.Rows, "Filtering must not destroy the original provider results.");
     }
 
     [TestMethod]

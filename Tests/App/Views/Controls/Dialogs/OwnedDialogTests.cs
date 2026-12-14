@@ -66,9 +66,9 @@ public sealed class OwnedDialogTests
         WindowStyle = WindowStyle.None,
         // Far off any real desktop: these are only ever here to be owned and closed.
         WindowStartupLocation = WindowStartupLocation.Manual,
-        // Keep test windows away from the desktop without using the product's parking sentinel.
+        // Keep ordinary windows above the desktop without hitting the parking row at high DPI.
         Left = -20000,
-        Top = -20000,
+        Top = SystemParameters.VirtualScreenTop - 500,
     };
 
     // Queued before ShowDialog is called, so it runs on the nested frame ShowDialog itself pumps --
@@ -279,6 +279,8 @@ public sealed class OwnedDialogTests
             owner.Show();
             WindowParking.Park(owner);
             Assert.IsFalse(OwnedDialog.CanOwnADialog(owner));
+            owner.Top = SystemParameters.VirtualScreenTop - 500;
+            Assert.IsTrue(OwnedDialog.CanOwnADialog(owner));
         }
         finally { owner.Close(); }
     });
