@@ -166,3 +166,27 @@ jobs:
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The checkout is a tag. Update only the manifest on the default branch, using its current blob SHA.
+      - name: Update Scoop manifest
+        if: github.repository == 'Lertaro/Lertaro'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN" }
+          $release = Invoke-RestMethod "$api/releases/tags/$([uri]::EscapeDataString($env:GITHUB_REF_NAME))" -Headers $headers
+          $uri = "$api/contents/bucket/lertaro-np.json"
+          $file = Invoke-RestMethod $uri -Headers $headers
+          $manifest = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($file.content))
+          $updated = ./.github/scripts/update-scoop.ps1 -Manifest $manifest -Release $release -Tag $env:GITHUB_REF_NAME
+          if (!$updated) { return }
+
+          $body = @{
+              message = "chore: bump Scoop to $env:GITHUB_REF_NAME"
+              sha = $file.sha
+              content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($updated))
+          } | ConvertTo-Json
+          $result = Invoke-RestMethod $uri -Headers $headers -Method Put -ContentType 'application/json' -Body $body
+          Write-Host "Updated Scoop: $($result.commit.html_url)"

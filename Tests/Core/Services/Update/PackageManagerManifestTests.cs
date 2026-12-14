@@ -11,6 +11,49 @@ public sealed class PackageManagerManifestTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     [TestMethod]
+    [DataRow("update", null)]
+    [DataRow("missing", "Missing or mismatched")]
+    [DataRow("tampered", "Missing or mismatched")]
+    [DataRow("prerelease", "published stable release")]
+    [DataRow("replaced", "Publish a new version")]
+    public async Task UpdateScoop_VerifiesBothInstallersAndPreventsRollback(string scenario, string? expectedError)
+    {
+        var script = Path.Combine(_root, "test-update.ps1");
+        File.WriteAllText(script, """
+            param($Path, $Scenario)
+            $ErrorActionPreference = 'Stop'
+            $update = Join-Path (Split-Path (Split-Path $Path)) '.github/scripts/update-scoop.ps1'
+            $package = Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json
+            $package.version = '5.14.9'
+            $manifest = $package | ConvertTo-Json -Depth 10
+            $assets = foreach ($name in 'Lertaro-Setup.exe', 'Lertaro-Setup-arm64.exe') {
+                Set-Content -LiteralPath $name -Value $name
+                @{ name = $name; state = 'uploaded'; digest = "sha256:$((Get-FileHash $name).Hash)" }
+            }
+            $release = @{ tag_name = 'v5.14.10'; assets = $assets; prerelease = $Scenario -eq 'prerelease' }
+            if ($Scenario -eq 'missing') { $release.assets = @($assets[0]) }
+            if ($Scenario -eq 'tampered') { Add-Content 'Lertaro-Setup-arm64.exe' 'changed' }
+            $params = @{ Release = $release; Tag = $release.tag_name; ArtifactDirectory = $PWD.Path }
+            $result = & $update -Manifest $manifest @params
+            $new = $result | ConvertFrom-Json
+            if ($new.version -ne '5.14.10') { throw 'Wrong version' }
+            foreach ($arch in '64bit', 'arm64') {
+                $entry = $new.architecture.$arch
+                $url = $package.autoupdate.architecture.$arch.url.Replace('$version', $new.version)
+                $name = [IO.Path]::GetFileName(([uri]$url).AbsolutePath)
+                if ($entry.url -cne $url -or $entry.hash -ne (Get-FileHash $name).Hash) { throw "Wrong $arch" }
+            }
+            if ($Scenario -eq 'replaced') { $result = $result.Replace($entry.hash, ('0' * 64)) }
+            if (& $update -Manifest $result @params) { throw 'Repeated update' }
+            $params.Tag = $release.tag_name = 'v5.14.9'
+            if (& $update -Manifest $result @params) { throw 'Downgrade' }
+            """);
+        var result = await RunPowerShellAsync(["-File", script, FindManifest(), scenario]);
+        Assert.AreEqual(expectedError is null ? 0 : 1, result.ExitCode, result.Output);
+        if (expectedError is not null) Assert.Contains(expectedError, result.Output);
+    }
+
+    [TestMethod]
     [DataRow(false, true)]
     [DataRow(true, false)]
     [DataRow(false, false)]
@@ -214,24 +257,30 @@ public sealed class PackageManagerManifestTests : IDisposable
             }
             exit $code
             """);
-        var start = new ProcessStartInfo("pwsh.exe")
-        {
-            UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        string[] arguments = ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", script,
+        var result = await RunPowerShellAsync(["-File", script,
             "-ManifestPath", FindManifest(), "-TracePath", trace, "-Operation", operation, "-Command", command,
             "-GlobalInstall", global.ToString().ToLowerInvariant(), "-Admin", admin.ToString().ToLowerInvariant(),
             "-Succeeds", succeeds.ToString().ToLowerInvariant(), "-MissingRegistration", missingRegistration.ToString().ToLowerInvariant(),
             "-InstallPath", installPath, "-EmptyLocation", emptyLocation.ToString().ToLowerInvariant(),
-            "-RegistrationAccessDenied", registrationAccessDenied.ToString().ToLowerInvariant()];
+            "-RegistrationAccessDenied", registrationAccessDenied.ToString().ToLowerInvariant()]);
+        return (result.ExitCode, result.Output, JsonSerializer.Deserialize<JsonElement[]>(File.ReadAllText(trace))!);
+    }
+
+    private async Task<(int ExitCode, string Output)> RunPowerShellAsync(string[] arguments)
+    {
+        var start = new ProcessStartInfo("pwsh.exe")
+        {
+            WorkingDirectory = _root, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true,
+            ArgumentList = { "-NoLogo", "-NoProfile", "-NonInteractive" }
+        };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30)); }
         catch { process.Kill(entireProcessTree: true); throw; }
-        return (process.ExitCode, await output + await error, JsonSerializer.Deserialize<JsonElement[]>(File.ReadAllText(trace))!);
+        return (process.ExitCode, await output + await error);
     }
 
     private static string FindManifest()

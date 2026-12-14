@@ -50,11 +50,15 @@ scoop update --global --force --no-cache lertaro-np
 
 已有手动安装时，Inno 会沿用注册目录。重装后若仍缺文件，保留 Scoop 输出及其版本目录中的 `install.log`，据此核对安装位置与文件复制结果。`scoop reset` 只重建 Scoop 链接等元数据，不会重新执行安装器。
 
-## 每次发布与手动更新
+## 发布后更新清单
 
-发布正式 Release 并上传完整附件后再更新清单。不能引用 `releases/latest/download`，也不能替换已入库版本的安装器而保留旧哈希；出现这种情况应发布新版本。
+### Scoop
 
-Scoop 使用自带工具检查并更新：
+官方仓库的 [Build and Release](../.github/workflows/release.yml) 发布正式版后，在同一个任务中运行 [update-scoop.ps1](../.github/scripts/update-scoop.ps1)。脚本核对 x64 和 ARM64 安装器的本地 SHA-256 与 GitHub 附件摘要。两者都通过后，工作流使用现有的 `GITHUB_TOKEN` 向默认分支提交 `bucket/lertaro-np.json`，同步版本号、固定版本下载地址和哈希。发布被限流跳过时，清单保持不变。
+
+旧版本和内容未变的重复发布不会产生提交。同一版本的安装器哈希发生变化时，脚本会报错，应发布新版本。写入时会校验读取清单时的文件 SHA，避免覆盖并发修改。
+
+如果只有 `Update Scoop manifest` 步骤失败，GitHub Release 已经发布。先检查附件和报错，避免重跑打包流程覆盖附件。确认附件正确后，可在最新默认分支上使用 Scoop 自带工具补录：
 
 ```powershell
 $checkver = Join-Path (scoop prefix scoop) 'bin/checkver.ps1'
@@ -63,7 +67,9 @@ $checkver = Join-Path (scoop prefix scoop) 'bin/checkver.ps1'
 
 `checkver` 查找正式 GitHub Release；`autoupdate` 生成两个架构的固定版本地址，Scoop 工具取得哈希。检查 diff、核对附件后提交并推送 bucket 更新。`scoop update` 不会替维护者生成新清单。
 
-WinGet 首次收录后，用 WinGetCreate 更新已收录包的版本、两个安装器 URL 和哈希，再校验、提交上游 PR。新的三份清单放在新版本目录，保留旧版本。两个渠道的维护均可在本机完成，不依赖 GitHub Actions。
+### WinGet
+
+WinGet 首次收录后，用 WinGetCreate 更新已收录包的版本、两个安装器 URL 和哈希，再校验、提交上游 PR。新的三份清单放在新版本目录，保留旧版本。
 
 ## 验证边界
 

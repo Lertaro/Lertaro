@@ -11,11 +11,11 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Lertaro/Lertaro/releases/latest/download/Lertaro-Setup.exe#/setup.exe",
+            "url": "https://github.com/Lertaro/Lertaro/releases/download/v5.14.6/Lertaro-Setup.exe#/setup.exe",
             "hash": "39034446ee758e5edda8c6ab8fe913361e8346d7087bf19d1500b0d5c9890a0a"
         },
         "arm64": {
-            "url": "https://github.com/Lertaro/Lertaro/releases/latest/download/Lertaro-Setup-arm64.exe#/setup.exe",
+            "url": "https://github.com/Lertaro/Lertaro/releases/download/v5.14.6/Lertaro-Setup-arm64.exe#/setup.exe",
             "hash": "89418f5caaaac3cb6ffa581068640f00c3e8ea8c9dede4bc1603ce1083c8025a"
         }
     },
