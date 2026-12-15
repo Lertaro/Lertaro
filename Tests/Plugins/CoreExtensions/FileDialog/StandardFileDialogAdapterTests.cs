@@ -1,4 +1,5 @@
 using Lertaro.Plugins.CoreExtensions.FileDialog;
+using Lertaro.PluginSdk;
 
 namespace Lertaro.Plugins.CoreExtensions.Tests.FileDialog;
 
@@ -7,8 +8,27 @@ namespace Lertaro.Plugins.CoreExtensions.Tests.FileDialog;
 // repeats that same id), a FOS_PICKFOLDERS picker has no #1148 at all and puts a plain Edit #1152 in that slot.
 // Real windows, because the probe reads real Win32 class names and dialog control ids.
 [TestClass]
+[DoNotParallelize]
 public sealed class StandardFileDialogAdapterTests
 {
+    private Action<string, LogLevel>? _previousLogAction;
+    private readonly List<string> _logs = [];
+
+    [TestInitialize]
+    public void CaptureLogs()
+    {
+        _previousLogAction = Logger.LogAction;
+        Logger.LogAction = (message, level) =>
+        {
+            lock (_logs) _logs.Add($"{level}: {message}");
+        };
+    }
+
+    [TestCleanup]
+    public void RestoreLogs() => Logger.LogAction = _previousLogAction;
+
+    private bool Logged(string fragment) => _logs.Exists(line => line.Contains(fragment, StringComparison.Ordinal));
+
     [TestMethod]
     [DataRow("Open")]
     [DataRow("打印")]
@@ -155,5 +175,52 @@ public sealed class StandardFileDialogAdapterTests
         Assert.IsTrue(adapter.NavigateTo(dialog.Hwnd, typeof(StandardFileDialogAdapterTests).Assembly.Location, () => { }, () => card.Hwnd));
         Assert.IsTrue(recorder.ReadQueuedEnter(),
             "NavigateTo queued no Enter into the field, so the dialog would never switch directory");
+    }
+
+    // Every refusal used to be a bare false, so the only clue left in hook.log was how many milliseconds
+    // passed before "declined to navigate". The reason and the foreground handle are what tell the two
+    // failure families apart: an entry check that ran before the focus hand-off, and a mid-flow check
+    // that lost the foreground while waiting.
+    [TestMethod]
+    public void NavigateTo_WhenDialogIsNotForeground_LogsTheReasonAndForegroundHandle()
+    {
+        var adapter = new StandardFileDialogAdapter();
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        using var other = FakeCommonDialog.WithNeitherNameField();
+        dialog.SetText("drawing.psd");
+
+        Assert.IsFalse(adapter.NavigateTo(dialog.Hwnd, AppContext.BaseDirectory, () => { }, () => other.Hwnd));
+
+        Assert.IsTrue(Logged("Declined navigation"), "a refusal must leave a line behind");
+        Assert.IsTrue(Logged("dialog is not foreground"));
+        Assert.IsTrue(Logged($"foreground=0x{other.Hwnd.ToInt64():x}"));
+    }
+
+    [TestMethod]
+    public void NavigateTo_MissingTarget_LogsWhyItWasDeclined()
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        dialog.SetText("drawing.psd");
+
+        Assert.IsFalse(new StandardFileDialogAdapter().NavigateTo(dialog.Hwnd, @"C:\Lertaro-Missing\missing-file.psd",
+            () => { }, () => dialog.Hwnd));
+
+        Assert.IsTrue(Logged("target is neither an existing folder nor an existing file"));
+        Assert.IsTrue(Logged(@"C:\Lertaro-Missing\missing-file.psd"));
+    }
+
+    [TestMethod]
+    public void NavigateTo_FocusLostWhileWaiting_LogsTheRefusalAndCurrentForeground()
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        using var other = FakeCommonDialog.WithNeitherNameField();
+        dialog.SetText("drawing.psd");
+        var foreground = dialog.Hwnd;
+
+        Assert.IsFalse(new StandardFileDialogAdapter().NavigateTo(dialog.Hwnd, AppContext.BaseDirectory,
+            () => foreground = other.Hwnd, () => foreground));
+
+        Assert.IsTrue(Logged("name field is not ready to submit"));
+        Assert.IsTrue(Logged($"foreground=0x{other.Hwnd.ToInt64():x}"));
     }
 }

@@ -11,7 +11,8 @@ internal static class StandardDialogNavigation
         Func<nint> foreground, Func<nint, string?> currentPath)
     {
         var original = name == 0 ? null : DialogEditVerifier.ReadText(name);
-        if (name != 0 && original == null) return false;
+        if (name != 0 && original == null)
+            return Refuse(dialog, path, $"name field 0x{name.ToInt64():x} did not answer the text read", foreground);
 
         bool Active() => DialogEditVerifier.IsDialogForeground(dialog, foreground);
         bool Arrived() => DialogEditVerifier.Matches(currentPath(dialog), path);
@@ -25,48 +26,93 @@ internal static class StandardDialogNavigation
                 nint AddressEdit() => StandardFileDialogAdapter.FindDescendantByClass(band, "Edit");
                 if (!IsWindowVisible(AddressEdit()))
                 {
-                    if (!Active() || !PostKey(dialog, 0x73)) return false; // F4 opens the address box.
-                    if (!WaitFor(() => IsWindowVisible(AddressEdit()), Active, 500)) return false;
+                    if (!Active())
+                        return Refuse(dialog, path, "dialog is not foreground before opening the address box", foreground);
+                    if (!PostKey(dialog, 0x73)) // F4 opens the address box.
+                        return Refuse(dialog, path, "failed to post F4 to open the address box", foreground);
+                    if (!WaitFor(() => IsWindowVisible(AddressEdit()), Active, 500, dialog, path, foreground,
+                        "the address box to become visible")) return false;
                 }
                 var edit = AddressEdit();
-                if (edit == 0 || !IsChild(dialog, edit) || !Active() || !NamePreserved()) return false;
+                if (edit == 0)
+                    return Refuse(dialog, path, "address box edit was not found", foreground);
+                if (!IsChild(dialog, edit))
+                    return Refuse(dialog, path, "address box edit is not a child of the dialog", foreground);
+                if (!Active())
+                    return Refuse(dialog, path, "dialog is not foreground before filling the address box", foreground);
+                if (!NamePreserved())
+                    return Refuse(dialog, path, "name field changed while opening the address box", foreground);
                 // Keep directory intent even if a network path disappears before the dialog reads it.
                 var address = Path.EndsInDirectorySeparator(path) ? path : path + '\\';
-                if (!SetText(edit, address) || !DialogEditVerifier.CanSubmit(dialog, edit, address, foreground)
-                    || !IsWindowVisible(edit) || !PostKey(edit, 13)) return false;
-                return WaitFor(Arrived, Active, 2500) && NamePreserved();
+                if (!SetText(edit, address))
+                    return Refuse(dialog, path, "address box did not accept the path", foreground);
+                if (!DialogEditVerifier.CanSubmit(dialog, edit, address, foreground))
+                    return Refuse(dialog, path, "address box is not ready to submit (disabled dialog, text mismatch, or focus lost)", foreground);
+                if (!IsWindowVisible(edit))
+                    return Refuse(dialog, path, "address box edit is not visible", foreground);
+                if (!PostKey(edit, 13))
+                    return Refuse(dialog, path, "failed to post Enter to the address box", foreground);
+                if (!WaitFor(Arrived, Active, 2500, dialog, path, foreground, "the dialog to arrive at the target folder")) return false;
+                if (!NamePreserved())
+                    return Refuse(dialog, path, "name field was not preserved after arrival", foreground);
+                return true;
             }
         }
 
-        if (name == 0 || original == null || !Active() || !NamePreserved()) return false;
+        if (name == 0)
+            return Refuse(dialog, path, "no name field or address band to navigate with", foreground);
+        if (original == null)
+            return Refuse(dialog, path, "name field text was not readable", foreground);
+        if (!Active())
+            return Refuse(dialog, path, "dialog is not foreground before filling the name field", foreground);
+        if (!NamePreserved())
+            return Refuse(dialog, path, "name field changed before it was filled", foreground);
         var value = folder && !Path.EndsInDirectorySeparator(path) ? path + '\\' : path;
-        if (!Send(name, 0x00B0, 0, 0, out var selection)) return false; // EM_GETSEL
-        if (!SetText(name, value)) return false;
+        if (!Send(name, 0x00B0, 0, 0, out var selection)) // EM_GETSEL
+            return Refuse(dialog, path, "name field did not answer EM_GETSEL", foreground);
+        if (!SetText(name, value))
+            return Refuse(dialog, path, "name field did not accept the path", foreground);
         var restore = folder;
         try
         {
             waitForEdit();
-            if (!DialogEditVerifier.CanSubmit(dialog, name, value, foreground)) return false;
+            if (!DialogEditVerifier.CanSubmit(dialog, name, value, foreground))
+                return Refuse(dialog, path, "name field is not ready to submit (disabled dialog, text mismatch, or focus lost)", foreground);
             if (!folder)
             {
                 // The modal dialog routes Return through its focused control.
-                if (!Send(dialog, 0x0028, name, 1, out _)) return false; // WM_NEXTDLGCTL
-                return DialogEditVerifier.CanSubmit(dialog, name, value, foreground) && PostKey(name, 13);
+                if (!Send(dialog, 0x0028, name, 1, out _)) // WM_NEXTDLGCTL
+                    return Refuse(dialog, path, "failed to move focus to the name field", foreground);
+                if (!DialogEditVerifier.CanSubmit(dialog, name, value, foreground))
+                    return Refuse(dialog, path, "name field or foreground changed before Enter", foreground);
+                if (!PostKey(name, 13))
+                    return Refuse(dialog, path, "failed to post Enter to the name field", foreground);
+                return true;
             }
 
             // Deliver the directory submission synchronously. A queued Enter could arrive after
             // cleanup and submit the restored document name. A timed-out delivery is indeterminate.
             restore = false;
-            if (!Send(dialog, 0x0111, 1, 0, out _)) return false; // WM_COMMAND, IDOK
+            if (!Send(dialog, 0x0111, 1, 0, out _)) // WM_COMMAND, IDOK
+                return Refuse(dialog, path, "failed to submit the folder with IDOK", foreground);
             restore = true;
-            if (!WaitFor(Arrived, Active, 2500)) return false;
+            if (!WaitFor(Arrived, Active, 2500, dialog, path, foreground, "the dialog to arrive at the target folder")) return false;
         }
         finally
         {
             if (restore)
                 RestoreName(dialog, name, value, original, selection);
         }
-        return NamePreserved();
+        if (!NamePreserved())
+            return Refuse(dialog, path, "name field was not preserved after arrival", foreground);
+        return true;
+    }
+
+    internal static bool Refuse(nint dialog, string path, string reason, Func<nint>? foreground = null)
+    {
+        var detail = foreground == null ? string.Empty : $" (foreground=0x{foreground().ToInt64():x})";
+        Logger.Log($"[StandardFileDialogAdapter] Declined navigation of 0x{dialog.ToInt64():x} to '{path}': {reason}{detail}.", LogLevel.Debug);
+        return false;
     }
 
     private static void RestoreName(nint dialog, nint name, string temporaryPath, string original, nint selection)
@@ -84,16 +130,22 @@ internal static class StandardDialogNavigation
         }
     }
 
-    private static bool WaitFor(Func<bool> completed, Func<bool> active, int timeoutMs)
+    private static bool WaitFor(Func<bool> completed, Func<bool> active, int timeoutMs, nint dialog, string path,
+        Func<nint> foreground, string what)
     {
         var timer = Stopwatch.StartNew();
         do
         {
-            if (!active()) return false;
+            if (!active())
+            {
+                Logger.Log($"[StandardFileDialogAdapter] Declined navigation of 0x{dialog.ToInt64():x} to '{path}': "
+                    + $"dialog lost foreground while waiting for {what} (foreground=0x{foreground().ToInt64():x}).", LogLevel.Debug);
+                return false;
+            }
             if (completed()) return true;
             Thread.Sleep(25);
         } while (timer.ElapsedMilliseconds < timeoutMs);
-        Logger.Log("[StandardFileDialogAdapter] Timed out waiting for folder navigation.", LogLevel.Debug);
+        Logger.Log($"[StandardFileDialogAdapter] Timed out waiting for folder navigation: {what} (0x{dialog.ToInt64():x} -> '{path}').", LogLevel.Debug);
         return false;
     }
 
