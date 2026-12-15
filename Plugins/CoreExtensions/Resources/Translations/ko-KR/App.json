@@ -615,6 +615,7 @@
   "Search_ActionsTargetTitle": "대상",
   "Search_ActionsSearchPlaceholder": " 동작 검색...",
   "Search_EscBack": "Esc / ◀ 뒤로",
+  "Inline_JumpToFolder": "상위 폴더로 이동 (Shift+Enter)",
   "Status_Ready": "준비됨",
   "Network_StatusUnavailable": "사용 불가",
   "Network_StatusIndexing": "색인 생성 중",

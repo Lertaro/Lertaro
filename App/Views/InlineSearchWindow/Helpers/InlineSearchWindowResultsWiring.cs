@@ -13,6 +13,12 @@ internal static class InlineSearchWindowResultsWiring
         var inputHandler = window.InputHandler;
         var lstResults = window.LstResults;
 
+        window.CommandBindings.Add(new CommandBinding(InlineDialogNavigation.JumpToFolder,
+            (_, e) => InlineDialogNavigation.Jump(window, e.Parameter as AppSearchResult),
+            (_, e) => e.CanExecute = window.Manager.ExplorerTracker.IsActiveWindowDialog
+                && e.Parameter is AppSearchResult { IsDir: false } file
+                && InlineDialogNavigation.FolderTarget(file) != null));
+
         lstResults.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((s, e) => inputHandler.UpdateShortcutHints()));
         lstResults.SelectionChanged += (s, e) =>
         {
@@ -22,6 +28,8 @@ internal static class InlineSearchWindowResultsWiring
 
         lstResults.PreviewMouseLeftButtonUp += (s, e) =>
         {
+            if (InlineSearchWindowInputHandler.FindVisualParent<System.Windows.Controls.Button>(
+                e.OriginalSource as DependencyObject) != null) return;
             var item = InlineSearchWindowInputHandler.FindVisualParent<ListBoxItem>(e.OriginalSource as DependencyObject);
             if (item != null && item.Content is AppSearchResult result)
             {

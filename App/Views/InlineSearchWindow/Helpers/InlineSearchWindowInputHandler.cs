@@ -64,6 +64,13 @@ public class InlineSearchWindowInputHandler
         {
             e.Handled = true;
 
+            if (Keyboard.Modifiers == ModifierKeys.Shift && _window.Manager.ExplorerTracker.IsActiveWindowDialog)
+            {
+                InlineDialogNavigation.Jump(_window, InlineResultTargetResolver.ResolveEnterTarget(
+                    _window.LstResults.Items.OfType<AppSearchResult>().ToList(), _window.LstResults.SelectedIndex));
+                return;
+            }
+
             // An empty box shows the current folder's contents as a browsing list, not search results,
             // so there is no top match for Enter to "open" -- running whichever child happens to be
             // selected is not what pressing Enter on nothing means. Exit the search instead, exactly as

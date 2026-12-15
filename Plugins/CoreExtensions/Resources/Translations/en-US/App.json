@@ -615,6 +615,7 @@
   "Search_ActionsTargetTitle": "Target",
   "Search_ActionsSearchPlaceholder": " Search actions...",
   "Search_EscBack": "Esc / ◀ Back",
+  "Inline_JumpToFolder": "Go to containing folder (Shift+Enter)",
   "Status_Ready": "Ready",
   "Network_StatusUnavailable": "Unavailable",
   "Network_StatusIndexing": "Indexing",

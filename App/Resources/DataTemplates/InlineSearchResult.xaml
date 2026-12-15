@@ -18,6 +18,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <!-- Name -->
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
                 <!-- Shortcut badge -->
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
@@ -33,7 +34,7 @@
                  its own VerticalAlignment (that property positions the TextBlock's own box within ITS
                  parent, not the text within the box): wrapping it is what lets VerticalAlignment="Center"
                  on the TextBlock actually center the text within the now-taller row. -->
-            <Border Grid.ColumnSpan="3" Height="{x:Static services:UiMetrics.InlineContentHeight}">
+            <Border Grid.ColumnSpan="4" Height="{x:Static services:UiMetrics.InlineContentHeight}">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -81,7 +82,7 @@
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsEmptyResult}" Value="True">
                                 <Setter Property="Grid.Column" Value="0"/>
-                                <Setter Property="Grid.ColumnSpan" Value="3"/>
+                                <Setter Property="Grid.ColumnSpan" Value="4"/>
                                 <Setter Property="HorizontalAlignment" Value="Center"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsSearchSectionHeader}" Value="True">
@@ -262,11 +263,46 @@
                     </TextBlock.Style>
                 </TextBlock>
             </Grid>
+            <Button Grid.Column="2" Command="{x:Static inline:InlineDialogNavigation.JumpToFolder}"
+                    CommandParameter="{Binding}" Focusable="False" Width="26" Margin="4,0,0,0"
+                    ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Inline_JumpToFolder]}"
+                    AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Visibility" Value="Hidden"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="Transparent">
+                                        <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" Text="&#xE8B7;"
+                                                   FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
             <!-- Shared badge markup: see ShortcutHintBadge.xaml's own comment for the full design
                  history. FontSize is set here (not inside the shared template) so this window's own
                  12pt badge text stays exactly what it was before the badge was shared with the
                  full/quick search window's 11pt version. -->
-            <ContentPresenter Grid.Column="2"
+            <ContentPresenter Grid.Column="3"
                                TextElement.FontSize="12"
                                Content="{Binding}"
                                ContentTemplate="{StaticResource ShortcutHintBadgeTemplate}"/>

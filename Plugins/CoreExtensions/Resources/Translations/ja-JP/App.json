@@ -615,6 +615,7 @@
   "Search_ActionsTargetTitle": "対象",
   "Search_ActionsSearchPlaceholder": " アクションを検索...",
   "Search_EscBack": "Esc / ◀ 戻る",
+  "Inline_JumpToFolder": "保存先のフォルダーに移動 (Shift+Enter)",
   "Status_Ready": "準備完了",
   "Network_StatusUnavailable": "利用不可",
   "Network_StatusIndexing": "インデックス中",

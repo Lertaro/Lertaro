@@ -615,6 +615,7 @@
   "Search_ActionsTargetTitle": "目標",
   "Search_ActionsSearchPlaceholder": " 搜尋動作...",
   "Search_EscBack": "Esc / ◀ 返回",
+  "Inline_JumpToFolder": "跳至所在資料夾 (Shift+Enter)",
   "Status_Ready": "就緒",
   "Network_StatusUnavailable": "無法使用",
   "Network_StatusIndexing": "索引中",

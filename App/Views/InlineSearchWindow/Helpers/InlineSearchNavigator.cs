@@ -242,31 +242,7 @@ public static class InlineSearchNavigator
                 : path;
             if (!string.IsNullOrEmpty(dialogTarget))
             {
-                // The card is what holds the keyboard here, and the adapter only confirms the path it was
-                // handed (its guarded Enter) while the dialog or its owned card is in front. Clear the query
-                // and grant the foreground hand-off, then ask NavigateDialog to restore focus itself
-                // (BoolVal=true): the Hook runs RestoreFocus and NavigateTo in the same work item, so the
-                // focus hand-off and the adapter's foreground checks cannot race separate pool threads.
-                window.PrepareDialogHandoff();
-
-                Logger.Log($"[InlineSearchNavigator] NavigateDialog 0x{tracker.ActiveHwnd.ToInt64():x} -> '{dialogTarget}'"
-                    + $" (folderOnly={tracker.ActiveAdapter?.TargetIsFolderOnly == true}, restoreFocus=True).", LogLevel.Debug);
-
-                App.HookClient?.SendMessage(new IpcMessage
-                {
-                    Id = IpcMessageId.NavigateDialog,
-                    Hwnd = tracker.ActiveHwnd.ToInt64(),
-                    StringVal1 = dialogTarget,
-                    BoolVal = true
-                });
-
-                // The card stays on screen. Hiding it used to be how the keyboard got back to the dialog, and
-                // it left the card gone for good: this dialog never loses the foreground, and an activation
-                // event is the only thing that re-summons this window (see
-                // InlineSearchManager.WireUpExplorerEvents), so the user had to click elsewhere and back.
-                // The focus hand-off above raises a focus event whose root owner IS the tracked dialog, which
-                // is the event ExplorerFocusChangeFilter already ignores, so nothing closes the card behind
-                // the user.
+                InlineDialogNavigation.Navigate(window, dialogTarget);
                 return;
             }
         }

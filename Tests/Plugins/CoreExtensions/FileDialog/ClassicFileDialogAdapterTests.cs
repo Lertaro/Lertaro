@@ -60,6 +60,20 @@ public sealed class ClassicFileDialogAdapterTests
     }
 
     [TestMethod]
+    public void FolderNavigation_LosingFocusRestoresOriginalNameWithoutPostingEnter()
+    {
+        using var dialog = FakeCommonDialog.ClassicWithEdit();
+        dialog.SetText("draft.txt");
+        using var recorder = new EnterRecorder(dialog.Edit);
+        var foreground = dialog.Hwnd;
+
+        Assert.IsFalse(new ClassicFileDialogAdapter().NavigateTo(dialog.Hwnd, @"Z:\reports\",
+            () => foreground = IntPtr.Zero, () => foreground));
+        Assert.AreEqual("draft.txt", DialogEditVerifier.ReadText(dialog.Edit));
+        Assert.IsFalse(recorder.ReadQueuedEnter());
+    }
+
+    [TestMethod]
     public void EnterIsDeliveredWhileTheOwnedCardIsForeground()
     {
         var adapter = new ClassicFileDialogAdapter();

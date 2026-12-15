@@ -106,9 +106,10 @@ public class ClassicFileDialogAdapter : IFileDialogAdapter
                 return false;
             }
 
-            var isDirectory = Directory.Exists(targetPath);
-            if (isDirectory && !targetPath.EndsWith("\\"))
-                targetPath += "\\";
+            // A queued Enter can submit the restored name. Use the synchronous folder path instead.
+            if (Path.EndsInDirectorySeparator(targetPath) || Directory.Exists(targetPath))
+                return StandardDialogNavigation.Navigate(hwnd, targetEdit, targetPath, true, waitForEdit,
+                    foregroundWindow, GetCurrentPath);
 
             SendMessage(targetEdit, WM_SETTEXT, IntPtr.Zero, targetPath);
             var parent = GetParent(targetEdit);
@@ -164,16 +165,6 @@ public class ClassicFileDialogAdapter : IFileDialogAdapter
                 if (attached) AttachThreadInput(currentThread, targetThread, false);
             }
 
-            // A readable folder is only a best-effort completion diagnostic, separate from delivery.
-            if (isDirectory) _ = Task.Run(async () =>
-            {
-                await Task.Delay(400);
-                if (!IsWindow(hwnd)) return;
-                var landed = GetCurrentPath(hwnd);
-                if (!string.IsNullOrEmpty(landed) && !DialogEditVerifier.Matches(landed, targetPath))
-                    Logger.Log($"[ClassicFileDialogAdapter] Sent Enter to 0x{hwnd.ToInt64():x} for '{targetPath}'"
-                        + $", but the dialog is still at '{landed}'.", LogLevel.Warn);
-            });
             return true;
         }
         catch { return false; }
