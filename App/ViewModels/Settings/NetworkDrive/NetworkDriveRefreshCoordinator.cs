@@ -22,6 +22,12 @@ internal readonly record struct NetworkDriveGatheredData(
 
 internal static class NetworkDriveRefreshCoordinator
 {
+    // Match the row keys produced by NetworkDriveFolderHelper.GetVisibleFolders.
+    internal static Dictionary<string, FolderIndexSetting> GetConfiguredFolders(IEnumerable<FolderIndexSetting> folders) =>
+        folders.Where(f => !string.IsNullOrWhiteSpace(f.Path))
+            .GroupBy(f => f.Path.TrimEnd('\\'), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
     // Pure data gathering -- touches no ObservableCollection/UI-bound state, so it's safe to run off the
     // UI thread via Task.Run. Everything it returns is then handed to ApplyGatheredData on the UI thread.
     public static NetworkDriveGatheredData GatherData(UserSettings userSettings, IReadOnlyList<NetworkIndexStatus>? indexStatuses, SearchService searchService)
@@ -34,21 +40,17 @@ internal static class NetworkDriveRefreshCoordinator
         var configuredWsl = userSettings.WslSettings
             .Where(w => !string.IsNullOrWhiteSpace(w.Id))
             .ToDictionary(w => w.Id, StringComparer.OrdinalIgnoreCase);
-        var configuredFolders = userSettings.FolderIndexes
-            .Where(f => !string.IsNullOrWhiteSpace(f.Path))
-            .GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+        var configuredFolders = GetConfiguredFolders(userSettings.FolderIndexes);
 
         var statuses = (indexStatuses ?? Array.Empty<NetworkIndexStatus>())
             .ToDictionary(s => s.Drive, StringComparer.OrdinalIgnoreCase);
 
-        var resolvedDrives = NetworkDriveResolver.GetNetworkDrives();
-        var resolvedByDrive = resolvedDrives.ToDictionary(d => d.Letter, StringComparer.OrdinalIgnoreCase);
+        var resolvedByDrive = NetworkDriveCacheLocator.DistinctMappings(NetworkDriveResolver.GetNetworkDrives())
+            .ToDictionary(d => d.Letter, StringComparer.OrdinalIgnoreCase);
         // Fetched once and reused below for both the drive-letter and WSL views (the original synchronous
         // code called this twice, once per view).
         var cachedDrives = searchService.GetCachedNetworkDrives().ToList();
-        var visibleDrives = resolvedDrives.Select(d => d.Letter)
+        var visibleDrives = resolvedByDrive.Keys
             .Concat(cachedDrives.Where(d => d.Length == 1))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(d => d, StringComparer.OrdinalIgnoreCase)

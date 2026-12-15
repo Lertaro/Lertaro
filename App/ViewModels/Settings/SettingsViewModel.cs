@@ -196,27 +196,13 @@ public class SettingsViewModel : ViewModelBase
                 LocalDrives = LocalDrive.LocalDrives.Where(d => d.IsEnabled && !string.IsNullOrWhiteSpace(d.Id)).Select(d => d.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
             };
 
-            var newNetworkDrives = NetworkDrive.NetworkDrives.Where(d => d.IsEnabled && !string.IsNullOrWhiteSpace(d.Id)).Select(d => new NetworkDriveSetting
-            {
-                Id = d.Id,
-                RefreshMode = d.RefreshMode
-            }).ToList();
-            var newWslDrives = NetworkDrive.WslDrives.Where(w => w.IsEnabled && !string.IsNullOrWhiteSpace(w.Id)).Select(w => new WslSetting
-            {
-                Id = w.Id,
-                RefreshMode = w.RefreshMode
-            }).ToList();
-            var newFolderIndexes = NetworkDrive.FolderIndexes.Where(f => f.IsEnabled && !string.IsNullOrWhiteSpace(f.Path)).Select(f => new FolderIndexSetting
-            {
-                Path = f.Path,
-                RefreshMode = f.RefreshMode
-            }).ToList();
+            NetworkDriveApplyHelper.ApplyPendingEdits(NetworkDrive, _userSettings);
+            var newNetworkDrives = _userSettings.NetworkDrives;
+            var newWslDrives = _userSettings.WslSettings;
+            var newFolderIndexes = _userSettings.FolderIndexes;
             var localDriveSnapshots = LocalDrive.LocalDrives
                 .Select(d => new LocalDriveSnapshot(d.Drive, d.Id, d.IsEnabled))
                 .ToList();
-            _userSettings.NetworkDrives = newNetworkDrives;
-            _userSettings.WslSettings = newWslDrives;
-            _userSettings.FolderIndexes = newFolderIndexes;
             Exclusions.Save();
             General.Apply();
             // _plugins, not the Plugins property: an untouched Plugins tab was never constructed, so it has

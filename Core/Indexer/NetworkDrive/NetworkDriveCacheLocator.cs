@@ -20,9 +20,15 @@ internal static class NetworkDriveCacheLocator
         return File.Exists(FileRecordStoreSerializer.GetBasePath(cacheDir, key) + ".idx");
     }
 
+    // The resolver returns drives in letter order. Keep the same first mapping as ResolveDriveFromId
+    // for each share, but keep unresolved drives separate until their UNC paths are known.
+    internal static IEnumerable<ResolvedNetworkDrive> DistinctMappings(IEnumerable<ResolvedNetworkDrive> drives) =>
+        drives.DistinctBy(d => string.IsNullOrWhiteSpace(d.UncPath) ? d.Letter : NormalizeUnc(d.UncPath),
+            StringComparer.OrdinalIgnoreCase);
+
     public static IReadOnlyList<string> GetCachedDrives()
     {
-        var resolvedByUnc = NetworkDriveResolver.GetNetworkDrives()
+        var resolvedByUnc = DistinctMappings(NetworkDriveResolver.GetNetworkDrives())
             .Where(d => !string.IsNullOrWhiteSpace(d.UncPath))
             .ToDictionary(d => NormalizeUnc(d.UncPath), d => d.Letter, StringComparer.OrdinalIgnoreCase);
 

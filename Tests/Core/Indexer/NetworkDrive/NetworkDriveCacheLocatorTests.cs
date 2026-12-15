@@ -1,10 +1,40 @@
 using Lertaro.Core.Indexer.NetworkDrive;
+using Lertaro.Core.Services.Network;
 
 namespace Lertaro.Core.Tests.Indexer.NetworkDrive;
 
 [TestClass]
 public sealed class NetworkDriveCacheLocatorTests
 {
+    [TestMethod]
+    [DataRow(@"\\server\share")]
+    [DataRow(@" //SERVER/Share/ ")]
+    [DataRow(@"\\Server\share\")]
+    public void DistinctMappings_KeepsFirstLetterPerNormalizedShare(string alias)
+    {
+        var drives = NetworkDriveCacheLocator.DistinctMappings(
+        [
+            new() { Letter = "X", UncPath = @"\\server\share" },
+            new() { Letter = "Y", UncPath = alias },
+            new() { Letter = "Z", UncPath = @"\\server\other" }
+        ]);
+
+        CollectionAssert.AreEqual(new[] { "X", "Z" }, drives.Select(d => d.Letter).ToArray());
+    }
+
+    [TestMethod]
+    public void DistinctMappings_DoesNotCollapseUnresolvedLetters()
+    {
+        var drives = NetworkDriveCacheLocator.DistinctMappings(
+        [
+            new ResolvedNetworkDrive { Letter = "X" },
+            new ResolvedNetworkDrive { Letter = "Y", UncPath = " " },
+            new ResolvedNetworkDrive { Letter = "Z" }
+        ]);
+
+        CollectionAssert.AreEqual(new[] { "X", "Y", "Z" }, drives.Select(d => d.Letter).ToArray());
+    }
+
     [TestMethod]
     public void GetIdForUnc_IsDeterministic()
     {

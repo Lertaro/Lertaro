@@ -123,7 +123,7 @@ internal static class NetworkDriveRowSyncHelper
                 Id = name,
                 DistroName = name,
                 IsPresent = isPresent,
-                IsEnabled = isPresent && saved != null,
+                IsEnabled = saved != null,
                 State = !isPresent ? TranslationManager.Instance["Network_StatusUnavailable"] : NetworkDriveSettingsHelper.GetStateText(null, indexStatus),
                 ItemCount = indexStatus?.Items > 0 ? $"{indexStatus.Items:N0}" : "-",
                 RefreshMode = NetworkDriveSettingsHelper.NormalizeRefreshMode(saved?.RefreshMode)
@@ -146,7 +146,7 @@ internal static class NetworkDriveRowSyncHelper
             {
                 Path = path,
                 IsPresent = isPresent,
-                IsEnabled = isPresent && saved != null,
+                IsEnabled = saved != null,
                 State = !isPresent ? TranslationManager.Instance["Network_StatusUnavailable"] : NetworkDriveSettingsHelper.GetStateText(null, indexStatus),
                 ItemCount = indexStatus?.Items > 0 ? $"{indexStatus.Items:N0}" : "-",
                 RefreshMode = NetworkDriveSettingsHelper.NormalizeRefreshMode(saved?.RefreshMode)

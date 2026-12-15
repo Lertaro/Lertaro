@@ -7,6 +7,30 @@ namespace Lertaro.App.ViewModels.Settings.NetworkDrive;
 
 internal static class NetworkDriveApplyHelper
 {
+    internal static void ApplyPendingEdits(NetworkDriveSettingsViewModel vm, UserSettings settings)
+    {
+        if (!vm.HasPendingEdits) return;
+
+        // A failed or partial refresh can leave rows missing. Only a visible, unchecked row
+        // removes a saved selection, even when another category has pending edits.
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        settings.NetworkDrives = vm.NetworkDrives
+            .Where(d => d.IsEnabled && !string.IsNullOrWhiteSpace(d.Id))
+            .Select(d => new NetworkDriveSetting { Id = d.Id, RefreshMode = d.RefreshMode })
+            .Concat(settings.NetworkDrives.ExceptBy(vm.NetworkDrives.Select(d => d.Id), d => d.Id, comparer))
+            .ToList();
+        settings.WslSettings = vm.WslDrives
+            .Where(w => w.IsEnabled && !string.IsNullOrWhiteSpace(w.Id))
+            .Select(w => new WslSetting { Id = w.Id, RefreshMode = w.RefreshMode })
+            .Concat(settings.WslSettings.ExceptBy(vm.WslDrives.Select(w => w.Id), w => w.Id, comparer))
+            .ToList();
+        settings.FolderIndexes = vm.FolderIndexes
+            .Where(f => f.IsEnabled && !string.IsNullOrWhiteSpace(f.Path))
+            .Select(f => new FolderIndexSetting { Path = f.Path, RefreshMode = f.RefreshMode })
+            .Concat(settings.FolderIndexes.ExceptBy(vm.FolderIndexes.Select(f => f.Path), f => f.Path?.TrimEnd('\\'), comparer))
+            .ToList();
+    }
+
     public static async Task ApplyChangesAsync(
         SearchService searchService,
         IReadOnlyList<NetworkDriveSetting> previousSettings,
