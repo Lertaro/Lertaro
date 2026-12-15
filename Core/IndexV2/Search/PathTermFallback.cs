@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text;
 using Lertaro.Core.SearchIndex.Fzf;
 
 using Lertaro.Core.IndexV2.Delta;
@@ -277,13 +276,15 @@ internal static class PathTermFallback
     // row. Only the verdict survives: the same scratch is reused by the ancestor walk this is called from.
     private static bool NamePassesClauses(Snapshot snapshot, int uid, FzfPattern pattern, SearchMatcher.Worker worker)
     {
-        var utf8 = snapshot.UniqueNameUtf8(uid);
-        if (worker.Scratch.Length < utf8.Length)
-            worker.Scratch = new char[Math.Max(utf8.Length, worker.Scratch.Length * 2)];
-        var written = Encoding.UTF8.GetChars(utf8, worker.Scratch);
-        var name = worker.Scratch.AsSpan(0, written);
-        if (pattern.HasExclusions && !pattern.ExclusionsPass(name))
-            return false;
+        var name = SearchMatcher.DecodeName(worker, snapshot.UniqueNameUtf8(uid));
+        if (pattern.HasExclusions)
+        {
+            var buffer = worker.NormalizedScratch;
+            var length = SearchTextNormalizer.NormalizeInto(name, ref buffer, out _);
+            if (buffer != null) worker.NormalizedScratch = buffer;
+            if (!pattern.ExclusionsPass(length > 0 ? buffer.AsSpan(0, length) : name))
+                return false;
+        }
         return pattern.Regexes is not { Length: > 0 } regexes || RegexClauses.AllMatch(regexes, name);
     }
 }
