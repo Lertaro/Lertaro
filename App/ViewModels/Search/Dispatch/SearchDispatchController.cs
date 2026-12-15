@@ -331,9 +331,11 @@ internal sealed class SearchDispatchController
     {
         if (_getSearchQuery() != query)
             return;
-        if (_queryTokens.Count == 0)
+        // A timeout cancels the query before delivering its error row. Keep it out of token and folder filters.
+        var failed = _engine.FailureMessage != null;
+        if (failed || _queryTokens.Count == 0)
         {
-            ApplyUntokenized(uiResults, searchQuery, statusText, final, rankingTrace, folderScope);
+            ApplyUntokenized(uiResults, searchQuery, statusText, final, rankingTrace, folderScope && !failed);
             return;
         }
 
@@ -435,7 +437,7 @@ internal sealed class SearchDispatchController
         if (composed.Count == 0 && final)
         {
             var empty = SearchResultMapper.CreateNoResultsResult(query);
-            empty.Name = _engine.FailureMessage ?? QueryTokenDispatcher.InvalidTokenHint(tokensSnapshot) ?? empty.Name;
+            empty.Name = QueryTokenDispatcher.InvalidTokenHint(tokensSnapshot) ?? empty.Name;
             composed.Add(empty);
         }
         if (HoldsPreviousRender(composed.Count, final)) return;
