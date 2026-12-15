@@ -52,13 +52,24 @@ internal static class DialogEditVerifier
     internal static bool IsDialogForeground(IntPtr dialog, Func<IntPtr> foregroundWindow)
     {
         if (!IsWindowEnabled(dialog)) return false;
-        // The inline card is owned by its host dialog. Allow that hand-off, but stop when the user
-        // has switched elsewhere; read the foreground after the potentially blocking text read.
-        for (var foreground = foregroundWindow(); foreground != IntPtr.Zero; foreground = GetParent(foreground))
-            if (foreground == dialog)
-                return true;
+        // The inline card is owned by its host dialog through GWL_HWNDPARENT. GetParent reports that
+        // owner for child and WS_POPUP windows only, so fall back to GW_OWNER as well. Allow that
+        // hand-off, but stop when the user has switched elsewhere; read the foreground after the
+        // potentially blocking text read.
+        var current = foregroundWindow();
+        for (var depth = 0; depth < 32 && current != IntPtr.Zero; depth++)
+        {
+            if (current == dialog) return true;
+            var next = GetParent(current);
+            if (next == IntPtr.Zero || next == current)
+                next = GetWindow(current, GW_OWNER);
+            if (next == IntPtr.Zero || next == current) break;
+            current = next;
+        }
         return false;
     }
+
+    private const uint GW_OWNER = 4;
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -70,6 +81,9 @@ internal static class DialogEditVerifier
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetParent(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
 
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, IntPtr wParam, StringBuilder lParam,

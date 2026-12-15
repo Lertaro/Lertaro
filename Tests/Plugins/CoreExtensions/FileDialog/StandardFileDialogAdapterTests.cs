@@ -177,6 +177,19 @@ public sealed class StandardFileDialogAdapterTests
             "NavigateTo queued no Enter into the field, so the dialog would never switch directory");
     }
 
+    [TestMethod]
+    public void EnterIsDeliveredWhileAnOwnedTopLevelCardIsForeground()
+    {
+        var adapter = new StandardFileDialogAdapter();
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        using var card = FakeCommonDialog.OwnedTopLevel(dialog.Hwnd);
+        using var recorder = new EnterRecorder(dialog.Edit);
+
+        Assert.IsTrue(adapter.NavigateTo(dialog.Hwnd, typeof(StandardFileDialogAdapterTests).Assembly.Location, () => { }, () => card.Hwnd));
+        Assert.IsTrue(recorder.ReadQueuedEnter(),
+            "NavigateTo queued no Enter into the field, so the dialog would never switch directory");
+    }
+
     // Every refusal used to be a bare false, so the only clue left in hook.log was how many milliseconds
     // passed before "declined to navigate". The reason and the foreground handle are what tell the two
     // failure families apart: an entry check that ran before the focus hand-off, and a mid-flow check

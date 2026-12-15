@@ -68,6 +68,46 @@ public sealed class DialogEditVerifierTests
         }
     }
 
+    // The inline card is owned through GWL_HWNDPARENT. For a top-level window without WS_POPUP,
+    // GetParent returns null, so the ownership walk has to fall back to GW_OWNER.
+    [TestMethod]
+    public void AnOwnedTopLevelWindowWithoutPopupStyleCountsAsTheDialogForeground()
+    {
+        var dialog = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        var card = CreateWindow("STATIC", dialog, 0);
+        var other = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        try
+        {
+            Assert.IsTrue(DialogEditVerifier.IsDialogForeground(dialog, () => card));
+            Assert.IsFalse(DialogEditVerifier.IsDialogForeground(dialog, () => other));
+            Assert.IsFalse(DialogEditVerifier.IsDialogForeground(dialog, () => IntPtr.Zero));
+        }
+        finally
+        {
+            DestroyWindow(other);
+            DestroyWindow(card);
+            DestroyWindow(dialog);
+        }
+    }
+
+    [TestMethod]
+    public void ADisabledDialogIsNotForegroundEvenWhenItsOwnedCardIsInFront()
+    {
+        var dialog = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        var card = CreateWindow("STATIC", dialog, 0);
+        try
+        {
+            Assert.IsTrue(DialogEditVerifier.IsDialogForeground(dialog, () => card));
+            EnableWindow(dialog, false);
+            Assert.IsFalse(DialogEditVerifier.IsDialogForeground(dialog, () => card));
+        }
+        finally
+        {
+            DestroyWindow(card);
+            DestroyWindow(dialog);
+        }
+    }
+
     private static IntPtr CreateEdit(IntPtr parent) =>
         CreateWindowEx(0, "EDIT", null, parent == IntPtr.Zero ? WS_POPUP : WS_CHILD,
             0, 0, 80, 20, parent, IntPtr.Zero, ModuleHandle, IntPtr.Zero);
@@ -91,6 +131,10 @@ public sealed class DialogEditVerifierTests
 
     [DllImport("user32.dll")]
     private static extern bool DestroyWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnableWindow(IntPtr hWnd, [MarshalAs(UnmanagedType.Bool)] bool enable);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, string lParam);

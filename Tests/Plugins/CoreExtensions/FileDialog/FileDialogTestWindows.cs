@@ -31,6 +31,11 @@ internal sealed class FakeCommonDialog : IDisposable
     public static FakeCommonDialog OwnedCard(IntPtr dialog) =>
         new(CreateWindow("STATIC", dialog, WS_POPUP), IntPtr.Zero);
 
+    // A top-level owned window without WS_POPUP: GetParent returns null for it, so only GW_OWNER
+    // finds its owner. This is the shape a WPF window owned through GWL_HWNDPARENT can take.
+    public static FakeCommonDialog OwnedTopLevel(IntPtr dialog) =>
+        new(CreateWindow("STATIC", dialog, 0), IntPtr.Zero);
+
     public void SetText(string text) => SendMessage(Edit, 0x000C, IntPtr.Zero, text);
 
     public void SetTitle(string title) => SendMessage(Hwnd, 0x000C, IntPtr.Zero, title);
