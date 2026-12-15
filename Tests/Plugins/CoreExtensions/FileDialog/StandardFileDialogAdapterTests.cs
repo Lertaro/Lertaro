@@ -98,6 +98,26 @@ public sealed class StandardFileDialogAdapterTests
     }
 
     [TestMethod]
+    [DataRow(true, true)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    public void FolderFallback_OnlyFolderPickersAcceptAChangedNameAfterArrival(bool folderPicker, bool shellUpdatesName)
+    {
+        using var dialog = FakeCommonDialog.WithFolderEdit();
+        dialog.SetText("previous");
+        var folder = AppContext.BaseDirectory;
+        var ok = StandardDialogNavigation.Navigate(dialog.Hwnd, dialog.Edit, folder, true,
+            () => { }, () => dialog.Hwnd, _ =>
+            {
+                if (shellUpdatesName) dialog.SetText("new selection");
+                return folder;
+            }, folderPicker);
+
+        Assert.AreEqual(folderPicker, ok);
+        Assert.AreEqual(shellUpdatesName ? "new selection" : folder, DialogEditVerifier.ReadText(dialog.Edit));
+    }
+
+    [TestMethod]
     public void FolderFallback_RequiresArrivalAndRestoresOriginalName()
     {
         using var dialog = FakeCommonDialog.WithFolderEdit();

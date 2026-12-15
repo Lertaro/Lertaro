@@ -9,8 +9,9 @@ internal sealed class OpenedFolderSnapshotCoalescer
 {
     private readonly Action _publish;
     private readonly Action<Exception> _onError;
-    private int _inFlight;
-    private int _pending;
+    private readonly Lock _gate = new();
+    private bool _inFlight;
+    private bool _pending;
 
     public OpenedFolderSnapshotCoalescer(Action publish, Action<Exception> onError)
     {
@@ -20,11 +21,14 @@ internal sealed class OpenedFolderSnapshotCoalescer
 
     public void Request()
     {
-        if (Interlocked.CompareExchange(ref _inFlight, 1, 0) != 0)
+        lock (_gate)
         {
-            // A build is already running; remember that its result will be stale and rerun once it ends.
-            Interlocked.Exchange(ref _pending, 1);
-            return;
+            if (_inFlight)
+            {
+                _pending = true;
+                return;
+            }
+            _inFlight = true;
         }
 
         _ = Task.Run(Run);
@@ -34,7 +38,6 @@ internal sealed class OpenedFolderSnapshotCoalescer
     {
         while (true)
         {
-            Interlocked.Exchange(ref _pending, 0);
             try
             {
                 _publish();
@@ -44,11 +47,16 @@ internal sealed class OpenedFolderSnapshotCoalescer
                 _onError(ex);
             }
 
-            // Release the gate before checking for requests that arrived during the build: a request
-            // landing after this point can take the gate itself and start a fresh build.
-            Interlocked.Exchange(ref _inFlight, 0);
-            if (Interlocked.Exchange(ref _pending, 0) == 0) return;
-            if (Interlocked.CompareExchange(ref _inFlight, 1, 0) != 0) return;
+            // Decide whether to retire in the same critical section that records a follow-up.
+            lock (_gate)
+            {
+                if (!_pending)
+                {
+                    _inFlight = false;
+                    return;
+                }
+                _pending = false;
+            }
         }
     }
 }

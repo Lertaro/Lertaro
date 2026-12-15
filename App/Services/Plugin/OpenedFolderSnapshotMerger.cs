@@ -1,14 +1,11 @@
 namespace Lertaro.App.Services.Plugin;
 
 /// <summary>
-/// Merges opened-folder snapshots by window handle. The Hook reports only what collectors answered in
-/// this pass, so a collector that timed out or answered empty omits its windows: replacing the whole
-/// list would wipe folders that are still open. Reported windows replace their previous entries, while
-/// windows missing from the report survive as long as their window exists and disappear once it is gone.
+/// Reported windows replace all their tabs. Allow one missed snapshot for a collector timeout.
 /// </summary>
 internal static class OpenedFolderSnapshotMerger
 {
-    internal readonly record struct Entry(string Path, IntPtr WindowHandle);
+    internal readonly record struct Entry(string Path, IntPtr WindowHandle, bool MissedOnce = false);
 
     internal static List<Entry> Merge(IReadOnlyList<Entry> existing, IReadOnlyList<Entry> reported,
         Func<IntPtr, bool> windowIsAlive)
@@ -18,15 +15,16 @@ internal static class OpenedFolderSnapshotMerger
         foreach (var entry in reported)
         {
             reportedHandles.Add(entry.WindowHandle);
-            result.Add(entry);
+            if (entry.Path.Length != 0) result.Add(entry);
         }
 
         foreach (var entry in existing)
         {
-            if (reportedHandles.Contains(entry.WindowHandle)) continue;
-            // A zero handle carries no liveness information: keep it rather than guessing it is gone.
+            // ponytail: collectors omit virtual folders and timed-out reads alike. A second miss
+            // expires the entry until collectors can distinguish those outcomes.
+            if (entry.MissedOnce || reportedHandles.Contains(entry.WindowHandle)) continue;
             if (entry.WindowHandle != IntPtr.Zero && !windowIsAlive(entry.WindowHandle)) continue;
-            result.Add(entry);
+            result.Add(entry with { MissedOnce = true });
         }
         return result;
     }

@@ -131,6 +131,20 @@ public sealed class PipeRequestBinarySerializerTests
     }
 
     [TestMethod]
+    public async Task ReadMessageAsync_VersionThreeIsRejectedBeforeReadingPayload()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(0x51504C53); // SLPQ
+        writer.Write(3);
+        stream.Position = 0;
+
+        var error = await Assert.ThrowsExactlyAsync<InvalidDataException>(
+            () => PipeRequestBinarySerializer.ReadMessageAsync(stream));
+        Assert.AreEqual("Unsupported pipe request version: 3.", error.Message);
+    }
+
+    [TestMethod]
     public async Task ReadMessageAsync_CorruptedMagicHeader_ThrowsInvalidDataException()
     {
         using var stream = new MemoryStream(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0 });

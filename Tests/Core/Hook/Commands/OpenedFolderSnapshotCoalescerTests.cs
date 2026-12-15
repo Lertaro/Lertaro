@@ -38,6 +38,32 @@ public sealed class OpenedFolderSnapshotCoalescerTests
     }
 
     [TestMethod]
+    public void RequestRacingWithPublishCompletion_AlwaysStartsAnotherBuild()
+    {
+        const int iterations = 100;
+        using var finishing = new Barrier(2);
+        using var done = new ManualResetEventSlim();
+        var runs = 0;
+        var coalescer = new OpenedFolderSnapshotCoalescer(() =>
+        {
+            if (Interlocked.Increment(ref runs) <= iterations)
+                finishing.SignalAndWait(TimeSpan.FromSeconds(5));
+            else
+                done.Set();
+        }, _ => { });
+
+        coalescer.Request();
+        for (var i = 0; i < iterations; i++)
+        {
+            Assert.IsTrue(finishing.SignalAndWait(TimeSpan.FromSeconds(5)), $"Missing build {i + 1}");
+            coalescer.Request();
+        }
+
+        Assert.IsTrue(done.Wait(TimeSpan.FromSeconds(5)));
+        Assert.AreEqual(iterations + 1, Volatile.Read(ref runs));
+    }
+
+    [TestMethod]
     public void RequestAfterBuildCompleted_StartsANewBuild()
     {
         var runs = 0;

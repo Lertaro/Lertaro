@@ -8,7 +8,7 @@ public static class PipeRequestBinarySerializer
     private const int Magic = 0x51504C53; // SLPQ
 
     private const int VersionString = 1;
-    private const int VersionIpc = 3;
+    private const int VersionIpc = 4;
 
     public static Task WriteStringAsync(Stream stream, string command, CancellationToken token = default)
     {

@@ -8,7 +8,7 @@ namespace Lertaro.Plugins.CoreExtensions.FileDialog;
 internal static class StandardDialogNavigation
 {
     internal static bool Navigate(nint dialog, nint name, string path, bool folder, Action waitForEdit,
-        Func<nint> foreground, Func<nint, string?> currentPath)
+        Func<nint> foreground, Func<nint, string?> currentPath, bool folderPicker = false)
     {
         var original = name == 0 ? null : DialogEditVerifier.ReadText(name);
         if (name != 0 && original == null)
@@ -53,7 +53,8 @@ internal static class StandardDialogNavigation
                 if (!PostKey(edit, 13))
                     return Refuse(dialog, path, "failed to post Enter to the address box", foreground);
                 if (!WaitFor(Arrived, Active, 2500, dialog, path, foreground, "the dialog to arrive at the target folder")) return false;
-                if (!NamePreserved())
+                // FOS_PICKFOLDERS updates its selection to the folder we just entered.
+                if (!folderPicker && !NamePreserved())
                     return Refuse(dialog, path, "name field was not preserved after arrival", foreground);
                 return true;
             }
@@ -97,13 +98,14 @@ internal static class StandardDialogNavigation
                 return Refuse(dialog, path, "failed to submit the folder with IDOK", foreground);
             restore = true;
             if (!WaitFor(Arrived, Active, 2500, dialog, path, foreground, "the dialog to arrive at the target folder")) return false;
+            restore = !folderPicker;
         }
         finally
         {
             if (restore)
                 RestoreName(dialog, name, value, original, selection);
         }
-        if (!NamePreserved())
+        if (!folderPicker && !NamePreserved())
             return Refuse(dialog, path, "name field was not preserved after arrival", foreground);
         return true;
     }

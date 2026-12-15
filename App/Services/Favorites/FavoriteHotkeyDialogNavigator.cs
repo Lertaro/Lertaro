@@ -16,15 +16,11 @@ internal static class FavoriteHotkeyDialogNavigator
     /// <see cref="IntPtr.Zero"/> when there is none.
     /// </summary>
     /// <remarks>
-    /// Walks upward instead of testing the one window, mirroring <c>ExplorerWindowClassifier.
-    /// FindMatchingDialogWindow</c> (private to Core, hence the same walk here): the foreground window can
-    /// be a control inside the dialog rather than the frame itself, and an adapter for such a control
-    /// reports that control.
+    /// The foreground window can be a control inside the dialog or the inline card it owns.
     /// </remarks>
     public static IntPtr FindDialogWindow(IntPtr window)
     {
-        var current = window;
-        while (current != IntPtr.Zero)
+        foreach (var current in ExplorerWindowRelationshipHelper.SelfAndAncestors(window))
         {
             try
             {
@@ -37,8 +33,6 @@ internal static class FavoriteHotkeyDialogNavigator
             {
                 Logger.Log($"[FavoriteHotkeys] File-dialog adapter host check threw: {ex.Message}", LogLevel.Error);
             }
-
-            current = ExplorerNativeHooks.GetParent(current);
         }
 
         return IntPtr.Zero;

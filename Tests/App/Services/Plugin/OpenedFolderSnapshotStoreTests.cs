@@ -19,6 +19,18 @@ public sealed class OpenedFolderSnapshotStoreTests
     }
 
     [TestMethod]
+    public void Update_UnusableReplacementClearsThePreviousDirectoryImmediately()
+    {
+        var store = new OpenedFolderSnapshotStore();
+        store.Update([AppContext.BaseDirectory], [0]);
+        Assert.HasCount(1, store.GetPaths());
+
+        store.Update([@"C:\Lertaro-Missing-Dir"], [0]);
+
+        Assert.IsEmpty(store.GetPaths());
+    }
+
+    [TestMethod]
     public void Update_FiltersMissingDirectoriesAndDeduplicatesPaths()
     {
         var store = new OpenedFolderSnapshotStore();

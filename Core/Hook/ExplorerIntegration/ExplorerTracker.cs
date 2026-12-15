@@ -361,8 +361,9 @@ public class ExplorerTracker : IDisposable
         // the ordering matches a live activation (see ExplorerWindowClassifier.TrackFileDialogWindow).
         if (!string.IsNullOrEmpty(LastActiveExplorerPath))
             RaisePathCaptured(LastActiveExplorerPath, false, false);
-        if (!string.IsNullOrEmpty(LastPath))
-            RaisePathCaptured(LastPath, IsDesktop, IsActiveWindowDialog);
+        // Even an unreadable dialog must replace the provider path just sent to the mirror.
+        if (IsActiveWindowDialog || !string.IsNullOrEmpty(LastPath))
+            RaisePathCaptured(LastPath ?? string.Empty, IsDesktop, IsActiveWindowDialog);
     }
     public string? ActivePath => LastPath;
     public uint AppProcessId { get; set; }

@@ -139,7 +139,7 @@ public class StandardFileDialogAdapter : IFileDialogAdapter
             if (!folder && !File.Exists(targetPath))
                 return StandardDialogNavigation.Refuse(hwnd, targetPath, "target is neither an existing folder nor an existing file", () => foreground);
             return StandardDialogNavigation.Navigate(hwnd, name, targetPath, folder, waitForEdit,
-                foregroundWindow, GetCurrentPath);
+                foregroundWindow, GetCurrentPath, folderPicker: folder && LooksLikeFolderOnlyPicker(hwnd));
         }
         finally { Monitor.Exit(_navigationGate); }
     }

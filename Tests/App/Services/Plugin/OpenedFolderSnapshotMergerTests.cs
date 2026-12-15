@@ -41,7 +41,7 @@ public sealed class OpenedFolderSnapshotMergerTests
 
     // A collector that timed out omits its windows from the report while those windows are still open.
     [TestMethod]
-    public void WindowsMissingFromReport_SurviveWhileAliveAndAreAppendedAfterReportedOnes()
+    public void WindowsMissingFromOneReport_AreAppendedAfterReportedOnes()
     {
         var existing = new[] { Entry(@"C:\TimedOut", First), Entry(@"C:\AlsoOpen", Second) };
         var reported = new[] { Entry(@"D:\Answered", Third) };
@@ -52,6 +52,20 @@ public sealed class OpenedFolderSnapshotMergerTests
         Assert.AreEqual(@"D:\Answered", merged[0].Path);
         Assert.AreEqual(@"C:\TimedOut", merged[1].Path);
         Assert.AreEqual(@"C:\AlsoOpen", merged[2].Path);
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(256)]
+    public void TwoConsecutiveMisses_ExpireEntryEvenWhenWindowStillExists(int handle)
+    {
+        var reported = new[] { Entry(@"C:\Open", new IntPtr(handle)) };
+        var firstMiss = OpenedFolderSnapshotMerger.Merge(reported, [], _ => true);
+        Assert.HasCount(1, firstMiss);
+        Assert.IsEmpty(OpenedFolderSnapshotMerger.Merge(firstMiss, [], _ => true));
+
+        var refreshed = OpenedFolderSnapshotMerger.Merge(firstMiss, reported, _ => true);
+        Assert.HasCount(1, OpenedFolderSnapshotMerger.Merge(refreshed, [], _ => true));
     }
 
     [TestMethod]

@@ -310,8 +310,7 @@ internal sealed class ExplorerWindowClassifier
 
     private IntPtr FindMatchingDialogWindow(IntPtr hwnd, int pluginTimeoutMs, out IFileDialogAdapter? adapter)
     {
-        var current = hwnd;
-        while (current != IntPtr.Zero)
+        foreach (var current in ExplorerWindowRelationshipHelper.SelfAndAncestors(hwnd))
         {
             var sbClass = new StringBuilder(256);
             ExplorerNativeHooks.GetClassName(current, sbClass, sbClass.Capacity);
@@ -336,8 +335,6 @@ internal sealed class ExplorerWindowClassifier
                 adapter = matched;
                 return current;
             }
-
-            current = ExplorerNativeHooks.GetParent(current);
         }
 
         adapter = null;

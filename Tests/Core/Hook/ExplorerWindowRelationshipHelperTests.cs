@@ -22,6 +22,8 @@ public sealed class ExplorerWindowRelationshipHelperTests
         {
             Assert.AreNotEqual(IntPtr.Zero, card);
             Assert.AreNotEqual(IntPtr.Zero, child);
+            CollectionAssert.AreEqual(new[] { child, card, dialog },
+                ExplorerWindowRelationshipHelper.SelfAndAncestors(child).ToArray());
             Assert.IsTrue(ExplorerWindowRelationshipHelper.IsDescendantOrOwned(dialog, dialog));
             Assert.IsTrue(ExplorerWindowRelationshipHelper.IsDescendantOrOwned(dialog, card));
             Assert.IsTrue(ExplorerWindowRelationshipHelper.IsDescendantOrOwned(dialog, child));

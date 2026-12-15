@@ -14,8 +14,8 @@ internal sealed class OpenedFolderSnapshotStore
         var reported = new List<OpenedFolderSnapshotMerger.Entry>(reportedPaths.Count);
         for (var index = 0; index < reportedPaths.Count; index++)
         {
-            var path = reportedPaths[index];
-            if (!ExplorerPathValidator.IsUsableDirectory(path)) continue;
+            // An unusable path still supersedes the last folder for this window.
+            var path = ExplorerPathValidator.NormalizeDirectory(reportedPaths[index]);
             var handle = index < reportedHwnds.Count ? new IntPtr(reportedHwnds[index]) : IntPtr.Zero;
             reported.Add(new(Path.TrimEndingDirectorySeparator(path), handle));
         }
