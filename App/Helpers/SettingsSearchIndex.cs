@@ -21,6 +21,21 @@ public sealed record SettingsSearchEntry(
 
 public static class SettingsSearchIndex
 {
+    // Finish the deferred filter before publishing any rows. A timeout invalidates the whole search.
+    internal static List<T> CollectMatches<T>(IEnumerable<T> matches, out bool timedOut)
+    {
+        try
+        {
+            timedOut = false;
+            return matches.ToList();
+        }
+        catch (Core.SearchIndex.SearchRegexTimeoutException)
+        {
+            timedOut = true;
+            return [];
+        }
+    }
+
     public static IReadOnlyList<SettingsSearchEntry> Entries { get; } = new List<SettingsSearchEntry>
     {
         // Home

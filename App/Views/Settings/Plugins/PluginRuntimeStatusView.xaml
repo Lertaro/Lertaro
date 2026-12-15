@@ -111,5 +111,8 @@
                 </GridView>
             </ListView.View>
         </ListView>
+        <TextBlock Grid.Row="3" Style="{StaticResource SettingsHintText}" Margin="0,48,0,0" TextWrapping="Wrap"
+                   Visibility="{Binding RuntimeStatusSearchTimedOut, Converter={StaticResource BoolToVis}}"
+                   Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_RegexTimeout]}"/>
     </Grid>
 </UserControl>

@@ -291,8 +291,10 @@ internal static class SettingsWindowSearchExtensions
         }
 
         var vm = window.DataContext as SettingsViewModel;
-        var results = RankSearchResults(query, BuildLiveSearchEntries(vm));
+        var results = RankSearchResults(query, BuildLiveSearchEntries(vm), out var timedOut);
 
+        window.TxtSearchNoResults.SetCurrentValue(System.Windows.Controls.TextBlock.TextProperty,
+            TranslationManager.Instance[timedOut ? "Search_RegexTimeout" : "Settings_SearchNoResults"]);
         window.LstSearchResults.ItemsSource = results;
         window.LstSearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         window.PanelSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -343,4 +345,8 @@ internal static class SettingsWindowSearchExtensions
     internal static List<SettingsSearchResultItem> RankSearchResults(
         string query, IEnumerable<SettingsSearchResultItem> entries) =>
         SettingsSearchRanker.Rank(query, entries);
+
+    internal static List<SettingsSearchResultItem> RankSearchResults(
+        string query, IEnumerable<SettingsSearchResultItem> entries, out bool timedOut) =>
+        SettingsSearchRanker.Rank(query, entries, out timedOut);
 }

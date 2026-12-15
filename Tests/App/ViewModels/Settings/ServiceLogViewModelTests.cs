@@ -1,4 +1,7 @@
+using System.Reflection;
+using Lertaro.App.Services;
 using Lertaro.App.ViewModels.Settings;
+using Lertaro.Core;
 using Lertaro.Core.Services.Search;
 
 namespace Lertaro.App.Tests.ViewModels.Settings;
@@ -18,6 +21,27 @@ public sealed class ServiceLogViewModelTests
     public void TearDown() => _vm.Dispose();
 
     [TestMethod]
+    public void SearchText_RegexTimeout_ReplacesPartialResultsWithWarningUntilQueryChanges()
+    {
+        List<LogLineViewModel> lines = [new("aaa", LogLevel.Info), new(new string('a', 35) + "!", LogLevel.Error)];
+        typeof(ServiceLogViewModel).GetField("_allLines", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .SetValue(_vm, lines);
+
+        _vm.SearchText = "/^(?=(a+)+$)/";
+        var warning = _vm.Lines.Single();
+        Assert.AreEqual(LogLevel.Warn, warning.Level);
+        Assert.AreEqual(TranslationManager.Instance["Search_RegexTimeout"], warning.Text);
+
+        _vm.LevelFilter = "Info";
+        Assert.AreSame(lines[0], _vm.Lines.Single());
+
+        _vm.SearchText = "!";
+        Assert.IsEmpty(_vm.Lines);
+        _vm.LevelFilter = "All";
+        Assert.AreSame(lines[1], _vm.Lines.Single());
+    }
+
+    [TestMethod]
     public void ClearCommand_AppTab_IsAlwaysEnabled()
     {
         _vm.SelectedTab = "App";
@@ -34,7 +58,7 @@ public sealed class ServiceLogViewModelTests
             "the clear is a pipe round trip, so an unreachable service cannot answer it");
 
         _vm.IsServiceReady = true;
-        Assert.AreEqual(Lertaro.App.Services.ElevationHelper.IsUserAdmin(), _vm.ClearCommand.CanExecute(null));
+        Assert.AreEqual(ElevationHelper.IsUserAdmin(), _vm.ClearCommand.CanExecute(null));
     }
 
     [TestMethod]

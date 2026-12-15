@@ -20,8 +20,15 @@ internal static class SettingsSearchRanker
 
     internal static List<SettingsSearchResultItem> Rank(
         string query,
-        IEnumerable<SettingsSearchResultItem> entries)
+        IEnumerable<SettingsSearchResultItem> entries) =>
+        Rank(query, entries, out _);
+
+    internal static List<SettingsSearchResultItem> Rank(
+        string query,
+        IEnumerable<SettingsSearchResultItem> entries,
+        out bool timedOut)
     {
+        timedOut = false;
         var parsed = ParseTerms(query);
         if (parsed.Full.IsEmpty)
             return [];
@@ -29,15 +36,23 @@ internal static class SettingsSearchRanker
         var scored = new List<(SettingsSearchResultItem Item, int Tier, MatchRank Rank, int Index)>();
         var index = 0;
 
-        foreach (var entry in entries)
+        try
         {
-            if (TryScore(parsed, entry.Label, entry.SectionLabel, entry.Description, entry.Aliases,
-                out var tier, out var rank, out var matchedAlias))
+            foreach (var entry in entries)
             {
-                var item = matchedAlias != null ? entry with { MatchedAlias = matchedAlias } : entry;
-                scored.Add((item, tier, rank, index));
+                if (TryScore(parsed, entry.Label, entry.SectionLabel, entry.Description, entry.Aliases,
+                    out var tier, out var rank, out var matchedAlias))
+                {
+                    var item = matchedAlias != null ? entry with { MatchedAlias = matchedAlias } : entry;
+                    scored.Add((item, tier, rank, index));
+                }
+                index++;
             }
-            index++;
+        }
+        catch (SearchRegexTimeoutException)
+        {
+            timedOut = true;
+            return [];
         }
 
         scored.Sort(static (left, right) => CompareCandidates(left.Tier, left.Rank, left.Index, right.Tier, right.Rank, right.Index));
@@ -53,15 +68,22 @@ internal static class SettingsSearchRanker
             return [];
 
         var scored = new List<(SettingsSearchEntryInfo Entry, int Tier, MatchRank Rank, int Index)>();
-        for (var i = 0; i < entries.Count; i++)
+        try
         {
-            var entry = entries[i];
-            if (TryScore(parsed, entry.Label, entry.Breadcrumb, entry.Description, entry.Aliases,
-                out var tier, out var rank, out var matchedAlias))
+            for (var i = 0; i < entries.Count; i++)
             {
-                var item = matchedAlias != null ? entry with { MatchedAlias = matchedAlias } : entry;
-                scored.Add((item, tier, rank, i));
+                var entry = entries[i];
+                if (TryScore(parsed, entry.Label, entry.Breadcrumb, entry.Description, entry.Aliases,
+                    out var tier, out var rank, out var matchedAlias))
+                {
+                    var item = matchedAlias != null ? entry with { MatchedAlias = matchedAlias } : entry;
+                    scored.Add((item, tier, rank, i));
+                }
             }
+        }
+        catch (SearchRegexTimeoutException)
+        {
+            return [];
         }
 
         scored.Sort(static (left, right) => CompareCandidates(left.Tier, left.Rank, left.Index, right.Tier, right.Rank, right.Index));
