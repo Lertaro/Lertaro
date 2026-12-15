@@ -1,0 +1,72 @@
+using Lertaro.Core.Hook;
+
+namespace Lertaro.Core.Tests.Hook;
+
+[TestClass]
+public sealed class ExplorerTrackerTests
+{
+    private static readonly IntPtr Dialog = new(0x1000);
+    private static readonly IntPtr OtherDialog = new(0x2000);
+
+    [TestMethod]
+    public void RememberedDialogPath_IsKeptPerDialogWindow()
+    {
+        using var tracker = new ExplorerTracker();
+        tracker.RememberDialogPath(Dialog, @"C:\First");
+        tracker.RememberDialogPath(OtherDialog, @"D:\Second");
+
+        Assert.AreEqual(@"C:\First", tracker.GetRememberedDialogPath(Dialog));
+        Assert.AreEqual(@"D:\Second", tracker.GetRememberedDialogPath(OtherDialog));
+        Assert.IsNull(tracker.GetRememberedDialogPath(new IntPtr(0x3000)));
+    }
+
+    [TestMethod]
+    public void UpdatePath_ForDialog_RemembersItsPathWithoutBecomingFileManagerPath()
+    {
+        using var tracker = new ExplorerTracker();
+        tracker.ActiveHwnd = Dialog;
+        tracker.IsActiveWindowDialog = true;
+
+        tracker.UpdatePath(@"C:\DialogFolder", false, isDialog: true);
+
+        Assert.AreEqual(@"C:\DialogFolder", tracker.GetRememberedDialogPath(Dialog));
+        Assert.IsNull(tracker.LastActiveExplorerPath);
+    }
+
+    [TestMethod]
+    public void UpdatePath_ForFileManager_DoesNotBecomeTheDialogFallback()
+    {
+        using var tracker = new ExplorerTracker();
+        tracker.ActiveHwnd = Dialog;
+        tracker.IsActiveWindowDialog = true;
+
+        tracker.UpdatePath(@"C:\FileManagerFolder", false, isDialog: false);
+
+        Assert.IsNull(tracker.GetRememberedDialogPath(Dialog));
+    }
+
+    [TestMethod]
+    public void EmptyOrZeroDialogPath_DoesNotEraseRememberedPath()
+    {
+        using var tracker = new ExplorerTracker();
+        tracker.RememberDialogPath(Dialog, @"C:\Known");
+
+        tracker.RememberDialogPath(Dialog, string.Empty);
+        tracker.RememberDialogPath(IntPtr.Zero, @"D:\Ignored");
+
+        Assert.AreEqual(@"C:\Known", tracker.GetRememberedDialogPath(Dialog));
+    }
+
+    [TestMethod]
+    public void RememberedDialogPaths_StayBoundedByDroppingDeadWindows()
+    {
+        using var tracker = new ExplorerTracker();
+        tracker.WindowIsAlive = _ => false;
+
+        for (var index = 1; index <= 20; index++)
+            tracker.RememberDialogPath(new IntPtr(0x5000 + index), $@"C:\Folder{index}");
+
+        Assert.IsNull(tracker.GetRememberedDialogPath(new IntPtr(0x5001)));
+        Assert.AreEqual(@"C:\Folder20", tracker.GetRememberedDialogPath(new IntPtr(0x5014)));
+    }
+}

@@ -229,6 +229,14 @@ internal sealed class ExplorerWindowClassifier
         }
     }
 
+    /// <summary>
+    /// The dialog's folder for this pass: what its adapter read, or the last folder this same dialog
+    /// was known to be in when the read failed. Never the tracker's shared LastPath, which may belong
+    /// to a file manager the user just left.
+    /// </summary>
+    internal static string ResolveDialogPath(string? measured, string? remembered) =>
+        !string.IsNullOrEmpty(measured) ? measured : remembered ?? string.Empty;
+
     private void TrackFileDialogWindow(IntPtr mainDialog, bool previousWasPathProvider, TimeSpan pluginReadTimeout)
     {
         // Capture the actual departing provider before ActiveHwnd selects the dialog's adapters.
@@ -270,15 +278,11 @@ internal sealed class ExplorerWindowClassifier
 
         // Bounded dispatch (see the collector loop above). On timeout the null fallback flows into the
         // keep-last-known branch below, matching the empty-result handling.
-        var activePath = ExplorerStaInvoker.RunOnStaWithTimeout(
+        var measured = ExplorerStaInvoker.RunOnStaWithTimeout(
             () => _tracker.ActiveAdapter?.GetCurrentPath(mainDialog), null, pluginReadTimeout);
-        if (string.IsNullOrEmpty(activePath))
-        {
-            // The adapter couldn't determine a path (e.g. FolderBrowserDialogAdapter always returns
-            // null -- SHBrowseForFolder has no safe way to query the current selection externally).
-            // Keep showing whatever was last known instead of resetting the search scope to nothing.
-            activePath = _tracker.LastPath ?? string.Empty;
-        }
+        var activePath = ResolveDialogPath(measured, _tracker.GetRememberedDialogPath(mainDialog));
+        if (!string.IsNullOrEmpty(measured))
+            _tracker.RememberDialogPath(mainDialog, measured);
         _tracker.LastPath = activePath;
 
         var windowTitle = new StringBuilder(256);

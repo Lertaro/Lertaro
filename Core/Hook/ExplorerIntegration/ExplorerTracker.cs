@@ -44,6 +44,30 @@ public class ExplorerTracker : IDisposable
     // unrelated window, and Deactivate is exactly what such a window triggers.
     internal (IInlineSearchAdapter Adapter, IntPtr Hwnd)? LastPathProvider { get; private set; }
 
+    // The last folder each dialog window was known to show, keyed by handle. LastPath is shared with
+    // file managers: when a dialog's own read fails, borrowing LastPath could publish the folder of a
+    // file manager the user just left as the dialog's path (which suppressed the card's suggestion row
+    // and pointed Quick Switch at the wrong folder). Deactivate deliberately keeps these entries: the
+    // dialog returns with the same handle after focus passes through another window.
+    private readonly Dictionary<IntPtr, string> _dialogPaths = [];
+    private const int MaxRememberedDialogPaths = 16;
+
+    internal void RememberDialogPath(IntPtr dialogHwnd, string path)
+    {
+        if (dialogHwnd == IntPtr.Zero || string.IsNullOrEmpty(path)) return;
+        _dialogPaths[dialogHwnd] = path;
+        if (_dialogPaths.Count <= MaxRememberedDialogPaths) return;
+        foreach (var dead in _dialogPaths.Keys.Where(hwnd => !WindowIsAlive(hwnd)).ToList())
+            _dialogPaths.Remove(dead);
+        // ponytail: if sixteen live dialogs are remembered at once, drop an arbitrary entry. This is a
+        // fallback for a failed path read, not an audit trail.
+        while (_dialogPaths.Count > MaxRememberedDialogPaths)
+            _dialogPaths.Remove(_dialogPaths.Keys.First());
+    }
+
+    internal string? GetRememberedDialogPath(IntPtr dialogHwnd) =>
+        dialogHwnd != IntPtr.Zero && _dialogPaths.TryGetValue(dialogHwnd, out var path) ? path : null;
+
     // Every provider window this session has recognized, most recently seen first, with the folder it showed
     // then. One global path could only ever answer with whichever window happened to be classified last, so
     // with two file managers open Ctrl+G was a coin toss between them. Reached under StateLock, pruned of dead
@@ -428,6 +452,7 @@ public class ExplorerTracker : IDisposable
             }
 
             if (!pathIsDialog) { _dialogTracker.SetLastActiveExplorerPath(path); RefreshProviderPath(_activeHwnd, path); }
+            else RememberDialogPath(_activeHwnd, path);
             RaisePathCaptured(path, isDesktop, pathIsDialog);
         }
     }
@@ -506,6 +531,7 @@ public class ExplorerTracker : IDisposable
         ActiveHwnd = IntPtr.Zero;
         _dialogTracker.Clear();
         _pathProviders.Clear();
+        _dialogPaths.Clear();
         Logger.Log("[ExplorerTracker] Stopped.");
     }
 
