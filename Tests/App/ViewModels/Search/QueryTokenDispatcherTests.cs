@@ -60,13 +60,17 @@ public sealed class QueryTokenDispatcherTests
             pending.SetResult(earlier);
             await older;
             var rendered = Assert.ContainsSingle(renders);
-            if (folderScope)
+            if (failToken)
+            {
+                Assert.IsTrue(Assert.ContainsSingle(rendered).IsEmptyResult);
+            }
+            else if (folderScope)
             {
                 Assert.HasCount(2, rendered);
                 Assert.IsTrue(rendered[0].IsSearchSectionHeader);
                 Assert.IsTrue(rendered[1].IsDir);
                 Assert.AreEqual(@"Z:\", rendered[1].FullPath);
-                Assert.AreEqual(failToken ? "a.txt" : "b.txt", rendered[1].ParentDir);
+                Assert.AreEqual("b.txt", rendered[1].ParentDir);
             }
             else
                 CollectionAssert.AreEqual(final, rendered);
