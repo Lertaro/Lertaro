@@ -1,13 +1,9 @@
-using System.Collections.Concurrent;
-using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
-
 namespace Lertaro.Core.Hook;
 
 internal sealed class FileDialogNavigationTracker
 {
-    private readonly ConcurrentDictionary<IntPtr, long> _dialogPathVersions = new();
+    private readonly HashSet<IntPtr> _seenDialogs = [];
     private string? _lastActiveExplorerPath;
-    private long _pathVersion;
 
     public string? LastActiveExplorerPath => _lastActiveExplorerPath;
 
@@ -15,43 +11,34 @@ internal sealed class FileDialogNavigationTracker
     {
         if (string.Equals(path, _lastActiveExplorerPath, StringComparison.OrdinalIgnoreCase)) return;
         _lastActiveExplorerPath = path;
-        _pathVersion++;
     }
 
-    public Task HandleDialogSeenAsync(IntPtr mainDialog, IFileDialogAdapter? adapter, bool previousWasPathProvider,
-        Func<string?>? readProviderPath = null)
+    /// <summary>
+    /// Records that a dialog is in front again. Only a real return from a path provider needs a fresh
+    /// host read, and only after the dialog's first sighting: re-reading an unrelated remembered window
+    /// on every dialog activation is wasted work.
+    /// </summary>
+    /// <remarks>
+    /// This deliberately does NOT navigate the dialog. Following the last browsed folder used to drag a
+    /// dialog back after the user had navigated it somewhere else, and the follow ran on its own task
+    /// while holding the adapter's navigation gate against the user's own click.
+    /// </remarks>
+    public void NoteDialogSeen(IntPtr mainDialog, bool previousWasPathProvider, Func<string?>? readProviderPath = null)
     {
-        if (_dialogPathVersions.TryAdd(mainDialog, _pathVersion))
+        if (_seenDialogs.Add(mainDialog))
         {
-            if (_dialogPathVersions.Count > 100)
-                foreach (var key in _dialogPathVersions.Keys)
-                    if (!ExplorerNativeHooks.IsWindow(key)) _dialogPathVersions.TryRemove(key, out _);
-            return Task.CompletedTask;
+            if (_seenDialogs.Count > 100)
+                _seenDialogs.RemoveWhere(hwnd => !ExplorerNativeHooks.IsWindow(hwnd));
+            return;
         }
 
-        // Only a real return from a provider needs a fresh host read. Re-reading an unrelated remembered
-        // window on every dialog activation made a manual dialog navigation jump back to an old folder.
         if (previousWasPathProvider && readProviderPath?.Invoke() is { Length: > 0 } freshPath)
             SetLastActiveExplorerPath(freshPath);
-
-        if (!previousWasPathProvider && _dialogPathVersions[mainDialog] == _pathVersion)
-            return Task.CompletedTask;
-
-        _dialogPathVersions[mainDialog] = _pathVersion;
-        var path = _lastActiveExplorerPath;
-        if (string.IsNullOrEmpty(path) || adapter == null) return Task.CompletedTask;
-
-        return Task.Run(() =>
-        {
-            try { adapter.NavigateTo(mainDialog, path); }
-            catch (Exception ex) { Logger.Log($"[ExplorerTracker] Dialog follow failed: {ex.Message}", LogLevel.Warn); }
-        });
     }
 
     public void Clear()
     {
-        _dialogPathVersions.Clear();
+        _seenDialogs.Clear();
         _lastActiveExplorerPath = null;
-        _pathVersion = 0;
     }
 }

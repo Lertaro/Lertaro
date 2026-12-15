@@ -264,7 +264,7 @@ internal sealed class ExplorerWindowClassifier
             providerScope = ExplorerStaInvoker.RunOnStaWithTimeout(
                 () => provider.Adapter.GetSearchScope(provider.Hwnd), null, pluginReadTimeout);
 
-        _ = _dialogTracker.HandleDialogSeenAsync(mainDialog, _tracker.ActiveAdapter, previousWasPathProvider,
+        _dialogTracker.NoteDialogSeen(mainDialog, previousWasPathProvider,
             providerAdapter == null ? null : () => ExplorerStaInvoker.RunOnStaWithTimeout(
                 () => providerAdapter.GetSearchScope(providerHwnd), null, pluginReadTimeout));
 
