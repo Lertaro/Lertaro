@@ -67,6 +67,22 @@ public sealed class RegexPrefilterTests
     }
 
     [TestMethod]
+    [DataRow("/(?X)report#zzz/")]
+    [DataRow("/(?Ix)report#zzz/")]
+    [DataRow("/(?iX)report#zzz/")]
+    public void Search_ExtendedModeCommentsAreNeverRequiredLiterals(string query)
+    {
+        using var fixture = LiveIndexFixture.Build("T", [
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, "report.pdf", FileRecordFlags.None),
+            new FileRecord(3, 1, "other.pdf", FileRecordFlags.None)
+        ]);
+        var results = new List<SearchResult>();
+        IndexV2Searcher.SearchStreaming(fixture.Index, query, 10, results.Add, CancellationToken.None);
+        Assert.AreEqual("report.pdf", Assert.ContainsSingle(results).Name);
+    }
+
+    [TestMethod]
     public void BuildContext_RegexWithALiteral_AddsTheLiteralsBitsToTheMask()
     {
         var pattern = FzfPattern.Parse(@"/^report.*\.md$/");
