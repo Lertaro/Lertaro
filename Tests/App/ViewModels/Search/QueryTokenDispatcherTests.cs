@@ -21,6 +21,33 @@ public sealed class QueryTokenDispatcherTests
         Assert.IsNull(QueryTokenDispatcher.InvalidTokenHint([], []));
     }
     [STATestMethod]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void QuickController_RegexTimeoutReplacesPartialResults(bool folderScope, bool hasToken)
+    {
+        using var vm = new QuickSearchViewModel();
+        using var service = new SearchService();
+        using var engine = new SearchExecutionEngine(service);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(SearchExecutionEngine).GetField("_searchCts", flags)!.SetValue(engine, new CancellationTokenSource());
+        var query = hasToken ? "/report/ <s" : "/report/";
+        List<AppSearchResult> rendered = [new() { Name = "partial" }];
+        var controller = new SearchDispatchController(engine, vm, () => null, () => folderScope, () => query,
+            _ => { }, _ => { }, _ => { }, rows => rendered = rows.ToList(), () => rendered.Count);
+        if (hasToken)
+            typeof(SearchDispatchController).GetField("_queryTokens", flags)!.SetValue(controller, new[] { "<s" });
+        var apply = typeof(SearchDispatchController).GetMethod("ApplySearchResults", flags)!;
+
+        engine.ReportRegexFailure(0, engine.CurrentCancellationToken, (rows, status, final) =>
+            apply.Invoke(controller, [query, "/report/", rows, status, final, null, folderScope]));
+
+        var failure = Assert.ContainsSingle(rendered);
+        Assert.IsTrue(failure.IsEmptyResult);
+        Assert.AreEqual(engine.FailureMessage, failure.Name);
+    }
+
+    [STATestMethod]
     [DataRow(false, false)]
     [DataRow(true, false)]
     [DataRow(true, true)]
