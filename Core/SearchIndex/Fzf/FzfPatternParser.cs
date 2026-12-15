@@ -68,7 +68,7 @@ internal static class FzfPatternParser
     private static FzfPattern Build(string? targetDrive, string query, string[]? regexes)
     {
         query = SearchTextNormalizer.Normalize(query);
-        var sets = ParseTermSets(query);
+        var sets = ParseTermSets(query, regexes is { Length: > 0 });
 
         if (!SearchContext.AndFirstPrecedence)
             return new FzfPattern(targetDrive, sets, null, regexes);
@@ -82,7 +82,7 @@ internal static class FzfPatternParser
     // OR-first shape: sets are ANDed, terms inside a set are OR alternatives. A '|' merges the terms
     // around it into the same set (the pipe binds tighter than the space).
     //
-    private static FzfTermSet[] ParseTermSets(string query)
+    private static FzfTermSet[] ParseTermSets(string query, bool hasRegex)
     {
         if (string.IsNullOrWhiteSpace(query))
             return Array.Empty<FzfTermSet>();
@@ -93,9 +93,10 @@ internal static class FzfPatternParser
 
         foreach (var token in query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
-            if (current.Count > 0 && !afterBar && token == "|")
+            // Extracted regex clauses can leave a leading pipe or two adjacent pipes.
+            if (token == "|" && (hasRegex || current.Count > 0 && !afterBar))
             {
-                afterBar = true;
+                afterBar = current.Count > 0;
                 continue;
             }
 
