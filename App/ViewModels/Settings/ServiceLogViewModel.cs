@@ -38,7 +38,7 @@ public class ServiceLogViewModel : ViewModelBase, IDisposable
             if (SetProperty(ref _selectedTab, value))
             {
                 _allLines.Clear();
-                ApplyFilter();
+                ResetFilter();
                 Load(force: true);
                 CommandManager.InvalidateRequerySuggested();
             }
@@ -136,7 +136,7 @@ public class ServiceLogViewModel : ViewModelBase, IDisposable
                 return;
             }
             if (SetProperty(ref _levelFilter, value))
-                ApplyFilter();
+                ResetFilter();
         }
     }
 
@@ -146,13 +146,14 @@ public class ServiceLogViewModel : ViewModelBase, IDisposable
     public IReadOnlyList<LabeledOption> LevelFilterOptions => _levelFilterOptions;
 
     private string _searchText = string.Empty;
+    private FuzzyQuery _logQuery;
     public string SearchText
     {
         get => _searchText;
         set
         {
             if (SetProperty(ref _searchText, value))
-                ApplyFilter();
+                ResetFilter();
         }
     }
 
@@ -261,18 +262,24 @@ public class ServiceLogViewModel : ViewModelBase, IDisposable
         }
     }
 
+    // Polls reuse a failed query so they cannot repeatedly stall the UI. User changes start a new search.
+    private void ResetFilter()
+    {
+        _logQuery = string.IsNullOrWhiteSpace(SearchText) ? default : FuzzyQuery.Parse(SearchText);
+        ApplyFilter();
+    }
+
     private void ApplyFilter()
     {
         IEnumerable<LogLineViewModel> filtered = _allLines;
         if (LevelFilter != "All")
             filtered = filtered.Where(l => l.Level.ToString() == LevelFilter);
-        if (!string.IsNullOrWhiteSpace(SearchText))
-            // FuzzyMatcher.IsMatch splits a multi-word SearchText into independently-required terms
-            // (same as Core's real file search) -- a plain .Contains(SearchText) treated the whole
-            // typed text as one literal string, so e.g. "error timeout" would never match a line
-            // containing both words non-contiguously.
-            filtered = filtered.Where(l => FuzzyMatcher.IsMatch(SearchText, l.Text));
-        Lines.ReplaceRange(filtered);
+        if (!_logQuery.IsEmpty)
+            filtered = filtered.Where(line => _logQuery.IsMatch(line.Text));
+        var matches = SettingsSearchIndex.CollectMatches(filtered, out var timedOut);
+        if (timedOut)
+            matches.Add(new LogLineViewModel(TranslationManager.Instance["Search_RegexTimeout"], LogLevel.Warn));
+        Lines.ReplaceRange(matches);
     }
 
     private static LogLineViewModel ParseLine(string raw)

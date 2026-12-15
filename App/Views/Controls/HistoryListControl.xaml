@@ -173,6 +173,9 @@
                         </Style>
                     </ListBox.ItemContainerStyle>
                 </ListBox>
+                <TextBlock Grid.Row="1" Style="{StaticResource SettingsHintText}" TextWrapping="Wrap"
+                           Visibility="{Binding SearchTimedOut, Converter={StaticResource BoolToVis}}"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_RegexTimeout]}"/>
             </Grid>
         </Border>
 

@@ -18,10 +18,22 @@ public sealed class SettingsWindowSearchExtensionsTests
             new SettingsSearchResultItem("abc", "General", "General", null)
         };
 
-        var results = SettingsWindowSearchExtensions.RankSearchResults("abc", entries);
+        var results = SettingsWindowSearchExtensions.RankSearchResults("abc", entries, out var timedOut);
 
+        Assert.IsFalse(timedOut);
         Assert.HasCount(2, results);
         Assert.AreEqual("abc", results[0].Label);
+    }
+
+    [TestMethod]
+    public void RankSearchResults_RegexTimeout_DiscardsEarlierMatches()
+    {
+        var results = SettingsWindowSearchExtensions.RankSearchResults("/^(?=(a+)+$)/",
+            [new("aaa", "General", "General", null), new(new string('a', 35) + "!", "General", "General", null)],
+            out var timedOut);
+
+        Assert.IsTrue(timedOut);
+        Assert.IsEmpty(results);
     }
 
     [TestMethod]

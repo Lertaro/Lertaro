@@ -17,6 +17,26 @@ public sealed class PluginManagementViewModelTests
     public void Cleanup() => TranslationManager.Instance.CurrentCulture = _previousCulture;
 
     [TestMethod]
+    public void RuntimeStatusSearchText_RegexTimeout_DiscardsRowsAndRecoversOnNextQuery()
+    {
+        var vm = new PluginManagementViewModel(new UserSettings());
+        try
+        {
+            foreach (var name in new[] { "aaa", new string('a', 35) + "!", "Files" })
+                vm.Plugins.Add(new PluginInfoViewModel(name, "1", name + ".dll", "1", [], []));
+
+            vm.RuntimeStatusSearchText = "/^(?=(a+)+$)/";
+            Assert.IsTrue(vm.RuntimeStatusSearchTimedOut);
+            Assert.IsEmpty(vm.RuntimeStatuses);
+
+            vm.RuntimeStatusSearchText = "Files";
+            Assert.IsFalse(vm.RuntimeStatusSearchTimedOut);
+            Assert.AreEqual("Files", vm.RuntimeStatuses.Single().Name);
+        }
+        finally { vm.Cleanup(); }
+    }
+
+    [TestMethod]
     public void RuntimeStatusNameHeader_SortsBothWaysAndRestoresOriginalOrder()
     {
         var vm = new PluginManagementViewModel(new UserSettings());

@@ -102,15 +102,14 @@ public class HistoryListViewModel<T> : ViewModelBase
     {
         _allItems.Clear();
         FilteredItems.Clear();
+        SearchTimedOut = false;
     }
 
     private void ClearBelow()
     {
         // "At most N times" (<=), from the fixed 1..20 dropdown so the value is always in range.
         _allItems.RemoveAll(item => item.UsageCount <= UsageThreshold);
-        FilteredItems.Clear();
-        foreach (var item in _allItems)
-            FilteredItems.Add(item);
+        ApplyFilter();
     }
 
     /// <summary>Re-reads the backing store and rebuilds the rows, keeping the current filter/search.</summary>
@@ -122,21 +121,17 @@ public class HistoryListViewModel<T> : ViewModelBase
         ApplyFilter();
     }
 
+    public bool SearchTimedOut { get; private set => SetProperty(ref field, value); }
+
     private void ApplyFilter()
     {
+        var query = FuzzyQuery.Parse(SearchText);
+        var matches = SettingsSearchIndex.CollectMatches(_allItems.Where(item =>
+            query.IsEmpty || query.BestMatch(item.Primary, [item.Secondary]).IsMatch), out var timedOut);
         FilteredItems.Clear();
-        foreach (var item in _allItems)
-        {
-            // FuzzyMatcher.ComputeBestMatch (same FzfPattern.Parse Core's file search uses) splits a
-            // multi-word SearchText into independently-required terms -- a plain .Contains(SearchText)
-            // treated the whole typed text (spaces included) as one literal string, so a query like
-            // "foo bar" would never match an entry containing both words non-contiguously.
-            if (string.IsNullOrEmpty(SearchText) ||
-                FuzzyMatcher.ComputeBestMatch(SearchText, item.Primary, new[] { item.Secondary }).IsMatch)
-            {
-                FilteredItems.Add(item);
-            }
-        }
+        SearchTimedOut = timedOut;
+        foreach (var item in matches)
+            FilteredItems.Add(item);
     }
 
     /// <summary>Returns the current entries (in their edited order) for the caller to persist.</summary>

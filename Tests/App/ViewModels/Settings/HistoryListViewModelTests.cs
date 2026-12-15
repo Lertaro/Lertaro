@@ -107,6 +107,34 @@ public sealed class HistoryListViewModelTests
     }
 
     [TestMethod]
+    public void SearchText_RegexTimeout_ClearsResultsUntilQueryChanges()
+    {
+        var vm = MakeVm(["aaa", new string('a', 35) + "!", "report"]);
+        vm.SearchText = "/^(?=(a+)+$)/";
+
+        Assert.IsTrue(vm.SearchTimedOut);
+        Assert.IsEmpty(vm.FilteredItems);
+        Assert.HasCount(3, vm.GetEntriesToSave());
+
+        vm.SearchText = "report";
+        Assert.IsFalse(vm.SearchTimedOut);
+        Assert.AreEqual("report", vm.FilteredItems.Single().Primary);
+    }
+
+    [TestMethod]
+    public void ClearBelowCommand_RemovingTimeoutCause_ReappliesFilter()
+    {
+        var vm = MakeCountedVm(("aaa", 2), (new string('a', 35) + "!", 1), ("report", 3));
+        vm.SearchText = "/^(?=(a+)+$)/";
+        Assert.IsTrue(vm.SearchTimedOut);
+
+        vm.ClearBelowCommand.Execute(null);
+
+        Assert.IsFalse(vm.SearchTimedOut);
+        Assert.AreEqual("aaa", vm.FilteredItems.Single().Primary);
+    }
+
+    [TestMethod]
     public void SearchText_ClearedAfterFiltering_RestoresAllItems()
     {
         var vm = MakeVm(new List<string> { "report.docx", "budget.xlsx" });

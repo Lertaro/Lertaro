@@ -248,8 +248,10 @@ internal static class SettingsWindowSearchExtensions
         }
 
         var vm = window.DataContext as SettingsViewModel;
-        var results = RankSearchResults(query, BuildAllEntries(vm));
+        var results = RankSearchResults(query, BuildAllEntries(vm), out var timedOut);
 
+        window.TxtSearchNoResults.SetCurrentValue(System.Windows.Controls.TextBlock.TextProperty,
+            TranslationManager.Instance[timedOut ? "Search_RegexTimeout" : "Settings_SearchNoResults"]);
         window.LstSearchResults.ItemsSource = results;
         window.LstSearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         window.TxtSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -298,15 +300,11 @@ internal static class SettingsWindowSearchExtensions
     }
 
     internal static List<SettingsSearchResultItem> RankSearchResults(
-        string query, IEnumerable<SettingsSearchResultItem> entries) => entries
-            .Select((entry, index) => (entry, index))
-            .Where(candidate => FuzzyMatcher.IsMatch(query, candidate.entry.Label))
-            .Select(candidate => (
-                candidate.entry,
-                candidate.index,
-                score: FuzzyMatcher.ComputeMatchWeight(candidate.entry.Label, query)))
-            .OrderByDescending(candidate => candidate.score)
-            .ThenBy(candidate => candidate.index)
-            .Select(candidate => candidate.entry)
-            .ToList();
+        string query, IEnumerable<SettingsSearchResultItem> entries, out bool timedOut)
+    {
+        var fuzzy = FuzzyQuery.Parse(query);
+        var ranked = entries.Where(entry => fuzzy.IsMatch(entry.Label))
+            .OrderByDescending(entry => FuzzyMatcher.ComputeMatchWeight(entry.Label, query));
+        return SettingsSearchIndex.CollectMatches(ranked, out timedOut);
+    }
 }

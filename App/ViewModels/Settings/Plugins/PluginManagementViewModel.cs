@@ -93,8 +93,8 @@ public class PluginManagementViewModel : ViewModelBase
         set
         {
             if (!SetProperty(ref _runtimeStatusSearchText, value)) return;
-            EnsureRuntimeStatusesBuilt();
-            ApplyRuntimeStatusFilterAndSort();
+            if (_runtimeStatusesBuilt) ApplyRuntimeStatusFilterAndSort();
+            else RebuildRuntimeStatuses();
         }
     }
 
@@ -124,11 +124,12 @@ public class PluginManagementViewModel : ViewModelBase
         ApplyRuntimeStatusFilterAndSort();
     }
 
+    public bool RuntimeStatusSearchTimedOut { get; private set => SetProperty(ref field, value); }
+
     private void ApplyRuntimeStatusFilterAndSort()
     {
-        var query = RuntimeStatusSearchText.Trim();
-        var filtered = _allRuntimeStatuses.Where(status =>
-            string.IsNullOrEmpty(query) || FuzzyMatcher.IsMatch(query, status.Name));
+        var query = FuzzyQuery.Parse(RuntimeStatusSearchText.Trim());
+        var filtered = _allRuntimeStatuses.Where(status => query.IsEmpty || query.IsMatch(status.Name));
         filtered = RuntimeStatusSortColumn switch
         {
             nameof(PluginRuntimeStatusItemViewModel.Name) => RuntimeStatusSortDescending
@@ -154,7 +155,9 @@ public class PluginManagementViewModel : ViewModelBase
                 : filtered.OrderBy(status => status.ExceptionCount),
             _ => filtered
         };
-        SyncRuntimeStatusCollection(RuntimeStatuses, filtered.ToList());
+        var rows = SettingsSearchIndex.CollectMatches(filtered, out var timedOut);
+        SyncRuntimeStatusCollection(RuntimeStatuses, rows);
+        RuntimeStatusSearchTimedOut = timedOut;
     }
     internal static void SyncRuntimeStatusCollection(
         ObservableCollection<PluginRuntimeStatusItemViewModel> current,
