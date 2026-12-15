@@ -95,6 +95,23 @@ public sealed class RegexQueryParserTests
             Assert.IsFalse(separate.TryMatch("foo.txt", out _, FzfScoringScheme.Default));
             Assert.IsFalse(separate.TryMatch("bar.txt", out _, FzfScoringScheme.Default));
 
+            var piped = FzfPattern.Parse("/foo/ | /bar/");
+            Assert.IsTrue(piped.TryMatch("foobar.txt", out _, FzfScoringScheme.Default));
+            Assert.IsFalse(piped.TryMatch("foo.txt", out _, FzfScoringScheme.Default));
+            Assert.IsFalse(piped.TryMatch("bar.txt", out _, FzfScoringScheme.Default));
+
+            foreach (var query in new[] { "/foo/ | bar", "bar | /foo/" })
+            {
+                var combined = FzfPattern.Parse(query);
+                Assert.IsTrue(combined.TryMatch("foobar.txt", out _, FzfScoringScheme.Default));
+                Assert.IsFalse(combined.TryMatch("foo.txt", out _, FzfScoringScheme.Default));
+                Assert.IsFalse(combined.TryMatch("bar.txt", out _, FzfScoringScheme.Default));
+            }
+
+            var between = FzfPattern.ParseText(@"foo | /\.txt$/ | bar");
+            Assert.IsTrue(between.TryMatch("bar.txt", out _, FzfScoringScheme.Default));
+            Assert.IsFalse(between.TryMatch("foo.md", out _, FzfScoringScheme.Default));
+
             var alternative = FzfPattern.Parse("/(foo|bar)/");
             Assert.IsTrue(alternative.TryMatch("foo.txt", out _, FzfScoringScheme.Default));
             Assert.IsTrue(alternative.TryMatch("bar.txt", out _, FzfScoringScheme.Default));
