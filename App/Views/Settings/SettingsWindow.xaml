@@ -349,7 +349,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SaveTip]}" 
+                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SaveTip]}"
                                    Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
                                    Visibility="{Binding Validation.HasRefusal, Converter={StaticResource InvertBoolToVis}}"/>
                         <!-- Why the last OK/Apply was refused: the buttons stay enabled by design (CanApply
