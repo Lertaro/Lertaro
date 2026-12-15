@@ -184,19 +184,21 @@ public sealed class PipeRequestBinarySerializerTests
     }
 
     [TestMethod]
-    public async Task WriteMessageAsync_OpenedFolders_RoundTripsPaths()
+    public async Task WriteMessageAsync_OpenedFolders_RoundTripsPathsAndWindowHandles()
     {
         using var stream = new MemoryStream();
         await PipeRequestBinarySerializer.WriteMessageAsync(stream, new IpcMessage
         {
             Id = IpcMessageId.OpenedFoldersCaptured,
-            StringList = new[] { @"D:\Projects", @"C:\Work" }
+            StringList = new[] { @"D:\Projects", @"C:\Work" },
+            HwndList = new long[] { 0x1000, 0x2000 }
         });
         stream.Position = 0;
 
         var result = await PipeRequestBinarySerializer.ReadMessageAsync(stream);
 
         CollectionAssert.AreEqual(new[] { @"D:\Projects", @"C:\Work" }, result.StringList!.ToArray());
+        CollectionAssert.AreEqual(new long[] { 0x1000, 0x2000 }, result.HwndList!.ToArray());
     }
 
     [TestMethod]

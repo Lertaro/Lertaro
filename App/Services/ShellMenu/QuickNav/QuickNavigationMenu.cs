@@ -94,7 +94,7 @@ public static class QuickNavigationMenu
         if (hookClient?.IsConnected == true)
         {
             var snapshotArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            Action<IReadOnlyList<string>> snapshotHandler = _ => snapshotArrived.TrySetResult();
+            Action<IReadOnlyList<string>, IReadOnlyList<long>> snapshotHandler = (_, _) => snapshotArrived.TrySetResult();
             hookClient.OnOpenedFoldersCaptured += snapshotHandler;
 
             // The Explorer collector itself has a two-second COM safety cap. Waiting slightly longer

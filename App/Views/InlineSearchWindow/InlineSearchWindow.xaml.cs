@@ -281,6 +281,7 @@ public partial class InlineSearchWindow : Window, ISearchWindow
     internal void BeginSession()
     {
         _positioner.InvalidateDialogGeometry();
+        InlineOpenedFoldersRefreshHelper.BeginSession(this);
         var hideHint = TranslationManager.Instance["InlineSearch_HideWithMiddleClick"];
         SearchBox.IconClickHint = _manager.ExplorerTracker.IsActiveWindowDialog
             ? $"{TranslationManager.Instance["InlineSearch_QuickNavTooltip"]}\n{hideHint}" : hideHint;

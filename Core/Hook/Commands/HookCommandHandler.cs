@@ -36,41 +36,23 @@ public sealed class HookCommandHandler
     private const byte VK_UNASSIGNED = 0xFF;
     private const uint KEYEVENTF_KEYUP = 0x0002;
 
-    public HookCommandHandler(HookProcess process) => _process = process;
+    public HookCommandHandler(HookProcess process)
+    {
+        _process = process;
+        _openedFolderSnapshots = new OpenedFolderSnapshotCoalescer(
+            process.PublishOpenedFolders,
+            ex => Logger.Log($"[HookCommandHandler] Opened-folders snapshot failed: {ex.Message}", LogLevel.Warn));
+    }
 
-    // 0 = idle, 1 = a snapshot is being built. See PublishOpenedFoldersOffThread.
-    private int _snapshotInFlight;
+    private readonly OpenedFolderSnapshotCoalescer _openedFolderSnapshots;
 
     /// <summary>
     /// Builds opened-folder snapshots off the Hook IPC read/accept loops, since external collectors can
-    /// take several seconds. Allow only one build in flight and drop overlapping requests: a snapshot is
-    /// current state, not an event stream. Share the guard between HandleAppCommand and
-    /// HookIpcServer.OnConnected.
+    /// take several seconds. Allow only one build in flight and coalesce overlapping requests into one
+    /// follow-up build: a snapshot is current state, not an event stream. Share the guard between
+    /// HandleAppCommand and HookIpcServer.OnConnected.
     /// </summary>
-    internal void PublishOpenedFoldersOffThread()
-    {
-        if (Interlocked.CompareExchange(ref _snapshotInFlight, 1, 0) != 0)
-        {
-            Logger.Log("[HookCommandHandler] Opened-folders snapshot already in flight; skipping this request.", LogLevel.Debug);
-            return;
-        }
-
-        _ = Task.Run(() =>
-        {
-            try
-            {
-                _process.PublishOpenedFolders();
-            }
-            catch (Exception ex)
-            {
-                Logger.Log($"[HookCommandHandler] Opened-folders snapshot failed: {ex.Message}", LogLevel.Warn);
-            }
-            finally
-            {
-                Interlocked.Exchange(ref _snapshotInFlight, 0);
-            }
-        });
-    }
+    internal void PublishOpenedFoldersOffThread() => _openedFolderSnapshots.Request();
 
     public void HandleAppCommand(IpcMessage msg)
     {

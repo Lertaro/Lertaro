@@ -84,7 +84,7 @@ public sealed class HookIpcClient : IDisposable
     public event Action<IntPtr, string, string, bool>? OnExplorerActivated;
     public event Action? OnExplorerDeactivated;
     public event Action<string, bool, bool>? OnPathCaptured;
-    public event Action<IReadOnlyList<string>>? OnOpenedFoldersCaptured;
+    public event Action<IReadOnlyList<string>, IReadOnlyList<long>>? OnOpenedFoldersCaptured;
     public event Action? OnActiveWindowMoved;
     public event Action<string>? OnError;
     public HookIpcClient() { }
@@ -395,7 +395,9 @@ public sealed class HookIpcClient : IDisposable
                     break;
 
                 case IpcMessageId.OpenedFoldersCaptured:
-                    OnOpenedFoldersCaptured?.Invoke(msg.StringList ?? Array.Empty<string>());
+                    OnOpenedFoldersCaptured?.Invoke(
+                        msg.StringList ?? Array.Empty<string>(),
+                        msg.HwndList ?? Array.Empty<long>());
                     break;
 
                 case IpcMessageId.Error:

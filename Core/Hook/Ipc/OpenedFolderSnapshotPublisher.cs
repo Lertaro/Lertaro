@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Lertaro.PluginSdk.Registries;
 using Lertaro.Core.Wire;
 using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
@@ -10,11 +11,45 @@ internal sealed class OpenedFolderSnapshotPublisher
 
     public OpenedFolderSnapshotPublisher(HookIpcServer ipcServer) => _ipcServer = ipcServer;
 
-    public void Publish() => _ipcServer.SendMessage(new IpcMessage
+    public void Publish()
     {
-        Id = IpcMessageId.OpenedFoldersCaptured,
-        StringList = OrderByWindowRank(OpenedFolderCollectorRegistry.GetOpenedFolders(), WindowRanks())
-    });
+        var ordered = OrderFoldersByWindowRank(CollectFolders(ActivePathCollectorRegistry.GetCollectors()), WindowRanks());
+        _ipcServer.SendMessage(new IpcMessage
+        {
+            Id = IpcMessageId.OpenedFoldersCaptured,
+            StringList = ordered.Select(folder => folder.Path).ToList(),
+            HwndList = ordered.Select(folder => folder.WindowHandle.ToInt64()).ToList()
+        });
+    }
+
+    /// <summary>
+    /// Collects each enabled collector's folders, logging its elapsed time and count and skipping one
+    /// that throws so a broken file manager cannot sink the whole snapshot.
+    /// </summary>
+    internal static List<OpenedFolder> CollectFolders(IEnumerable<IActivePathCollector> collectors)
+    {
+        var folders = new List<OpenedFolder>();
+        foreach (var collector in collectors)
+        {
+            var started = Stopwatch.GetTimestamp();
+            IReadOnlyList<OpenedFolder> collected;
+            try
+            {
+                collected = collector.GetOpenedFolders();
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"[OpenedFolderSnapshotPublisher] Collector '{collector.Name}' failed after "
+                    + $"{(long)Stopwatch.GetElapsedTime(started).TotalMilliseconds} ms: {ex.Message}", LogLevel.Warn);
+                continue;
+            }
+
+            Logger.Log($"[OpenedFolderSnapshotPublisher] Collector '{collector.Name}': {collected.Count} folder(s) in "
+                + $"{(long)Stopwatch.GetElapsedTime(started).TotalMilliseconds} ms.", LogLevel.Debug);
+            folders.AddRange(collected);
+        }
+        return folders;
+    }
 
     /// <summary>
     /// Orders snapshot paths by desktop window Z order, retaining each window's collector order through a
@@ -25,9 +60,11 @@ internal sealed class OpenedFolderSnapshotPublisher
     /// since Hook startup.
     /// </summary>
     internal static List<string> OrderByWindowRank(IEnumerable<OpenedFolder> folders, Func<IntPtr, int> rankOf) =>
+        OrderFoldersByWindowRank(folders, rankOf).Select(folder => folder.Path).ToList();
+
+    internal static List<OpenedFolder> OrderFoldersByWindowRank(IEnumerable<OpenedFolder> folders, Func<IntPtr, int> rankOf) =>
         folders.Where(folder => !string.IsNullOrWhiteSpace(folder.Path))
             .OrderBy(folder => rankOf(folder.WindowHandle))
-            .Select(folder => folder.Path)
             .ToList();
 
     /// <summary>

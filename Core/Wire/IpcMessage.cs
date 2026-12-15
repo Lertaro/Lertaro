@@ -86,6 +86,8 @@ public struct IpcMessage
     public string? StringVal1 { get; set; }
     public string? StringVal2 { get; set; }
     public IReadOnlyList<string>? StringList { get; set; }
+    // Parallel window handles for OpenedFoldersCaptured: HwndList[i] owns StringList[i].
+    public IReadOnlyList<long>? HwndList { get; set; }
     public bool IsDesktop { get; set; }
     public bool IsDialog { get; set; }
 }

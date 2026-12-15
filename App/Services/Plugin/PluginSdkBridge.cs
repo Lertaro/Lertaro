@@ -19,7 +19,8 @@ internal static class PluginSdkBridge
     internal static void ConfigureExplorerPathTracking() =>
         InlineSearchManager.Instance.ExplorerTracker.PathNormalizer = ExplorerPathValidator.NormalizeDirectory;
 
-    internal static void UpdateOpenedFolders(IReadOnlyList<string> paths) => OpenedFolderSnapshots.Update(paths);
+    internal static void UpdateOpenedFolders(IReadOnlyList<string> paths, IReadOnlyList<long> hwnds) =>
+        OpenedFolderSnapshots.Update(paths, hwnds);
 
     public static void Initialize(PluginManager manager)
     {

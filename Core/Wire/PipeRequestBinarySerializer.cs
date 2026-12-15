@@ -150,9 +150,13 @@ public static class PipeRequestBinarySerializer
 
             case IpcMessageId.OpenedFoldersCaptured:
                 var paths = msg.StringList ?? Array.Empty<string>();
+                var handles = msg.HwndList;
                 writer.Write(paths.Count);
-                foreach (var path in paths)
-                    writer.Write(path);
+                for (var index = 0; index < paths.Count; index++)
+                {
+                    writer.Write(paths[index]);
+                    writer.Write(handles != null && index < handles.Count ? handles[index] : 0L);
+                }
                 break;
 
             case IpcMessageId.RunTool:
@@ -281,9 +285,14 @@ public static class PipeRequestBinarySerializer
                 if (count < 0 || count > 10_000)
                     throw new InvalidDataException("Opened-folder snapshot exceeds the IPC limit.");
                 var paths = new string[count];
+                var handles = new long[count];
                 for (var index = 0; index < count; index++)
+                {
                     paths[index] = reader.ReadString();
+                    handles[index] = reader.ReadInt64();
+                }
                 msg.StringList = paths;
+                msg.HwndList = handles;
                 break;
 
             case IpcMessageId.RunTool:
