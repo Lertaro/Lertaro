@@ -34,6 +34,21 @@ public sealed class PathTermFallbackTests
     });
 
     [TestMethod]
+    public void SearchStreaming_AncestorFallbackNormalizesExclusionsButKeepsOriginalRegexText()
+    {
+        using var fixture = LiveIndexFixture.Build("T", [
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, "archive", FileRecordFlags.Directory),
+            new FileRecord(3, 2, "report-ＴＥＭＰ.txt", FileRecordFlags.None),
+            new FileRecord(4, 2, "report.txt", FileRecordFlags.None)
+        ]);
+
+        Assert.AreEqual("report.txt", Assert.ContainsSingle(Search(fixture, "archive report :temp")).Name);
+        Assert.AreEqual("report.txt", Assert.ContainsSingle(Search(fixture, @"archive report :temp /\.txt$/")).Name);
+        Assert.AreEqual("report-ＴＥＭＰ.txt", Assert.ContainsSingle(Search(fixture, "archive report :draft /ＴＥＭＰ/")).Name);
+    }
+
+    [TestMethod]
     public void SearchStreaming_AndFirstBranchStillUsesAncestorFallback()
     {
         using var fixture = BuildAndFirstDrive();
