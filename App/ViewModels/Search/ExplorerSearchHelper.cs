@@ -28,17 +28,12 @@ public static class ExplorerSearchHelper
 
             DirectChildrenLocator.MatchInto(entries, contextDirectory, query, fileLimit, result =>
             {
-                // Over a dialog whose target takes only a folder the listing contributes folders only.
-                // Typed into an Explorer window the same listing has to keep offering files.
-                if (folderScope && !result.IsDir)
-                    return;
-
                 lock (localMatches)
                 {
                     localMatches.Add(SearchResultMapper.CreateUiResult(result, query, localMatches.Count, isApplication: false, contextDirectory));
                 }
                 onMatchesChanged?.Invoke();
-            }, token);
+            }, token, separateFileLimit: folderScope ? InlineFolderResults.FileCandidateLimit : null);
         }
         catch (OperationCanceledException)
         {

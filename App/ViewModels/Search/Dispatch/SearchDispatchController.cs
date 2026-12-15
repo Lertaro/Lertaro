@@ -151,7 +151,8 @@ internal sealed class SearchDispatchController
         bool emitInstantResults,
         Action? beforeSearch,
         Func<string?, List<AppSearchResult>>? collectInstantResults,
-        SearchCategoryFilter typeCategory);
+        SearchCategoryFilter typeCategory,
+        bool folderScope);
 
     private void RunEngineSearch(
         EngineSearchCall engineCall,
@@ -173,13 +174,10 @@ internal sealed class SearchDispatchController
         // The dot query gets the token path's wider budget (the same 1000-row ceiling) while the display
         // cap remains in place. A user who wants the whole set can still use the full window / "more".
         var filenameLike = LooksLikeFileNameQuery(searchQuery);
-        // Folders only, and only for the card over a dialog whose target field takes nothing but a folder --
-        // a Browse-For-Folder picker. Over an Open/Save dialog the name box wants a file, so the card has to
-        // keep finding files; typed into an Explorer window's own search box this card IS that window's search.
-        var folderScope = _getIsInlineSearchContext() && InlineSearchManager.Instance.ExplorerTracker.ActiveAdapter?.TargetIsFolderOnly == true;
-        // A folder scope drops most of what the engine answers before it reaches the list, so the ordinary
-        // 51-row budget would leave about ten folders on a mixed query. Same widening the token and scoped
-        // paths above already use, for the same reason: the rows the card may keep have to arrive first.
+        // Capture the target once. The active dialog can change during the debounce or between paints.
+        var isInlineContext = _getIsInlineSearchContext();
+        var folderScope = isInlineContext && InlineSearchManager.Instance.ExplorerTracker.ActiveAdapter?.TargetIsFolderOnly == true;
+        // Keep the picker's directory budget independent of the matching-file search.
         var fileLimit = hasTokens || hasScope || folderScope || filenameLike ? SearchViewModel.TokenQuickSearchFileLimit : 51;
         // The Files and Folders triggers need no widening: the index walk itself admits only their kind, so
         // the budget is spent before the cut on rows the mapper will keep (see SearchCategoryFilter).
@@ -196,7 +194,6 @@ internal sealed class SearchDispatchController
         // The inline card is far shorter than the quick window, so it only lends 1 row to H5 and 3 to H3;
         // every other lifted history row keeps ranking by score inside Boosted/HistoryTail. AlwaysTop is a
         // user checkbox and does not spend a history slot, so pinning still works in the card.
-        var isInlineContext = _getIsInlineSearchContext();
         // The directory grade cap exists to keep a preferred application/settings row ahead of an unrelated
         // folder with the same leading word. That only makes sense while some type other than Files outranks
         // Folders: when the user puts the file buckets first, the cap would demote the exact-named folder to
@@ -225,12 +222,12 @@ internal sealed class SearchDispatchController
         engineCall(
             searchQuery,
             hasScope ? null : _getSearchScope(),
-            _getIsInlineSearchContext(),
+            isInlineContext,
             fileLimit,
             appLimit,
-            (resp, contextDir, token) => SearchResultMapper.BuildQuickResults(resp, searchQuery, hasScope ? null : _getIsInlineSearchContext() ? null : _getSearchScope(), contextDir, _getIsInlineSearchContext(), originalValue, skipDisplayCap: hasTokens || hasScope || filenameLike, fileFilterScope: scopeDirective, folderScope: folderScope, instantPass: instantPass, rankContext: rankContext, rankingTrace: rankingTrace, categoryFilter: categoryFilter, cancellationToken: token, fileMatchCache: fileMatchCache),
+            (resp, contextDir, token) => SearchResultMapper.BuildQuickResults(resp, searchQuery, hasScope || isInlineContext ? null : _getSearchScope(), contextDir, isInlineContext, originalValue, skipDisplayCap: hasTokens || hasScope || filenameLike, fileFilterScope: scopeDirective, folderScope: folderScope, instantPass: instantPass, rankContext: rankContext, rankingTrace: rankingTrace, categoryFilter: categoryFilter, cancellationToken: token, fileMatchCache: fileMatchCache),
             state => _setIsSearching(state),
-            (results, status, final) => ApplySearchResults(originalValue, searchQuery, results, status, final, rankingTrace),
+            (results, status, final) => ApplySearchResults(originalValue, searchQuery, results, status, final, rankingTrace, folderScope),
             HandleLocalServiceUnavailable,
             () => _getResultsCount() == 0,
             _bypassExclusions,
@@ -249,10 +246,11 @@ internal sealed class SearchDispatchController
             null,
             contextDir =>
             {
-                SearchResultMapper.CollectInstantPass(instantPass, originalValue, searchQuery, _getIsInlineSearchContext(), contextDir);
+                SearchResultMapper.CollectInstantPass(instantPass, originalValue, searchQuery, isInlineContext, contextDir);
                 return instantPass.GetRows(categoryFilter);
             },
-            typeCategory
+            typeCategory,
+            folderScope
         );
     }
     public void PerformSearch(string query)
@@ -329,22 +327,17 @@ internal sealed class SearchDispatchController
     // `query` is the untouched box text (what the staleness check compares against); `searchQuery` is what
     // the rows were actually matched and highlighted against, with a plugin's trigger word taken off. The
     // "N more" row describes the search, so it is built from the second one -- see ComposeAndApplyAsync.
-    private void ApplySearchResults(string query, string searchQuery, List<AppSearchResult> uiResults, string statusText, bool final, QuickSearchRankingTrace? rankingTrace)
+    private void ApplySearchResults(string query, string searchQuery, List<AppSearchResult> uiResults, string statusText, bool final, QuickSearchRankingTrace? rankingTrace, bool folderScope)
     {
         if (_getSearchQuery() != query)
             return;
         if (_queryTokens.Count == 0)
         {
-            // No active token -- render exactly what SearchResultMapper/InlineListSearchHelper already
-            // built, untouched. In particular, this preserves whatever multi-header layout the caller
-            // assembled (e.g. the inline window's "Current Folder"/"Global Search" split, each with its
-            // own files right under its own header) -- token mode is the only case that needs to
-            // extract/re-filter/re-cap that structure, since it collapses it into a flat file list anyway.
-            ApplyUntokenized(uiResults, statusText, final, rankingTrace);
+            ApplyUntokenized(uiResults, searchQuery, statusText, final, rankingTrace, folderScope);
             return;
         }
 
-        _ = ComposeAndApplyGuardedAsync(query, searchQuery, uiResults, _queryTokens, statusText, final, rankingTrace);
+        _ = ComposeAndApplyGuardedAsync(query, searchQuery, uiResults, _queryTokens, statusText, final, rankingTrace, folderScope);
     }
 
     /// <summary>
@@ -355,14 +348,14 @@ internal sealed class SearchDispatchController
     /// rather than "one plugin failed". Rendering the untokenized rows is the honest fallback: the search
     /// still answers, just without the token's refinement.
     /// </summary>
-    private async Task ComposeAndApplyGuardedAsync(string query, string searchQuery, List<AppSearchResult> uiResults, IReadOnlyList<string> tokensSnapshot, string statusText, bool final, QuickSearchRankingTrace? rankingTrace)
+    private async Task ComposeAndApplyGuardedAsync(string query, string searchQuery, List<AppSearchResult> uiResults, IReadOnlyList<string> tokensSnapshot, string statusText, bool final, QuickSearchRankingTrace? rankingTrace, bool folderScope)
     {
         _tokenBatchCts?.Cancel();
         using var batch = CancellationTokenSource.CreateLinkedTokenSource(_engine.CurrentCancellationToken);
         _tokenBatchCts = batch;
         try
         {
-            await ComposeAndApplyAsync(query, searchQuery, uiResults, tokensSnapshot, statusText, final, rankingTrace, batch.Token);
+            await ComposeAndApplyAsync(query, searchQuery, uiResults, tokensSnapshot, statusText, final, rankingTrace, folderScope, batch.Token);
         }
         catch (OperationCanceledException) when (batch.IsCancellationRequested) { }
         catch (Exception ex)
@@ -371,7 +364,7 @@ internal sealed class SearchDispatchController
             if (batch.IsCancellationRequested || _getSearchQuery() != query || !ReferenceEquals(_queryTokens, tokensSnapshot))
                 return; // a newer query already owns the list; falling back would undo it
 
-            ApplyUntokenized(uiResults, statusText, final, rankingTrace);
+            ApplyUntokenized(uiResults, searchQuery, statusText, final, rankingTrace, folderScope);
         }
         finally
         {
@@ -393,8 +386,9 @@ internal sealed class SearchDispatchController
     /// </remarks>
     internal static bool HoldsPreviousRender(int rowCount, bool final) => rowCount == 0 && !final;
 
-    private void ApplyUntokenized(List<AppSearchResult> uiResults, string statusText, bool final, QuickSearchRankingTrace? rankingTrace)
+    private void ApplyUntokenized(List<AppSearchResult> uiResults, string searchQuery, string statusText, bool final, QuickSearchRankingTrace? rankingTrace, bool folderScope)
     {
+        if (folderScope) uiResults = InlineFolderResults.Compose(uiResults, searchQuery, final);
         if (HoldsPreviousRender(uiResults.Count, final)) return;
         rankingTrace?.RecordDisplayedPage(uiResults, uiResults, final);
         _replaceResults(uiResults);
@@ -414,7 +408,7 @@ internal sealed class SearchDispatchController
     // file rows] and caps the combined count like an ordinary quick search. QueryTokenDispatcher only
     // transforms a plain list -- deciding what any of this means for the rest of the UI (capping, "no
     // results", visibility) lives here.
-    private async Task ComposeAndApplyAsync(string query, string searchQuery, List<AppSearchResult> uiResults, IReadOnlyList<string> tokensSnapshot, string statusText, bool final, QuickSearchRankingTrace? rankingTrace, CancellationToken token)
+    private async Task ComposeAndApplyAsync(string query, string searchQuery, List<AppSearchResult> uiResults, IReadOnlyList<string> tokensSnapshot, string statusText, bool final, QuickSearchRankingTrace? rankingTrace, bool folderScope, CancellationToken token)
     {
         var fileRows = uiResults.Where(IsFileOrDirectory).ToList();
         // ResultKind == "InstantResult" alone isn't enough: ISearchableItemProvider (a static catalog --
@@ -430,7 +424,9 @@ internal sealed class SearchDispatchController
         if (_getSearchQuery() != query || !ReferenceEquals(_queryTokens, tokensSnapshot))
             return; // superseded by a newer query/token set while the token chain was running
 
-        var composed = QueryTokenResultComposer.Compose(instantRows, processedFileRows, searchQuery);
+        var composed = folderScope
+            ? InlineFolderResults.Compose([.. instantRows, .. processedFileRows], searchQuery, final)
+            : QueryTokenResultComposer.Compose(instantRows, processedFileRows, searchQuery);
 
         // A filter token (or an unclaimed one) can legitimately drop every file/directory result -- this
         // window has no separate "no results" hint of its own (unlike the full search window), it

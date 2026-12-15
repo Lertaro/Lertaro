@@ -113,6 +113,11 @@ public static class InlineSearchNavigator
     {
         if (result.IsSearchSectionHeader)
             return;
+        if (result.ResultKind == "MatchingFileFolder")
+        {
+            InlineDialogNavigation.Jump(window, result);
+            return;
+        }
         if (result.IsPluginSearchAction)
         {
             PluginManager.Instance.TryExecuteSearchAction(result, window, asAdmin);

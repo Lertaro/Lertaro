@@ -107,13 +107,6 @@ internal sealed class SearchStreamRenderer
                 if (!SearchReachabilityGate.IsResultReachable(result))
                     return;
 
-                // The card over a dialog that takes only a folder offers folders, so everything else is dropped
-                // before it can take a row. Filtered here rather than after ranking so the row budget, the
-                // progressive paint sizes and the "N results" count all describe the rows the window may actually
-                // list.
-                if (foldersOnly && !result.IsDir)
-                    return;
-
                 // The filter pattern constrains FILE names; a folder always passes (same semantics the
                 // pattern had when the filter plugin enumerated directories itself).
                 if (scopePatterns != null && !result.IsDir && !FilterPatternHelper.Matches(result.Name, scopePatterns))
@@ -260,24 +253,31 @@ internal sealed class SearchStreamRenderer
             : null;
         Task? shortcutTask = null;
 
+        void ReportUnavailable() => _ = System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (!token.IsCancellationRequested && searchVersion == _getSearchVersion())
+                onLocalServiceUnavailable?.Invoke();
+        }));
         try
         {
             if (scopeDirective is { Folders.Count: > 0 })
             {
                 await ScopedSearchRunner.RunAsync(_searchService, scopeDirective, query, fileLimit, appLimit, Accumulate,
-                    () => _ = System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        if (!token.IsCancellationRequested && searchVersion == _getSearchVersion())
-                            onLocalServiceUnavailable?.Invoke();
-                    })), bypassExclusions, token).ConfigureAwait(false);
+                    ReportUnavailable, bypassExclusions, token).ConfigureAwait(false);
+            }
+            else if (foldersOnly && category == SearchCategoryFilter.All)
+            {
+                // Filter inside each index walk so common filenames cannot exhaust the directory budget.
+                await Task.WhenAll(
+                    _searchService.SearchStreamingAsync(query, fileLimit, 0, searchScope, Accumulate, token,
+                        ReportUnavailable, bypassExclusions, category: SearchCategoryFilter.Folder),
+                    _searchService.SearchStreamingAsync(query, InlineFolderResults.FileCandidateLimit, 0, searchScope, Accumulate, token,
+                        bypassExclusions: bypassExclusions, category: SearchCategoryFilter.File)).ConfigureAwait(false);
             }
             else
             {
-                await _searchService.SearchStreamingAsync(query, fileLimit, appLimit, searchScope, Accumulate, token, () => _ = System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    if (!token.IsCancellationRequested && searchVersion == _getSearchVersion())
-                        onLocalServiceUnavailable?.Invoke();
-                })), bypassExclusions, category: category).ConfigureAwait(false);
+                await _searchService.SearchStreamingAsync(query, fileLimit, appLimit, searchScope, Accumulate, token,
+                    ReportUnavailable, bypassExclusions, category: category).ConfigureAwait(false);
             }
 
             token.ThrowIfCancellationRequested();

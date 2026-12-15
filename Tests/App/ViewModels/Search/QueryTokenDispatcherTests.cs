@@ -13,7 +13,10 @@ namespace Lertaro.App.Tests.ViewModels.Search;
 public sealed class QueryTokenDispatcherTests
 {
     [STATestMethod]
-    public async Task QuickController_LateOlderSnapshot_DoesNotOverwriteTheFinalSnapshot()
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public async Task QuickController_LateOlderSnapshot_DoesNotOverwriteTheFinalSnapshot(bool folderScope, bool failToken)
     {
         using var vm = new QuickSearchViewModel();
         using var service = new SearchService();
@@ -28,7 +31,13 @@ public sealed class QueryTokenDispatcherTests
         typeof(SearchDispatchController).GetField("_queryTokens", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(controller, tokens);
         var pending = new TaskCompletionSource<IReadOnlyList<ISearchResult>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var calls = 0;
-        var provider = new TokenProvider((_, rows) => ++calls == 1 ? pending.Task : Task.FromResult(rows));
+        var provider = new TokenProvider((_, rows) =>
+        {
+            if (++calls == 1) return pending.Task;
+            if (failToken) throw new InvalidOperationException("Test token failed");
+            // A filter that retains the second file must change the picker's representative filename.
+            return Task.FromResult(folderScope ? [rows[1]] : rows);
+        });
         var providers = (List<IQueryTokenProvider>)typeof(PluginManager)
             .GetField("_queryTokenProviders", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(PluginManager.Instance)!;
         providers.Insert(0, provider);
@@ -37,12 +46,22 @@ public sealed class QueryTokenDispatcherTests
         List<AppSearchResult> final = [.. earlier, new() { Name = "b", FullPath = @"Z:\b.txt", ResultKind = "File" }];
         try
         {
-            var older = (Task)method.Invoke(controller, ["report :audit", "report", earlier, tokens, "old", false, null])!;
-            var newer = (Task)method.Invoke(controller, ["report :audit", "report", final, tokens, "final", true, null])!;
+            var older = (Task)method.Invoke(controller, ["report :audit", "report", earlier, tokens, "old", false, null, folderScope])!;
+            var newer = (Task)method.Invoke(controller, ["report :audit", "report", final, tokens, "final", true, null, folderScope])!;
             await newer;
             pending.SetResult(earlier);
             await older;
-            CollectionAssert.AreEqual(final, Assert.ContainsSingle(renders));
+            var rendered = Assert.ContainsSingle(renders);
+            if (folderScope)
+            {
+                Assert.HasCount(2, rendered);
+                Assert.IsTrue(rendered[0].IsSearchSectionHeader);
+                Assert.IsTrue(rendered[1].IsDir);
+                Assert.AreEqual(@"Z:\", rendered[1].FullPath);
+                Assert.AreEqual(failToken ? "a.txt" : "b.txt", rendered[1].ParentDir);
+            }
+            else
+                CollectionAssert.AreEqual(final, rendered);
             Assert.AreEqual("final", vm.Monitor.StatusText);
         }
         finally { providers.Remove(provider); }

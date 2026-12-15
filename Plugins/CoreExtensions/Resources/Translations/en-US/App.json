@@ -616,6 +616,7 @@
   "Search_ActionsSearchPlaceholder": " Search actions...",
   "Search_EscBack": "Esc / ◀ Back",
   "Inline_JumpToFolder": "Go to containing folder (Shift+Enter)",
+  "Inline_MatchingFileFolders": "Folders containing matching files",
   "Status_Ready": "Ready",
   "Network_StatusUnavailable": "Unavailable",
   "Network_StatusIndexing": "Indexing",

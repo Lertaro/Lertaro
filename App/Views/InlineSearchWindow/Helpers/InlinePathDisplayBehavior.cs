@@ -75,7 +75,7 @@ public static class InlinePathDisplayBehavior
         if (GetState(textBlock) == null || textBlock.DataContext is not AppSearchResult result)
             return;
 
-        var fullText = result.IsJumpToExplorerPath || result.ResultKind == "OpenedFolder"
+        var fullText = result.IsJumpToExplorerPath || result.ResultKind is "OpenedFolder" or "MatchingFileFolder"
             ? result.Name
             : result.ParentDir;
         var availableWidth = (textBlock.Parent as FrameworkElement)?.ActualWidth ?? 0;

@@ -616,6 +616,7 @@
   "Search_ActionsSearchPlaceholder": " 搜索动作...",
   "Search_EscBack": "Esc / ◀ 返回",
   "Inline_JumpToFolder": "跳转到所在文件夹 (Shift+Enter)",
+  "Inline_MatchingFileFolders": "包含匹配文件的文件夹",
   "Status_Ready": "就绪",
   "Network_StatusUnavailable": "不可用",
   "Network_StatusIndexing": "索引中",

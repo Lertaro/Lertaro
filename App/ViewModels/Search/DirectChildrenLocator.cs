@@ -24,27 +24,32 @@ internal static class DirectChildrenLocator
     // Emits every direct child of `directory` whose name matches `query` (case-insensitively, through the
     // same alias-aware matcher the rest of the app uses), as a plain SearchResult for the caller to map.
     // Hidden/system entries are skipped to match the engine's own always-on filter. Returns the number
-    // emitted; `maxMatches` bounds both the emitted count and the work on a broad query.
+    // emitted. When separateFileLimit is supplied, maxMatches applies to directories alone.
     //
     // Matches against a LISTING the caller already has, rather than walking the folder itself: the walk is
     // the part that grows with the folder's size, and this is called once per keystroke (and per streaming
     // paint). See DirectChildrenListingCache, which owns the walk and hands the same listing to every call
     // for one folder.
-    public static int MatchInto(IReadOnlyList<Entry> entries, string directory, string query, int maxMatches, Action<SearchResult> onMatch, CancellationToken token)
+    public static int MatchInto(IReadOnlyList<Entry> entries, string directory, string query, int maxMatches, Action<SearchResult> onMatch, CancellationToken token,
+        int? separateFileLimit = null)
     {
         if (entries.Count == 0 || string.IsNullOrWhiteSpace(query) || maxMatches <= 0)
             return 0;
 
         var emitted = 0;
+        var remaining = maxMatches;
+        var remainingFiles = separateFileLimit.GetValueOrDefault();
         var drive = Path.GetPathRoot(directory) ?? string.Empty;
         // Parsed once for the whole listing: every entry would otherwise re-parse the query.
         var fuzzy = FuzzyQuery.Parse(query);
 
         foreach (var entry in entries)
         {
-            if (token.IsCancellationRequested || emitted >= maxMatches)
+            if (token.IsCancellationRequested || (remaining == 0 && remainingFiles <= 0))
                 break;
-            if (!fuzzy.IsMatch(entry.Name))
+            // Folder pickers draw from the cached listing once, with a separate allowance for files.
+            var useFileBudget = separateFileLimit.HasValue && !entry.IsDir;
+            if ((useFileBudget ? remainingFiles : remaining) <= 0 || !fuzzy.IsMatch(entry.Name))
                 continue;
 
             onMatch(new SearchResult
@@ -56,6 +61,8 @@ internal static class DirectChildrenLocator
                 Attributes = entry.Attributes
             });
             emitted++;
+            if (useFileBudget) remainingFiles--;
+            else remaining--;
         }
 
         return emitted;

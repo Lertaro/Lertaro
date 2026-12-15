@@ -11,7 +11,7 @@ public static class InlineDialogNavigation
 
     internal static string? FolderTarget(AppSearchResult? result)
     {
-        if (result == null || result.ResultKind is not ("File" or "Directory")
+        if (result == null || result.ResultKind is not ("File" or "Directory" or "MatchingFileFolder")
             || !Path.IsPathFullyQualified(result.FullPath)) return null;
 
         var folder = result.IsDir ? result.FullPath : Path.GetDirectoryName(result.FullPath);

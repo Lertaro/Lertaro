@@ -51,6 +51,7 @@ internal static class SearchResultsReconciler
         string.Equals(a.FullPath, b.FullPath, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(a.Name, b.Name, StringComparison.Ordinal) &&
         string.Equals(a.ResultKind, b.ResultKind, StringComparison.Ordinal) &&
+        (a.ResultKind != "MatchingFileFolder" || a.ParentDir == b.ParentDir) &&
         a.IsDir == b.IsDir &&
         a.Metadata.Equals(b.Metadata);
 

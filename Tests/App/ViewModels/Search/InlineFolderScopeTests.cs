@@ -1,6 +1,7 @@
 using System.IO;
 using Lertaro.App.ViewModels.Search;
 using Lertaro.App.ViewModels.Search.Mapping;
+using Lertaro.App.Views.InlineSearchWindow.Helpers;
 using Lertaro.Core;
 
 namespace Lertaro.App.Tests.ViewModels.Search;
@@ -23,19 +24,108 @@ public sealed class InlineFolderScopeTests
     ];
 
     [TestMethod]
-    public void BuildQuickResults_FolderScope_KeepsOnlyFolderRows()
+    public void FolderScope_DirectMatchesLeadAndFilesBecomeTheirContainingFolders()
     {
-        var result = SearchResultMapper.BuildQuickResults(
+        var ranked = SearchResultMapper.BuildQuickResults(
             OneFileAndTwoFolders(), "report", scope: null, contextDirectory: null,
             isInlineWindow: true, folderScope: true);
-
-        // What this scope guarantees is that the file is dropped and both folders survive. Which folder
-        // leads is position-then-coverage ("report" sits at index 0 of both names), and that is
-        // RankAndDedupe_EarlierStartBeatsBetterShapeAndWeight's contract, not this one's -- pinning it
-        // here made a filtering test break when the ordering priority moved.
+        var result = InlineFolderResults.Compose(ranked, "report", final: true);
+        Assert.HasCount(5, result);
+        Assert.IsTrue(result[0].IsSearchSectionHeader && result[3].IsSearchSectionHeader);
+        Assert.IsTrue(result.All(row => row.IsDir || row.IsSearchSectionHeader));
         CollectionAssert.AreEquivalent(
             new[] { @"C:\Desktop\report-final", @"C:\Reports" },
-            result.Select(row => row.FullPath).ToList());
+            result.Skip(1).Take(2).Select(row => row.FullPath).ToList());
+        Assert.AreEqual(@"C:\Notes", result[4].FullPath);
+        Assert.AreEqual("report.docx", result[4].ParentDir);
+        Assert.AreEqual(@"C:\Notes\", InlineDialogNavigation.FolderTarget(result[4]));
+    }
+
+    private static AppSearchResult Hit(string path, bool directory = false) =>
+        SearchResultHelper.CreateUiResult(Row(path, directory), "report", 0, false, null);
+
+    [TestMethod]
+    public void FolderScope_ClaimsDirectMatchesFirstAndKeepsTheHighestRankedFilePerParent()
+    {
+        var rows = InlineFolderResults.Compose([
+            Hit(@"C:\Notes\report.pdf"), Hit(@"C:\Reports\report.pdf"), Hit(@"c:\NOTES\report.txt"),
+            Hit(@"D:\Notes\report.pdf"), Hit(@"c:\REPORTS\", true)
+        ], "report", final: true);
+        CollectionAssert.AreEqual(new[] { @"c:\REPORTS\", @"C:\Notes", @"D:\Notes" },
+            rows.Where(r => r.IsDir).Select(r => r.FullPath).ToArray());
+        Assert.AreEqual("report.pdf", rows[3].ParentDir);
+        Assert.AreEqual(@"D:\Notes", rows[4].Name);
+        CollectionAssert.AreEqual(Enumerable.Range(0, rows.Count).ToArray(), rows.Select(r => r.Index).ToArray());
+    }
+
+    [TestMethod]
+    [DataRow(@"C:\report.pdf", @"C:\")]
+    [DataRow(@"\\server\share\report.pdf", @"\\server\share\")]
+    [DataRow(@"\\server\share\Docs\report.pdf", @"\\server\share\Docs\")]
+    public void FolderScope_FileOnlyMatchSelectsItsParent(string path, string target)
+    {
+        var rows = InlineFolderResults.Compose([Hit(path)], "report", final: true);
+        Assert.HasCount(2, rows);
+        var selected = InlineResultTargetResolver.ResolveEnterTarget(rows, -1);
+        Assert.AreEqual(target, InlineDialogNavigation.FolderTarget(selected));
+        Assert.AreSame(rows[1], selected);
+        Assert.AreEqual(rows[1].FullPath, rows[1].ContextDirectory);
+    }
+
+    [TestMethod]
+    public void FolderScope_LateFileInSameFolderRefreshesTheDisplayedName()
+    {
+        var before = InlineFolderResults.Compose([Hit(@"C:\Notes\report.pdf")], "report", false);
+        var after = InlineFolderResults.Compose([Hit(@"C:\Notes\report.txt")], "report", true);
+        Assert.IsFalse(SearchResultsReconciler.ItemsEqual(before[1], after[1]));
+    }
+
+    [TestMethod]
+    public void FolderScope_BudgetsEachGroupAfterRankingAndDeduplication()
+    {
+        var candidates = Enumerable.Range(0, 60).Select(i => Row($@"C:\report{i}", true))
+            .Concat(Enumerable.Range(0, 60).Select(i => Row($@"D:\{i}\report.pdf", false))).ToList();
+        var ranked = SearchResultMapper.BuildQuickResults(candidates, "report", null, null, true, folderScope: true);
+        var rows = InlineFolderResults.Compose(ranked, "report", true);
+        Assert.HasCount(50, rows.Where(r => r.IsDir && r.FullPath.StartsWith(@"C:\", StringComparison.Ordinal)));
+        Assert.HasCount(50, rows.Where(r => r.IsDir && r.FullPath.StartsWith(@"D:\", StringComparison.Ordinal)));
+        Assert.AreEqual("__SHOW_MORE__", rows[^1].FullPath);
+    }
+
+    [TestMethod]
+    public void DirectChildrenPickerBudgetsDoNotStarveEachOtherInEitherOrder()
+    {
+        DirectChildrenLocator.Entry[] entries = [
+            new("report.txt", @"C:\report.txt", false, FileAttributes.Normal),
+            new("report.pdf", @"C:\report.pdf", false, FileAttributes.Normal),
+            new("reports", @"C:\reports", true, FileAttributes.Directory),
+            new("reports2", @"C:\reports2", true, FileAttributes.Directory)
+        ];
+        foreach (var listing in new[] { entries, entries.Reverse().ToArray() })
+        {
+            var hits = new List<SearchResult>();
+            var emitted = DirectChildrenLocator.MatchInto(listing, @"C:\", "report", 1, hits.Add,
+                CancellationToken.None, separateFileLimit: 1);
+            Assert.AreEqual(2, emitted);
+            Assert.ContainsSingle(hits.Where(hit => hit.IsDir));
+            Assert.ContainsSingle(hits.Where(hit => !hit.IsDir));
+
+            hits.Clear();
+            DirectChildrenLocator.MatchInto(listing, @"C:\", "report", 1, hits.Add, CancellationToken.None);
+            Assert.AreEqual(listing[0].Path, Assert.ContainsSingle(hits).Path);
+        }
+    }
+
+    [TestMethod]
+    public void FolderScope_SkipsPlaceholdersAndVirtualFilesAndKeepsPluginActions()
+    {
+        List<AppSearchResult> rows = [Hit("relative.txt"), Hit("shell:example"), Hit("__SHOW_MORE__"),
+            new() { ResultKind = "Application", FullPath = @"C:\Apps\report.exe" }];
+        SearchResultHelper.AddSectionHeader(rows, "Commands", "report");
+        Assert.IsEmpty(InlineFolderResults.Compose(rows, "report", false));
+        Assert.IsTrue(Assert.ContainsSingle(InlineFolderResults.Compose(rows, "report", true)).IsEmptyResult);
+        rows.Add(new() { ResultKind = "PluginAction", FullPath = "__PLUGIN_ACTION__:report" });
+        CollectionAssert.AreEqual(rows.TakeLast(2).ToArray(), InlineFolderResults.Compose(rows, "report", true));
     }
 
     // The reported regression: an Explorer window's own search box lost files when the dialog scope was
@@ -66,7 +156,7 @@ public sealed class InlineFolderScopeTests
     // The "Current Folder" tier reads a real listing, so this is a real directory: a file and a folder
     // sharing the query's word must be treated differently by the two scopes and only by the dialog one.
     [TestMethod]
-    public async Task LoadDirectChildren_FolderScope_KeepsFoldersAndDropsFiles()
+    public async Task LoadDirectChildren_FolderScope_UnindexedFileCanSuggestTheCurrentFolder()
     {
         var root = Directory.CreateTempSubdirectory("lertaro-inline-folder-scope-").FullName;
         try
@@ -74,9 +164,10 @@ public sealed class InlineFolderScopeTests
             Directory.CreateDirectory(Path.Combine(root, "reports-2026"));
             File.WriteAllText(Path.Combine(root, "reports-draft.docx"), string.Empty);
 
-            var scoped = await Locate(root, folderScope: true);
-            CollectionAssert.AreEqual(new[] { "reports-2026" }, scoped.Select(row => row.Name).ToList());
-            Assert.IsTrue(scoped.Single().IsDir);
+            var scoped = InlineFolderResults.Compose(await Locate(root, folderScope: true), "reports", true);
+            CollectionAssert.AreEqual(new[] { Path.Combine(root, "reports-2026"), root },
+                scoped.Where(row => row.IsDir).Select(row => row.FullPath).ToArray());
+            Assert.AreEqual("reports-draft.docx", scoped[^1].ParentDir);
 
             var unscoped = await Locate(root, folderScope: false);
             CollectionAssert.AreEquivalent(
@@ -97,17 +188,15 @@ public sealed class InlineFolderScopeTests
         return localMatches;
     }
 
-    // Wiring guards. Both consumers need the same answer and neither can be executed here: the renderer needs
-    // a live SearchService and a WPF dispatcher, and the scope itself comes from the window classification the
-    // hook reports. A silently reverted named argument would take the folder scope away from the pickers that
-    // need it, or put it back onto every dialog and Explorer window -- both of which are the bug this fixes.
+    // The renderer needs a live search service and a WPF dispatcher. Both renderer paths must use the
+    // target captured before debounce, including when the dialog cannot report its current directory.
     [TestMethod]
     public void TheFolderScopeIsAskedOfTheDialogTargetAndNotOfTheInlineWindow()
     {
         var engine = Source("App/ViewModels/Search/SearchExecutionEngine.cs");
 
-        Assert.Contains("folderScope = isInlineSearchContext && dialogAdapter?.TargetIsFolderOnly == true", engine,
-            "the engine's scope must be inline AND a folder-only target");
+        Assert.DoesNotContain("TargetIsFolderOnly", engine,
+            "the engine must use the original query's scope even if another window gains focus");
         Assert.HasCount(2, LinesWith(engine, "foldersOnly: folderScope"),
             "and both renderer paths must take that answer rather than the bare inline flag");
         Assert.IsEmpty(LinesWith(engine, "foldersOnly: isInlineSearchContext"),
@@ -115,8 +204,8 @@ public sealed class InlineFolderScopeTests
 
         var dispatch = Source("App/ViewModels/Search/Dispatch/SearchDispatchController.cs");
 
-        Assert.Contains("_getIsInlineSearchContext() && InlineSearchManager.Instance.ExplorerTracker.ActiveAdapter?.TargetIsFolderOnly == true", dispatch,
-            "the dispatcher must derive the same scope, not its own wider one");
+        Assert.Contains("isInlineContext && InlineSearchManager.Instance.ExplorerTracker.ActiveAdapter?.TargetIsFolderOnly == true", dispatch,
+            "the dispatcher must require both inline search and a folder-only target");
         Assert.Contains("folderScope: folderScope", dispatch,
             "and hand it to the mapper, whose history and favorite rows bypass the engine filter");
         Assert.Contains("hasTokens || hasScope || folderScope", dispatch,

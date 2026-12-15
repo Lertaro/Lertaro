@@ -151,6 +151,10 @@
                                         <DataTrigger Binding="{Binding ResultKind}" Value="OpenedFolder">
                                             <Setter Property="inline:InlinePathDisplayBehavior.IsEnabled" Value="True"/>
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding ResultKind}" Value="MatchingFileFolder">
+                                            <Setter Property="inline:InlinePathDisplayBehavior.IsEnabled" Value="True"/>
+                                            <Setter Property="ToolTip" Value="{Binding FullPath}"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding IsJumpToExplorerPath}" Value="True">
                                             <Setter Property="local:TextHighlighter.Text" Value="{Binding ParentDir}"/>
                                         </DataTrigger>

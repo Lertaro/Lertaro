@@ -616,6 +616,7 @@
   "Search_ActionsSearchPlaceholder": " Buscar acciones...",
   "Search_EscBack": "Esc / ◀ Atrás",
   "Inline_JumpToFolder": "Ir a la carpeta contenedora (Shift+Enter)",
+  "Inline_MatchingFileFolders": "Carpetas con archivos coincidentes",
   "Status_Ready": "Listo",
   "Network_StatusUnavailable": "No Disponible",
   "Network_StatusIndexing": "Indexando",

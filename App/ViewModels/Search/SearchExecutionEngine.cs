@@ -67,7 +67,8 @@ internal sealed class SearchExecutionEngine : IDisposable
         // but must not be repeated for characters the user typed and then replaced.
         Action? beforeSearch = null,
         Func<string?, List<AppSearchResult>>? collectInstantResults = null,
-        SearchCategoryFilter typeCategory = SearchCategoryFilter.All)
+        SearchCategoryFilter typeCategory = SearchCategoryFilter.All,
+        bool folderScope = false)
     {
         // The previous query is obsolete as soon as input changes, including while the new one
         // debounces. Otherwise its rows keep repainting ahead of the next keystroke.
@@ -76,7 +77,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         var delay = string.IsNullOrEmpty(query) || query.Length <= 1 ? 0 : (fileLimit > 100 ? 150 : 30);
         if (delay == 0)
         {
-            PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory);
+            PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory, folderScope);
             return;
         }
 
@@ -84,7 +85,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         _debounceCts = cts;
         var token = cts.Token;
         _ = RunDebouncedSearchAsync(Task.Delay(delay, token), System.Windows.Application.Current.Dispatcher,
-            () => PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory), token);
+            () => PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory, folderScope), token);
     }
 
     internal static async Task RunDebouncedSearchAsync(Task delay, Dispatcher dispatcher, Action search, CancellationToken token)
@@ -135,7 +136,8 @@ internal sealed class SearchExecutionEngine : IDisposable
         // hangs it here rather than reimplementing the delay.
         Action? beforeSearch = null,
         Func<string?, List<AppSearchResult>>? collectInstantResults = null,
-        SearchCategoryFilter typeCategory = SearchCategoryFilter.All)
+        SearchCategoryFilter typeCategory = SearchCategoryFilter.All,
+        bool folderScope = false)
     {
         Logger.Log($"[SearchExecutionEngine] Performing search: '{query}', scope: '{searchScope}'", LogLevel.Debug);
         CancelPendingSearch();
@@ -182,10 +184,6 @@ internal sealed class SearchExecutionEngine : IDisposable
             {
                 var tracker = InlineSearchManager.Instance.ExplorerTracker;
                 var dialogAdapter = tracker.ActiveAdapter;
-                // Scoped to what the dialog's own target field can hold, not to "is a dialog": a Browse-For-Folder
-                // picker takes only a folder, an Open/Save dialog's name box takes a file too, and there the card
-                // has to keep offering files. Typed into an Explorer window this card is that window's search.
-                var folderScope = isInlineSearchContext && dialogAdapter?.TargetIsFolderOnly == true;
                 if (isInlineSearchContext && tracker.ActiveHwnd != IntPtr.Zero
                     && (tracker.IsActiveWindowExplorer || (tracker.IsActiveWindowDialog && dialogAdapter != null)))
                 {
@@ -297,8 +295,7 @@ internal sealed class SearchExecutionEngine : IDisposable
             historyThreeMax: 3,
             query: query);
 
-        // The engine-side folder filter never sees these rows: history remembers files too, so the scope has
-        // to be applied here as well.
+        // A learned file alias alone is not evidence that the filename matches the picker query.
         var learned = HistorySearchCandidateMapper.CollectLearned(FuzzyQuery.Parse(query), contextDirectory, rankContext);
         var learnedLocalMatches = folderScope ? learned.Where(c => c.Result.IsDir).ToList() : learned;
         var localUpdateVersion = learnedLocalMatches.Count > 0 ? 1 : 0;
@@ -327,7 +324,9 @@ internal sealed class SearchExecutionEngine : IDisposable
                 snapshot = new List<AppSearchResult>(localMatches);
             }
 
-            var built = ExplorerSearchHelper.CreateLocalSnapshot(snapshot, learnedLocalMatches, query, contextDirectory, rankContext: rankContext);
+            // The bounded picker listing still needs token filtering and separate display caps.
+            var built = ExplorerSearchHelper.CreateLocalSnapshot(snapshot, learnedLocalMatches, query, contextDirectory,
+                limit: folderScope ? int.MaxValue : QueryTokenResultComposer.DisplayLimit, rankContext: rankContext);
             cachedLocalSnapshot = built;
             cachedLocalVersion = version;
             return built;

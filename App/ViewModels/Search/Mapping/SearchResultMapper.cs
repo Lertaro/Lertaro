@@ -492,14 +492,15 @@ public static class SearchResultMapper
         ApplyShortcutTypeRank(candidates, filesTypeRank, shortcutTypeRank);
         ApplyFolderTypeRank(candidates, filesTypeRank, foldersTypeRank);
 
-        // The history and favorite rows merged above never pass through the engine's own folder filter, so the
-        // scope has to be re-applied to them here. Before ranking and before the display cap, so a dropped
-        // file cannot take a row the folders would have used.
+        // Only filename hits from the index may suggest a parent. A learned alias, favorite label
+        // or plugin command can match the query without the file's name matching at all.
         if (folderScope)
         {
+            static bool Drop(RankedCandidate candidate) =>
+                !candidate.Result.IsDir && candidate.Source != RankingCandidateSource.FileIndex;
             if (preRankingDrops != null)
             {
-                foreach (var candidate in candidates.Where(candidate => !candidate.Result.IsDir))
+                foreach (var candidate in candidates.Where(Drop))
                     preRankingDrops.Add(new RankingDroppedCandidate(
                         candidate.NormalizedPath,
                         candidate.Source,
@@ -508,7 +509,7 @@ public static class SearchResultMapper
                         0,
                         RankingDropStage.FolderOnlyFilter));
             }
-            candidates.RemoveAll(c => !c.Result.IsDir);
+            candidates.RemoveAll(Drop);
         }
 
         // Inline ordering is not traced because it uses a different history budget.
@@ -581,7 +582,7 @@ public static class SearchResultMapper
         // and to hand the overflow to "show more"; applying it to a filtered list would mean any magic number
         // could hide the row the user is actually looking for. Inside one category there is nothing to
         // overflow into -- the user asked for that type, so the list shows that type.
-        if (skipDisplayCap || categoryFilter != null || uiResults.Count + ordered.Count < 10)
+        if (folderScope || skipDisplayCap || categoryFilter != null || uiResults.Count + ordered.Count < 10)
         {
             foreach (var candidate in ordered)
             {
