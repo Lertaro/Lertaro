@@ -244,8 +244,12 @@ internal static class RegexLiteralExtractor
             }
             else if (pattern[i] == '(' && i + 1 < pattern.Length && pattern[i + 1] == '?')
             {
-                for (var j = i + 2; j < pattern.Length && pattern[j] is 'i' or 'm' or 'n' or 's' or 'x' or '-'; j++)
-                    if (pattern[j] == 'x') return true;
+                for (var j = i + 2; j < pattern.Length; j++)
+                {
+                    var option = char.ToLowerInvariant(pattern[j]);
+                    if (option == 'x') return true;
+                    if (option is not ('i' or 'm' or 'n' or 's' or '-' or '+')) break;
+                }
             }
         }
 
