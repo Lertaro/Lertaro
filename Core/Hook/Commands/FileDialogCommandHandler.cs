@@ -57,16 +57,8 @@ internal static class FileDialogCommandHandler
         });
     }
 
-    private static bool IsForegroundDialogOrOwnedWindow(IntPtr dialogHwnd)
-    {
-        var foreground = ExplorerNativeHooks.GetForegroundWindow();
-        while (foreground != IntPtr.Zero)
-        {
-            if (foreground == dialogHwnd) return true;
-            foreground = ExplorerNativeHooks.GetParent(foreground);
-        }
-        return false;
-    }
+    private static bool IsForegroundDialogOrOwnedWindow(IntPtr dialogHwnd) =>
+        ExplorerWindowRelationshipHelper.IsDescendantOrOwned(dialogHwnd, ExplorerNativeHooks.GetForegroundWindow());
 
     // A favorite can be invoked while our inline card owns the foreground. Restore focus in the
     // same work item, before filling the path: separate IPC requests would race on pool threads.
@@ -75,9 +67,15 @@ internal static class FileDialogCommandHandler
         Func<IntPtr>? foregroundWindow = null)
     {
         if (restoreFocus && (!adapter.RestoreFocus(dialogHwnd)
-            || (foregroundWindow ?? ExplorerNativeHooks.GetForegroundWindow)() != dialogHwnd)) return false;
+            || !IsDialogOrOwnedWindow(dialogHwnd, (foregroundWindow ?? ExplorerNativeHooks.GetForegroundWindow)())))
+            return false;
         return adapter.NavigateTo(dialogHwnd, path);
     }
+
+    // The inline card is owned by the dialog, so handing focus back can leave the card (or a child of
+    // either) in front for a moment. Anything else in front means the user switched away.
+    internal static bool IsDialogOrOwnedWindow(IntPtr dialogHwnd, IntPtr foreground) =>
+        ExplorerWindowRelationshipHelper.IsDescendantOrOwned(dialogHwnd, foreground);
 
     /// <summary>
     /// The same navigation, off the caller's thread and never throwing into it: NavigateTo sends messages into

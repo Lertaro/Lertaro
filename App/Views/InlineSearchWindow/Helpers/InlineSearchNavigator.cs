@@ -243,24 +243,21 @@ public static class InlineSearchNavigator
             if (!string.IsNullOrEmpty(dialogTarget))
             {
                 // The card is what holds the keyboard here, and the adapter only confirms the path it was
-                // handed (its guarded Enter) while the dialog is the real foreground window -- so hand the
-                // foreground back to the dialog first, then navigate. This is Escape's own two steps, reused:
-                // the grant plus RestoreDialogFocus, and it clears the query on the way.
-                //
-                // Deliberately NOT NavigateDialog's restoreFocus flag, which would do the same thing on the
-                // Hook's single worker: that flag also refuses to navigate at all unless the dialog is already
-                // the foreground window or that window's owner (FileDialogCommandHandler
-                // .IsForegroundDialogOrOwnedWindow), and at this instant the foreground is this card.
-                window.ResetInlineSearchAndFocusDialog();
+                // handed (its guarded Enter) while the dialog or its owned card is in front. Clear the query
+                // and grant the foreground hand-off, then ask NavigateDialog to restore focus itself
+                // (BoolVal=true): the Hook runs RestoreFocus and NavigateTo in the same work item, so the
+                // focus hand-off and the adapter's foreground checks cannot race separate pool threads.
+                window.PrepareDialogHandoff();
 
                 Logger.Log($"[InlineSearchNavigator] NavigateDialog 0x{tracker.ActiveHwnd.ToInt64():x} -> '{dialogTarget}'"
-                    + $" (folderOnly={tracker.ActiveAdapter?.TargetIsFolderOnly == true}).", LogLevel.Debug);
+                    + $" (folderOnly={tracker.ActiveAdapter?.TargetIsFolderOnly == true}, restoreFocus=True).", LogLevel.Debug);
 
                 App.HookClient?.SendMessage(new IpcMessage
                 {
                     Id = IpcMessageId.NavigateDialog,
                     Hwnd = tracker.ActiveHwnd.ToInt64(),
-                    StringVal1 = dialogTarget
+                    StringVal1 = dialogTarget,
+                    BoolVal = true
                 });
 
                 // The card stays on screen. Hiding it used to be how the keyboard got back to the dialog, and
@@ -319,21 +316,25 @@ public static class InlineSearchNavigator
             FileExecutor.OpenFileOrFolder(path, searchText);
     }
 
-    public static void ResetInlineSearchAndFocusDialog(this Lertaro.App.InlineSearchWindow window)
+    // Shared first half of both dialog hand-offs: clear our own search query and grant the elevated hook
+    // service permission to call SetForegroundWindow, bypassing the system's foreground-lock without
+    // needing to hide this window. The navigation path then asks for restoreFocus on NavigateDialog itself;
+    // Escape and the quick-nav menu still send the standalone RestoreDialogFocus request.
+    internal static void PrepareDialogHandoff(this Lertaro.App.InlineSearchWindow window)
     {
-        // 1. Clear our own search query
-
         window.UpdateSearchDisplay(string.Empty);
-
-        // 2. Grant the elevated hook service permission to call SetForegroundWindow,
-        //    bypassing the system's foreground-lock without needing to hide this window.
 
         if (App.HookClient != null && App.HookClient.ServiceProcessId != 0)
         {
             AllowSetForegroundWindow(App.HookClient.ServiceProcessId);
         }
+    }
 
-        // 3. Ask the elevated service to restore focus to the dialog's edit box
+    public static void ResetInlineSearchAndFocusDialog(this Lertaro.App.InlineSearchWindow window)
+    {
+        window.PrepareDialogHandoff();
+
+        // Ask the elevated service to restore focus to the dialog's edit box
 
         var tracker = window.Manager.ExplorerTracker;
         if (tracker.ActiveHwnd != IntPtr.Zero && App.HookClient != null)

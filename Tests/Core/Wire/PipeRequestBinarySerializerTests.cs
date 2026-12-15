@@ -31,14 +31,17 @@ public sealed class PipeRequestBinarySerializerTests
     }
 
     [TestMethod]
-    public async Task WriteMessageAsync_MessageWithHwndAndString_RoundTripsAllFields()
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task WriteMessageAsync_NavigateDialog_RoundTripsAllFields(bool restoreFocus)
     {
         using var stream = new MemoryStream();
         var message = new IpcMessage
         {
             Id = IpcMessageId.NavigateDialog,
             Hwnd = 0x1234ABCD,
-            StringVal1 = @"C:\Users\test"
+            StringVal1 = @"C:\Users\test",
+            BoolVal = restoreFocus
         };
         await PipeRequestBinarySerializer.WriteMessageAsync(stream, message);
         stream.Position = 0;
@@ -48,6 +51,7 @@ public sealed class PipeRequestBinarySerializerTests
         Assert.AreEqual(IpcMessageId.NavigateDialog, result.Id);
         Assert.AreEqual(0x1234ABCD, result.Hwnd);
         Assert.AreEqual(@"C:\Users\test", result.StringVal1);
+        Assert.AreEqual(restoreFocus, result.BoolVal);
     }
 
     [TestMethod]

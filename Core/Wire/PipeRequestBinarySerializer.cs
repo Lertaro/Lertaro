@@ -80,6 +80,7 @@ public static class PipeRequestBinarySerializer
             case IpcMessageId.NavigateDialog:
                 writer.Write(msg.Hwnd);
                 writer.Write(msg.StringVal1 ?? string.Empty);
+                writer.Write(msg.BoolVal);
                 break;
 
             case IpcMessageId.RestoreDialogFocus:
@@ -206,6 +207,7 @@ public static class PipeRequestBinarySerializer
             case IpcMessageId.NavigateDialog:
                 msg.Hwnd = reader.ReadInt64();
                 msg.StringVal1 = reader.ReadString();
+                msg.BoolVal = reader.ReadBoolean();
                 break;
 
             case IpcMessageId.RestoreDialogFocus:

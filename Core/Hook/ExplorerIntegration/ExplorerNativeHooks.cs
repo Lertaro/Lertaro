@@ -37,6 +37,9 @@ public static class ExplorerNativeHooks
     public static extern IntPtr GetParent(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    public static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
     [DllImport("user32.dll")]
@@ -151,6 +154,7 @@ public static class ExplorerNativeHooks
     public const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;
     public const uint WINEVENT_OUTOFCONTEXT = 0;
     public const uint GA_ROOTOWNER = 3;
+    public const uint GW_OWNER = 4;
 
     public static bool IsDesktopWindow(IntPtr hwnd, out string className)
     {

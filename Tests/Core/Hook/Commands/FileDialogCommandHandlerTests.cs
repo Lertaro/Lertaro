@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Lertaro.Core.Hook.Commands;
 using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
 
@@ -8,6 +9,8 @@ public sealed class FileDialogCommandHandlerTests
 {
     private static readonly IntPtr Dialog = new(42);
     private const string Folder = @"C:\收藏\";
+    private const int WS_POPUP = unchecked((int)0x80000000);
+    private const int WS_CHILD = 0x40000000;
 
     [TestMethod]
     public void Navigate_Favorite_RestoresFocusBeforeWritingTheExactPath()
@@ -58,6 +61,83 @@ public sealed class FileDialogCommandHandlerTests
         Assert.IsFalse(FileDialogCommandHandler.Navigate(adapter, Dialog, Folder, true, () => Dialog));
         CollectionAssert.AreEqual(new[] { "focus", "navigate" }, adapter.Calls);
     }
+
+    // The inline card is an owned window of its host dialog (GWL_HWNDPARENT, not a child or WS_POPUP
+    // parent link), so handing focus back can leave the card in front for a moment. It still counts as
+    // the dialog being in front; an unrelated window does not.
+    [TestMethod]
+    public void Navigate_OwnedWindowStillForegroundAfterRestore_Proceeds()
+    {
+        var dialog = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        var card = CreateWindow("STATIC", dialog, 0);
+        try
+        {
+            Assert.AreNotEqual(IntPtr.Zero, card);
+            Assert.IsFalse(FileDialogCommandHandler.IsDialogOrOwnedWindow(dialog, IntPtr.Zero));
+            Assert.IsTrue(FileDialogCommandHandler.IsDialogOrOwnedWindow(dialog, dialog));
+            Assert.IsTrue(FileDialogCommandHandler.IsDialogOrOwnedWindow(dialog, card));
+
+            var adapter = new RecordingAdapter();
+            Assert.IsTrue(FileDialogCommandHandler.Navigate(adapter, dialog, Folder, true, () => card));
+            CollectionAssert.AreEqual(new[] { "focus", "navigate" }, adapter.Calls);
+        }
+        finally
+        {
+            if (card != IntPtr.Zero) DestroyWindow(card);
+            DestroyWindow(dialog);
+        }
+    }
+
+    [TestMethod]
+    public void Navigate_ChildOfOwnedWindow_CountsAsTheDialog()
+    {
+        var dialog = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        var card = CreateWindow("STATIC", dialog, 0);
+        var child = CreateWindow("STATIC", card, WS_CHILD);
+        try
+        {
+            Assert.AreNotEqual(IntPtr.Zero, child);
+            Assert.IsTrue(FileDialogCommandHandler.IsDialogOrOwnedWindow(dialog, child));
+        }
+        finally
+        {
+            if (child != IntPtr.Zero) DestroyWindow(child);
+            if (card != IntPtr.Zero) DestroyWindow(card);
+            DestroyWindow(dialog);
+        }
+    }
+
+    [TestMethod]
+    public void Navigate_UnrelatedWindowForegroundAfterRestore_DoesNotWritePath()
+    {
+        var dialog = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        var other = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        try
+        {
+            var adapter = new RecordingAdapter();
+            Assert.IsFalse(FileDialogCommandHandler.Navigate(adapter, dialog, Folder, true, () => other));
+            CollectionAssert.AreEqual(new[] { "focus" }, adapter.Calls);
+            Assert.IsNull(adapter.Path);
+        }
+        finally
+        {
+            DestroyWindow(other);
+            DestroyWindow(dialog);
+        }
+    }
+
+    private static IntPtr CreateWindow(string className, IntPtr owner, int style) =>
+        CreateWindowEx(0, className, null, style, 0, 0, 8, 8, owner, IntPtr.Zero, GetModuleHandle(null), IntPtr.Zero);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateWindowEx(int exStyle, string className, string? title, int style,
+        int x, int y, int width, int height, IntPtr owner, IntPtr menu, IntPtr instance, IntPtr param);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyWindow(IntPtr hwnd);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr GetModuleHandle(string? moduleName);
 
     private sealed class RecordingAdapter : IFileDialogAdapter
     {

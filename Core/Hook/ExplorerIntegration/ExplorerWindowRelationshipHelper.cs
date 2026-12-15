@@ -8,11 +8,16 @@ internal static class ExplorerWindowRelationshipHelper
         if (parent == IntPtr.Zero || child == IntPtr.Zero) return false;
         if (parent == child) return true;
 
+        // Walk both links: GetParent covers child and WS_POPUP ownership, while GW_OWNER covers a
+        // top-level window whose owner was set through GWL_HWNDPARENT (the inline card's HostOnto)
+        // but which GetParent does not report.
         var current = child;
-        while (current != IntPtr.Zero)
+        for (var depth = 0; depth < 32 && current != IntPtr.Zero; depth++)
         {
             if (current == parent) return true;
             var next = ExplorerNativeHooks.GetParent(current);
+            if (next == IntPtr.Zero || next == current)
+                next = ExplorerNativeHooks.GetWindow(current, ExplorerNativeHooks.GW_OWNER);
             if (next == IntPtr.Zero || next == current) break;
             current = next;
         }
