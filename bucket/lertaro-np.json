@@ -1,5 +1,5 @@
 {
-    "version": "5.14.7",
+    "version": "5.14.8",
     "description": "File search and productivity launcher for Windows.",
     "homepage": "https://github.com/Lertaro/Lertaro",
     "license": "MIT",
@@ -11,12 +11,12 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Lertaro/Lertaro/releases/download/v5.14.7/Lertaro-Setup.exe#/setup.exe",
-            "hash": "389f8cf7a46be985c62a182eefd95f62a81c0b8dcaf787cf7ec9bea87ca66cbe"
+            "url": "https://github.com/Lertaro/Lertaro/releases/download/v5.14.8/Lertaro-Setup.exe#/setup.exe",
+            "hash": "066b074fbf1cc12ce43830532e761a5173bfb79b4f221b8f7cf5c5ceda493887"
         },
         "arm64": {
-            "url": "https://github.com/Lertaro/Lertaro/releases/download/v5.14.7/Lertaro-Setup-arm64.exe#/setup.exe",
-            "hash": "c12c558777cb6cf213b90c8ab8140c5e321298e03f98a6e44a66ceaef53398bc"
+            "url": "https://github.com/Lertaro/Lertaro/releases/download/v5.14.8/Lertaro-Setup-arm64.exe#/setup.exe",
+            "hash": "0461db9d25e9899015131ea63091d601fc6035c83d0ff72f1fc585a6688b53e2"
         }
     },
     "pre_install": "if (!$global -or !(is_admin)) { throw 'Use an administrator shell and scoop install --global lertaro/lertaro-np.' }",
