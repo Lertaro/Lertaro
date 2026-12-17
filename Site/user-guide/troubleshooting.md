@@ -26,6 +26,10 @@ Encountering issues while using Lertaro? Follow these systematic steps to diagno
 - **Review Exclusion Rules**: Go to [**Settings → Indexing → Exclusions**](./settings/index-drives#_5-exclusions) and verify that the path is not inadvertently matched by exact path, glob, or regex patterns.
 - **Verify Drive Status**: In [**Settings → Indexing → Local Drives**](./settings/index-drives), confirm that the drive or mount point containing the file is marked as enabled.
 
+If a mapped drive appears in search but the file dialog cannot open the result, check that the dialog can access the share directly by its UNC path. An elevated application may lack your drive mapping.
+
+> After v5.14.8 — Navigation to mapped files and folders uses the share path when needed. The inline card also stays docked during brief focus changes.
+
 ## 5. IME Candidate Window Not Appearing in Inline Window
 
 - **Non-Focus Design**: The [Inline Window](./getting-started#_3-three-window-modes) intentionally avoids stealing real keyboard focus from the host application so it can dismiss cleanly without UI flicker. Because IME candidate popups require true window focus, they may not render in inline mode.

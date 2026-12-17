@@ -15,6 +15,7 @@ The Indexing settings page controls indexing scopes, refresh schedules, and excl
 ## 2. Network Drives
 
 - **Network Storage Support**: Lists all mapped Windows network drives (SMB / NAS).
+- Multiple drive letters for the same NAS share appear as one index entry. If a refresh returns only part of the list, applying changes preserves the saved settings for missing entries.
 - **Refresh Mode**: Network shares lack local USN journals and rely on scheduled polling:
   - **Manual** — Refreshes only when "Rebuild Index" is clicked.
   - **Every 15 Minutes** — Recommended for active collaborative shares.

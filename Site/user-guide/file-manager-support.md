@@ -20,12 +20,12 @@ These native components are supported directly by Lertaro's core engine without 
 | Host Window Type | Inline Search | Quick Navigation Trigger | Active Path Detection |
 | :--- | :--- | :--- | :--- |
 | **Windows File Explorer** | Supported | Middle-click empty areas, or double-left-click once enabled | Supported |
-| **Modern Open/Save Dialogs** | Supported (Directly embedded) | Middle-click, or left-click the embedded logo | — |
+| **Modern Open/Save Dialogs** | Supported (Directly embedded) | Middle-click, or left-click the embedded logo | Via the address bar when available |
 | **Legacy Open/Save Dialogs** | Supported | Middle-click, or left-click the embedded logo | — |
-| **Legacy Browse for Folder Dialogs** | Supported | Middle-click, or left-click the embedded logo | — |
+| **Modern and legacy folder pickers** | Supported | Middle-click, or left-click the embedded logo | Modern pickers with a readable address bar |
 
 > [!NOTE]
-> In file selection dialogs, Lertaro is already directly embedded inside the window, eliminating the need for external path detection. Clicking a target in Quick Navigation jumps the dialog straight to that folder.
+> Quick Navigation takes the dialog to the selected folder. Modern dialogs can also expose the current path via their address bar. In a folder picker, try searching for a file name. The `Folders containing matching files` group lists each matching parent folder once. Selecting a folder takes you there without opening the file.
 
 ## 3. Professional Third-party File Managers (Optional Plugins)
 
@@ -64,4 +64,4 @@ Many software suites use custom-drawn windows instead of native Windows dialogs.
 | **Bandizip** Add Files Dialog | Supported | Middle-click or click embedded logo | Select archive source files |
 | **AutoCAD** Open/Save Dialogs | Supported | Middle-click or click embedded logo | Optimized for CAD drawing retrieval and storage |
 
-Integrations identify internal control hierarchies and handle levels, remaining fully compatible regardless of software language packs or UI skin variations.
+Bandizip 8 extraction and add-files dialogs are supported from Lertaro v5.14.7. Integration relies on the window’s controls, so changes to their layout in later versions may affect detection.

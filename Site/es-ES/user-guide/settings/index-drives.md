@@ -15,6 +15,7 @@ La página de Indexación controla el alcance, la frecuencia de actualización y
 ## 2. Unidades de red
 
 - **Soporte de almacenamiento en red**: Lista todas las unidades de red asignadas en Windows (SMB / NAS).
+- Si varias letras de unidad apuntan al mismo recurso compartido del NAS, solo aparece una entrada. Si al actualizar la lista faltan entradas, se conservan sus ajustes al aplicar los cambios.
 - **Modo de actualización**: Al carecer de diarios USN locales, se puede programar su sondeo:
   - **Manual** — Se actualiza solo al pulsar "Reconstruir índice".
   - **Cada 15 minutos** — Recomendado para recursos colaborativos activos.

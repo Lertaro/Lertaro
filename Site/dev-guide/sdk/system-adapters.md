@@ -2,10 +2,10 @@
 
 This chapter introduces adapter interfaces in `Lertaro.PluginSdk` for deep window docking, active directory extraction, and inline search integration across Windows File Explorer, native file dialogs, and third-party file managers.
 
-All four live in `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` and derive from `IPluginComponent`, which is where the `Name` the host lists under **Settings → Plugins** comes from — none of these interfaces declares `Name` itself.
+The five component interfaces live in `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` and derive from `IPluginComponent`, which is where the `Name` the host lists under **Settings → Plugins** comes from — none of these interfaces declares `Name` itself.
 
 > [!NOTE]
-> `IActivePathCollector`, `IFileDialogAdapter`, and `IInlineSearchAdapter` implementations are loaded into the **Hook helper process** by the host (which runs elevated only when the user enables elevated hook in Settings and is an administrator, allowing interaction with administrator-run windows across UIPI). That is why their members must be cheap and non-interactive: they run on a low-level keyboard/mouse hook callback, where any stall past the system's `LowLevelHooksTimeout` silently drops the hook.
+> The **Hook process** also loads `IActivePathCollector`, `IFileDialogAdapter` and `IInlineSearchAdapter`. Keep input checks such as `CanTrigger` fast and non-interactive. The host queues dialog navigation separately. With elevated Hook enabled for an administrator, Hook and App can run at different privilege levels.
 
 ## 1. Opened Folder Collector `IOpenedFolderCollector`
 
@@ -68,10 +68,6 @@ public interface IFileDialogAdapter : IPluginComponent
 
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);          // where to dock the card
 
-    // Placement probes: where the dialog's own target field is, and where its file list is. The
-    // inline card reads both to decide where to hang itself -- under the field, over the list, or
-    // where it fits when there is no room below. Return false for either and the host falls back to
-    // GetDockBounds. Both default to "I cannot see that control".
     bool TryGetTargetFieldBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
     bool TryGetFileListBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
 
@@ -85,7 +81,7 @@ public struct AdapterRect   // physical pixels
 ```
 
 - **`TargetIsFolderOnly`**: When `true`, if the user selects a file from search results, the host automatically resolves its parent folder before invoking `NavigateTo`.
-- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`**: Card placement only. The positioner prefers to hang the card under the dialog's target field, and uses the file list as the fallback anchor; a dialog whose adapter cannot resolve either simply gets the `GetDockBounds` rectangle.
+- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`** — If there is room below the dialog, the card is centered there. When it overlays the dialog, the right edge follows the file list, then the target field, then `GetDockBounds`. The top follows the file list or the dock area. Return `false` for any control you cannot locate.
 - **`RestoreFocus`**: Hands the keyboard back to the dialog's own edit field. The host calls it when the user leaves the inline card (`Escape`, or the summon hotkey pressed again on an empty card), so this must not activate anything else.
 
 ## 4. Inline Search Adapter `IInlineSearchAdapter`
@@ -110,6 +106,7 @@ public interface IInlineSearchAdapter : IPluginComponent
 
     string? GetSearchScope(IntPtr hwnd);
     bool ExecuteItem(IntPtr hwnd, string path, string searchInput);
+    bool NavigateInUserApp => false;
     bool LocateItem(IntPtr hwnd, string path) => false;
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);
 
@@ -125,6 +122,8 @@ public interface IInlineSearchAdapter : IPluginComponent
 ```
 
 - **`GetDockBounds`**: Returns the physical bounds of the actual content area used for docking. The host uses this container rectangle to size and position the inline search box; adapters should return the active Explorer pane or dialog content region rather than an unrelated outer window when those bounds can be resolved.
+- Set `NavigateInUserApp` to `true` to run `ExecuteItem` and `LocateItem` in the user’s App process, for example when launching a portable program.
+- Optionally implement `IInlineSearchDockAnchor.GetDockTopRight(nint hwnd)`. The host calls it on a worker thread. Return the card’s top-right corner in physical screen pixels (`System.Drawing.Point?`) or `null` for default placement.
 - **`CanTrigger`** is the gate on *every* keystroke, so it must answer from the class name it is given — the hook cannot afford a UI Automation round trip there.
 - **`GetListItems`**: Names of the rows currently shown, used for selection mirroring. Returning nothing is fine; several supported managers report empty strings for their rows, which is why the host does not identify a row by name alone.
 - **`CanEnterActionsMode`**: `false` removes the action menu for this host entirely — right-click, `Ctrl+O` and `→` all stand down, rather than opening an empty panel.

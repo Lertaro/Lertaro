@@ -35,10 +35,13 @@ public interface IPlugin : IPluginComponent
 public interface ISearchableItemProvider : IPluginComponent
 {
     bool EnableAlias => true;           // 병음 등의 별칭 변환 허용 여부
+    string? ItemResultKind => null;
     event Action? ItemsChanged;         // 데이터 변경 시 재인덱싱을 요청하는 이벤트
     IEnumerable<SearchableItem> GetSearchableItems();
 }
 ```
+
+모든 항목의 유형이 같으면 `ItemResultKind`에 `"Application"` 같은 공통 유형을 지정하세요. 기본값 `null`이면 호스트가 각 항목의 `SearchableItem.ResultKind`를 읽습니다.
 
 ### 동적 실시간 연산 제공자 `IInstantResultProvider`
 
@@ -94,6 +97,8 @@ public interface IAliasProvider : IPluginComponent   // 이름은 IPluginCompone
     void GetAliasesUtf8(string text, AliasByteSink dest);
 }
 ```
+
+실시간 일치 검색에는 `IAliasLiveMatcherProvider`를 구현합니다. `CreateMatcher(string foldedTerm, bool commonOnly)`는 변경할 수 없는 `IAliasTermMatcher`를 반환하며 지원하지 않는 검색어에는 `null`을 반환합니다. `commonOnly`가 켜지면 글자별로 가장 흔한 발음만 사용합니다. `TryFind`는 가장 왼쪽의 연속 일치 범위를 UTF-16 코드 단위로 알려 줍니다.
 
 ### 쿼리 접미사 토큰 핸들러 `IQueryTokenProvider`
 

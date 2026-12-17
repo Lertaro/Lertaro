@@ -6,11 +6,14 @@ Lertaro incluye un motor de transmisión inalámbrica local nativamente compatib
 
 - **Habilitar transmisión LocalSend**: Interruptor maestro. Al activarlo, Lertaro inicia un servicio de escucha en segundo plano y añade la opción "Enviar a otros dispositivos..." al menú de la bandeja del sistema.
 - **Nombre de dispositivo**: El alias visible para otros dispositivos en la red local. Se genera a partir del nombre del equipo y puede cambiarse (p. ej., `Portátil de trabajo`).
+- `Tiempo de espera de búsqueda (ms)` — Tiempo de espera de las respuestas de los dispositivos durante la búsqueda en la red local. Auméntalo si a veces no se detectan.
 - **Puerto del servicio**: Puerto de escucha HTTP/HTTPS (por defecto `53317`, estándar de LocalSend). Modificable si entra en conflicto con otros servicios.
 
 ## 2. Seguridad, cifrado y almacenamiento
 
 - **Transferencia cifrada (HTTPS)**: Activado por defecto. Utiliza TLS en las comunicaciones locales para evitar interceptaciones de paquetes.
+- `Verificar durante el envío` — Crear sumas de comprobación SHA-256 al enviar archivos (puede retrasar el inicio de la transferencia).
+- `Verificar después de recibir` — Verificar las sumas SHA-256 proporcionadas por el remitente después de recibir los archivos.
 - **Código PIN de recepción**: PIN opcional (dejar vacío para desactivar). Si se configura, el emisor debe introducir el PIN coincidente antes de que se acepte la transferencia.
 - **Guardar archivos automáticamente**: Acepta y guarda transferencias de dispositivos locales automáticamente sin requerir confirmación manual.
 - **Directorio de guardado**: Carpeta de destino predeterminada para los archivos recibidos (por defecto la carpeta Descargas del sistema), personalizable mediante el botón Examinar.

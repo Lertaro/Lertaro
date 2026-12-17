@@ -17,6 +17,8 @@ En la parte superior se presentan tres tarjetas de selección:
 
 Los temas se presentan en una cuadrícula interactiva. Cada tarjeta renderiza una miniatura fiel con la barra de búsqueda, sombras, jerarquía tipográfica y fila resaltada. El tema activo incluye un distintivo de verificación.
 
+La lupa de cada vista previa usa el color de énfasis de ese tema. Al aplicarlo, cambian también los iconos de las ventanas de Lertaro en la barra de tareas y en `Alt+Tab`. Los complementos conservan sus iconos personalizados.
+
 ### Temas integrados y paquetes incluidos
 
 - **Temas centrales integrados (CoreExtensions)**:

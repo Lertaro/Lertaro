@@ -2,10 +2,10 @@
 
 本章節介紹 `Lertaro.PluginSdk` 中用於深度視窗停靠、活動目錄擷取，以及跨 Windows 檔案總管、原生檔案對話方塊與第三方檔案管理器進行內嵌搜尋整合的適配器介面。
 
-這四個介面都位於 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`，並衍生自 `IPluginComponent`——宿主在**設定 → 外掛模組**中列出的 `Name` 就來自那裡——這些介面本身都沒宣告 `Name`。
+這五個元件介面都位於 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`，並衍生自 `IPluginComponent`——宿主在**設定 → 外掛模組**中列出的 `Name` 就來自那裡——這些介面本身都沒宣告 `Name`。
 
 > [!NOTE]
-> `IActivePathCollector`、`IFileDialogAdapter` 與 `IInlineSearchAdapter` 的實作會被宿主載入至 **Hook 輔助處理程序**（該處理程序預設以一般使用者權限執行，僅當系統管理員於設定中啟用提權掛鉤時才提權執行以跨 UIPI 適配管理員視窗）。這就是為什麼它們的成員必須廉價且不具互動性：它們跑在低階鍵盤/滑鼠鉤子回呼上，任何超過系統 `LowLevelHooksTimeout` 的停滯都會無聲地丟棄該鉤子。
+> **Hook 處理程序**也會載入 `IActivePathCollector`、`IFileDialogAdapter` 和 `IInlineSearchAdapter`。`CanTrigger` 等按鍵檢查應快速傳回，避免彈出視窗或等待。宿主會將對話方塊導覽另行排入佇列。系統管理員啟用提高權限後，Hook 與 App 的權限等級可能不同。
 
 ## 1. 已開啟資料夾收集器 `IOpenedFolderCollector`
 
@@ -67,9 +67,6 @@ public interface IFileDialogAdapter : IPluginComponent
 
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);          // 卡片要停靠在何處
 
-    // 位置探測：對話方塊自己的目標欄位在哪裡、它的檔案清單又在哪裡。內嵌卡片會讀取這兩個
-    // 結果來決定要把自己掛在哪——欄位下方、清單上方，或下方沒空間時能放下的地方。任一項返回
-    // false 時，宿主就退回 GetDockBounds。兩者都預設為「我看不到那個控制項」。
     bool TryGetTargetFieldBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
     bool TryGetFileListBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
 
@@ -83,7 +80,7 @@ public struct AdapterRect   // 實體像素
 ```
 
 - **`TargetIsFolderOnly`**：為 `true` 時，若使用者從搜尋結果中選取了一個檔案，宿主會在呼叫 `NavigateTo` 前自動解析出它的父資料夾。
-- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`**：只用於卡片的位置安排。定位器偏好把卡片掛在對話方塊目標欄位的下方，並拿檔案清單作為退路錨點；適配器兩者都解析不了的對話方塊，就直接取用 `GetDockBounds` 的矩形。
+- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`** — 對話方塊下方空間足夠時，卡片在下方置中。覆蓋對話方塊時，右緣依序參考檔案清單、目標輸入框、`GetDockBounds` 傳回的區域。上緣優先對齊檔案清單，否則對齊停駐區域。找不到某個控制項時，對應方法傳回 `false`。
 - **`RestoreFocus`**：把鍵盤交還給對話方塊自己的編輯欄。宿主在使用者離開內嵌卡片時（`Escape`，或在一張空白卡片上再次按下呼出快速鍵）呼叫它，因此它不得啟用其他任何東西。
 
 ## 4. 內嵌搜尋適配器 `IInlineSearchAdapter`
@@ -107,6 +104,7 @@ public interface IInlineSearchAdapter : IPluginComponent
 
     string? GetSearchScope(IntPtr hwnd);
     bool ExecuteItem(IntPtr hwnd, string path, string searchInput);
+    bool NavigateInUserApp => false;
     bool LocateItem(IntPtr hwnd, string path) => false;
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);
 
@@ -121,6 +119,8 @@ public interface IInlineSearchAdapter : IPluginComponent
 ```
 
 - **`GetDockBounds`**：返回實際用於停靠的內容區域實體邊界。宿主使用這個容器矩形來決定內嵌搜尋框的大小與位置；當這些邊界可以解析時，適配器應返回目前的檔案總管窗格或對話方塊內容區域，而不是無關的外層視窗。
+- 若要在使用者的 App 處理程序中執行 `ExecuteItem` 和 `LocateItem`，請將 `NavigateInUserApp` 設為 `true`。這適用於啟動免安裝程式等情況。
+- 可選擇實作 `IInlineSearchDockAnchor.GetDockTopRight(nint hwnd)`。宿主在背景執行緒呼叫它。以螢幕實體像素傳回卡片右上角座標（`System.Drawing.Point?`），傳回 `null` 則使用預設位置。
 - **`CanTrigger`** 是*每一次*擊鍵的閘門，因此它必須只用傳入的類別名稱作答——鉤子在那裡負擔不起一次 UI Automation 往返。
 - **`GetListItems`**：目前顯示的各列名稱，用於選取鏡像。返回空也沒有關係；幾個受支援的管理器會為其各列回報空字串，這就是宿主不只用名稱辨識某列的原因。
 - **`CanEnterActionsMode`**：`false` 會為此宿主完全移除動作選單——右鍵、`Ctrl+O` 與 `→` 一併退下，而不是開啟一個空白面板。

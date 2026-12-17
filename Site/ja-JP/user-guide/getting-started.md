@@ -22,6 +22,22 @@ Lertaro へようこそ！Lertaro は、Windows 向けのファイル検索＆�
 > [!TIP]
 > Surface Pro X や Snapdragon 搭載ノート PC などの Windows on ARM デバイスをご利用の場合は、ネイティブの `Lertaro-Setup-arm64.exe` または `Lertaro-Portable-arm64.zip` をダウンロードすることで、最高のパフォーマンスと省電力性を得られます。
 
+### Scoop (`lertaro-np`)
+
+Scoop のインストール後、通常の PowerShell で公式バケットを追加します。
+
+```powershell
+scoop bucket add lertaro https://github.com/Lertaro/Lertaro
+```
+
+同じアカウントで PowerShell を管理者として開きます。公式インストーラーを使用するため、グローバルインストールのみ対応しています。
+
+```powershell
+scoop install --global lertaro/lertaro-np
+```
+
+更新時は管理者権限で `scoop update`、`scoop update --global lertaro-np` の順に実行します。アンインストールには管理者権限で `scoop uninstall --global lertaro-np` を実行します。ユーザー設定は残ります。
+
 ## 2. コアアーキテクチャの概要
 
 Lertaro を初めて起動すると、専用の Windows バックグラウンドサービス（サービス名 `LertaroService`、実行ファイル `Lertaro.Service.exe`）が自動的にインストールされ起動します。この設計を理解しておくと、より快適に使いこなせます。

@@ -22,6 +22,22 @@
 > [!TIP]
 > 如果你在 Windows on ARM 裝置（如 Surface Pro X、高通驍龍筆記本）上運行，請優先下載 `Lertaro-Setup-arm64.exe` 或 `Lertaro-Portable-arm64.zip` 原生版本，以獲得最佳效能與更低的功耗。
 
+### Scoop (`lertaro-np`)
+
+安裝 Scoop 後，在一般 PowerShell 視窗中加入官方軟件來源。
+
+```powershell
+scoop bucket add lertaro https://github.com/Lertaro/Lertaro
+```
+
+使用同一帳戶以系統管理員身分開啟 PowerShell。此套件使用官方安裝程式，只支援全域安裝。
+
+```powershell
+scoop install --global lertaro/lertaro-np
+```
+
+升級時，在系統管理員視窗依次執行 `scoop update` 和 `scoop update --global lertaro-np`。移除時，在系統管理員視窗執行 `scoop uninstall --global lertaro-np`，使用者設定會保留。
+
 ## 2. 核心架構認知
 
 首次運行 Lertaro 時，系統會安裝並啟動一個獨立的 Windows 後台服務（服務名稱 `LertaroService`，程式檔案為 `Lertaro.Service.exe`）。理解該設計有助於你更好地掌握其運作原理：

@@ -35,10 +35,13 @@ Ideal for relatively static or slow-to-enumerate items that do not change with e
 public interface ISearchableItemProvider : IPluginComponent
 {
     bool EnableAlias => true;           // Allow alias transliteration (e.g. pinyin)
+    string? ItemResultKind => null;
     event Action? ItemsChanged;         // Trigger when items change to re-index
     IEnumerable<SearchableItem> GetSearchableItems();
 }
 ```
+
+Declare `ItemResultKind` if every item shares one type, such as `"Application"`. With the default `null`, the host reads each item’s `SearchableItem.ResultKind`.
 
 ### Dynamic Instant Calculation Provider `IInstantResultProvider`
 
@@ -94,6 +97,8 @@ public interface IAliasProvider : IPluginComponent   // Name comes from IPluginC
     void GetAliasesUtf8(string text, AliasByteSink dest);
 }
 ```
+
+For live matching, implement `IAliasLiveMatcherProvider`. Its `CreateMatcher(string foldedTerm, bool commonOnly)` returns an immutable `IAliasTermMatcher` or `null` for unsupported terms. With `commonOnly` enabled, use only the most common reading of each character. `TryFind` reports the leftmost contiguous match in UTF-16 code units.
 
 ### Query Suffix Token Handler `IQueryTokenProvider`
 

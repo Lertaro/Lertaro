@@ -73,4 +73,4 @@ Lertaro/
 - `Lertaro-Setup.exe`、`Lertaro-Portable.zip` 与 `Lertaro-Portable.zip.sig`（x64）。
 - `Lertaro-Setup-arm64.exe`、`Lertaro-Portable-arm64.zip` 与 `Lertaro-Portable-arm64.zip.sig`（arm64）。
 
-两种架构之所以发布为独立产物而不是合成一个安装包，是因为 BrowserData 插件携带原生库，而那个平铺、无 `.deps.json` 的加载目录只能容纳一种架构的原生副本（见脚本头部注释）。arm64 安装包与 x64 安装包在 `Installer/installer.iss` 中的差别包括：`ArchitecturesAllowed`（`arm64` 对 `x64compatible`）、`ArchitecturesInstallIn64BitMode`、`SetupArchitecture=x64`（仅 x64 设置）、内嵌的 .NET 桌面运行时文件与下载地址、`PublishDir` 以及输出文件名；每个包内的应用程序载荷都是各自架构的原生版本。发布工作流按这四个名字计算哈希并上传，`UpdateAssetSelector` 也按名字为旧版本匹配更新通道，改名字会让已装用户失联——请保持产物命名与 `make.bat`、`Installer/installer.iss` 以及发布工作流的资源清单一致。
+两种架构之所以发布为独立产物而不是合成一个安装包，是因为 BrowserData 插件携带原生库，而那个平铺、无 `.deps.json` 的加载目录只能容纳一种架构的原生副本（见脚本头部注释）。arm64 安装包与 x64 安装包在 `Installer/installer.iss` 中的差别包括：`ArchitecturesAllowed`（`arm64` 对 `x64compatible`）、`ArchitecturesInstallIn64BitMode`、`SetupArchitecture=x64`（仅 x64 设置）、内嵌的 .NET 桌面运行时文件与下载地址、`PublishDir` 以及输出文件名；每个包内的应用程序载荷都是各自架构的原生版本。发布工作流会为全部六个文件（含两个 `.sig` 签名文件）计算哈希并上传这些文件，`UpdateAssetSelector` 也按名字为旧版本匹配更新通道，改名字会让已装用户失联——请保持产物命名与 `make.bat`、`Installer/installer.iss` 以及发布工作流的资源清单一致。

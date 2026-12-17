@@ -35,10 +35,13 @@ public interface IPlugin : IPluginComponent
 public interface ISearchableItemProvider : IPluginComponent
 {
     bool EnableAlias => true;           // 是否允许对此数据源应用拼音等别名转写
+    string? ItemResultKind => null;
     event Action? ItemsChanged;         // 当数据源发生变动时触发，通知宿主重新拉取并更新索引
     IEnumerable<SearchableItem> GetSearchableItems();
 }
 ```
+
+若所有条目类型一致，可用 `ItemResultKind` 声明统一类型，例如 `"Application"`。保留默认值 `null` 时，宿主逐项读取 `SearchableItem.ResultKind`。
 
 ### 动态即时计算源 `IInstantResultProvider`
 
@@ -94,6 +97,8 @@ public interface IAliasProvider : IPluginComponent   // Name 来自 IPluginCompo
     void GetAliasesUtf8(string text, AliasByteSink dest);
 }
 ```
+
+需要实时匹配时可实现 `IAliasLiveMatcherProvider`。`CreateMatcher(string foldedTerm, bool commonOnly)` 返回不可变的 `IAliasTermMatcher`，不支持该搜索词时返回 `null`。启用 `commonOnly` 时每个字只取最常用读音。`TryFind` 以 UTF-16 代码单元为单位报告最靠左的连续匹配范围。
 
 ### 查询后缀 Token 处理器 `IQueryTokenProvider`
 

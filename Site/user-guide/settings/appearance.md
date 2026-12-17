@@ -17,6 +17,8 @@ Three mode selection cards are displayed at the top of the page:
 
 Themes are presented in an interactive card grid. Each card renders an accurate mini preview of the search bar, shadow borders, typography hierarchy, and highlighted result row colors. The active theme is marked with a checkmark badge.
 
+Each preview uses its own accent color for the magnifying glass. Applying a theme also updates the Lertaro window icons in the taskbar and `Alt+Tab`. Plugins keep their custom icons.
+
 ### Built-in & Bundled Themes
 
 - **Core Built-in Themes (CoreExtensions)**:

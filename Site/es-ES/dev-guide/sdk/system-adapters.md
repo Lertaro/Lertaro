@@ -2,10 +2,10 @@
 
 Este capítulo describe las interfaces de adaptador de `Lertaro.PluginSdk` para el acoplamiento profundo de ventanas, la extracción del directorio activo y la integración de la búsqueda incrustada en el Explorador de Windows, los cuadros de diálogo nativos de archivos y los administradores de archivos de terceros.
 
-Las cuatro viven en `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` y derivan de `IPluginComponent`, que es de donde procede el `Name` que el anfitrión lista en **Configuración → Plugins**: ninguna de estas interfaces declara `Name` por sí misma.
+Las cinco interfaces de componentes viven en `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` y derivan de `IPluginComponent`, que es de donde procede el `Name` que el anfitrión lista en **Configuración → Plugins**: ninguna de estas interfaces declara `Name` por sí misma.
 
 > [!NOTE]
-> El anfitrión carga las implementaciones de `IActivePathCollector`, `IFileDialogAdapter` e `IInlineSearchAdapter` en el **proceso auxiliar Hook** (que se ejecuta sin elevación por defecto y solo se eleva cuando una cuenta administradora activa esa opción en Configuración para interactuar con ventanas elevadas). Por eso sus miembros deben ser baratos y no interactivos: se ejecutan en la devolución de llamada de un gancho de teclado/ratón de bajo nivel, donde cualquier bloqueo que supere el `LowLevelHooksTimeout` del sistema descarta el gancho en silencio.
+> El **proceso Hook** también carga `IActivePathCollector`, `IFileDialogAdapter` e `IInlineSearchAdapter`. Las comprobaciones de entrada como `CanTrigger` deben responder enseguida y sin interacción. El host pone la navegación del diálogo en una cola aparte. Si un administrador activa la elevación, Hook y App pueden tener distintos niveles de privilegios.
 
 ## 1. Colector de carpetas abiertas `IOpenedFolderCollector`
 
@@ -68,10 +68,6 @@ public interface IFileDialogAdapter : IPluginComponent
 
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);          // dónde acoplar la tarjeta
 
-    // Sondas de colocación: dónde está el propio campo de destino del diálogo y dónde está su lista
-    // de archivos. La tarjeta incrustada lee ambas para decidir dónde colgarse: bajo el campo, sobre
-    // la lista, o donde quepa cuando no hay sitio debajo. Devolver false en cualquiera de ellas hace
-    // que el anfitrión recurra a GetDockBounds. Las dos responden por defecto "no veo ese control".
     bool TryGetTargetFieldBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
     bool TryGetFileListBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
 
@@ -85,7 +81,7 @@ public struct AdapterRect   // píxeles físicos
 ```
 
 - **`TargetIsFolderOnly`**: Con `true`, si el usuario selecciona un archivo desde los resultados de búsqueda, el anfitrión resuelve automáticamente su carpeta contenedora antes de invocar `NavigateTo`.
-- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`**: Solo para la colocación de la tarjeta. El posicionador prefiere colgar la tarjeta bajo el campo de destino del diálogo y usa la lista de archivos como ancla de respaldo; un diálogo cuyo adaptador no resuelva ninguna de las dos simplemente recibe el rectángulo de `GetDockBounds`.
+- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`** — Si hay espacio debajo del diálogo, la tarjeta se centra allí. Si se superpone, el borde derecho se alinea por orden con la lista de archivos, el campo de destino o `GetDockBounds`. El borde superior sigue la lista o la zona de acoplamiento. Devuelve `false` si no puedes localizar el control.
 - **`RestoreFocus`**: Devuelve el teclado al propio campo de edición del diálogo. El anfitrión la llama cuando el usuario abandona la tarjeta incrustada (`Escape`, o el atajo de invocación pulsado de nuevo con la tarjeta vacía), así que no debe activar nada más.
 
 ## 4. Adaptador de búsqueda incrustada `IInlineSearchAdapter`
@@ -111,6 +107,7 @@ public interface IInlineSearchAdapter : IPluginComponent
 
     string? GetSearchScope(IntPtr hwnd);
     bool ExecuteItem(IntPtr hwnd, string path, string searchInput);
+    bool NavigateInUserApp => false;
     bool LocateItem(IntPtr hwnd, string path) => false;
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);
 
@@ -126,6 +123,8 @@ public interface IInlineSearchAdapter : IPluginComponent
 ```
 
 - **`GetDockBounds`**: Devuelve los límites físicos del área de contenido usada realmente para acoplarse. El anfitrión utiliza este rectángulo del contenedor para calcular el tamaño y la posición de la búsqueda incrustada; cuando esas límites puedan resolverse, el adaptador debe devolver el área de contenido del panel activo del Explorador o del diálogo, no una ventana exterior no relacionada.
+- Activa `NavigateInUserApp` con `true` para ejecutar `ExecuteItem` y `LocateItem` en el proceso App del usuario, por ejemplo al iniciar un programa portátil.
+- Puedes implementar `IInlineSearchDockAnchor.GetDockTopRight(nint hwnd)`. El host lo llama en un hilo de trabajo. Devuelve la esquina superior derecha de la tarjeta en píxeles físicos de pantalla (`System.Drawing.Point?`) o `null` para la posición predeterminada.
 - **`CanTrigger`** es la esclusa de *cada* pulsación de tecla, así que debe responder a partir del nombre de clase que recibe: el gancho no puede permitirse ahí una ida y vuelta con UI Automation.
 - **`GetListItems`**: Nombres de las filas mostradas actualmente, usados para reflejar la selección. No devolver nada es válido; varios gestores soportados reportan cadenas vacías para sus filas, y por eso el anfitrión no identifica una fila solo por su nombre.
 - **`CanEnterActionsMode`**: `false` elimina por completo el menú de acciones para este anfitrión: el clic derecho, `Ctrl+O` y `→` se retiran, en lugar de abrir un panel vacío.

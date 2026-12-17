@@ -2,10 +2,10 @@
 
 この章では、Windows エクスプローラー、標準ファイルダイアログ、およびサードパーティ製ファイラーにまたがって、ウィンドウへの深いドッキング、アクティブなディレクトリの抽出、インライン検索の統合を行うための `Lertaro.PluginSdk` アダプターインターフェイスを解説します。
 
-これら 4 つはいずれも `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` に置かれ、`IPluginComponent` を継承します。ホストが **設定 → プラグイン** に並べる `Name` はそこから取得されます。これらのインターフェイス自身が `Name` を宣言することはありません。
+これら 5 つのコンポーネントインターフェイスはいずれも `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters` に置かれ、`IPluginComponent` を継承します。ホストが **設定 → プラグイン** に並べる `Name` はそこから取得されます。これらのインターフェイス自身が `Name` を宣言することはありません。
 
 > [!NOTE]
-> `IActivePathCollector`、`IFileDialogAdapter`、`IInlineSearchAdapter` の実装は、ホストによって **Hook ヘルパープロセス** にもロードされます（既定では標準権限で動作し、管理者アカウントが設定で昇格フックを有効にした場合のみ昇格して管理者ウィンドウと対話します）。そのため、これらのメンバーは軽量で非対話的でなければなりません。ローレベルのキーボード／マウス Hook のコールバック上で実行され、システムの `LowLevelHooksTimeout` を超える遅延が発生すれば Hook は黙って破棄されるためです。
+> **Hook プロセス**も `IActivePathCollector`、`IFileDialogAdapter`、`IInlineSearchAdapter` を読み込みます。`CanTrigger` などの入力判定は待機や画面表示を避け、すぐに返してください。ホストはダイアログの移動を別途キューに入れます。管理者が昇格を有効にすると Hook と App の権限が異なる場合があります。
 
 ## 1. 開かれているフォルダーコレクター `IOpenedFolderCollector`
 
@@ -68,11 +68,6 @@ public interface IFileDialogAdapter : IPluginComponent
 
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);          // カードをドッキングする位置
 
-    // 配置用プローブ。ダイアログ自身のターゲット フィールドがどこにあり、ファイル一覧が
-    // どこにあるかを教えます。インラインカードはこの 2 つを読んで自分の掛かる位置を決めます。
-    // フィールドの下、一覧の上、または下に余地がないときの収まる場所。どちらかを false で
-    // 返せば、ホストは GetDockBounds にフォールバックします。どちらも既定は「そのコントロール
-    // は見えません」。
     bool TryGetTargetFieldBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
     bool TryGetFileListBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
 
@@ -86,7 +81,7 @@ public struct AdapterRect   // 物理ピクセル
 ```
 
 - **`TargetIsFolderOnly`**：`true` の場合、ユーザーが検索結果でファイルを選択した際に、ホストは `NavigateTo` を呼ぶ前にその親フォルダーを自動解決します。
-- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`**：カードの配置専用です。配置側はダイアログのターゲット フィールドの下にカードを掛けることを優先し、ファイル一覧をフォールバックの基準位置として使います。いずれも解決できないダイアログには、そのまま `GetDockBounds` の矩形が当てられます。
+- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`** — ダイアログの下に空きがあれば中央に配置します。重ねる場合、右端はファイル一覧、入力欄、`GetDockBounds` の順に参照し、上端は一覧またはドッキング領域に合わせます。取得できないコントロールには `false` を返します。
 - **`RestoreFocus`**：キーボードをダイアログ自身の編集フィールドへ返します。ホストはユーザーがインラインカードを離れるとき（`Escape`、または空のカードで呼び出しホットキーをもう一度押したとき）にこれを呼ぶため、他に何もアクティブにしてはいけません。
 
 ## 4. インライン検索アダプター `IInlineSearchAdapter`
@@ -112,6 +107,7 @@ public interface IInlineSearchAdapter : IPluginComponent
 
     string? GetSearchScope(IntPtr hwnd);
     bool ExecuteItem(IntPtr hwnd, string path, string searchInput);
+    bool NavigateInUserApp => false;
     bool LocateItem(IntPtr hwnd, string path) => false;
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);
 
@@ -127,6 +123,8 @@ public interface IInlineSearchAdapter : IPluginComponent
 ```
 
 - **`GetDockBounds`**：実際にドッキングへ使用するコンテンツ領域の物理境界を返します。ホストはこのコンテナー矩形を使ってインライン検索ボックスのサイズと位置を決めます。解決できる場合は、無関係な外側のウィンドウではなく、アクティブなエクスプローラーのペインまたはダイアログのコンテンツ領域を返してください。
+- ポータブルアプリの起動などで `ExecuteItem` と `LocateItem` をユーザーの App プロセスで実行するには、`NavigateInUserApp` を `true` にします。
+- 任意で `IInlineSearchDockAnchor.GetDockTopRight(nint hwnd)` を実装できます。ホストはワーカースレッドで呼び出します。カード右上の画面座標を物理ピクセル（`System.Drawing.Point?`）で返します。既定の配置には `null` を返します。
 - **`CanTrigger`** は *あらゆる* キーストロークに対するゲートであるため、受け取ったクラス名だけで答える必要があります。Hook はここで UI Automation の往復をしている余裕を持ちません。
 - **`GetListItems`**：現在表示されている行の名前で、選択のミラーリングに使われます。何も返さないのも問題ありません。対応済みのファイラーには行について空文字列を報告するものが複数あるため、ホストは行を名前だけで識別しません。
 - **`CanEnterActionsMode`**：`false` にすると、このホストではアクションメニューが完全に消えます。右クリック、`Ctrl+O`、`→` はいずれも、空のパネルを開くのではなく中止されます。

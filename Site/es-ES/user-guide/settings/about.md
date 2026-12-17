@@ -44,6 +44,8 @@ Enlaces interactivos para abrir los directorios de almacenamiento en el Explorad
   - **Actualización silenciosa** —— Descarga e instala en segundo plano y reinicia Lertaro al terminar.
   - **Ir a la página de descargas** —— Abre la página de lanzamientos de GitHub en el navegador predeterminado para su descarga manual.
 - **Avisos de permisos**: Si se ejecuta con una cuenta sin permisos de administrador para reiniciar el servicio, un aviso guiará hacia la página de descarga manual.
+- Tras actualizar una instalación compartida desde la aplicación, Lertaro intenta reiniciarse en cada sesión que siga abierta y que estuviera ejecutando esa copia antes de la actualización.
+- Si instalaste con [Scoop](../getting-started#scoop-lertaro-np), úsalo también para actualizar. El actualizador integrado deja intacta la versión registrada en Scoop.
 
 ## 4. Configuración de complementos y copias de seguridad
 

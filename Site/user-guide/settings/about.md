@@ -44,6 +44,8 @@ Clickable links directly open storage directories in File Explorer (folders are 
   - **Silent In-Place Update** — Downloads and installs updates in the background and restarts Lertaro when done.
   - **Go to Download Page** — Opens the GitHub Releases page in your default browser for manual package downloads.
 - **Permission Safety Notices**: If running under a non-administrator account unable to restart the background service for in-place updates, a clear guidance banner directs you to the manual download page.
+- After an in-place update of a shared installation, Lertaro tries to restart in each still-signed-in session that was running that copy before the update.
+- If you installed through [Scoop](../getting-started#scoop-lertaro-np), use it for updates too. The built-in updater leaves Scoop’s version record unchanged.
 
 ## 4. Plugin settings and configuration backups
 

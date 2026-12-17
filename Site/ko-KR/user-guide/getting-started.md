@@ -22,6 +22,22 @@ Lertaro에 오신 것을 환영합니다! Lertaro는 Windows 환경에 최적화
 > [!TIP]
 > Surface Pro X나 스냅드래곤 탑재 노트북과 같은 Windows on ARM 기기에서는 네이티브 `Lertaro-Setup-arm64.exe` 또는 `Lertaro-Portable-arm64.zip`을 다운로드하여 최고의 성능과 배터리 효율을 경험하세요.
 
+### Scoop (`lertaro-np`)
+
+Scoop을 설치한 후 일반 PowerShell 창에서 공식 버킷을 추가하세요.
+
+```powershell
+scoop bucket add lertaro https://github.com/Lertaro/Lertaro
+```
+
+같은 계정으로 PowerShell을 관리자 권한으로 여세요. 이 패키지는 공식 설치 프로그램을 사용하며 전역 설치만 지원합니다.
+
+```powershell
+scoop install --global lertaro/lertaro-np
+```
+
+업데이트하려면 관리자 권한으로 `scoop update`와 `scoop update --global lertaro-np`를 차례로 실행하세요. 관리자 권한으로 `scoop uninstall --global lertaro-np`를 실행하면 사용자 설정을 남기고 제거합니다.
+
 ## 2. 핵심 아키텍처 개요
 
 Lertaro를 처음 실행하면 전용 Windows 서비스(서비스 이름 `LertaroService`, 바이너리 `Lertaro.Service.exe`)가 설치되고 실행됩니다. 이 구조를 이해하면 Lertaro를 더욱 효율적으로 활용할 수 있습니다.

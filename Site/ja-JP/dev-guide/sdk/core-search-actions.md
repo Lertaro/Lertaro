@@ -35,10 +35,13 @@ public interface IPlugin : IPluginComponent
 public interface ISearchableItemProvider : IPluginComponent
 {
     bool EnableAlias => true;           // ピンイン等のエイリアス変換を許可するかどうか
+    string? ItemResultKind => null;
     event Action? ItemsChanged;         // データ変更時に再インデックスを要求するイベント
     IEnumerable<SearchableItem> GetSearchableItems();
 }
 ```
+
+すべての項目が同じ種類なら `ItemResultKind` に `"Application"` などを指定できます。既定値の `null` では各項目の `SearchableItem.ResultKind` が使われます。
 
 ### 動的即時計算プロバイダー `IInstantResultProvider`
 
@@ -94,6 +97,8 @@ public interface IAliasProvider : IPluginComponent   // Name は IPluginComponen
     void GetAliasesUtf8(string text, AliasByteSink dest);
 }
 ```
+
+リアルタイム照合には `IAliasLiveMatcherProvider` を実装します。`CreateMatcher(string foldedTerm, bool commonOnly)` は不変の `IAliasTermMatcher` を返し、未対応の語には `null` を返します。`commonOnly` が有効な場合は各文字の最も一般的な読みだけを使います。`TryFind` は左端の連続一致範囲を UTF-16 コード単位で報告します。
 
 ### クエリ末尾トークンハンドラー `IQueryTokenProvider`
 

@@ -22,6 +22,22 @@ Puedes obtener la última versión en la página principal oficial. Cada versió
 > [!TIP]
 > Si utilizas un dispositivo Windows on ARM (como Surface Pro X o portátiles con Snapdragon), descarga la versión nativa `Lertaro-Setup-arm64.exe` o `Lertaro-Portable-arm64.zip` para obtener el mejor rendimiento y eficiencia energética.
 
+### Scoop (`lertaro-np`)
+
+Con Scoop instalado, añade el repositorio oficial en una ventana normal de PowerShell.
+
+```powershell
+scoop bucket add lertaro https://github.com/Lertaro/Lertaro
+```
+
+Abre PowerShell como administrador con la misma cuenta. El paquete usa el instalador oficial y requiere una instalación global.
+
+```powershell
+scoop install --global lertaro/lertaro-np
+```
+
+Para actualizar, ejecuta `scoop update` y después `scoop update --global lertaro-np` como administrador. Para desinstalar, ejecuta `scoop uninstall --global lertaro-np` como administrador. Se conservan los ajustes del usuario.
+
 ## 2. Descripción de la arquitectura
 
 Al ejecutar Lertaro por primera vez, se instala e inicia un servicio de Windows en segundo plano (nombre de servicio `LertaroService`, ejecutable `Lertaro.Service.exe`). Comprender este diseño te ayudará a aprovechar al máximo la herramienta:

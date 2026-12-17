@@ -7,7 +7,7 @@ Lertaro embraces a keyboard-first interaction philosophy while offering rich mou
 | Action | Default Hotkey | Description & Interaction Details |
 | :--- | :--- | :--- |
 | **Toggle Quick Window** | Double-tap `Ctrl` | Can be set to a double-tap mode or standard key combinations (e.g. `Alt+Space`). A double-tap consists of two complete press-and-release cycles of the **same** modifier key. The two key-down events must be **more than 100 ms and less than 300 ms** apart, and each hold must be shorter than 300 ms. It triggers on the second release. Left and right `Ctrl` are different keys. Holding another modifier key or a mouse button blocks the gesture. Pressing or releasing another key, clicking, or scrolling during the gesture cancels it. An ordinary key already held before the gesture does not block it. Software mask events using `0x07` or `F13–F24` are ignored; explicitly configured shortcuts still take precedence. Global shortcuts also accept input forwarded by remote-control and key-remapping software. In the double-tap form the modifier itself is never swallowed, so ordinary `Ctrl`+`C` style shortcuts keep working. When **Open full panel by default** is enabled, this shortcut opens the Full Window instead: it is brought to the foreground once when first shown, refocused when visible but inactive, and when already active a repeat press returns to the Quick Window by default (or closes outright when **Close Full Window on Repeat Hotkey** is enabled). It is not automatically kept topmost. |
-| **Quick Jump** | `Ctrl+G` | Jumps file dialogs directly to the directory most recently browsed in Explorer, a supported file manager, or a file dialog. |
+| **Quick Switch** | `Ctrl+G` | In a file dialog, prefer the folder reported by the same process, then the last folder browsed in a supported file manager. |
 | **Quick Navigation Menu** | No default | An optional global shortcut opens the Quick Navigation menu. From the desktop or an ordinary app it uses desktop context; in File Explorer and native file dialogs it uses the active window context. File managers and file dialogs remain allowed even when ordinary foreground protections suppress global hotkeys. |
 | **Select Next Item** | `Ctrl+N` or `↓` | Moves highlight down. Navigates across groups in the Quick Panel. In Quick Launch, the arrow keys follow the visible grid; **←** and **→** follow the reading order across row boundaries, while **↑** and **↓** keep the current column and only move between adjacent rows, stopping where the target row has no item in that column. When Quick Launch is visible with an empty query, `Ctrl+N` cycles to the next data source and wraps at the end. |
 | **Select Previous Item** | `Ctrl+P` or `↑` | Moves highlight up. Navigates across groups in the Quick Panel. In Quick Launch, the arrow keys follow the visible grid; **←** and **→** follow the reading order across row boundaries, while **↑** and **↓** keep the current column and only move between adjacent rows, stopping where the target row has no item in that column. When Quick Launch is visible with an empty query, `Ctrl+P` cycles to the previous data source and wraps at the beginning. |
@@ -30,19 +30,19 @@ When an inline search box is embedded in a native file dialog and the query is e
 
 ### Summoning and Focus Handover in the Inline Window
 
-A card docked in a native file dialog deliberately **does not steal the keyboard**: the dialog keeps focus, so you keep typing into its own file-name field while the card mirrors the query. The gestures that move the caret are:
+Typing in the dialog’s **file name field** edits the name only. To search, click the card’s search box or use the summon hotkey.
 
 | Gesture | Effect | Conditions |
 | :--- | :--- | :--- |
-| **Type a letter or digit** | Summons the card and carries that first character into the search box; further keystrokes keep flowing in | Real keystrokes only — synthesized input from automation tools is passed through untouched, and nothing is captured while a context or system menu is open |
+| **Type a letter or digit** | Summons the card and carries that first character into the search box; further keystrokes keep flowing in | In a supported file manager’s file list, with typing activation enabled and no edit field or menu active. Synthetic input is ignored. |
 | **Double-tap `Ctrl`** (or your configured summon hotkey) | Puts the caret in the card's own search box. When the box already has the caret and the query is empty, it instead clears the query and hands focus back to the dialog's field, keeping the card open | The same hotkey as everywhere else, so rebinding it under [**Settings → Hotkeys**](./settings/hotkeys-page) moves this too. A file dialog stays eligible even when a blacklist or fullscreen would normally silence global hotkeys |
-| **`Escape`** | While the **dialog** holds the keyboard, the card closes. While the **card** holds it, the query is cleared and focus returns to the dialog (in a file dialog) or the card closes (docked over a plain Explorer window) | |
-| **`Backspace`** on an empty box | Leaves the search exactly like `Escape` | Only when the card has the caret; while the dialog holds the keyboard the key only edits the card's query |
-| **`Enter`** on an empty box | Leaves the search like `Escape` | Only when the card has the caret — while the dialog holds the keyboard, `Enter` opens the highlighted browsing row |
+| **`Escape`** | In a **file dialog**, clears the search and returns focus to the dialog. In **Explorer**, closes the card. | When the inline search box has focus |
+| **`Backspace`** on an empty box | Leaves the search exactly like `Escape` | When the inline search box has focus |
+| **`Enter`** on an empty box | Leaves the search like `Escape` | When the inline search box has focus |
 | **`Tab`** | Always stays the dialog's own control traversal, so reach the card with the summon hotkey instead | |
 
 > [!NOTE]
-> Inside a file dialog the action menu is unavailable for the card (`Ctrl+O`, `→` and right-click do nothing there), and `Alt+P` preview is not offered either. Mouse still works on the rows: **left-click** opens the highlighted result, **`Ctrl`+click** opens it as administrator, a row can be **dragged out** into the dialog, and simply **hovering** moves the selection — which the host file manager mirrors.
+> In a file dialog, **click a file** to pass it to the dialog. To visit its folder and keep the current file name, click the row’s **folder button** or press **`Shift+Enter`** in the card. **`Ctrl`+click** also uses the dialog. The card offers neither the action menu nor `Alt+P` preview here.
 
 ## 2. Search Box Icon & Mouse Gestures
 
@@ -108,13 +108,13 @@ To ensure consistent and deterministic interaction, the following keys behave id
 | `Ctrl+Shift+Enter` | Result List | Launches the selected item with administrative privileges. |
 | `Escape` | Quick Window | Hides the window. It never empties the box in that press — the query is kept or dropped by **Keep search box content after closing** instead. |
 | `Escape` | Full Window | Clears the query and refocuses the box; closes the window when the box is already empty, or straight away when **Keep search box content after closing** is on (so you never press it twice for nothing). |
-| `Escape` | Inline card | See **Summoning and Focus Handover in the Inline Window** above: it closes the card while the dialog holds the keyboard, and hands focus back while the card holds it. |
+| `Escape` | Inline card | See **Summoning and Focus Handover in the Inline Window** for the behavior in file dialogs and Explorer. |
 | `Escape` | Action Menu | One press per level: clears the action filter, then steps back out of the submenu, then leaves the menu and restores the original query. |
 | `Backspace` | Action Menu | Exits the action menu back to the search list when filter text is empty. |
 | `←` / `→` Arrow Keys | Action Menu | Left arrow navigates back to parent menu; right arrow enters submenus. `Tab` enters a submenu too, unless you have bound it to the next/previous-item hotkey. |
 | `Tab` | Inline card | Swallowed so focus cannot leave the search box, while `Tab` inside the dialog itself keeps traversing its own controls as usual. |
 | `Tab` | Action Menu | Enters the highlighted submenu — unless you have bound `Tab` to the next/previous-item hotkey, which wins. |
-| `Apps` / `Shift+F10` | Full Window | Opens the action menu for the current selection, exactly like right-click. |
+| `Apps` / `Shift+F10` | Full Window | In the results list, opens actions for the selection. In either search box, opens the text editing menu. |
 | `Alt+Space` | All Lertaro Windows | Suppressed to prevent triggering system titlebar menus on borderless windows. |
 | `Alt+F4` | Full / Settings Windows | Closes window normally; suppressed on Quick, Inline, Quick Panel, Preview, LocalSend and in-app dialog windows. |
 

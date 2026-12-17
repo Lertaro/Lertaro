@@ -20,12 +20,12 @@ Compatibles directamente con el motor central de Lertaro sin necesidad de plugin
 | Tipo de ventana anfitriona | Búsqueda incrustada | Activador de Navegación rápida | Detección de ruta activa |
 | :--- | :--- | :--- | :--- |
 | **Explorador de archivos de Windows** | Compatible | Clic central en zonas vacías, o doble clic izquierdo una vez activado | Compatible |
-| **Diálogos modernos de Abrir/Guardar** | Compatible (Incrustado directamente) | Clic central, o clic izquierdo en el logotipo incrustado | — |
+| **Diálogos modernos de Abrir/Guardar** | Compatible (Incrustado directamente) | Clic central, o clic izquierdo en el logotipo incrustado | Si se puede leer la barra de direcciones |
 | **Diálogos clásicos de Abrir/Guardar** | Compatible | Clic central, o clic izquierdo en el logotipo incrustado | — |
-| **Diálogos clásicos "Buscar carpeta"** | Compatible | Clic central, o clic izquierdo en el logotipo incrustado | — |
+| **Selectores de carpetas modernos y clásicos** | Compatible | Clic central, o clic izquierdo en el logotipo incrustado | Selectores modernos con barra de direcciones legible |
 
 > [!NOTE]
-> En los diálogos de selección de archivos, Lertaro ya está incrustado en el propio diálogo, por lo que no requiere detección externa de ruta. Al hacer clic en un destino de Navegación rápida, el diálogo salta directamente a esa carpeta.
+> La navegación rápida lleva el diálogo a la carpeta elegida. Los diálogos modernos también permiten leer la ruta actual en la barra de direcciones. Si buscas un nombre de archivo en un selector de carpetas, el grupo `Carpetas con archivos coincidentes` muestra cada carpeta una sola vez. Selecciónala para ir a ella sin abrir el archivo.
 
 ## 3. Exploradores de terceros profesionales (Plugins opcionales)
 
@@ -64,4 +64,4 @@ Muchos programas profesionales emplean ventanas propias en lugar de los diálogo
 | Diálogo de adición de archivos de **Bandizip** | Compatible | Clic central o clic en el logotipo | Selección de archivos fuente |
 | Diálogos Abrir/Guardar de **AutoCAD** | Compatible | Clic central o clic en el logotipo | Optimizado para el almacenamiento y consulta de planos CAD |
 
-Los plugins identifican la jerarquía de controles internos, manteniéndose compatibles con independencia de paquetes de idioma o modificaciones visuales de la interfaz.
+Desde Lertaro v5.14.7 se admiten los diálogos de extracción y de adición de archivos de Bandizip 8. La detección depende de los controles de la ventana y puede verse afectada por cambios de diseño en versiones posteriores.

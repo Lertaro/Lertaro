@@ -36,10 +36,13 @@ Adecuado para conjuntos de datos relativamente estáticos que no cambian con cad
 public interface ISearchableItemProvider : IPluginComponent
 {
     bool EnableAlias => true;           // Permite la transliteración de alias (p. ej. pinyin)
+    string? ItemResultKind => null;
     event Action? ItemsChanged;         // Se dispara al cambiar los datos para reindexar
     IEnumerable<SearchableItem> GetSearchableItems();
 }
 ```
+
+Si todos los elementos son del mismo tipo, decláralo en `ItemResultKind`, por ejemplo `"Application"`. Con el valor predeterminado `null`, el host lee `SearchableItem.ResultKind` de cada elemento.
 
 ### Proveedor de cálculo dinámico instantáneo `IInstantResultProvider`
 
@@ -97,6 +100,8 @@ public interface IAliasProvider : IPluginComponent   // El nombre viene de IPlug
     void GetAliasesUtf8(string text, AliasByteSink dest);
 }
 ```
+
+Para cotejar en tiempo real, implementa `IAliasLiveMatcherProvider`. Su método `CreateMatcher(string foldedTerm, bool commonOnly)` devuelve un `IAliasTermMatcher` inmutable o `null` si no admite el término. Con `commonOnly` activo se usa solo la lectura más frecuente de cada carácter. `TryFind` indica el primer tramo contiguo que coincide en unidades de código UTF-16.
 
 ### Manejador de tokens de sufijo de consulta `IQueryTokenProvider`
 

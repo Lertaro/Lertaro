@@ -26,6 +26,10 @@
 - **Revisar reglas de exclusión**: Ve a [**Configuración → Indexación → Reglas de exclusión**](./settings/index-drives#_5-reglas-de-exclusion) y confirma que no esté excluido por ruta exacta, comodines o expresiones regulares.
 - **Comprobar activación de unidad**: En [**Configuración → Indexación → Unidades locales**](./settings/index-drives), confirma que la unidad esté habilitada.
 
+Si encuentras un resultado en una unidad de red pero el diálogo no puede abrirlo, prueba a introducir allí la ruta UNC del recurso compartido. Una aplicación con privilegios elevados puede no ver las unidades asignadas al usuario.
+
+> A partir de la versión siguiente a v5.14.8 — Al ir a archivos o carpetas de una unidad asignada, se usa la ruta compartida cuando hace falta. La tarjeta sigue acoplada al cambiar brevemente el foco.
+
 ## 5. El menú de candidatos IME no aparece en la Ventana incrustada
 
 - **Diseño sin foco**: La [Ventana incrustada](./getting-started#_3-tres-modalidades-de-ventana) no toma el foco del teclado para evitar parpadeos al cerrarse. Dado que los menús de candidatos de ciertos métodos de entrada (IME) requieren foco real de ventana, pueden no mostrarse en modo incrustado.

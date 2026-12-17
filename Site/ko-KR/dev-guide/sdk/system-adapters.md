@@ -2,10 +2,10 @@
 
 이 장에서는 Windows 파일 탐색기, 네이티브 파일 대화상자, 서드파티 파일 관리자 전반에서 창 도킹, 활성 디렉터리 추출, 인라인 검색 통합을 수행하기 위한 `Lertaro.PluginSdk` 어댑터 인터페이스를 다룹니다.
 
-네 인터페이스는 모두 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`에 위치하고 `IPluginComponent`에서 파생됩니다. **설정 → 플러그인**에 나열되는 `Name`이 여기서 나오며, 이 인터페이스들 스스로 `Name`을 선언하지는 않습니다.
+다섯 가지 구성 요소 인터페이스는 모두 `Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters`에 위치하고 `IPluginComponent`에서 파생됩니다. **설정 → 플러그인**에 나열되는 `Name`이 여기서 나오며, 이 인터페이스들 스스로 `Name`을 선언하지는 않습니다.
 
 > [!NOTE]
-> `IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter` 구현체는 호스트에 의해 **Hook 보조 프로세스**로 로드됩니다(기본값은 일반 권한으로 실행되며, 관리자 계정이 설정에서 권한 상승 훅을 활성화한 경우에만 승격되어 관리자 창과 상호 작용합니다). 그래서 이 멤버들은 저렴하고 비대화적으로 동작해야 합니다. 저수준 키보드/마우스 후크 콜백에서 실행되며, 시스템의 `LowLevelHooksTimeout`을 넘는 지연은 후크를 조용히 떨어뜨리기 때문입니다.
+> **Hook 프로세스**도 `IActivePathCollector`, `IFileDialogAdapter`, `IInlineSearchAdapter`를 로드합니다. `CanTrigger` 같은 입력 검사는 대기하거나 창을 띄우지 않고 빠르게 반환해야 합니다. 호스트는 대화 상자 탐색을 따로 큐에 넣습니다. 관리자가 권한 상승을 켜면 Hook과 App의 권한 수준이 다를 수 있습니다.
 
 ## 1. 열린 폴더 수집기 `IOpenedFolderCollector`
 
@@ -67,10 +67,6 @@ public interface IFileDialogAdapter : IPluginComponent
 
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);          // 카드를 도킹할 위치
 
-    // 배치 프로브: 대화상자 자신의 대상 필드가 어디 있고 파일 목록이 어디 있는지를 알려 준다.
-    // 인라인 카드는 이 둘을 읽어 자기 위치를 정한다 -- 필드 아래, 목록 위, 또는 아래에 자리가
-    // 없을 때는 들어갈 수 있는 곳. 어느 쪽이든 false를 반환하면 호스트는 GetDockBounds로
-    // 물러난다. 둘 다 "그 컨트롤은 확인할 수 없다"가 기본값이다.
     bool TryGetTargetFieldBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
     bool TryGetFileListBounds(IntPtr hwnd, out AdapterRect bounds) { bounds = default; return false; }
 
@@ -84,7 +80,7 @@ public struct AdapterRect   // 물리 픽셀
 ```
 
 - **`TargetIsFolderOnly`**: `true`이면 사용자가 검색 결과에서 파일을 선택했을 때 호스트가 `NavigateTo`를 호출하기 전에 부모 폴더를 자동으로 해석합니다.
-- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`**: 카드 배치 전용입니다. 배치기는 카드를 대화상자의 대상 필드 아래에 거는 것을 선호하고 파일 목록을 대체 기준점으로 쓰며, 어댑자가 둘 중 어느 것도 확인할 수 없는 대화상자는 단순히 `GetDockBounds` 사각형을 받습니다.
+- **`TryGetTargetFieldBounds` / `TryGetFileListBounds`** — 대화 상자 아래에 공간이 충분하면 카드를 그 아래 가운데에 배치합니다. 겹쳐 표시할 때 오른쪽 가장자리는 파일 목록, 대상 입력란, `GetDockBounds` 순으로 정합니다. 위쪽은 파일 목록이나 도킹 영역에 맞춥니다. 찾을 수 없는 컨트롤에는 `false`를 반환하세요.
 - **`RestoreFocus`**: 키보드를 대화상자 자신의 입력 필드로 돌려줍니다. 사용자가 인라인 카드를 떠날 때(`Escape`, 또는 검색어가 빈 카드에서 소환 단축키를 다시 누른 경우) 호스트가 호출하므로, 이 메서드는 다른 것을 활성화하면 안 됩니다.
 
 ## 4. 인라인 검색 어댑터 `IInlineSearchAdapter`
@@ -109,6 +105,7 @@ public interface IInlineSearchAdapter : IPluginComponent
 
     string? GetSearchScope(IntPtr hwnd);
     bool ExecuteItem(IntPtr hwnd, string path, string searchInput);
+    bool NavigateInUserApp => false;
     bool LocateItem(IntPtr hwnd, string path) => false;
     bool GetDockBounds(IntPtr hwnd, out AdapterRect rect);
 
@@ -124,6 +121,8 @@ public interface IInlineSearchAdapter : IPluginComponent
 ```
 
 - **`GetDockBounds`**: 실제 도킹에 사용하는 콘텐츠 영역의 물리 경계를 반환합니다. 호스트는 이 컨테이너 사각형으로 인라인 검색창의 크기와 위치를 정합니다. 해당 경계를 확인할 수 있다면, 어댑자는 관련 없는 바깥 창이 아니라 활성 탐색기 패널이나 대화상자 콘텐츠 영역을 반환해야 합니다.
+- 포터블 프로그램 실행 등으로 사용자의 App 프로세스에서 `ExecuteItem`과 `LocateItem`을 실행하려면 `NavigateInUserApp`을 `true`로 설정하세요.
+- 필요하면 `IInlineSearchDockAnchor.GetDockTopRight(nint hwnd)`를 구현하세요. 호스트가 작업자 스레드에서 호출합니다. 카드 오른쪽 위의 화면 좌표를 물리 픽셀(`System.Drawing.Point?`)로 반환하거나 기본 위치를 사용하려면 `null`을 반환하세요.
 - **`CanTrigger`**는 *모든* 키 입력을 통과시키는 관문이므로, 주어진 클래스명만으로 답해야 합니다. 후크는 그곳에서 UI Automation 왕복을 감당할 수 없습니다.
 - **`GetListItems`**: 선택 미러링에 쓰는, 현재 표시된 행들의 이름입니다. 아무것도 반환하지 않아도 괜찮습니다. 지원하는 일부 관리자는 행 이름을 빈 문자열로 보고하며, 그래서 호스트는 이름만으로 행을 식별하지 않습니다.
 - **`CanEnterActionsMode`**: `false`면 이 호스트에서 액션 메뉴가 완전히 사라집니다. 빈 패널을 여는 대신 우클릭과 `Ctrl+O`와 `→`가 모두 물러납니다.
