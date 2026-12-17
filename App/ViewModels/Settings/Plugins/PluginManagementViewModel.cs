@@ -18,10 +18,12 @@ public class PluginManagementViewModel : ViewModelBase
     private readonly System.ComponentModel.PropertyChangedEventHandler _translationHandler;
 
     private readonly UserSettings _userSettings;
+    private readonly ProjectedPluginStore? _projectedStore;
 
-    public PluginManagementViewModel(UserSettings userSettings)
+    public PluginManagementViewModel(UserSettings userSettings, ProjectedPluginStore? projectedStore = null)
     {
         _userSettings = userSettings;
+        _projectedStore = projectedStore;
         // Filled by LoadAsync, not here. Building the list is a reflection scan -- AppDomain.GetAssemblies plus
         // two GetTypes() passes per plugin DLL, then a component and a config-field view model for each -- and
         // doing it in the constructor put that whole cost on the UI thread the moment the page opened, which is
@@ -64,6 +66,8 @@ public class PluginManagementViewModel : ViewModelBase
     private async Task LoadPluginsAsync()
     {
         var list = await Task.Run(() => PluginLoaderHelper.BuildPluginList(_userSettings)).ConfigureAwait(true);
+        if (_projectedStore != null)
+            list = _projectedStore.MergeIntoLoadedList(list);
 
         foreach (var plugin in list)
             Plugins.Add(plugin);
