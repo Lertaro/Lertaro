@@ -1,4 +1,5 @@
 using System.Text;
+using Lertaro.Core.Hook.Commands;
 using Lertaro.PluginSdk.Registries;
 
 using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
@@ -64,7 +65,9 @@ internal sealed class ExplorerWindowClassifier
             var dialogHwnd = FindMatchingDialogWindow(hwnd, pluginTimeoutMs, out var adapter);
             if (dialogHwnd != IntPtr.Zero && adapter != null)
             {
-                var previousWasPathProvider = _tracker.IsExplorerOrDesktopActive && !_tracker.IsActiveWindowDialog;
+                var previousWasPathProvider = !_tracker.IsDesktop && !_tracker.IsActiveWindowDialog
+                    && _tracker.ActiveHwnd != dialogHwnd
+                    && (_tracker.IsExplorerOrDesktopActive || _tracker.ActiveInlineAdapter?.IsFileExplorer == true);
                 TrackFileDialogWindow(dialogHwnd, previousWasPathProvider, TimeSpan.FromMilliseconds(pluginTimeoutMs));
                 return;
             }
@@ -272,9 +275,11 @@ internal sealed class ExplorerWindowClassifier
             providerScope = ExplorerStaInvoker.RunOnStaWithTimeout(
                 () => provider.Adapter.GetSearchScope(provider.Hwnd), null, pluginReadTimeout);
 
-        _dialogTracker.NoteDialogSeen(mainDialog, previousWasPathProvider,
-            providerAdapter == null ? null : () => ExplorerStaInvoker.RunOnStaWithTimeout(
-                () => providerAdapter.GetSearchScope(providerHwnd), null, pluginReadTimeout));
+        var follow = isNewActivation
+            ? _dialogTracker.NoteDialogSeen(mainDialog, previousWasPathProvider,
+                providerAdapter == null ? null : () => ExplorerStaInvoker.RunOnStaWithTimeout(
+                    () => providerAdapter.GetSearchScope(providerHwnd), null, pluginReadTimeout))
+            : null;
 
         // Bounded dispatch (see the collector loop above). On timeout the null fallback flows into the
         // keep-last-known branch below, matching the empty-result handling.
@@ -306,6 +311,10 @@ internal sealed class ExplorerWindowClassifier
         // flagged as a dialog path: a mirror only replaces its last-browsed path for a non-dialog one, which
         // is the distinction Quick Switch depends on.
         _tracker.RaisePathCaptured(_tracker.LastPath, false, true);
+
+        if (follow != null && FileDialogNavigationTracker.FollowTarget(follow, measured,
+            UserSettings.Load().AutoFollowFileManagerInDialogs) is { } target)
+            FileDialogCommandHandler.NavigateOffThread(_tracker, mainDialog, target, autoFollow: true);
     }
 
     private IntPtr FindMatchingDialogWindow(IntPtr hwnd, int pluginTimeoutMs, out IFileDialogAdapter? adapter)

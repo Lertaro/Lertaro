@@ -452,8 +452,12 @@ public class ExplorerTracker : IDisposable
                 RederiveActiveDialogAdapterIfStale();
             }
 
-            if (!pathIsDialog) { _dialogTracker.SetLastActiveExplorerPath(path); RefreshProviderPath(_activeHwnd, path); }
-            else RememberDialogPath(_activeHwnd, path);
+            if (pathIsDialog) RememberDialogPath(_activeHwnd, path);
+            else if (!isDesktop)
+            {
+                _dialogTracker.SetLastActiveExplorerPath(path);
+                RefreshProviderPath(_activeHwnd, path);
+            }
             RaisePathCaptured(path, isDesktop, pathIsDialog);
         }
     }

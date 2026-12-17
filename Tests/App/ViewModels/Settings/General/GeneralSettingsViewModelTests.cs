@@ -46,6 +46,20 @@ public sealed class GeneralSettingsViewModelTests
     }
 
     [TestMethod]
+    public void AutoFollowFileManagerInDialogs_DefaultsOnForOldSettingsAndStagesChanges()
+    {
+        var settings = System.Text.Json.JsonSerializer.Deserialize<UserSettings>("{}")!;
+        var vm = new GeneralSettingsViewModel(settings);
+        Assert.IsTrue(vm.AutoFollowFileManagerInDialogs);
+        vm.AutoFollowFileManagerInDialogs = false;
+        Assert.IsFalse(vm.AutoFollowFileManagerInDialogs);
+        Assert.IsTrue(settings.AutoFollowFileManagerInDialogs);
+
+        var disabled = System.Text.Json.JsonSerializer.Deserialize<UserSettings>("""{"AutoFollowFileManagerInDialogs":false}""")!;
+        Assert.IsFalse(new GeneralSettingsViewModel(disabled).AutoFollowFileManagerInDialogs);
+    }
+
+    [TestMethod]
     public void ShowOpenedFoldersInInlineSearch_DefaultsToEnabledAndCanBeStaged()
     {
         var settings = new UserSettings();

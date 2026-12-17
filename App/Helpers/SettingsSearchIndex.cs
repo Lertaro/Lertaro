@@ -90,6 +90,7 @@ public static class SettingsSearchIndex
         new("General_OrFirstPrecedence", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowOrFirstPrecedence", "General_SysTitle"),
         new("General_KeepSearchText", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowKeepSearchText", "General_SysTitle"),
         new("General_ShowOpenedFoldersInInlineSearch", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowShowOpenedFoldersInInlineSearch", "General_SysTitle"),
+        new("General_AutoFollowFileManagerInDialogs", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowAutoFollowFileManagerInDialogs", "General_SysTitle"),
         new("General_InlineSearchWindowWidth", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowInlineSearchWidth", "General_SysTitle"),
         new("General_InlineSearchWindowMaxRows", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowInlineSearchMaxRows", "General_SysTitle"),
         new("General_InlineSearchDialogMaxRows", "General", vm => vm.General.SelectedTab = "System", "TabSystem/RowInlineSearchDialogMaxRows", "General_SysTitle"),

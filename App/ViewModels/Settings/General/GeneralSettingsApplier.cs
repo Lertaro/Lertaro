@@ -58,6 +58,7 @@ internal static class GeneralSettingsApplier
         // Read on the next quick-window search, so the export action appears/disappears without a restart.
         userSettings.EnableRankingDetailsExport = enableRankingDetailsExport;
         userSettings.ShowOpenedFoldersInInlineSearch = showOpenedFoldersInInlineSearch;
+        userSettings.AutoFollowFileManagerInDialogs = vm.AutoFollowFileManagerInDialogs;
         userSettings.InlineSearchWindowWidthPercent = ToStoredInlineCardWidthPercent(inlineSearchWindowWidthPercent);
         userSettings.InlineSearchWindowMaxRows = inlineSearchWindowMaxRows;
         userSettings.InlineSearchDialogMaxRows = inlineSearchDialogMaxRows;

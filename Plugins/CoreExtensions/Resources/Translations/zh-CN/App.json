@@ -475,6 +475,8 @@
   "General_DefaultFileManagerEnabled": "使用第三方文件管理器打开文件夹",
   "General_ShowOpenedFoldersInInlineSearch": "在内嵌搜索中显示当前打开的文件夹",
   "General_ShowOpenedFoldersInInlineSearchDesc": "内嵌窗口停靠在文件选择器时，显示该选择器当前打开的文件夹。",
+  "General_AutoFollowFileManagerInDialogs": "切回文件选择器时自动跳转到文件管理器的当前目录",
+  "General_AutoFollowFileManagerInDialogsDesc": "在文件管理器中浏览文件夹后，切回已打开的文件选择器时自动进入该文件夹。首次打开时保留原目录。",
   "General_InlineSearchWindowWidth": "内嵌窗口宽度 (%)",
   "General_InlineSearchWindowWidthDesc": "内嵌窗口停靠在某个窗口上时，以该窗口宽度为 100% 按此百分比取宽，可设 20–100。实际宽度还会按屏幕自动收放：下限是该窗口宽度的 20% 与屏幕宽度的 1/6 中的较大者，上限是该窗口本身与屏幕宽度的 90% 中的较小者。",
   "General_InlineSearchWindowMaxRows": "内嵌窗口显示条数（普通窗口）",

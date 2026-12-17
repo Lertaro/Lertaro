@@ -53,11 +53,11 @@ internal static class FileDialogCommandHandler
     /// The adapter is resolved HERE, from the handle, rather than handed in from the caller's snapshot: see
     /// <see cref="ResolveAdapter(ExplorerTracker?, IntPtr)"/>.
     /// </remarks>
-    internal static void NavigateOffThread(ExplorerTracker? tracker, IntPtr dialogHwnd, string path, bool restoreFocus = false) =>
-        ThreadPool.QueueUserWorkItem(_ => NavigateResolvingAdapter(tracker, dialogHwnd, path, restoreFocus));
+    internal static void NavigateOffThread(ExplorerTracker? tracker, IntPtr dialogHwnd, string path, bool restoreFocus = false, bool autoFollow = false) =>
+        ThreadPool.QueueUserWorkItem(_ => NavigateResolvingAdapter(tracker, dialogHwnd, path, restoreFocus, autoFollow));
 
     /// <summary>Resolves the adapter for the window that is actually being navigated, then navigates.</summary>
-    internal static void NavigateResolvingAdapter(ExplorerTracker? tracker, IntPtr dialogHwnd, string path, bool restoreFocus = false)
+    internal static void NavigateResolvingAdapter(ExplorerTracker? tracker, IntPtr dialogHwnd, string path, bool restoreFocus = false, bool autoFollow = false)
     {
         IFileDialogAdapter? adapter;
         try
@@ -75,6 +75,10 @@ internal static class FileDialogCommandHandler
             Logger.Log($"[FileDialogCommandHandler] No adapter matched 0x{dialogHwnd:x}; it cannot be navigated to '{path}'.", LogLevel.Warn);
             return;
         }
+
+        // An automatic return must not take focus back from a user already working in the card.
+        if (autoFollow && (tracker?.ActiveHwnd != dialogHwnd || ExplorerNativeHooks.GetForegroundWindow() != dialogHwnd))
+            return;
 
         // Adapter resolution can take time. Never restore focus over another application.
         if (restoreFocus && !IsForegroundDialogOrOwnedWindow(dialogHwnd))

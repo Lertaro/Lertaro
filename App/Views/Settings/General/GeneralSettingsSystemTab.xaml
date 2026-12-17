@@ -262,6 +262,11 @@
                            Margin="0,12,0,0"/>
                 <TextBlock Style="{StaticResource SettingsHintText}" TextWrapping="Wrap"
                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ShowOpenedFoldersInInlineSearchDesc]}"/>
+                <CheckBox x:Name="RowAutoFollowFileManagerInDialogs" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_AutoFollowFileManagerInDialogs]}"
+                          IsChecked="{Binding General.AutoFollowFileManagerInDialogs, Mode=TwoWay}"
+                          Margin="0,12,0,0"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" TextWrapping="Wrap"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_AutoFollowFileManagerInDialogsDesc]}"/>
 
                 <Grid x:Name="RowInlineSearchWidth" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>

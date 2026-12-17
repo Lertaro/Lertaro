@@ -30,6 +30,7 @@ public class GeneralSettingsViewModel : ViewModelBase
     private bool _enableEverythingIpc;
     private bool _enableRankingDetailsExport;
     private bool _showOpenedFoldersInInlineSearch;
+    private bool _autoFollowFileManagerInDialogs;
     private int _inlineSearchWindowWidthPercent;
     private int _inlineSearchWindowMaxRows;
     private int _inlineSearchDialogMaxRows;
@@ -77,6 +78,7 @@ public class GeneralSettingsViewModel : ViewModelBase
         _enableEverythingIpc = userSettings.EnableEverythingIpc;
         _enableRankingDetailsExport = userSettings.EnableRankingDetailsExport;
         _showOpenedFoldersInInlineSearch = userSettings.ShowOpenedFoldersInInlineSearch;
+        _autoFollowFileManagerInDialogs = userSettings.AutoFollowFileManagerInDialogs;
         _inlineSearchWindowWidthPercent = userSettings.InlineSearchWindowWidthPercent ?? UiMetrics.DefaultInlineCardWidthPercent;
         _inlineSearchWindowMaxRows = userSettings.InlineSearchWindowMaxRows;
         _inlineSearchDialogMaxRows = userSettings.InlineSearchDialogMaxRows;
@@ -223,6 +225,12 @@ public class GeneralSettingsViewModel : ViewModelBase
     {
         get => _showOpenedFoldersInInlineSearch;
         set => SetProperty(ref _showOpenedFoldersInInlineSearch, value);
+    }
+
+    public bool AutoFollowFileManagerInDialogs
+    {
+        get => _autoFollowFileManagerInDialogs;
+        set => SetProperty(ref _autoFollowFileManagerInDialogs, value);
     }
 
     /// <summary>How wide the inline card may get, as a percent of the window it docks to.</summary>

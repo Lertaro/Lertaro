@@ -475,6 +475,8 @@
   "General_DefaultFileManagerEnabled": "Open folders with a third-party file manager",
   "General_ShowOpenedFoldersInInlineSearch": "Show currently open folders in inline search",
   "General_ShowOpenedFoldersInInlineSearchDesc": "When the inline window is docked in a file picker, show the folders currently open in that picker.",
+  "General_AutoFollowFileManagerInDialogs": "Follow the file manager’s folder when returning to a file dialog",
+  "General_AutoFollowFileManagerInDialogsDesc": "When you switch back to an open file dialog, go to the folder you browsed in the file manager. Newly opened dialogs keep their original folder.",
   "General_InlineSearchWindowWidth": "Inline Window Width (%)",
   "General_InlineSearchWindowWidthDesc": "When the inline window docks onto a window, it takes this percent of that window's width; values from 20 to 100 are accepted. The screen still bounds the result: at least the larger of 20% of that window or a sixth of the screen's width, and at most the smaller of that window itself or 90% of the screen's width.",
   "General_InlineSearchWindowMaxRows": "Inline Window Rows (Ordinary Window)",

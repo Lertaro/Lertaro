@@ -14,7 +14,9 @@ public sealed class FileDialogCommandHandlerTests
     private const int WS_CHILD = 0x40000000;
 
     [TestMethod]
-    public void NavigateResolvingAdapter_BackgroundDialog_DoesNotRestoreOrSubmit()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void NavigateResolvingAdapter_BackgroundDialog_DoesNotRestoreOrSubmit(bool autoFollow)
     {
         var hwnd = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
         try
@@ -22,7 +24,8 @@ public sealed class FileDialogCommandHandlerTests
             Assert.AreNotEqual(IntPtr.Zero, hwnd);
             var adapter = new RecordingAdapter();
             using var tracker = new ExplorerTracker { ActiveHwnd = hwnd, ActiveAdapter = adapter };
-            FileDialogCommandHandler.NavigateResolvingAdapter(tracker, hwnd, @"Y:\abc123.txt", restoreFocus: true);
+            FileDialogCommandHandler.NavigateResolvingAdapter(tracker, hwnd, @"Y:\Reports\",
+                restoreFocus: !autoFollow, autoFollow: autoFollow);
             Assert.IsEmpty(adapter.Calls);
         }
         finally

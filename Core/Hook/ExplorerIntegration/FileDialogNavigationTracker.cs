@@ -2,7 +2,7 @@ namespace Lertaro.Core.Hook;
 
 internal sealed class FileDialogNavigationTracker
 {
-    private readonly HashSet<IntPtr> _seenDialogs = [];
+    private readonly Dictionary<IntPtr, string?> _lastProviderByDialog = [];
     private string? _lastActiveExplorerPath;
 
     public string? LastActiveExplorerPath => _lastActiveExplorerPath;
@@ -14,31 +14,42 @@ internal sealed class FileDialogNavigationTracker
     }
 
     /// <summary>
-    /// Records that a dialog is in front again. Only a real return from a path provider needs a fresh
-    /// host read, and only after the dialog's first sighting: re-reading an unrelated remembered window
-    /// on every dialog activation is wasted work.
+    /// Returns the folder to follow on reactivation. A direct return counts even if the same
+    /// folder was visited again. After an intervening app, only follow a changed provider path.
     /// </summary>
-    /// <remarks>
-    /// This deliberately does NOT navigate the dialog. Following the last browsed folder used to drag a
-    /// dialog back after the user had navigated it somewhere else, and the follow ran on its own task
-    /// while holding the adapter's navigation gate against the user's own click.
-    /// </remarks>
-    public void NoteDialogSeen(IntPtr mainDialog, bool previousWasPathProvider, Func<string?>? readProviderPath = null)
+    public string? NoteDialogSeen(IntPtr mainDialog, bool previousWasPathProvider, Func<string?>? readProviderPath = null)
     {
-        if (_seenDialogs.Add(mainDialog))
+        if (!_lastProviderByDialog.TryGetValue(mainDialog, out var previous))
         {
-            if (_seenDialogs.Count > 100)
-                _seenDialogs.RemoveWhere(hwnd => !ExplorerNativeHooks.IsWindow(hwnd));
-            return;
+            if (_lastProviderByDialog.Count >= 100)
+                foreach (var hwnd in _lastProviderByDialog.Keys.Where(h => !ExplorerNativeHooks.IsWindow(h)).ToArray())
+                    _lastProviderByDialog.Remove(hwnd);
+            _lastProviderByDialog[mainDialog] = _lastActiveExplorerPath;
+            return null;
         }
 
         if (previousWasPathProvider && readProviderPath?.Invoke() is { Length: > 0 } freshPath)
             SetLastActiveExplorerPath(freshPath);
+
+        // Consume the visit even when following is disabled, so enabling it cannot replay an old trip.
+        _lastProviderByDialog[mainDialog] = _lastActiveExplorerPath;
+        return previousWasPathProvider || !SameFolder(previous, _lastActiveExplorerPath) ? _lastActiveExplorerPath : null;
     }
+
+    internal static string? FollowTarget(string? folder, string? current, bool enabled)
+    {
+        if (!enabled || string.IsNullOrEmpty(folder) || !Path.IsPathFullyQualified(folder) || SameFolder(folder, current))
+            return null;
+        // The Hook may not see the drive mapping. Never submit a folder as a file name.
+        return Path.EndsInDirectorySeparator(folder) ? folder : folder + '\\';
+    }
+
+    private static bool SameFolder(string? left, string? right) =>
+        string.Equals(left?.TrimEnd('\\', '/'), right?.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
     public void Clear()
     {
-        _seenDialogs.Clear();
+        _lastProviderByDialog.Clear();
         _lastActiveExplorerPath = null;
     }
 }

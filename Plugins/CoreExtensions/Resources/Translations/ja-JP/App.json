@@ -475,6 +475,8 @@
   "General_DefaultFileManagerEnabled": "サードパーティ製ファイルマネージャーでフォルダーを開く",
   "General_ShowOpenedFoldersInInlineSearch": "インライン検索に現在開いているフォルダーを表示",
   "General_ShowOpenedFoldersInInlineSearchDesc": "インラインウィンドウをファイル選択画面にドッキングしたとき、その画面で現在開いているフォルダーを表示します。",
+  "General_AutoFollowFileManagerInDialogs": "ファイルダイアログに戻ったときにファイルマネージャーのフォルダーへ自動移動する",
+  "General_AutoFollowFileManagerInDialogsDesc": "開いているファイルダイアログに戻ると、ファイルマネージャーで閲覧したフォルダーに移動します。初めて開いたときのフォルダーは変更しません。",
   "General_InlineSearchWindowWidth": "インラインウィンドウの幅（%）",
   "General_InlineSearchWindowWidthDesc": "インラインウィンドウを別のウィンドウにドッキングしたとき、そのウィンドウの幅を 100% としてこの割合で幅を決めます。20〜100 を設定できます。実際の幅は画面に応じて自動的に制限され、下限はそのウィンドウの幅の 20% と画面の幅の 1/6 の大きいほう、上限はそのウィンドウ自体と画面の幅の 90% の小さいほうになります。",
   "General_InlineSearchWindowMaxRows": "インラインウィンドウの表示行数（通常ウィンドウ）",

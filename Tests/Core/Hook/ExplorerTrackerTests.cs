@@ -46,6 +46,16 @@ public sealed class ExplorerTrackerTests
     }
 
     [TestMethod]
+    public void UpdatePath_DesktopDoesNotReplaceTheLastBrowsedFolder()
+    {
+        using var tracker = new ExplorerTracker();
+        tracker.UpdatePath(@"Z:\Reports", isDesktop: false);
+        tracker.UpdatePath(@"C:\Users\Me\Desktop", isDesktop: true);
+        Assert.AreEqual(@"Z:\Reports", tracker.LastActiveExplorerPath);
+        Assert.AreEqual(@"C:\Users\Me\Desktop", tracker.ActivePath);
+    }
+
+    [TestMethod]
     public void UpdatePath_ForDialog_RemembersItsPathWithoutBecomingFileManagerPath()
     {
         using var tracker = new ExplorerTracker();

@@ -12,7 +12,7 @@ public sealed class FileDialogNavigationTrackerTests
     {
         var tracker = new FileDialogNavigationTracker();
         tracker.SetLastActiveExplorerPath(@"C:\Old");
-        tracker.NoteDialogSeen(Dialog, true, () => throw new AssertFailedException("No read on first sighting"));
+        Assert.IsNull(tracker.NoteDialogSeen(Dialog, true, () => throw new AssertFailedException("No read on first sighting")));
         Assert.AreEqual(@"C:\Old", tracker.LastActiveExplorerPath);
     }
 
@@ -22,9 +22,47 @@ public sealed class FileDialogNavigationTrackerTests
         var tracker = new FileDialogNavigationTracker();
         tracker.SetLastActiveExplorerPath(@"C:\Old");
         tracker.NoteDialogSeen(Dialog, false);
-        tracker.NoteDialogSeen(Dialog, true, () => @"D:\Current");
+        Assert.AreEqual(@"D:\Current", tracker.NoteDialogSeen(Dialog, true, () => @"D:\Current"));
         Assert.AreEqual(@"D:\Current", tracker.LastActiveExplorerPath);
+        Assert.IsNull(tracker.NoteDialogSeen(Dialog, false));
     }
+
+    [TestMethod]
+    public void ChangedFolder_FollowsOncePerDialogEvenAfterAnInterveningApp()
+    {
+        var tracker = new FileDialogNavigationTracker();
+        var other = new IntPtr(0x2000);
+        tracker.NoteDialogSeen(Dialog, false);
+        tracker.NoteDialogSeen(other, false);
+        tracker.SetLastActiveExplorerPath(@"Z:\Work");
+        Assert.AreEqual(@"Z:\Work", tracker.NoteDialogSeen(Dialog, false));
+        Assert.IsNull(tracker.NoteDialogSeen(Dialog, false));
+        Assert.AreEqual(@"Z:\Work", tracker.NoteDialogSeen(other, false));
+        tracker.SetLastActiveExplorerPath(@"z:\Work\");
+        Assert.IsNull(tracker.NoteDialogSeen(other, false));
+    }
+
+    [TestMethod]
+    public void DisabledFollow_StillRefreshesQuickSwitchAndDoesNotReplayOnEnable()
+    {
+        var tracker = new FileDialogNavigationTracker();
+        tracker.NoteDialogSeen(Dialog, false);
+        var folder = tracker.NoteDialogSeen(Dialog, true, () => @"D:\Current");
+        Assert.IsNull(FileDialogNavigationTracker.FollowTarget(folder, @"C:\Home", enabled: false));
+        Assert.AreEqual(@"D:\Current", tracker.LastActiveExplorerPath);
+        Assert.IsNull(tracker.NoteDialogSeen(Dialog, false));
+        Assert.AreEqual(@"D:\Current", tracker.NoteDialogSeen(Dialog, true, () => @"D:\Current"));
+    }
+
+    [TestMethod]
+    [DataRow(@"Z:\Work.2026", @"C:\Old", @"Z:\Work.2026\")]
+    [DataRow(@"\\nas\share\Docs\", null, @"\\nas\share\Docs\")]
+    [DataRow(@"Z:\", @"C:\", @"Z:\")]
+    [DataRow(@"C:\Work", @"c:\WORK\", null)]
+    [DataRow("shell:Downloads", @"C:\Old", null)]
+    [DataRow("relative", null, null)]
+    [DataRow(null, null, null)]
+    public void FollowTarget_OnlyNavigatesToAnotherAbsoluteFolder(string? folder, string? current, string? expected) => Assert.AreEqual(expected, FileDialogNavigationTracker.FollowTarget(folder, current, enabled: true));
 
     [TestMethod]
     public void NonProviderActivation_DoesNotReadUnrelatedHostOrChangePath()
@@ -43,7 +81,7 @@ public sealed class FileDialogNavigationTrackerTests
         var tracker = new FileDialogNavigationTracker();
         tracker.SetLastActiveExplorerPath(@"C:\Known");
         tracker.NoteDialogSeen(Dialog, false);
-        tracker.NoteDialogSeen(Dialog, true, () => null);
+        Assert.AreEqual(@"C:\Known", tracker.NoteDialogSeen(Dialog, true, () => null));
         Assert.AreEqual(@"C:\Known", tracker.LastActiveExplorerPath);
     }
 
