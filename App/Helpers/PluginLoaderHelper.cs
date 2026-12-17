@@ -52,46 +52,9 @@ public static class PluginLoaderHelper
 
         foreach (var assembly in loadedAssemblies)
         {
-            var dllName = Path.GetFileName(assembly.Location);
-
-
-            var sdkVersion = "1.0.0";
-            var referencedSdk = assembly.GetReferencedAssemblies()
-                .FirstOrDefault(r => r.Name != null && r.Name.Equals("PluginSdk", StringComparison.OrdinalIgnoreCase));
-            if (referencedSdk != null && referencedSdk.Version != null)
-            {
-                sdkVersion = referencedSdk.Version.ToString(3);
-            }
-
-            var pluginName = GetPluginDisplayName(assembly, manager, out var pluginInstance);
-            var pluginVersion = assembly.GetName().Version?.ToString(3) ?? "1.0.0";
-
-            var components = new List<PluginComponentViewModel>();
-            if (pluginInstance != null)
-            {
-                components = PluginComponentBuilder.BuildComponents(pluginInstance, dllName, manager, disabledSet);
-            }
-            else
-            {
-                PluginComponentBuilder.AddAssemblyProviders(components, assembly, dllName, manager, disabledSet);
-            }
-
-            var configFields = new List<PluginConfigFieldViewModel>();
-            var schema = TryLoadConfigFields(assembly, dllName, pluginInstance, userSettings, configFields);
-
-            // Skip assemblies that registered nothing at all -- a plugin's own bundled dependency DLL
-            // (e.g. Microsoft.Data.Sqlite.dll, SQLitePCLRaw.core.dll) now sits alongside it in its own
-            // Plugins/ subdirectory and gets loaded like any other .NET assembly there, but it never
-            // implements IPlugin/IConfigurable or registers any provider, so it has nothing to show or
-            // toggle here. Showing an empty card per dependency would just be noise.
-            if (components.Count == 0 && configFields.Count == 0)
-                continue;
-
-            var description = GetPluginDescription(assembly, pluginInstance);
-            var websiteUrl = pluginInstance?.WebsiteUrl;
-            var websiteLabel = pluginInstance?.WebsiteLabel;
-            result.Add(new PluginInfoViewModel(pluginName, pluginVersion, dllName, sdkVersion, components, configFields, description, schema?.OnSave, schema?.OnRollback, websiteUrl, websiteLabel,
-                !userSettings.DisabledPluginAssemblies.Contains(dllName, StringComparer.OrdinalIgnoreCase)));
+            var vm = BuildPluginFromAssembly(assembly, manager, disabledSet, userSettings);
+            if (vm != null)
+                result.Add(vm);
         }
 
         AddDisabledPlugins(result, pluginsDir, userSettings);
@@ -99,6 +62,86 @@ public static class PluginLoaderHelper
         // Sorted here rather than at the one list that displays it, so the settings search index, which
         // builds from this same call, offers plugins in the order the page will show them.
         return SortForDisplay(result);
+    }
+
+    /// <summary>Builds a single plugin's ViewModel by DLL filename without reflecting over other plugin
+    /// assemblies, keeping first-class settings pages that project CoreExtensions or ContentSearch fields
+    /// off the full plugin scan path.</summary>
+    public static PluginInfoViewModel? BuildSinglePlugin(string dllFileName, UserSettings userSettings)
+    {
+        if (string.IsNullOrWhiteSpace(dllFileName))
+            return null;
+
+        var pluginsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Plugins");
+        if (!Directory.Exists(pluginsDir))
+            return null;
+
+        var assembly = AppDomain.CurrentDomain.GetAssemblies()
+            .FirstOrDefault(a => !a.IsDynamic
+                && a.Location.StartsWith(pluginsDir, StringComparison.OrdinalIgnoreCase)
+                && Path.GetFileName(a.Location).Equals(dllFileName, StringComparison.OrdinalIgnoreCase));
+
+        if (assembly != null)
+        {
+            var disabledSet = new HashSet<string>(userSettings.DisabledPluginComponents);
+            return BuildPluginFromAssembly(assembly, PluginManager.Instance, disabledSet, userSettings);
+        }
+
+        if (!userSettings.DisabledPluginAssemblies.Contains(dllFileName, StringComparer.OrdinalIgnoreCase))
+            return null;
+
+        var file = Directory.EnumerateFiles(pluginsDir, dllFileName, SearchOption.AllDirectories).FirstOrDefault();
+        if (file == null)
+            return null;
+
+        var metadata = PluginMetadataReader.Read(file, TranslationManager.Instance.CurrentCulture);
+        return new PluginInfoViewModel(metadata.Name, metadata.Version, dllFileName, metadata.SdkVersion, [], [],
+            description: metadata.Description, isPluginEnabled: false);
+    }
+
+    private static PluginInfoViewModel? BuildPluginFromAssembly(
+        Assembly assembly,
+        PluginManager manager,
+        HashSet<string> disabledSet,
+        UserSettings userSettings)
+    {
+        var dllName = Path.GetFileName(assembly.Location);
+        var sdkVersion = "1.0.0";
+        var referencedSdk = assembly.GetReferencedAssemblies()
+            .FirstOrDefault(r => r.Name != null && r.Name.Equals("PluginSdk", StringComparison.OrdinalIgnoreCase));
+        if (referencedSdk?.Version != null)
+            sdkVersion = referencedSdk.Version.ToString(3);
+
+        var pluginName = GetPluginDisplayName(assembly, manager, out var pluginInstance);
+        var pluginVersion = assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+
+        var components = new List<PluginComponentViewModel>();
+        if (pluginInstance != null)
+            components = PluginComponentBuilder.BuildComponents(pluginInstance, dllName, manager, disabledSet);
+        else
+            PluginComponentBuilder.AddAssemblyProviders(components, assembly, dllName, manager, disabledSet);
+
+        var configFields = new List<PluginConfigFieldViewModel>();
+        var schema = TryLoadConfigFields(assembly, dllName, pluginInstance, userSettings, configFields);
+
+        // Skip assemblies that registered nothing at all (bundled dependency DLLs alongside a plugin).
+        if (components.Count == 0 && configFields.Count == 0)
+            return null;
+
+        var description = GetPluginDescription(assembly, pluginInstance);
+        return new PluginInfoViewModel(
+            pluginName,
+            pluginVersion,
+            dllName,
+            sdkVersion,
+            components,
+            configFields,
+            description,
+            schema?.OnSave,
+            schema?.OnRollback,
+            pluginInstance?.WebsiteUrl,
+            pluginInstance?.WebsiteLabel,
+            !userSettings.DisabledPluginAssemblies.Contains(dllName, StringComparer.OrdinalIgnoreCase));
     }
 
     internal static void AddDisabledPlugins(List<PluginInfoViewModel> result, string pluginsDir, UserSettings userSettings)
