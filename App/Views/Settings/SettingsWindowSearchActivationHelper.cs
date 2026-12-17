@@ -28,8 +28,7 @@ internal static class SettingsWindowSearchActivationHelper
             {
                 if (ResolveNamedElement(window.GetSectionPage(section), targetName) is FrameworkElement target)
                 {
-                    target.BringIntoView();
-                    SettingsSearchHighlight.Show(target);
+                    RevealElement(target);
                 }
             }), DispatcherPriority.ContextIdle);
         }
@@ -45,8 +44,7 @@ internal static class SettingsWindowSearchActivationHelper
                 if (reveal.ListElementName.Length == 0)
                 {
                     if (FindDescendantByDataContext(page, reveal.GroupItem) is not { } found) return;
-                    found.BringIntoView();
-                    SettingsSearchHighlight.Show(found);
+                    RevealElement(found);
                     return;
                 }
 
@@ -56,10 +54,35 @@ internal static class SettingsWindowSearchActivationHelper
 
                 var target = reveal.ChildItem != null ? FindDescendantByDataContext(groupContainer, reveal.ChildItem) : null;
                 target ??= groupContainer;
-                target.BringIntoView();
-                SettingsSearchHighlight.Show(target);
+                RevealElement(target);
             }), DispatcherPriority.ContextIdle);
         }
+    }
+
+    internal static bool ExpandAncestorExpanders(DependencyObject element)
+    {
+        var expandedAny = false;
+        var current = element;
+        while (current != null)
+        {
+            if (current is Expander expander && !expander.IsExpanded)
+            {
+                expander.IsExpanded = true;
+                expandedAny = true;
+            }
+
+            current = LogicalTreeHelper.GetParent(current)
+                ?? (current is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(current) : null);
+        }
+        return expandedAny;
+    }
+
+    private static void RevealElement(FrameworkElement target)
+    {
+        if (ExpandAncestorExpanders(target))
+            target.UpdateLayout();
+        target.BringIntoView();
+        SettingsSearchHighlight.Show(target);
     }
 
     internal static FrameworkElement? ResolveNamedElement(FrameworkElement? root, string path)
