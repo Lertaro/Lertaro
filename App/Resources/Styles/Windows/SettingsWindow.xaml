@@ -293,4 +293,104 @@
             </StackPanel>
         </StackPanel>
     </DataTemplate>
+
+    <!-- Collapsible card for low-frequency / advanced settings. Search activation auto-expands
+         ancestor Expanders so hidden advanced rows remain one click away from search. -->
+    <Style x:Key="SettingsAdvancedExpander" TargetType="Expander">
+        <Setter Property="Background" Value="{DynamicResource SettingsCardBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="Margin" Value="0,12,0,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
+                        <StackPanel>
+                            <ToggleButton x:Name="HeaderToggle"
+                                          IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                          HorizontalContentAlignment="Stretch" Padding="16,12">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="HeaderBg" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Grid.Column="0" Content="{TemplateBinding Content}"
+                                                                  VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="Chevron" Grid.Column="1" Text="&#xE70D;"
+                                                           FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary2}"
+                                                           VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource HoverBackground}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Chevron" Property="Text" Value="&#xE70E;"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <ContentPresenter ContentSource="Header" TextElement.FontSize="13" TextElement.FontWeight="SemiBold"/>
+                            </ToggleButton>
+                            <Border x:Name="ContentDivider" Height="1" Background="{DynamicResource SettingsRowBorderBrush}"
+                                    Margin="16,0" Visibility="Collapsed"/>
+                            <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Margin="16,12,16,16"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ContentDivider" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Compact inline progressive-disclosure hint (clickable info link that reveals edge-case notes). -->
+    <Style x:Key="SettingsHintExpander" TargetType="Expander">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      HorizontalAlignment="Left" Cursor="Hand" Background="Transparent" BorderThickness="0">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,2">
+                                        <TextBlock Text="&#xE946;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="11"
+                                                   Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <ContentPresenter x:Name="Hdr" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <ContentPresenter ContentSource="Header"/>
+                        </ToggleButton>
+                        <Border x:Name="HintBody" Visibility="Collapsed" Margin="0,4,0,4" Padding="10,8" CornerRadius="6"
+                                Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource SettingsRowBorderBrush}" BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="HintBody" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

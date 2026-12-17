@@ -1,0 +1,66 @@
+<UserControl x:Class="Lertaro.App.Views.Settings.Controls.WindowPreviewBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:Lertaro.App.Views.Settings.Controls"
+             mc:Ignorable="d"
+             x:Name="RootBanner">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,12" Padding="14,10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <local:WindowPreviewDiagram Grid.Column="0" Margin="0,0,14,0" VerticalAlignment="Center"
+                                        DiagramKind="{Binding DiagramKind, ElementName=RootBanner}"
+                                        ShowClock="{Binding ShowClock, ElementName=RootBanner}"
+                                        ShowCategoryFilter="{Binding ShowCategoryFilter, ElementName=RootBanner}"/>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title, ElementName=RootBanner}"
+                               FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                               VerticalAlignment="Center"/>
+                    <Button Command="{Binding HotkeyLinkCommand, ElementName=RootBanner}"
+                            Margin="8,0,0,0" Cursor="Hand" VerticalAlignment="Center"
+                            Visibility="{Binding HotkeyText, ElementName=RootBanner, Converter={StaticResource StringToVis}}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" CornerRadius="4" Padding="6,1"
+                                        Background="{DynamicResource BadgeBackground}"
+                                        BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
+                                    <TextBlock Text="{Binding HotkeyText, ElementName=RootBanner}"
+                                               FontSize="11" Foreground="{DynamicResource BadgeText}"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </WrapPanel>
+                <TextBlock Text="{Binding Subtitle, ElementName=RootBanner}"
+                           Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,4,12,0"/>
+            </StackPanel>
+
+            <Button Grid.Column="2" Style="{StaticResource SettingsButton}" VerticalAlignment="Center"
+                    Content="{Binding ActionLabel, ElementName=RootBanner}"
+                    Command="{Binding ActionCommand, ElementName=RootBanner}"
+                    Visibility="{Binding ActionLabel, ElementName=RootBanner, Converter={StaticResource StringToVis}}"/>
+        </Grid>
+    </Border>
+</UserControl>

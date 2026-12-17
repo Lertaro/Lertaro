@@ -88,4 +88,19 @@ public sealed class SettingsSearchTargetTests
         Assert.AreSame(first, entries[0].Reveal!.GroupItem);
         Assert.AreSame(second, entries[1].Reveal!.GroupItem);
     }
+
+    [StaTestMethod]
+    public void ExpandAncestorExpanders_OpensNestedCollapsedExpanders()
+    {
+        var leaf = new System.Windows.Controls.TextBlock { Text = "Leaf" };
+        var inner = new System.Windows.Controls.Expander { IsExpanded = false, Content = leaf };
+        var outer = new System.Windows.Controls.Expander { IsExpanded = false, Content = inner };
+
+        var expanded = SettingsWindowSearchActivationHelper.ExpandAncestorExpanders(leaf);
+
+        Assert.IsTrue(expanded);
+        Assert.IsTrue(inner.IsExpanded);
+        Assert.IsTrue(outer.IsExpanded);
+        Assert.IsFalse(SettingsWindowSearchActivationHelper.ExpandAncestorExpanders(leaf));
+    }
 }
