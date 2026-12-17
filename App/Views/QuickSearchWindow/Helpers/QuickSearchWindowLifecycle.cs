@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
 using Lertaro.App.Helpers.Visuals;
-using Lertaro.App.Services.Theme;
 using Lertaro.App.Views.InlineSearchWindow.Helpers;
 using Lertaro.Core;
 

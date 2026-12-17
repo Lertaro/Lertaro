@@ -1,7 +1,6 @@
 using Lertaro.App.ViewModels.Search;
 using Lertaro.App.ViewModels.Search.Mapping;
 using Lertaro.Core;
-using Lertaro.Core.IndexV2;
 using Lertaro.Core.IndexV2.Search;
 using Lertaro.Core.Tests.IndexV2;
 using Lertaro.PluginSdk.Helpers;

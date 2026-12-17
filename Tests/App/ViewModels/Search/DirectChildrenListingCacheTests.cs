@@ -165,7 +165,7 @@ public sealed class DirectChildrenListingCacheTests
         var cache = new DirectChildrenListingCache();
 
         var before = await cache.GetAsync(dir.Path);
-        File.Delete(System.IO.Path.Combine(dir.Path, "a.txt"));
+        File.Delete(Path.Combine(dir.Path, "a.txt"));
         cache.Invalidate(dir.Path);
         var after = await cache.GetAsync(dir.Path);
 

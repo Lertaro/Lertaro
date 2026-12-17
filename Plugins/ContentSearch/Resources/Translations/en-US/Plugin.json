@@ -32,5 +32,10 @@
   "ContentSearch_NotificationIndexStoppedTitle": "Content indexing stopped",
   "ContentSearch_NotificationIndexStoppedMessage": "Indexing was interrupted with {0} files searchable.",
   "ContentSearch_NotificationIndexPausedTitle": "Content indexing paused",
-  "ContentSearch_NotificationIndexPausedMessage": "Indexing stopped at the size cap with {0} files searchable; raise the cap or clear the index to continue."
+  "ContentSearch_NotificationIndexPausedMessage": "Indexing stopped at the size cap with {0} files searchable; raise the cap or clear the index to continue.",
+  "ContentSearch_Alias_Trigger": "full text search inside files document body cs pdf word",
+  "ContentSearch_Alias_Folders": "full text index folders content search whitelist pdf word",
+  "ContentSearch_Alias_Limits": "content index max size database cap disk space",
+  "ContentSearch_Alias_Extensions": "content file types extensions pdf docx xlsx pptx txt md",
+  "ContentSearch_Alias_Exclusions": "content exclude ignore regex blacklist"
 }

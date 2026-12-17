@@ -2,7 +2,7 @@ namespace Lertaro.App.Helpers;
 
 /// <summary>
 /// Reads the clipboard's plain text the one way the app does it, for the quick window's auto-fill and
-/// for <see cref="Lertaro.PluginSdk.Services.ClipboardService"/> alike.
+/// for <see cref="PluginSdk.Services.ClipboardService"/> alike.
 /// </summary>
 internal static class ClipboardTextHelper
 {

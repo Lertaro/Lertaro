@@ -35,6 +35,7 @@
                 <ResourceDictionary Source="../../Resources/Styles/Windows/SearchWindow.xaml"/>
                 <ResourceDictionary Source="../../Resources/Styles/Windows/SettingsSidebar.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <local:StringToVisibilityConverter x:Key="StringToVis"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -73,7 +74,7 @@
                         <!-- Centered in the remaining space between the title and the window buttons,
                              not the sidebar, so the sidebar stays full-width and the search box lives
                              in the title bar as requested. -->
-                        <Border x:Name="SearchBoxBorder" Grid.Column="1" Width="320" Height="28" CornerRadius="{StaticResource CornerRadiusControl}"
+                        <Border x:Name="SearchBoxBorder" Grid.Column="1" Width="380" Height="28" CornerRadius="{StaticResource CornerRadiusControl}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Background="{DynamicResource ControlBackground}"
                                 BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1">
@@ -128,11 +129,11 @@
                      (a layered popup cannot). The painted corner goes with it: an opaque popup paints the
                      client area it does not cover black, so a radius would leave four black wedges. -->
                 <Popup x:Name="SearchResultsPopup" PlacementTarget="{Binding ElementName=SearchBoxBorder}"
-                       Placement="Bottom" Width="320" VerticalOffset="4" StaysOpen="True">
+                       Placement="Bottom" HorizontalOffset="-70" Width="520" VerticalOffset="4" StaysOpen="True">
                     <Border Background="{DynamicResource ContentBg}" BorderBrush="{DynamicResource WindowBorderBrush}"
                             BorderThickness="1" Padding="0,4">
                         <StackPanel>
-                            <ListBox x:Name="LstSearchResults" MaxHeight="400"
+                            <ListBox x:Name="LstSearchResults" MaxHeight="440"
                                      BorderThickness="0" Background="Transparent"
                                      ItemContainerStyle="{StaticResource SidebarItemStyle}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -141,12 +142,30 @@
                                      MouseUp="LstSearchResults_MouseUp">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Margin="0,2">
-                                            <TextBlock local:TextHighlighter.Text="{Binding Label}"
-                                                       local:TextHighlighter.HighlightText="{Binding Text, ElementName=TxtSettingsSearch}"
-                                                       local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
-                                                       FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding SectionLabel}" FontSize="11"
+                                        <StackPanel Margin="0,3">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           local:TextHighlighter.Text="{Binding Label}"
+                                                           local:TextHighlighter.HighlightText="{Binding Text, ElementName=TxtSettingsSearch}"
+                                                           local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
+                                                           FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Margin="8,0,0,0" Padding="6,1" CornerRadius="4"
+                                                        Background="{DynamicResource BadgeBackground}"
+                                                        BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1"
+                                                        VerticalAlignment="Center"
+                                                        Visibility="{Binding MatchedAlias, Converter={StaticResource StringToVis}}">
+                                                    <TextBlock Text="{Binding MatchedAlias}" FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
+                                            <TextBlock Text="{Binding SectionLabel}" FontSize="10"
                                                        Foreground="{DynamicResource TextSecondary2}" Margin="0,2,0,0"
                                                        TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>

@@ -240,5 +240,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "빠른 탐색 메뉴를 연 폴더에서 선택한 인터프리터로 명령을 실행합니다.",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "미리보기 썸네일 이미지 동영상 확장자",
+  "CoreExtensions_Alias_CustomFolders": "포터블 앱 못찾음 프로그램 exe 바로가기 시작메뉴",
+  "CoreExtensions_Alias_RecentFiles": "최근 파일 빠른 패널 다운로드",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set 설정 검색 트리거",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "인라인 검색 엔터 바로 열기 폴더 이동",
+  "CoreExtensions_Alias_InlineSearchActions": "인라인 검색 빠른 명령 플러그인",
+  "CoreExtensions_Alias_CustomFilters": "필터 분류 :@doc 문서 이미지 동영상 확장자"
 }

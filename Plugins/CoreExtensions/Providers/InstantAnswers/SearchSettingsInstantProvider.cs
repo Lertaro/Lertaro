@@ -53,10 +53,7 @@ public class SearchSettingsInstantProvider : IInstantResultProvider
         IEnumerable<SettingsSearchEntryInfo> entries = SettingsSearchService.GetEntries();
         if (!browseAll)
         {
-            entries = entries
-                .Where(entry => FuzzyMatchService.IsMatch(term, entry.Label))
-                .OrderByDescending(entry => FuzzyMatchService.GetMatchScore(entry.Label, term))
-                .ToList();
+            entries = RankEntries(entries, term);
         }
         else
         {
@@ -90,5 +87,66 @@ public class SearchSettingsInstantProvider : IInstantResultProvider
             return mask;
 
         return FuzzyMatchService.GetHighlightMask(text, term) ?? mask;
+    }
+
+    // Mirrors App's SettingsSearchRanker tier order (Label > Aliases > Breadcrumb+Label > Description)
+    // using only PluginSdk's FuzzyMatchService seam so "set <query>" matches colloquial phrases too.
+    private static List<SettingsSearchEntryInfo> RankEntries(IEnumerable<SettingsSearchEntryInfo> entries, string term)
+    {
+        var scored = new List<(SettingsSearchEntryInfo Entry, int Tier, double Score, int Order)>();
+        var order = 0;
+
+        foreach (var entry in entries)
+        {
+            if (TryScore(entry, term, out var tier, out var score))
+                scored.Add((entry, tier, score, order));
+            order++;
+        }
+
+        return scored
+            .OrderByDescending(c => c.Tier)
+            .ThenByDescending(c => c.Score)
+            .ThenBy(c => c.Order)
+            .Select(c => c.Entry)
+            .ToList();
+    }
+
+    private static bool TryScore(SettingsSearchEntryInfo entry, string term, out int tier, out double score)
+    {
+        if (!string.IsNullOrEmpty(entry.Label) && FuzzyMatchService.IsMatch(term, entry.Label))
+        {
+            tier = 4;
+            score = FuzzyMatchService.GetMatchScore(entry.Label, term);
+            return true;
+        }
+
+        if (!string.IsNullOrEmpty(entry.Aliases) && FuzzyMatchService.IsMatch(term, entry.Aliases))
+        {
+            tier = 3;
+            score = FuzzyMatchService.GetMatchScore(entry.Aliases, term);
+            return true;
+        }
+
+        if (!string.IsNullOrEmpty(entry.Breadcrumb))
+        {
+            var combined = $"{entry.Breadcrumb} {entry.Label}";
+            if (FuzzyMatchService.IsMatch(term, combined))
+            {
+                tier = 2;
+                score = FuzzyMatchService.GetMatchScore(combined, term);
+                return true;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(entry.Description) && FuzzyMatchService.IsMatch(term, entry.Description))
+        {
+            tier = 1;
+            score = FuzzyMatchService.GetMatchScore(entry.Description, term);
+            return true;
+        }
+
+        tier = 0;
+        score = 0;
+        return false;
     }
 }

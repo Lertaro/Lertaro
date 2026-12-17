@@ -240,5 +240,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "クイックナビゲーションメニューを開いたフォルダーで、選択したインタープリターを使ってコマンドを実行します。",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "サムネイル プレビュー 画像 動画 拡張子",
+  "CoreExtensions_Alias_CustomFolders": "ポータブル アプリ見つからない exe ショートカット スタートメニュー",
+  "CoreExtensions_Alias_RecentFiles": "最近のファイル クイックパネル ダウンロード",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set 設定検索 トリガー",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "インライン検索 Enter 直接開く フォルダ移動",
+  "CoreExtensions_Alias_InlineSearchActions": "インライン検索 クイックコマンド プラグイン",
+  "CoreExtensions_Alias_CustomFilters": "フィルター 分類 :@doc 文書 画像 動画 拡張子"
 }

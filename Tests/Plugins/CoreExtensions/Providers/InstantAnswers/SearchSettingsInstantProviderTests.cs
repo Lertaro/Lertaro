@@ -168,4 +168,24 @@ public sealed class SearchSettingsInstantProviderTests
 
         Assert.IsEmpty(new SearchSettingsInstantProvider().GetInstantResults("set"));
     }
+
+    [TestMethod]
+    public void GetInstantResults_MatchesAliasesBreadcrumbAndDescriptionInPriorityOrder()
+    {
+        FuzzyMatchService.IsMatchFunc = (term, text) => text.Contains(term, StringComparison.OrdinalIgnoreCase);
+        FuzzyMatchService.GetMatchScoreFunc = (_, _) => 0.5;
+        ConfigureEntries(
+            new SettingsSearchEntryInfo("Other", "System", 0, Description: "Supports portable apps"),
+            new SettingsSearchEntryInfo("Folders", "Portable", 1),
+            new SettingsSearchEntryInfo("Custom App Folders", "Plugins", 2, Aliases: "portable green exe"),
+            new SettingsSearchEntryInfo("Portable Mode", "General", 3));
+
+        var results = new SearchSettingsInstantProvider().GetInstantResults("set portable").ToList();
+
+        Assert.HasCount(4, results);
+        Assert.AreEqual("Portable Mode", results[0].Title);
+        Assert.AreEqual("Custom App Folders", results[1].Title);
+        Assert.AreEqual("Folders", results[2].Title);
+        Assert.AreEqual("Other", results[3].Title);
+    }
 }

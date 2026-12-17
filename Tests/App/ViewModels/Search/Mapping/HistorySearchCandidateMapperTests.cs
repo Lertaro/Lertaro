@@ -225,8 +225,8 @@ public sealed class HistorySearchCandidateMapperTests
             Entry("edit", @"C:\Apps\ConfirmedSecondary.exe", HistoryEntryKind.File, count: 3, time: 200),
         };
         var context = new RankContext((path, _) => path.Contains("LowCacheHit", StringComparison.OrdinalIgnoreCase)
-            ? new Core.ExclusionRuleSet.PriorityVerdict(IndexRuleEffect.Low, false)
-            : new Core.ExclusionRuleSet.PriorityVerdict(IndexRuleEffect.Normal, false));
+            ? new ExclusionRuleSet.PriorityVerdict(IndexRuleEffect.Low, false)
+            : new ExclusionRuleSet.PriorityVerdict(IndexRuleEffect.Normal, false));
 
         var recalled = HistorySearchCandidateMapper.CollectLearned(
             FuzzyQuery.Parse("edit"),

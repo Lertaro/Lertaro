@@ -32,5 +32,10 @@
   "ContentSearch_NotificationIndexStoppedTitle": "コンテンツインデックス作成が中断されました",
   "ContentSearch_NotificationIndexStoppedMessage": "インデックス作成は中断され、{0} 個のファイルを検索できます。",
   "ContentSearch_NotificationIndexPausedTitle": "本文の索引作成を一時停止しました",
-  "ContentSearch_NotificationIndexPausedMessage": "サイズ上限に達してインデックス作成を停止しました。{0} 個のファイルを検索できます。続行するには上限を引き上げるかインデックスを削除してください。"
+  "ContentSearch_NotificationIndexPausedMessage": "サイズ上限に達してインデックス作成を停止しました。{0} 個のファイルを検索できます。続行するには上限を引き上げるかインデックスを削除してください。",
+  "ContentSearch_Alias_Trigger": "全文検索 本文検索 中身 cs PDF Word",
+  "ContentSearch_Alias_Folders": "全文検索 監視フォルダ インデックス PDF Word",
+  "ContentSearch_Alias_Limits": "本文インデックス 上限 サイズ 容量",
+  "ContentSearch_Alias_Extensions": "本文 拡張子 PDF Word Excel txt md",
+  "ContentSearch_Alias_Exclusions": "本文 除外 正規表現 ブラックリスト"
 }

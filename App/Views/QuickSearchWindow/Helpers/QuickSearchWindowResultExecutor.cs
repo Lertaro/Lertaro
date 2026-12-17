@@ -3,7 +3,6 @@ using System.Windows.Input;
 using Lertaro.App.Services;
 using Lertaro.App.ViewModels.Search;
 using Lertaro.Core;
-using Lertaro.Core.SearchIndex;
 using ListBoxItem = System.Windows.Controls.ListBoxItem;
 
 using Lertaro.App.Services.Plugin;

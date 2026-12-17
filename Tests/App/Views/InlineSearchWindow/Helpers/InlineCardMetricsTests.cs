@@ -118,11 +118,9 @@ public sealed class InlineCardMetricsTests
     }
 
     [TestMethod]
-    public void CardHeight_ListNotDrawn_IsTheSearchBarAlone()
-    {
+    public void CardHeight_ListNotDrawn_IsTheSearchBarAlone() =>
         // A card whose list is not drawn has no rows to charge, however many the last layout held.
         Assert.AreEqual(33, InlineCardMetrics.CardHeight(6, listDrawn: false, chrome: 33), 0.001);
-    }
 
     [TestMethod]
     public void ComputeLayout_TrailingHeaderWithNoResultsUnderIt_IsNotCounted()
@@ -401,13 +399,11 @@ public sealed class InlineCardMetricsTests
         Assert.IsFalse(InlineCardMetrics.CanApplyWhileSearching(true, false, null, true));
 
     [TestMethod]
-    public void CanApplyWhileSearching_AFrozenAreaAppliesWhatTheHostOrBannerChanged()
-    {
+    public void CanApplyWhileSearching_AFrozenAreaAppliesWhatTheHostOrBannerChanged() =>
         // Six rows frozen and the list drawn: the height no longer depends on the rows arriving, so a new host,
         // a smaller monitor or a shown banner must apply mid-search instead of waiting for a settle that a
         // cancelled search never reaches.
         Assert.IsTrue(InlineCardMetrics.CanApplyWhileSearching(true, false, 6, true));
-    }
 
     [TestMethod]
     public void CanApplyWhileSearching_AFrozenAreaWithNoListDrawnStillWaits() =>
