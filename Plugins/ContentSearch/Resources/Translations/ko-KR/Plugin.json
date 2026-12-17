@@ -32,5 +32,10 @@
   "ContentSearch_NotificationIndexStoppedTitle": "콘텐츠 인덱싱 중단됨",
   "ContentSearch_NotificationIndexStoppedMessage": "인덱싱이 중단되었으며 {0}개 파일을 검색할 수 있습니다.",
   "ContentSearch_NotificationIndexPausedTitle": "본문 색인이 일시 중지됨",
-  "ContentSearch_NotificationIndexPausedMessage": "크기 한도에 도달하여 인덱싱을 멈췄습니다. {0}개 파일을 검색할 수 있습니다. 계속하려면 한도를 높이거나 인덱스를 지우십시오."
+  "ContentSearch_NotificationIndexPausedMessage": "크기 한도에 도달하여 인덱싱을 멈췄습니다. {0}개 파일을 검색할 수 있습니다. 계속하려면 한도를 높이거나 인덱스를 지우십시오.",
+  "ContentSearch_Alias_Trigger": "본문 검색 전체 텍스트 내용 검색 cs PDF Word",
+  "ContentSearch_Alias_Folders": "본문 검색 폴더 인덱스 PDF Word",
+  "ContentSearch_Alias_Limits": "본문 인덱스 크기 제한 용량",
+  "ContentSearch_Alias_Extensions": "본문 확장자 파일 형식 PDF Word Excel",
+  "ContentSearch_Alias_Exclusions": "본문 제외 정규식 블랙리스트"
 }

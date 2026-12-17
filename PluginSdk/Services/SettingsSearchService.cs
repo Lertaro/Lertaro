@@ -32,4 +32,11 @@ public static class SettingsSearchService
 /// <param name="Breadcrumb">The translated "Section &gt; Tab &gt; SubTab" path this entry lives under.</param>
 /// <param name="Index">This entry's position in the host's internal list. It is not stable across app
 /// restarts or settings-page changes, and is only meaningful within the same running process.</param>
-public sealed record SettingsSearchEntryInfo(string Label, string Breadcrumb, int Index);
+/// <param name="Description">Optional translated short description shown as subtitle and searched at lower weight.</param>
+/// <param name="Aliases">Optional translated colloquial keywords searched alongside the label.</param>
+public sealed record SettingsSearchEntryInfo(
+    string Label,
+    string Breadcrumb,
+    int Index,
+    string Description = "",
+    string Aliases = "");

@@ -242,5 +242,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "在快速導航選單的來源目錄執行命令，並選擇命令解譯器。",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "縮圖 預覽圖 圖片 影片 副檔名",
+  "CoreExtensions_Alias_CustomFolders": "免安裝 綠色軟體 找不到程式 找不到應用 搜不到 exe 捷徑 開始功能表",
+  "CoreExtensions_Alias_RecentFiles": "最近檔案 快速面板 下載 桌面",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set 搜尋設定 跳轉設定 觸發詞",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "內嵌搜尋 Enter 直接開啟 跳轉資料夾",
+  "CoreExtensions_Alias_InlineSearchActions": "內嵌搜尋 快捷命令 外掛動作",
+  "CoreExtensions_Alias_CustomFilters": "過濾器 分類 篩選 :@doc 文件 圖片 影片 副檔名"
 }

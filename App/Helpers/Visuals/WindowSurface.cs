@@ -13,8 +13,7 @@ namespace Lertaro.App.Helpers.Visuals;
 /// </summary>
 public static class WindowSurface
 {
-    public static void Apply(Window window, Border surface)
-    {
+    public static void Apply(Window window, Border surface) =>
         // Both of these need the handle, which does not exist at the point a window declares its surface, and
         // SourceInitialized is where the compositor has a target for the window but has not drawn a frame yet.
         window.SourceInitialized += (_, _) =>
@@ -26,5 +25,4 @@ public static class WindowSurface
             // surfaces on this contour; older Windows keeps square corners.
             surface.CornerRadius = new CornerRadius(DwmWindowCorners.ApplyRound(window) ? 8 : 0);
         };
-    }
 }

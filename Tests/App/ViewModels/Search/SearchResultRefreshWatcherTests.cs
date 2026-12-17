@@ -47,10 +47,7 @@ public sealed class SearchResultRefreshWatcherTests
     }
 
     [TestMethod]
-    public void ResolveWatchedDirectories_EmptyResultSetWatchesNothing()
-    {
-        Assert.AreEqual(0, SearchResultRefreshWatcher.ResolveWatchedDirectories(Array.Empty<string>()).Count);
-    }
+    public void ResolveWatchedDirectories_EmptyResultSetWatchesNothing() => Assert.AreEqual(0, SearchResultRefreshWatcher.ResolveWatchedDirectories(Array.Empty<string>()).Count);
 
     [TestMethod]
     public void ShouldRefresh_MatchesTheDirectoryContainingAResult()
@@ -82,10 +79,7 @@ public sealed class SearchResultRefreshWatcherTests
     }
 
     [TestMethod]
-    public void ShouldRefresh_IgnoresEverythingWhileNoResultsAreShown()
-    {
-        Assert.IsFalse(SearchResultRefreshWatcher.ShouldRefresh([@"C:\Projects"], Array.Empty<string>()));
-    }
+    public void ShouldRefresh_IgnoresEverythingWhileNoResultsAreShown() => Assert.IsFalse(SearchResultRefreshWatcher.ShouldRefresh([@"C:\Projects"], Array.Empty<string>()));
 
     [STATestMethod]
     public void RunRefresh_WaitsForTheRunningSearchToSettle()

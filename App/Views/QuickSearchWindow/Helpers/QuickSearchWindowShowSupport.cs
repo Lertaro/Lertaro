@@ -1,10 +1,8 @@
 using System.Windows;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Lertaro.App.Helpers;
 using Lertaro.App.Helpers.Visuals;
 using Lertaro.App.Services;
-using Lertaro.App.Services.Theme;
 using Lertaro.Core;
 
 namespace Lertaro.App.Views.QuickSearchWindow.Helpers;

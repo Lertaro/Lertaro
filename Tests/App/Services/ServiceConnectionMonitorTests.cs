@@ -38,11 +38,8 @@ public sealed class ServiceConnectionMonitorTests
 
     // The cap is what keeps an install that can never succeed from prompting for elevation forever.
     [TestMethod]
-    public void MayAttemptAutoInstall_SpentBudget_IsRefusedEvenAfterTheCooldown()
-    {
-        Assert.IsFalse(ServiceConnectionMonitor.MayAttemptAutoInstall(
+    public void MayAttemptAutoInstall_SpentBudget_IsRefusedEvenAfterTheCooldown() => Assert.IsFalse(ServiceConnectionMonitor.MayAttemptAutoInstall(
             ServiceConnectionMonitor.MaximumAutoInstallAttempts, Now.AddYears(1), DateTime.MinValue));
-    }
 
     [TestMethod]
     public void ShouldWaitForAutoInstallRetry_BeforeTheFirstAttempt_DoesNotHoldTheAttemptBack() =>

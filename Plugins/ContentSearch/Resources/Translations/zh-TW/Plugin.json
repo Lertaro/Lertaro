@@ -32,5 +32,10 @@
   "ContentSearch_NotificationIndexStoppedTitle": "內容索引已中斷",
   "ContentSearch_NotificationIndexStoppedMessage": "索引已中斷，目前可檢索 {0} 個檔案。",
   "ContentSearch_NotificationIndexPausedTitle": "內容索引已暫停",
-  "ContentSearch_NotificationIndexPausedMessage": "索引因達到體積上限而停止，目前可檢索 {0} 個檔案；提高上限或清空索引後可繼續。"
+  "ContentSearch_NotificationIndexPausedMessage": "索引因達到體積上限而停止，目前可檢索 {0} 個檔案；提高上限或清空索引後可繼續。",
+  "ContentSearch_Alias_Trigger": "搜內文 全文搜尋 文件內容 cs PDF Word 內容搜尋",
+  "ContentSearch_Alias_Folders": "搜內文 全文搜尋 文件目錄 索引資料夾 白名單 PDF Word",
+  "ContentSearch_Alias_Limits": "內文索引 大小上限 資料庫容量",
+  "ContentSearch_Alias_Extensions": "內文副檔名 檔案類型 PDF Word Excel PPT",
+  "ContentSearch_Alias_Exclusions": "內文排除 忽略目錄 正規表示式 黑名單"
 }

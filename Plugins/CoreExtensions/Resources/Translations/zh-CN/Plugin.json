@@ -242,5 +242,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "在快速导航菜单的来源目录执行命令，并选择使用的命令解释器。",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "缩略图 预览图 封面 图片 视频 后缀",
+  "CoreExtensions_Alias_CustomFolders": "便携软件 绿色软件 绿色版 找不到软件 找不到应用 搜不到程序 exe 快捷方式 开始菜单",
+  "CoreExtensions_Alias_RecentFiles": "最近文件 快速面板 下载目录 桌面 刚保存的文件",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set 搜设置 跳转设置 触发词",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "内嵌搜索 回车 直接打开 跳转文件夹 资源管理器",
+  "CoreExtensions_Alias_InlineSearchActions": "内嵌搜索 快捷命令 插件动作 回车执行",
+  "CoreExtensions_Alias_CustomFilters": "过滤器 分类 筛选 :@doc 文档 图片 视频 音频 压缩包 扩展名"
 }

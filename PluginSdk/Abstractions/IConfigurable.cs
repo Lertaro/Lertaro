@@ -23,6 +23,9 @@ public class PluginConfigField
     public string GroupKey { get; set; } = string.Empty;
     public string LabelKey { get; set; } = string.Empty;
     public string DescriptionKey { get; set; } = string.Empty;
+    /// <summary>Optional translation key supplying space- or comma-separated colloquial search aliases
+    /// for Settings search and the quick-search settings provider, keeping display copy concise.</summary>
+    public string SearchAliasesKey { get; set; } = string.Empty;
     public ConfigFieldType FieldType { get; set; }
     public object DefaultValue { get; set; } = null!;
     public List<string>? Choices { get; set; }

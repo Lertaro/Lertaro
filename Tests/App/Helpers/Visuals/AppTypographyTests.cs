@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.IO;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -205,7 +204,7 @@ public sealed class AppTypographyTests
         panel.Children.Add(combo);
         root.Content = panel;
 
-        foreach (var control in new System.Windows.Controls.Control[] { check, button, combo })
+        foreach (var control in new Control[] { check, button, combo })
         {
             control.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
             Assert.IsNull(control.ReadLocalValue(FrameworkElement.FocusVisualStyleProperty), control.GetType().Name);

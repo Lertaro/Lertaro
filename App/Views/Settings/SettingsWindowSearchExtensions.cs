@@ -6,7 +6,6 @@ using Lertaro.App.ViewModels.Settings;
 using Lertaro.App.ViewModels.Settings.Plugins;
 using Lertaro.App.ViewModels.Settings.QuickPanel;
 using Lertaro.Core;
-using Lertaro.Core.SearchIndex;
 
 namespace Lertaro.App;
 
@@ -48,6 +47,9 @@ internal static class SettingsWindowSearchExtensions
         return entries;
     }
 
+    private static string TryTranslate(string? key) =>
+        !string.IsNullOrEmpty(key) && TranslationManager.Instance.TryGet(key, out var value) ? value : string.Empty;
+
     private static List<SettingsSearchResultItem> BuildStaticEntries(SettingsViewModel? vm)
     {
         var results = new List<SettingsSearchResultItem>();
@@ -56,7 +58,14 @@ internal static class SettingsWindowSearchExtensions
             if (entry.IsVisible != null && (vm == null || !entry.IsVisible(vm)))
                 continue;
 
-            results.Add(new SettingsSearchResultItem(TranslationManager.Instance[entry.LabelKey], BuildBreadcrumb(entry), entry.Section, entry.Activate, entry.TargetElementName));
+            results.Add(new SettingsSearchResultItem(
+                TranslationManager.Instance[entry.LabelKey],
+                BuildBreadcrumb(entry),
+                entry.Section,
+                entry.Activate,
+                entry.TargetElementName,
+                Description: TryTranslate(entry.DescriptionKey),
+                Aliases: TryTranslate(entry.AliasKey)));
         }
 
         return results;
@@ -79,7 +88,8 @@ internal static class SettingsWindowSearchExtensions
             }
 
             results.Add(new SettingsSearchResultItem(plugin.Name, pluginsSectionLabel, "Plugins", RevealPlugin,
-                Reveal: new SettingsSearchDynamicReveal("PluginsList", capturedPlugin)));
+                Reveal: new SettingsSearchDynamicReveal("PluginsList", capturedPlugin),
+                Description: plugin.Description));
 
             var componentNames = plugin.RawComponents.ToLookup(c => c.DisplayName);
             foreach (var component in plugin.RawComponents)
@@ -89,7 +99,8 @@ internal static class SettingsWindowSearchExtensions
                     breadcrumb += " › " + TranslationManager.Instance[$"Plugins_Type{component.ComponentType}"];
 
                 results.Add(new SettingsSearchResultItem(component.DisplayName, breadcrumb, "Plugins", RevealPlugin,
-                    Reveal: new SettingsSearchDynamicReveal(string.Empty, component)));
+                    Reveal: new SettingsSearchDynamicReveal(string.Empty, component),
+                    Description: component.Description));
             }
 
             var configTabLabel = TranslationManager.Instance["Common_Configure"];
@@ -123,7 +134,9 @@ internal static class SettingsWindowSearchExtensions
                         }
 
                         results.Add(new SettingsSearchResultItem(label, breadcrumb, "Plugins", RevealPluginConfig,
-                            Reveal: new SettingsSearchDynamicReveal(string.Empty, field)));
+                            Reveal: new SettingsSearchDynamicReveal(string.Empty, field),
+                            Description: field.Description,
+                            Aliases: field.SearchAliases));
                     }
 
                     if (field.Children is { Count: > 0 })
@@ -234,15 +247,6 @@ internal static class SettingsWindowSearchExtensions
     }
 
     internal static List<SettingsSearchResultItem> RankSearchResults(
-        string query, IEnumerable<SettingsSearchResultItem> entries) => entries
-            .Select((entry, index) => (entry, index))
-            .Where(candidate => FuzzyMatcher.IsMatch(query, candidate.entry.Label))
-            .Select(candidate => (
-                candidate.entry,
-                candidate.index,
-                score: FuzzyMatcher.ComputeMatchWeight(candidate.entry.Label, query)))
-            .OrderByDescending(candidate => candidate.score)
-            .ThenBy(candidate => candidate.index)
-            .Select(candidate => candidate.entry)
-            .ToList();
+        string query, IEnumerable<SettingsSearchResultItem> entries) =>
+        SettingsSearchRanker.Rank(query, entries);
 }

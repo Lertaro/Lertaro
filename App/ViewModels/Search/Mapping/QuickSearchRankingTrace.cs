@@ -10,10 +10,7 @@ internal sealed class QuickSearchRankingTrace
     private readonly RankingLogSession _session;
     private readonly ConditionalWeakTable<List<AppSearchResult>, MapperTraceSnapshot> _passes = new();
 
-    internal QuickSearchRankingTrace(string rawQuery, string canonicalQuery)
-    {
-        _session = RankingTrace.BeginSession(rawQuery, canonicalQuery, RankingTraceWindow.Quick);
-    }
+    internal QuickSearchRankingTrace(string rawQuery, string canonicalQuery) => _session = RankingTrace.BeginSession(rawQuery, canonicalQuery, RankingTraceWindow.Quick);
 
     internal RankingLogSession Session => _session;
 

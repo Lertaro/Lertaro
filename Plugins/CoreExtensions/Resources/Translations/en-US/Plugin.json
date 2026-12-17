@@ -242,5 +242,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "Run commands in the directory where the Quick Navigation menu was opened, with a choice of command interpreter.",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "thumbnail preview image video extensions",
+  "CoreExtensions_Alias_CustomFolders": "portable app green software missing program exe shortcut start menu",
+  "CoreExtensions_Alias_RecentFiles": "recent files quick panel downloads desktop newly modified",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set search settings jump trigger",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "inline search enter open directly jump folder explorer",
+  "CoreExtensions_Alias_InlineSearchActions": "inline search quick actions plugin commands enter",
+  "CoreExtensions_Alias_CustomFilters": "filter category :@doc document image video audio archive extension"
 }

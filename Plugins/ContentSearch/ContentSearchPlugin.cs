@@ -102,6 +102,7 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
                 IsTriggerWord = true,
                 LabelKey = "ContentSearch_Config_TriggerLabel",
                 DescriptionKey = "ContentSearch_Config_TriggerDesc",
+                SearchAliasesKey = "ContentSearch_Alias_Trigger",
                 FieldType = ConfigFieldType.Text,
                 DefaultValue = "cs",
                 RequireNonEmpty = true
@@ -111,6 +112,7 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
                 Key = "MonitoredFolders",
                 LabelKey = "ContentSearch_Config_FoldersLabel",
                 DescriptionKey = "ContentSearch_Config_FoldersDesc",
+                SearchAliasesKey = "ContentSearch_Alias_Folders",
                 FieldType = ConfigFieldType.StringList,
                 DefaultValue = new List<string>()
             },
@@ -119,6 +121,7 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
                 Key = "MaxFileSizeMb",
                 LabelKey = "ContentSearch_Config_MaxSizeLabel",
                 DescriptionKey = "ContentSearch_Config_MaxSizeDesc",
+                SearchAliasesKey = "ContentSearch_Alias_Limits",
                 FieldType = ConfigFieldType.Integer,
                 DefaultValue = 10
             },
@@ -127,6 +130,7 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
                 Key = "MaxIndexSizeMb",
                 LabelKey = "ContentSearch_Config_IndexSizeLabel",
                 DescriptionKey = "ContentSearch_Config_IndexSizeDesc",
+                SearchAliasesKey = "ContentSearch_Alias_Limits",
                 FieldType = ConfigFieldType.Integer,
                 DefaultValue = 5120
             },
@@ -135,6 +139,7 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
                 Key = "IndexedExtensions",
                 LabelKey = "ContentSearch_Config_ExtensionsLabel",
                 DescriptionKey = "ContentSearch_Config_ExtensionsDesc",
+                SearchAliasesKey = "ContentSearch_Alias_Extensions",
                 FieldType = ConfigFieldType.Text,
                 DefaultValue = "txt,md,pdf,docx,docm,pptx,pptm,xlsx,xlsm,csv"
             },
@@ -143,6 +148,7 @@ public sealed class ContentSearchPlugin : IPlugin, IConfigurable
                 Key = "ExcludedNamePatterns",
                 LabelKey = "ContentSearch_Config_ExclusionsLabel",
                 DescriptionKey = "ContentSearch_Config_ExclusionsDesc",
+                SearchAliasesKey = "ContentSearch_Alias_Exclusions",
                 FieldType = ConfigFieldType.Text,
                 DefaultValue = string.Empty
             },
