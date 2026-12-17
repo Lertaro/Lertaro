@@ -10,7 +10,6 @@ using Lertaro.App.Services.AppWindow;
 using Lertaro.App.Services.Theme;
 using Lertaro.App.Services.ShellMenu.Presenter;
 using Lertaro.App.Helpers.Visuals;
-using Lertaro.Core;
 namespace Lertaro.App;
 
 /// <summary>
@@ -97,25 +96,10 @@ public partial class InlineSearchWindow : Window, ISearchWindow
         _activeTimer.Interval = TimeSpan.FromMilliseconds(100);
         _activeTimer.Tick += (s, e) =>
         {
-            var tracker = _manager.ExplorerTracker;
-            if (tracker.IsActiveWindowDialog && tracker.ActiveHwnd != IntPtr.Zero)
-            {
-                if (!InlineSearchWindowNativeMethods.IsWindow(tracker.ActiveHwnd))
-                {
-                    // Logged before it closes, because the two handles disagreeing is the whole question: the
-                    // tracker's answer moves with every activation event, while the card is docked to whichever
-                    // window summoned it. A dead tracked handle beside a live docked host means the card is
-                    // being destroyed for a window it was never on.
-                    var docked = _manager.CurrentHostHwnd;
-                    Logger.Log(
-                        $"[InlineSearchWindow] Host watchdog: tracked 0x{tracker.ActiveHwnd:x} is gone "
-                        + $"while docked is 0x{docked:x} (alive={InlineSearchWindowNativeMethods.IsWindow(docked)}).",
-                        LogLevel.Debug);
-                    _activeTimer.Stop();
-                    _manager.CloseInlineSearch("HostWindowGone");
-                }
-            }
-
+            var host = _manager.CurrentHost;
+            if (!host.IsDialog || host.Hwnd == 0 || InlineSearchWindowNativeMethods.IsWindow(host.Hwnd)) return;
+            _activeTimer.Stop();
+            _manager.CloseInlineSearch("HostWindowGone");
         };
         _activeTimer.Start();
 
@@ -182,16 +166,11 @@ public partial class InlineSearchWindow : Window, ISearchWindow
             var hwnd = helper.Handle;
             if (hwnd != IntPtr.Zero)
             {
-                // 1. Set Extended Styles: WS_EX_TOOLWINDOW (hide from Alt+Tab)
-
+                // Topmost is set in XAML. EnsureHandle runs before docking, so leave showing
+                // and activation to Reveal and the host-specific focus policy.
                 var exStyle = InlineSearchWindowNativeMethods.GetWindowLongPtr(hwnd, InlineSearchWindowNativeMethods.GWL_EXSTYLE);
                 exStyle = new IntPtr(exStyle.ToInt64() | InlineSearchWindowNativeMethods.WS_EX_TOOLWINDOW);
                 InlineSearchWindowNativeMethods.SetWindowLongPtr(hwnd, InlineSearchWindowNativeMethods.GWL_EXSTYLE, exStyle);
-
-                // 2. Ensure topmost
-
-                InlineSearchWindowNativeMethods.SetWindowPos(hwnd, InlineSearchWindowNativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
-                    InlineSearchWindowNativeMethods.SWP_NOMOVE | InlineSearchWindowNativeMethods.SWP_NOSIZE | InlineSearchWindowNativeMethods.SWP_SHOWWINDOW);
             }
 
             if (IsVisible) _positioner.PositionWindow();

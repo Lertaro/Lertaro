@@ -49,12 +49,12 @@ internal sealed class InlineSearchWindowSummonSupport
         // yet, so the order here decided whether its first session was docked at all.
         new WindowInteropHelper(window).EnsureHandle();
 
-        _manager.CurrentHostHwnd = tracker.ActiveHwnd;
+        _manager.CurrentHost = (tracker.ActiveHwnd, tracker.IsActiveWindowDialog);
         _manager.KeyboardHook.IsInlineSearchVisible = true;
         _manager.KeyboardHook.IsInlineWindowOnScreen = true;
         _manager.MouseHook.Start();
 
-        window.HostOnto(tracker.ActiveHwnd);
+        window.HostOnto(_manager.CurrentHost.Hwnd);
         // Everything a brand-new card would have come with, since this one came back instead: the folder it is
         // reading, an empty box, and no half-open actions menu.
         window.BeginSession();

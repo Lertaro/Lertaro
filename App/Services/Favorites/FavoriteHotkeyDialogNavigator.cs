@@ -1,3 +1,4 @@
+using Lertaro.App.Views.InlineSearchWindow.Helpers;
 using Lertaro.Core;
 using Lertaro.Core.Hook;
 using Lertaro.Core.Wire;
@@ -44,8 +45,6 @@ internal static class FavoriteHotkeyDialogNavigator
     /// resolves the adapter (its enabled filter and the adapter's own "which control takes the path" logic
     /// included) and calls <c>NavigateTo</c> on a pool thread there, so sending the message is the whole of
     /// this side -- and because sending does not block, it stays on the thread the hotkey arrived on.
-    /// The path is passed as configured, trailing separator included: an Open/Save adapter appends one when
-    /// it needs it, so trimming here would only fight that.
     /// </remarks>
     public static void Navigate(IntPtr dialogWindow, string folderPath)
     {
@@ -59,13 +58,13 @@ internal static class FavoriteHotkeyDialogNavigator
         // Same foreground-lock handoff used by inline search's Escape. Without it, the dialog can
         // receive WM_SETTEXT while the inline card retains focus, so its guarded Enter never runs.
         if (hookClient.ServiceProcessId != 0)
-            Views.InlineSearchWindow.Helpers.InlineSearchNavigator.AllowSetForegroundWindow(hookClient.ServiceProcessId);
+            InlineSearchNavigator.AllowSetForegroundWindow(hookClient.ServiceProcessId);
 
         hookClient.SendMessage(new IpcMessage
         {
             Id = IpcMessageId.NavigateDialog,
             Hwnd = dialogWindow.ToInt64(),
-            StringVal1 = folderPath,
+            StringVal1 = InlineDialogNavigation.TargetPath(folderPath, isDir: true, folderOnly: true),
             BoolVal = true // Restore focus before navigating, on the same Hook worker.
         });
     }

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Lertaro.Core.Hook;
 using Lertaro.Core.Hook.Commands;
 using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
 
@@ -11,6 +12,24 @@ public sealed class FileDialogCommandHandlerTests
     private const string Folder = @"C:\收藏\";
     private const int WS_POPUP = unchecked((int)0x80000000);
     private const int WS_CHILD = 0x40000000;
+
+    [TestMethod]
+    public void NavigateResolvingAdapter_BackgroundDialog_DoesNotRestoreOrSubmit()
+    {
+        var hwnd = CreateWindow("STATIC", IntPtr.Zero, WS_POPUP);
+        try
+        {
+            Assert.AreNotEqual(IntPtr.Zero, hwnd);
+            var adapter = new RecordingAdapter();
+            using var tracker = new ExplorerTracker { ActiveHwnd = hwnd, ActiveAdapter = adapter };
+            FileDialogCommandHandler.NavigateResolvingAdapter(tracker, hwnd, @"Y:\abc123.txt", restoreFocus: true);
+            Assert.IsEmpty(adapter.Calls);
+        }
+        finally
+        {
+            DestroyWindow(hwnd);
+        }
+    }
 
     [TestMethod]
     public void Navigate_Favorite_RestoresFocusBeforeWritingTheExactPath()

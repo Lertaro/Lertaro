@@ -24,7 +24,6 @@ public class InlineSearchManager : IDisposable
     private readonly MouseHookService _mouseHook;
     private readonly InlineSearchWindowSummonSupport _windowSummon;
     private string _searchText = string.Empty;
-    private IntPtr _currentHostHwnd = IntPtr.Zero;
     // The card never watches the folder itself: a live FileSystemWatcher holds a directory handle on the
     // volume, and a removable volume carrying one cannot be ejected until this process exits -- the card
     // parks for the whole session, so its handle would too. The index reports the same changes from the
@@ -38,7 +37,8 @@ public class InlineSearchManager : IDisposable
     public MouseHookService MouseHook => _mouseHook;
     public string SearchText => _searchText;
     internal InlineSearchWindow? Window { get => _window; set => _window = value; }
-    internal IntPtr CurrentHostHwnd { get => _currentHostHwnd; set => _currentHostHwnd = value; }
+    // The tracker can lose focus or move on to another window while this card is still visible.
+    internal (nint Hwnd, bool IsDialog) CurrentHost { get; set; }
 
     private InlineSearchManager()
     {
@@ -78,7 +78,7 @@ public class InlineSearchManager : IDisposable
             {
                 if (_explorerTracker.ActiveHwnd != hwnd) return;
                 _windowSummon.ObserveHost(hwnd);
-                if (IsInlineSearchActive && _currentHostHwnd == hwnd)
+                if (IsInlineSearchActive && CurrentHost.Hwnd == hwnd)
                 {
                     return;
                 }
@@ -210,7 +210,7 @@ public class InlineSearchManager : IDisposable
                                                      // InvalidOperationException it threw there used to kill
                                                      // the click-outside dismissal for every click.
                                                      if (_window == null || !_window.IsVisible) return;
-                                                     if (_explorerTracker.IsActiveWindowDialog)
+                                                     if (CurrentHost.IsDialog)
                                                          return;
                                                      CloseInlineSearch("ClickOutside");
                                                  }));
@@ -244,7 +244,7 @@ public class InlineSearchManager : IDisposable
 
     internal void DismissFromLogo()
     {
-        _windowSummon.DismissForHost(_currentHostHwnd);
+        _windowSummon.DismissForHost(CurrentHost.Hwnd);
         CloseInlineSearch("LogoMiddleClick");
     }
 
@@ -256,33 +256,33 @@ public class InlineSearchManager : IDisposable
     // mid-typing -- e.g. reading a \\wsl$ result's icon/date on a background thread wakes the WSL VM, whose
     // cold start briefly flashes a conhost that grabs the foreground. Wait a moment and only close if the
     // foreground really left both Explorer and this window (i.e. it didn't just bounce back).
-    //
-    // Note what the two exemptions below do NOT cover: a card docked to a file dialog. A dialog is neither
-    // Explorer nor desktop, so IsExplorerOrDesktopActive answers false while the user is sitting in the very
-    // dialog the card is docked to, and a foreground that landed back on the dialog is not the card either.
-    // Which dialog was foreground at the tick is therefore logged, not guessed at.
     private void ScheduleCloseOnExplorerDeactivated()
     {
-        if (_window == null) return;
+        if (_window is not { IsVisible: true } window) return;
+        var host = CurrentHost;
         var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(200) };
         timer.Tick += (s, e) =>
         {
             timer.Stop();
-            if (_window == null) return;
+            if (_window != window || !window.IsVisible || CurrentHost != host) return;
             var fg = InlineSearchWindowNativeMethods.GetForegroundWindow();
-            var self = new System.Windows.Interop.WindowInteropHelper(_window).Handle;
+            var self = new System.Windows.Interop.WindowInteropHelper(window).Handle;
             Logger.Log(
                 $"[InlineSearchManager] Deactivation settle: explorerOrDesktop={_explorerTracker.IsExplorerOrDesktopActive} "
-                + $"fg=0x{fg:x} card=0x{self:x} docked=0x{_currentHostHwnd:x} "
+                + $"fg=0x{fg:x} card=0x{self:x} docked=0x{host.Hwnd:x} "
                 + $"dialog={_explorerTracker.IsActiveWindowDialog} tracked=0x{_explorerTracker.ActiveHwnd:x}.",
                 LogLevel.Debug);
-            if (_explorerTracker.IsExplorerOrDesktopActive) return; // focus bounced back to Explorer/Desktop
-            if (fg == self) return; // focus bounced back to the inline window itself
+            if (!ShouldCloseAfterDeactivation(host, fg, self, _explorerTracker.IsExplorerOrDesktopActive)) return;
             _windowSummon.ObserveHost(fg);
             CloseInlineSearch("ExplorerDeactivated");
         };
         timer.Start();
     }
+
+    internal static bool ShouldCloseAfterDeactivation((nint Hwnd, bool IsDialog) host, nint foreground,
+        nint card, bool trackerActive) =>
+        !trackerActive && foreground != card
+        && !(host.IsDialog && ExplorerWindowRelationshipHelper.IsDescendantOrOwned(host.Hwnd, foreground));
 
     // Every caller has to name itself: a dismissal that only says "Unknown" cannot be told apart from the
     // dozen other ways this window gets put away, which is how one report took three rounds to place.
@@ -300,6 +300,7 @@ public class InlineSearchManager : IDisposable
             // InlineSearchWindowSummonSupport.Create), which nulls the cached window without ever reaching the
             // reset below. The hook flags must not outlive the card: a stale IsInlineSearchVisible keeps the
             // hook swallowing Enter/Backspace/IME keys in windows whose text input it does not recognize.
+            CurrentHost = default;
             ResetHookState();
             return;
         }
@@ -322,7 +323,12 @@ public class InlineSearchManager : IDisposable
             var deadline = deferUntil ?? DateTime.UtcNow.AddMilliseconds(500);
             if (DateTime.UtcNow < deadline)
             {
-                Application.Current?.Dispatcher.BeginInvoke(new Action(() => CloseInlineSearch(reason, deadline)), DispatcherPriority.Background);
+                var host = CurrentHost;
+                var card = _window;
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (_window == card && CurrentHost == host) CloseInlineSearch(reason, deadline);
+                }), DispatcherPriority.Background);
                 return;
             }
         }
@@ -346,8 +352,8 @@ public class InlineSearchManager : IDisposable
         // the card was docked to.
         var ownHwnd = new System.Windows.Interop.WindowInteropHelper(win).Handle;
         var foregroundAtHide = InlineSearchWindowNativeMethods.GetForegroundWindow();
-        var hostHwnd = _currentHostHwnd;
-        _currentHostHwnd = IntPtr.Zero;
+        var hostHwnd = CurrentHost.Hwnd;
+        CurrentHost = default;
         win.ViewModel.Monitor.StopStatusTimer();
         // Hidden and parked rather than destroyed: rebuilding the window on every summon incurs full
         // visual-tree construction and first composition latency and discards the warmed folder listing.

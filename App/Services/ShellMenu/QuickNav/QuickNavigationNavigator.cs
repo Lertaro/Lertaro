@@ -1,4 +1,3 @@
-using System.IO;
 using System.Diagnostics;
 
 using Lertaro.App.Views.InlineSearchWindow.Helpers;
@@ -44,7 +43,7 @@ public static class QuickNavigationNavigator
             // A dialog's filename box submits (fires Open/Save) if given a complete, existing file path --
             // never let picking a file from a Quick Navigation menu auto-confirm the dialog on the user's
             // behalf; only ever navigate it to a directory, same as clicking a folder would.
-            var dialogTarget = isDir ? path : Path.GetDirectoryName(path);
+            var dialogTarget = InlineDialogNavigation.TargetPath(path, isDir, folderOnly: true);
             if (string.IsNullOrEmpty(dialogTarget)) return;
 
             App.HookClient?.SendMessage(new IpcMessage

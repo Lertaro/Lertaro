@@ -138,9 +138,15 @@ public static class InlineSearchNavigator
                 SearchResultHelper.HistoryKindOf(result),
                 SearchResultHelper.IsLearnedRecall(result));
 
-        // Trust result.IsDir for *which kind* it is (that's already known from the index), but still
-        // confirm the path actually still exists right now -- a search result can go stale between when it
-        // was indexed and when the user acts on it (e.g. the file was deleted in between).
+        // A file manager already identified these as folders. Probing a mapped drive again on
+        // the UI thread can block or lose that information before the dialog gets the path.
+        if (window.Manager.ExplorerTracker.IsActiveWindowDialog && result.ResultKind is "OpenedFolder" or "JumpToExplorerPath")
+        {
+            InlineDialogNavigation.Jump(window, result);
+            return;
+        }
+
+        // Indexed results may have gone stale since the search.
         var exists = result.IsDir ? Directory.Exists(result.FullPath) : File.Exists(result.FullPath);
         window.OpenPathFromInline(result.FullPath, asAdmin, exists ? result.IsDir : (bool?)null);
     }
@@ -233,21 +239,11 @@ public static class InlineSearchNavigator
 
         if (!forceRealOpen && path != "__SHOW_MORE__" && tracker.IsExplorerOrDesktopActive && tracker.IsActiveWindowDialog && tracker.ActiveHwnd != IntPtr.Zero)
         {
-            // Only a folder-only target (WinRAR/Bandizip's own "extract to" field, see
-            // IFileDialogAdapter.TargetIsFolderOnly) needs a picked FILE resolved to its containing folder
-            // first -- an Open/Save dialog's filename box (ClassicFileDialogAdapter/StandardFileDialogAdapter)
-            // wants the exact path unchanged, same as it always has. Resolved here, in the App process
-            // rather than the adapter's own NavigateTo, since that runs in the elevated Hook process (see
-            // InlineAdapterCommandHandler's own comment on why) -- this process can actually tell file from
-            // folder reliably, including for a network drive the interactive user mapped without elevation.
-            // isDir == null (a stale result whose file no longer exists) is treated the same as a file, not
-            // a directory, for the identical reason.
-            var dialogTarget = tracker.ActiveAdapter?.TargetIsFolderOnly == true && isDir != true
-                ? Path.GetDirectoryName(path)
-                : path;
+            var folderOnly = tracker.ActiveAdapter?.TargetIsFolderOnly == true;
+            var dialogTarget = InlineDialogNavigation.TargetPath(path, isDir == true, folderOnly);
             if (!string.IsNullOrEmpty(dialogTarget))
             {
-                InlineDialogNavigation.Navigate(window, dialogTarget);
+                InlineDialogNavigation.Navigate(window, dialogTarget, existingFile: isDir == false && !folderOnly);
                 return;
             }
         }

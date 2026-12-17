@@ -1,4 +1,6 @@
 using Lertaro.App.Services;
+using System.Windows;
+using System.Windows.Interop;
 
 namespace Lertaro.App.Tests.Services.InlineSearch;
 
@@ -10,6 +12,35 @@ namespace Lertaro.App.Tests.Services.InlineSearch;
 [DoNotParallelize] // InlineSearchManager is a process-wide singleton.
 public sealed class InlineSearchManagerTests
 {
+    [StaTestMethod]
+    public void Deactivation_OnlyClosesWhenFocusLeavesTheDockedDialogAndItsWindows()
+    {
+        var dialog = new Window();
+        var popup = new Window();
+        var other = new Window();
+        try
+        {
+            var host = new WindowInteropHelper(dialog).EnsureHandle();
+            var owned = new WindowInteropHelper(popup) { Owner = host }.EnsureHandle();
+            var unrelated = new WindowInteropHelper(other).EnsureHandle();
+            bool ShouldClose(nint foreground, bool active = false) =>
+                InlineSearchManager.ShouldCloseAfterDeactivation((host, true), foreground, 123, active);
+
+            Assert.IsFalse(ShouldClose(host));
+            Assert.IsFalse(ShouldClose(owned));
+            Assert.IsFalse(ShouldClose(123));
+            Assert.IsFalse(ShouldClose(unrelated, active: true));
+            Assert.IsTrue(ShouldClose(unrelated));
+            Assert.IsTrue(ShouldClose(0));
+        }
+        finally
+        {
+            popup.Close();
+            dialog.Close();
+            other.Close();
+        }
+    }
+
     [TestMethod]
     public void CloseInlineSearch_WithNoCachedCard_ClearsTheHookFlags()
     {

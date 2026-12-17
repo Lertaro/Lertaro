@@ -20,41 +20,7 @@ internal static class FileDialogCommandHandler
         // refusal below used to be silent, so a card whose Enter went nowhere left nothing behind.
         Logger.Log($"[FileDialogCommandHandler] NavigateDialog 0x{dialogHwnd.ToInt64():x} -> '{navPath}' (restoreFocus={msg.BoolVal}).", LogLevel.Debug);
 
-        ThreadPool.QueueUserWorkItem(_ =>
-        {
-            try
-            {
-                // Resolving a favorite on a disconnected drive can take time. Only hand focus back
-                // while the dialog (or its owned inline card) is still in front, never over another app.
-                if (ResolveAdapter(process, dialogHwnd) is { } adapter)
-                {
-                    if (msg.BoolVal && !IsForegroundDialogOrOwnedWindow(dialogHwnd))
-                    {
-                        // Its own line, because refusing here drops the navigation the user just asked for with
-                        // nothing on screen to explain it.
-                        Logger.Log(
-                            $"[FileDialogCommandHandler] Not navigating 0x{dialogHwnd:x} to '{navPath}': it is "
-                            + "neither the foreground window nor that window's owner.",
-                            LogLevel.Debug);
-                        return;
-                    }
-                    // Through the logging wrapper: the card is already gone when this fails, so hook.log is
-                    // the only place a navigation that quietly went nowhere can still be seen.
-                    NavigateLoggingFailures(adapter, dialogHwnd, navPath, msg.BoolVal);
-                }
-                else
-                {
-                    // A window no adapter claims cannot be driven at all -- and until this line, that answer
-                    // was indistinguishable from the message never arriving.
-                    Logger.Log($"[FileDialogCommandHandler] No adapter matched 0x{dialogHwnd.ToInt64():x};"
-                        + $" cannot navigate it to '{navPath}'.", LogLevel.Warn);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Log($"[FileDialogCommandHandler] NavigateTo threw: {ex.Message}", LogLevel.Error);
-            }
-        });
+        NavigateOffThread(process.ExplorerTracker, dialogHwnd, navPath, msg.BoolVal);
     }
 
     private static bool IsForegroundDialogOrOwnedWindow(IntPtr dialogHwnd) =>
@@ -110,6 +76,13 @@ internal static class FileDialogCommandHandler
             return;
         }
 
+        // Adapter resolution can take time. Never restore focus over another application.
+        if (restoreFocus && !IsForegroundDialogOrOwnedWindow(dialogHwnd))
+        {
+            Logger.Log($"[FileDialogCommandHandler] Not navigating 0x{dialogHwnd:x} to '{path}': it is "
+                + "neither the foreground window nor that window's owner.", LogLevel.Debug);
+            return;
+        }
         NavigateLoggingFailures(adapter, dialogHwnd, path, restoreFocus);
     }
 
