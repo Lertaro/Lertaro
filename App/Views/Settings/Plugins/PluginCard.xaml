@@ -80,6 +80,22 @@
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
+                    <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="6"
+                            Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
+                            Visibility="{Binding HasProjectedSettingsRoute, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ProjectedNotice]}"
+                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="11"
+                                    Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_GoToMainSettings]}"
+                                    Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding ProjectedSettingsRoute}"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Grid>
             <!-- Details / Config tabs header row. -->

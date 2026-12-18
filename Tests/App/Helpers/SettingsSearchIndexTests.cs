@@ -59,12 +59,10 @@ public sealed class SettingsSearchIndexTests
     [TestMethod]
     public void TheQuickWindowPositionLockIsSearchable()
     {
-        // Regression: the lock shipped with its x:Name in place but no index line, so every other route
-        // to it worked and only the search box came up empty.
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "General_LayoutLockPosition");
 
         Assert.IsNotNull(entry, "the position lock has no search index entry");
-        Assert.AreEqual("General", entry!.Section);
+        Assert.AreEqual("Windows", entry!.Section);
         Assert.AreEqual("TabLayout/RowLayoutLockPosition", entry.TargetElementName);
     }
 
@@ -93,7 +91,7 @@ public sealed class SettingsSearchIndexTests
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "General_OpenFoldersInNewExplorerTabs");
 
         Assert.IsNotNull(entry, "the Explorer-tabs setting has no search index entry");
-        Assert.AreEqual("TabSystem/RowOpenFoldersInNewExplorerTabs", entry!.TargetElementName);
+        Assert.AreEqual("TabInlineSearch/RowOpenFoldersInNewExplorerTabs", entry!.TargetElementName);
     }
 
     [TestMethod]
@@ -102,7 +100,7 @@ public sealed class SettingsSearchIndexTests
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "General_InlineSearchWindowWidth");
 
         Assert.IsNotNull(entry, "the inline card's width setting has no search index entry");
-        Assert.AreEqual("TabSystem/RowInlineSearchWidth", entry!.TargetElementName);
+        Assert.AreEqual("TabInlineSearch/RowInlineSearchWidth", entry!.TargetElementName);
     }
 
     [TestMethod]
@@ -111,7 +109,7 @@ public sealed class SettingsSearchIndexTests
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "General_InlineSearchWindowMaxRows");
 
         Assert.IsNotNull(entry, "the inline card's row count setting has no search index entry");
-        Assert.AreEqual("TabSystem/RowInlineSearchMaxRows", entry!.TargetElementName);
+        Assert.AreEqual("TabInlineSearch/RowInlineSearchMaxRows", entry!.TargetElementName);
     }
 
     [TestMethod]
@@ -120,7 +118,7 @@ public sealed class SettingsSearchIndexTests
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "General_InlineSearchDialogMaxRows");
 
         Assert.IsNotNull(entry, "the inline card's file-dialog row count setting has no search index entry");
-        Assert.AreEqual("TabSystem/RowInlineSearchDialogMaxRows", entry!.TargetElementName);
+        Assert.AreEqual("TabInlineSearch/RowInlineSearchDialogMaxRows", entry!.TargetElementName);
     }
 
     [TestMethod]
@@ -162,7 +160,7 @@ public sealed class SettingsSearchIndexTests
 
         Assert.IsNotNull(entry, "the quick-launch items title has no search index entry");
         Assert.IsNotNull(entry!.Activate, "the quick-launch items title does not select its subsection");
-        Assert.AreEqual("RowQuickLaunchItemsTitle", entry.TargetElementName);
+        Assert.AreEqual("TabQuickLaunch/RowQuickLaunchItemsTitle", entry.TargetElementName);
     }
 
     [TestMethod]
@@ -171,7 +169,7 @@ public sealed class SettingsSearchIndexTests
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "QuickLaunch_ShowShortcutBadges");
 
         Assert.IsNotNull(entry, "the quick-launch shortcut badge setting has no search index entry");
-        Assert.AreEqual("RowQuickLaunchShowShortcutBadges", entry.TargetElementName);
+        Assert.AreEqual("TabQuickLaunch/RowQuickLaunchShowShortcutBadges", entry.TargetElementName);
     }
 
     [TestMethod]
@@ -181,7 +179,7 @@ public sealed class SettingsSearchIndexTests
 
         Assert.IsNotNull(entry, "the quick-launch source title has no search index entry");
         Assert.IsNotNull(entry!.Activate, "the quick-launch source title does not select its subsection");
-        Assert.AreEqual("RowQuickLaunchSourceTitle", entry.TargetElementName);
+        Assert.AreEqual("TabQuickLaunch/RowQuickLaunchSourceTitle", entry.TargetElementName);
     }
 
     // Every segment of every reveal path. The paths are "outer/inner" hops resolved one FindName at a

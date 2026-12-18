@@ -45,6 +45,7 @@ public class SettingsViewModel : ViewModelBase
         ApplyCommand = new RelayCommand(Apply, () => CanApply);
         _deferred = new DeferredSettingsViewModels(_userSettings, _searchService);
         ProjectedPlugins = new ProjectedPluginStore(_userSettings);
+        Navigation = new SettingsNavigationState();
         _statusMonitor = new SettingsStatusMonitor(_searchService, ApplyUiState);
         TranslationManager.Instance.PropertyChanged += OnLanguageChanged;
         RefreshLists();
@@ -85,6 +86,7 @@ public class SettingsViewModel : ViewModelBase
     private PluginManagementViewModel? _plugins;
     public PluginManagementViewModel Plugins => _plugins ??= new PluginManagementViewModel(_userSettings, ProjectedPlugins);
     public ProjectedPluginStore ProjectedPlugins { get; }
+    public SettingsNavigationState Navigation { get; }
 
     public IReadOnlyList<PluginConfigFieldViewModel> ResolveProjectedPluginFields(
         string dllFileName,

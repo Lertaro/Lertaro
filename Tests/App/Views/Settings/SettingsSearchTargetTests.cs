@@ -18,11 +18,12 @@ public sealed class SettingsSearchTargetTests
     [TestMethod]
     public void QueryAssociations_ActivatesItsOwnHistoryControls()
     {
-        foreach (var target in new[] { "TabQueryAssociations", "TabQueryAssociations/ChkEnable", "TabQueryAssociations/BtnClearAll" })
+        foreach (var target in new[] { "TabHistory/TabQueryAssociations", "TabHistory/TabQueryAssociations/ChkEnable", "TabHistory/TabQueryAssociations/BtnClearAll" })
         {
             _vm.History.SelectedTab = "Search";
             var entry = SettingsSearchIndex.Entries.Single(e => e.TargetElementName == target);
             entry.Activate!(_vm);
+            Assert.AreEqual("History", _vm.Navigation.LibraryTab);
             Assert.AreEqual("Associations", _vm.History.SelectedTab);
         }
     }
@@ -52,8 +53,9 @@ public sealed class SettingsSearchTargetTests
         Assert.IsTrue(folder.IsExpanded);
 
         var processes = SettingsSearchIndex.Entries.Single(e => e.LabelKey == "QuickPanel_ProcessesDesc");
-        Assert.AreEqual("WorkspaceTabs/RowQuickPanelProcesses", processes.TargetElementName);
+        Assert.AreEqual("TabQuickPanel/WorkspaceTabs/RowQuickPanelProcesses", processes.TargetElementName);
         processes.Activate!(_vm);
+        Assert.AreEqual("QuickPanel", _vm.Navigation.WindowsTab);
         Assert.AreEqual("Processes", panel.SelectedSubTab);
         panel.SelectedTab = null;
         Assert.IsFalse(processes.IsVisible!(_vm));
@@ -69,7 +71,7 @@ public sealed class SettingsSearchTargetTests
             _vm.LocalSend.QuickSave = enabled;
             var live = SettingsWindowSearchExtensions.BuildAllEntries(_vm);
             Assert.AreEqual(enabled, live.Any(x => x.TargetElementName == "RowLocalSendDownloadDir"));
-            Assert.AreEqual(_vm.QuickPanel.HasPluginTabs, live.Any(x => x.TargetElementName == "QuickPanelPluginTabsList/RowPluginTabViewList"));
+            Assert.AreEqual(_vm.QuickPanel.HasPluginTabs, live.Any(x => x.TargetElementName == "TabQuickPanel/QuickPanelPluginTabsList/RowPluginTabViewList"));
             var sdk = SettingsWindowSearchExtensions.BuildAllEntries(_vm, false);
             CollectionAssert.AreEqual(before.Select(x => x.Label).ToArray(), sdk.Select(x => x.Label).ToArray());
         }

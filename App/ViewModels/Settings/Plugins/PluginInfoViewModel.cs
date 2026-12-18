@@ -157,6 +157,12 @@ public class PluginInfoViewModel : ViewModelBase
     public string? WebsiteUrl { get; }
     public string? WebsiteLabel { get; }
     public bool HasWebsite => !string.IsNullOrWhiteSpace(WebsiteUrl);
+    public string? ProjectedSettingsRoute => DllFileName.Equals(ProjectedPluginStore.CoreExtensionsDll, StringComparison.OrdinalIgnoreCase)
+        ? "Search/Matching"
+        : DllFileName.Equals(ProjectedPluginStore.ContentSearchDll, StringComparison.OrdinalIgnoreCase)
+            ? "Index/ContentSearch"
+            : null;
+    public bool HasProjectedSettingsRoute => !string.IsNullOrEmpty(ProjectedSettingsRoute);
     public string DisplayWebsiteLabel => !string.IsNullOrWhiteSpace(WebsiteLabel)
         ? WebsiteLabel
         : TranslationManager.Instance["Plugins_VisitWebsite"];
