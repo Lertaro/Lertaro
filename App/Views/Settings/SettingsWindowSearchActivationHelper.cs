@@ -48,7 +48,7 @@ internal static class SettingsWindowSearchActivationHelper
                     return;
                 }
 
-                if (page.FindName(reveal.ListElementName) is not ItemsControl list
+                if (ResolveNamedElement(page, reveal.ListElementName) is not ItemsControl list
                     || list.ItemContainerGenerator.ContainerFromItem(reveal.GroupItem) is not FrameworkElement groupContainer)
                     return;
 
@@ -129,18 +129,16 @@ internal static class SettingsWindowSearchActivationHelper
 
     internal static FrameworkElement? GetSectionPage(this SettingsWindow window, string section) => section switch
     {
-        "Service" => window.PageService,
+        "Home" => window.PageHome,
+        "Search" => window.PageSearch,
+        "Windows" => window.PageWindows,
         "Index" => window.PageIndex,
-        "General" => window.PageGeneral,
-        "Appearance" => window.PageAppearance,
         "Hotkeys" => window.PageHotkeys,
-        "Plugins" => window.PagePlugins,
-        "History" => window.PageHistory,
-        "Favorites" => window.PageFavorites,
-        "QuickLaunch" => window.PageQuickLaunch,
-        "QuickPanel" => window.PageQuickPanel,
+        "Library" => window.PageLibrary,
         "LocalSend" => window.PageLocalSend,
-        "About" => window.PageAbout,
+        "Plugins" => window.PagePlugins,
+        "Appearance" => window.PageAppearance,
+        "System" => window.PageSystem,
         _ => null,
     };
 }

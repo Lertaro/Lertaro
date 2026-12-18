@@ -34,6 +34,7 @@
                                FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                VerticalAlignment="Center"/>
                     <Button Command="{Binding HotkeyLinkCommand, ElementName=RootBanner}"
+                            CommandParameter="Hotkeys"
                             Margin="8,0,0,0" Cursor="Hand" VerticalAlignment="Center"
                             Visibility="{Binding HotkeyText, ElementName=RootBanner, Converter={StaticResource StringToVis}}">
                         <Button.Template>
@@ -60,6 +61,7 @@
             <Button Grid.Column="2" Style="{StaticResource SettingsButton}" VerticalAlignment="Center"
                     Content="{Binding ActionLabel, ElementName=RootBanner}"
                     Command="{Binding ActionCommand, ElementName=RootBanner}"
+                    CommandParameter="{Binding DiagramKind, ElementName=RootBanner}"
                     Visibility="{Binding ActionLabel, ElementName=RootBanner, Converter={StaticResource StringToVis}}"/>
         </Grid>
     </Border>

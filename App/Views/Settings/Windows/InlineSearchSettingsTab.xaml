@@ -1,0 +1,139 @@
+<UserControl x:Class="Lertaro.App.Views.Settings.Windows.InlineSearchSettingsTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:Lertaro.App.Services"
+             xmlns:sctrl="clr-namespace:Lertaro.App.Views.Settings.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="700">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SearchWindow.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="BrowseIconButton" TargetType="Button" BasedOn="{StaticResource QuickNavIconButton}">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Card 1: Inline search behavior & file dialogs -->
+        <Border Style="{StaticResource SettingsCard}" Margin="0">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardInlineBehaviorTitle]}"
+                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+
+                <CheckBox x:Name="RowShowOpenedFoldersInInlineSearch"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ShowOpenedFoldersInInlineSearch]}"
+                          IsChecked="{Binding General.ShowOpenedFoldersInInlineSearch, Mode=TwoWay}" Margin="0,4"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="24,0,0,8"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ShowOpenedFoldersInInlineSearchDesc]}"/>
+
+                <CheckBox x:Name="RowAutoFollowFileManagerInDialogs"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_AutoFollowFileManagerInDialogs]}"
+                          IsChecked="{Binding General.AutoFollowFileManagerInDialogs, Mode=TwoWay}" Margin="0,4"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="24,0,0,8"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_AutoFollowFileManagerInDialogsDesc]}"/>
+
+                <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,8,0,6"/>
+                <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedInlineBehavior"
+                                                 PluginDllName="Lertaro.Plugins.CoreExtensions.dll"
+                                                 GroupKey="InlineSearchGroup"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Card 2: Inline card dimensions -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardInlineSizeTitle]}"
+                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+
+                <Grid x:Name="RowInlineSearchWidth" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="GeneralLabel"/>
+                        <ColumnDefinition Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_InlineSearchWindowWidth]}"
+                               Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}"
+                             Text="{Binding General.InlineSearchWindowWidthPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+                </Grid>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,4,0,10"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_InlineSearchWindowWidthDesc]}"/>
+
+                <Grid x:Name="RowInlineSearchMaxRows">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="GeneralLabel"/>
+                        <ColumnDefinition Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_InlineSearchWindowMaxRows]}"
+                               Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}"
+                             Text="{Binding General.InlineSearchWindowMaxRows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+                </Grid>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,4,0,10"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_InlineSearchWindowMaxRowsDesc]}"/>
+
+                <Grid x:Name="RowInlineSearchDialogMaxRows">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="GeneralLabel"/>
+                        <ColumnDefinition Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_InlineSearchDialogMaxRows]}"
+                               Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}"
+                             Text="{Binding General.InlineSearchDialogMaxRows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+                </Grid>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,4,0,0"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_InlineSearchDialogMaxRowsDesc]}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Card 3: Folder opening & third-party file manager -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardFileManagerTitle]}"
+                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+
+                <CheckBox x:Name="RowOpenFoldersInNewExplorerTabs"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_OpenFoldersInNewExplorerTabs]}"
+                          IsChecked="{Binding General.OpenFoldersInNewExplorerTabs, Mode=TwoWay}" Margin="0,4"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="24,0,0,10"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_OpenFoldersInNewExplorerTabsHint]}"/>
+
+                <CheckBox x:Name="RowDefaultFileManagerEnabled"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_DefaultFileManagerEnabled]}"
+                          IsChecked="{Binding General.FileManager.Enabled, Mode=TwoWay}" Margin="0,4"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="24,0,0,8"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_DefaultFileManagerHint]}"/>
+
+                <StackPanel x:Name="GroupDefaultFileManagerFields" Visibility="{Binding General.FileManager.Enabled, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_DefaultFileManagerPath]}" Margin="0,4,0,4"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="RowDefaultFileManagerPath" Grid.Column="0" Style="{StaticResource SettingsTextBox}"
+                                 Text="{Binding General.FileManager.Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="1" Content="&#xE8A5;" Style="{StaticResource BrowseIconButton}"
+                                ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_DefaultFileManagerBrowseTooltip]}"
+                                Command="{Binding General.FileManager.BrowsePathCommand}"/>
+                    </Grid>
+
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_DefaultFileManagerParameter]}" Margin="0,12,0,4"/>
+                    <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,0,0,4"
+                               Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_DefaultFileManagerParameterHint]}"/>
+                    <TextBox x:Name="RowDefaultFileManagerParameter" Style="{StaticResource SettingsTextBox}"
+                             Text="{Binding General.FileManager.Parameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

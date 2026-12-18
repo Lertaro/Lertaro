@@ -7,9 +7,11 @@ using Lertaro.App.Services.ShellIcons;
 using Lertaro.App.Services.Theme;
 using Lertaro.App.Helpers.Visuals;
 using Lertaro.App.Views.Settings;
-using Lertaro.App.Views.Settings.General;
 using Lertaro.App.Views.Settings.Hotkey;
 using Lertaro.App.Views.Settings.Plugins;
+using Lertaro.App.Views.Settings.Search;
+using Lertaro.App.Views.Settings.SystemMaintenance;
+using Lertaro.App.Views.Settings.Windows;
 namespace Lertaro.App;
 
 // Window chrome and the sidebar's own section-switching. Search box/popup logic lives in
@@ -35,38 +37,29 @@ public partial class SettingsWindow : Window
     // the first time its property is touched; ApplySelectedSection only ever touches the tab it's
     // switching to (plus whichever was already visible), never the untouched ones, so tabs the user never
     // visits stay unbuilt for the whole window's lifetime.
-    private ServiceSettingsPage? _pageService;
+    private HomeSettingsPage? _pageHome;
+    private SearchSettingsPage? _pageSearch;
+    private WindowsSettingsPage? _pageWindows;
     private IndexSettingsPage? _pageIndex;
-    private GeneralSettingsPage? _pageGeneral;
-    private AppearanceSettingsPage? _pageAppearance;
     private HotkeySettingsPage? _pageHotkeys;
-    private PluginManagementSettingsPage? _pagePlugins;
-    private HistorySettingsPage? _pageHistory;
-    private FavoritesSettingsPage? _pageFavorites;
-    private Views.Settings.QuickLaunch.QuickLaunchSettingsPage? _pageQuickLaunch;
-    private Views.Settings.QuickPanel.QuickPanelSettingsPage? _pageQuickPanel;
+    private LibrarySettingsPage? _pageLibrary;
     private Views.Settings.LocalSend.LocalSendSettingsPage? _pageLocalSend;
-    private AboutSettingsPage? _pageAbout;
+    private PluginManagementSettingsPage? _pagePlugins;
+    private AppearanceSettingsPage? _pageAppearance;
+    private SystemSettingsPage? _pageSystem;
     private FrameworkElement? _currentPage;
     private readonly SettingsPagePrewarmer _pagePrewarmer;
 
-    internal ServiceSettingsPage PageService => _pageService ??= AddPage(new ServiceSettingsPage());
+    internal HomeSettingsPage PageHome => _pageHome ??= AddPage(new HomeSettingsPage());
+    internal SearchSettingsPage PageSearch => _pageSearch ??= AddPage(new SearchSettingsPage());
+    internal WindowsSettingsPage PageWindows => _pageWindows ??= AddPage(new WindowsSettingsPage());
     internal IndexSettingsPage PageIndex => _pageIndex ??= AddPage(new IndexSettingsPage());
-    internal GeneralSettingsPage PageGeneral => _pageGeneral ??= AddPage(new GeneralSettingsPage());
-    internal AppearanceSettingsPage PageAppearance => _pageAppearance ??= AddPage(new AppearanceSettingsPage());
-    // Hotkeys/Plugins/History/Favorites/QuickLaunch/QuickPanel/LocalSend set their own DataContext
-    // explicitly (previously done
-    // via SettingsWindow.xaml's DataContext="{Binding Xxx}") -- the rest inherit it from this Window like
-    // before, since inherited DataContext still flows correctly through a subtree added via
-    // Children.Add rather than markup.
     internal HotkeySettingsPage PageHotkeys => _pageHotkeys ??= AddPage(new HotkeySettingsPage { DataContext = ((SettingsViewModel)DataContext).Hotkeys });
-    internal PluginManagementSettingsPage PagePlugins => _pagePlugins ??= AddPage(new PluginManagementSettingsPage { DataContext = ((SettingsViewModel)DataContext).Plugins });
-    internal HistorySettingsPage PageHistory => _pageHistory ??= AddPage(new HistorySettingsPage { DataContext = ((SettingsViewModel)DataContext).History });
-    internal FavoritesSettingsPage PageFavorites => _pageFavorites ??= AddPage(new FavoritesSettingsPage { DataContext = ((SettingsViewModel)DataContext).Favorites });
-    internal Views.Settings.QuickLaunch.QuickLaunchSettingsPage PageQuickLaunch => _pageQuickLaunch ??= AddPage(new Views.Settings.QuickLaunch.QuickLaunchSettingsPage { DataContext = ((SettingsViewModel)DataContext).QuickLaunch });
-    internal Views.Settings.QuickPanel.QuickPanelSettingsPage PageQuickPanel => _pageQuickPanel ??= AddPage(new Views.Settings.QuickPanel.QuickPanelSettingsPage { DataContext = ((SettingsViewModel)DataContext).QuickPanel });
+    internal LibrarySettingsPage PageLibrary => _pageLibrary ??= AddPage(new LibrarySettingsPage());
     internal Views.Settings.LocalSend.LocalSendSettingsPage PageLocalSend => _pageLocalSend ??= AddPage(new Views.Settings.LocalSend.LocalSendSettingsPage { DataContext = ((SettingsViewModel)DataContext).LocalSend });
-    internal AboutSettingsPage PageAbout => _pageAbout ??= AddPage(new AboutSettingsPage());
+    internal PluginManagementSettingsPage PagePlugins => _pagePlugins ??= AddPage(new PluginManagementSettingsPage { DataContext = ((SettingsViewModel)DataContext).Plugins });
+    internal AppearanceSettingsPage PageAppearance => _pageAppearance ??= AddPage(new AppearanceSettingsPage());
+    internal SystemSettingsPage PageSystem => _pageSystem ??= AddPage(new SystemSettingsPage());
 
     private T AddPage<T>(T page) where T : FrameworkElement
     {
@@ -92,6 +85,11 @@ public partial class SettingsWindow : Window
         ThemedWindowIconHelper.Apply(TitleBarLogo);
         var vm = new SettingsViewModel();
         DataContext = vm;
+        vm.Navigation.NavigateRequested += route =>
+        {
+            TxtSettingsSearch.Text = string.Empty;
+            SelectSection(route);
+        };
         _pagePrewarmer = new SettingsPagePrewarmer(this);
         Loaded += (_, _) =>
         {
@@ -166,16 +164,20 @@ public partial class SettingsWindow : Window
         }
     }
 
-    // Case-insensitive: callers may provide a section name from the host UI, SDK, or external URI
-    // compatibility route.
+    // Case-insensitive: callers may provide a section name, "Section/SubTab", or a legacy section
+    // route from the host UI, SDK, or external URI links.
     public void SelectSection(string tag)
     {
         if (LstSections == null || LstSectionsBottom == null)
             return;
 
+        var (section, subTab) = SettingsNavigationState.ResolveRoute(tag);
+        if (DataContext is SettingsViewModel vm)
+            vm.Navigation.ApplySubTab(vm, section, subTab);
+
         foreach (ListBoxItem item in LstSections.Items)
         {
-            if (string.Equals(item.Tag as string, tag, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(item.Tag as string, section, StringComparison.OrdinalIgnoreCase))
             {
                 LstSectionsBottom.SelectedItem = null;
                 LstSections.SelectedItem = item;
@@ -184,7 +186,7 @@ public partial class SettingsWindow : Window
         }
         foreach (ListBoxItem item in LstSectionsBottom.Items)
         {
-            if (string.Equals(item.Tag as string, tag, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(item.Tag as string, section, StringComparison.OrdinalIgnoreCase))
             {
                 LstSections.SelectedItem = null;
                 LstSectionsBottom.SelectedItem = item;
@@ -247,7 +249,7 @@ public partial class SettingsWindow : Window
             return;
 
         LstSectionsBottom.SelectedItem = null;
-        ApplySelectedSection((LstSections.SelectedItem as ListBoxItem)?.Tag as string ?? "Service");
+        ApplySelectedSection((LstSections.SelectedItem as ListBoxItem)?.Tag as string ?? "Home");
     }
 
     private void LstSectionsBottom_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -256,7 +258,7 @@ public partial class SettingsWindow : Window
             return;
 
         LstSections.SelectedItem = null;
-        ApplySelectedSection((LstSectionsBottom.SelectedItem as ListBoxItem)?.Tag as string ?? "About");
+        ApplySelectedSection((LstSectionsBottom.SelectedItem as ListBoxItem)?.Tag as string ?? "System");
     }
 
     private void ApplySelectedSection(string tag)

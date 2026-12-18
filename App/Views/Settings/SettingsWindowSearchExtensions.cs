@@ -17,7 +17,14 @@ internal static class SettingsWindowSearchExtensions
 
     internal static string BuildBreadcrumb(SettingsSearchEntry entry)
     {
-        var parts = new List<string> { TranslationManager.Instance[entry.Section == "LocalSend" ? "Settings_LocalSend_Title" : $"Settings_{entry.Section}"] };
+        var sectionKey = entry.Section switch
+        {
+            "LocalSend" => "Settings_LocalSend_Title",
+            "Appearance" => "Settings_AppearanceLang",
+            "Index" => "Settings_IndexAndContent",
+            _ => $"Settings_{entry.Section}"
+        };
+        var parts = new List<string> { TranslationManager.Instance[sectionKey] };
         if (entry.TabLabelKey != null)
             parts.Add(TranslationManager.Instance[entry.TabLabelKey]);
         if (entry.SubTabLabelKey != null)
@@ -174,16 +181,21 @@ internal static class SettingsWindowSearchExtensions
             }
         }
 
+        var windowsSectionLabel = TranslationManager.Instance["Settings_Windows"];
         var quickPanelSectionLabel = TranslationManager.Instance["Settings_QuickPanel"];
         var quickPanelPluginTabsLabel = TranslationManager.Instance["QuickPanel_PluginTabs"];
         var quickPanelPluginTabs = vm?.QuickPanel.PluginTabs ?? QuickPanelPluginTabCatalog.Available(UserSettings.Load().QuickPanel);
         foreach (var pluginTab in quickPanelPluginTabs)
         {
             var capturedTab = pluginTab;
-            void SelectPluginTabSection(SettingsViewModel v) => v.QuickPanel.SelectedSection = "PluginTabs";
+            void SelectPluginTabSection(SettingsViewModel v)
+            {
+                v.Navigation.WindowsTab = "QuickPanel";
+                v.QuickPanel.SelectedSection = "PluginTabs";
+            }
 
-            results.Add(new SettingsSearchResultItem(capturedTab.Name, $"{quickPanelSectionLabel} › {quickPanelPluginTabsLabel}", "QuickPanel", SelectPluginTabSection,
-                Reveal: new SettingsSearchDynamicReveal("QuickPanelPluginTabsList", capturedTab)));
+            results.Add(new SettingsSearchResultItem(capturedTab.Name, $"{windowsSectionLabel} › {quickPanelSectionLabel} › {quickPanelPluginTabsLabel}", "Windows", SelectPluginTabSection,
+                Reveal: new SettingsSearchDynamicReveal("TabQuickPanel/QuickPanelPluginTabsList", capturedTab)));
         }
     }
 
@@ -201,7 +213,7 @@ internal static class SettingsWindowSearchExtensions
 
         window.LstSearchResults.ItemsSource = results;
         window.LstSearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        window.TxtSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        window.PanelSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         window.SearchResultsPopup.IsOpen = true;
         window.LstSearchResults.SelectedIndex = results.Count > 0 ? 0 : -1;
     }

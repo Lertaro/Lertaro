@@ -78,8 +78,13 @@ public sealed class QuickPanelSettingsPageTests
         page.Arrange(new Rect(0, 0, 900, 700));
         page.UpdateLayout();
 
-        FrameworkElement? Resolve(string key) => SettingsWindowSearchActivationHelper.ResolveNamedElement(
-            page, SettingsSearchIndex.Entries.Single(e => e.LabelKey == key).TargetElementName!);
+        FrameworkElement? Resolve(string key)
+        {
+            var path = SettingsSearchIndex.Entries.Single(e => e.LabelKey == key).TargetElementName!;
+            if (path.StartsWith("TabQuickPanel/", StringComparison.Ordinal))
+                path = path["TabQuickPanel/".Length..];
+            return SettingsWindowSearchActivationHelper.ResolveNamedElement(page, path);
+        }
 
         Assert.AreSame(tab, Resolve("QuickPanel_WorkspaceEnabledTooltip")?.DataContext);
         Assert.AreSame(recent, Resolve("QuickPanel_MaxAge")?.DataContext);

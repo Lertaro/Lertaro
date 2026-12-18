@@ -88,9 +88,27 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
             <TextBlock Style="{StaticResource SettingsSectionTitle}"
-                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_Title]}"/>
+                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_AppearanceLang]}"/>
             <TextBlock Style="{StaticResource SettingsHintText}"
                         Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_Hint]}"/>
+
+            <TextBlock Style="{StaticResource SettingsGroupTitle}"
+                       Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_LanguageGroupTitle]}"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid x:Name="RowLangSelect">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto" MinWidth="180"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LangSelect]}"
+                               Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="1" Style="{StaticResource SettingsComboBox}"
+                              ItemsSource="{Binding General.LanguageOptions}"
+                              DisplayMemberPath="Label"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding General.PreferredLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+            </Border>
 
             <TextBlock Style="{StaticResource SettingsGroupTitle}"
                         Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_ModeGroupTitle]}"/>
