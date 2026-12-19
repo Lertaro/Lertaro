@@ -6,7 +6,6 @@
              xmlns:services="clr-namespace:Lertaro.App.Services"
              xmlns:ctrl="clr-namespace:Lertaro.App.Views.Controls"
              xmlns:local="clr-namespace:Lertaro.App.Views.Settings"
-             xmlns:ql="clr-namespace:Lertaro.App.Views.Settings.QuickLaunch"
              mc:Ignorable="d"
              d:DesignHeight="540" d:DesignWidth="760">
     <UserControl.Resources>
@@ -60,33 +59,6 @@
                         </Border>
                     </StackPanel>
 
-                    <StackPanel Margin="0,0,28,0">
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickLaunch]}"
-                                Command="{Binding Navigation.SelectLibraryTabCommand}" CommandParameter="QuickLaunch">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.LibraryTab}" Value="QuickLaunch">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.LibraryTab}" Value="QuickLaunch">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                        </Border>
-                    </StackPanel>
-
                     <StackPanel>
                         <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History]}"
                                 Command="{Binding Navigation.SelectLibraryTabCommand}" CommandParameter="History">
@@ -131,19 +103,6 @@
                     </Style>
                 </local:FavoritesSettingsPage.Style>
             </local:FavoritesSettingsPage>
-
-            <ql:QuickLaunchSettingsPage x:Name="TabQuickLaunch" DataContext="{Binding QuickLaunch}">
-                <ql:QuickLaunchSettingsPage.Style>
-                    <Style TargetType="ql:QuickLaunchSettingsPage">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding DataContext.Navigation.LibraryTab, RelativeSource={RelativeSource AncestorType=local:LibrarySettingsPage}}" Value="QuickLaunch">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ql:QuickLaunchSettingsPage.Style>
-            </ql:QuickLaunchSettingsPage>
 
             <local:HistorySettingsPage x:Name="TabHistory" DataContext="{Binding History}">
                 <local:HistorySettingsPage.Style>

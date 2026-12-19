@@ -11,7 +11,7 @@ public sealed class SettingsNavigationStateTests
         Assert.AreEqual(("System", "Diagnostics"), SettingsNavigationState.ResolveRoute("Service"));
         Assert.AreEqual(("Search", "Matching"), SettingsNavigationState.ResolveRoute("General"));
         Assert.AreEqual(("Library", "Favorites"), SettingsNavigationState.ResolveRoute("Favorites"));
-        Assert.AreEqual(("Library", "QuickLaunch"), SettingsNavigationState.ResolveRoute("QuickLaunch"));
+        Assert.AreEqual(("Windows", "QuickLaunch"), SettingsNavigationState.ResolveRoute("QuickLaunch"));
         Assert.AreEqual(("Library", "History"), SettingsNavigationState.ResolveRoute("History"));
         Assert.AreEqual(("Windows", "QuickPanel"), SettingsNavigationState.ResolveRoute("QuickPanel"));
         Assert.AreEqual(("System", "BackupAbout"), SettingsNavigationState.ResolveRoute("About"));
@@ -22,9 +22,11 @@ public sealed class SettingsNavigationStateTests
     public void ResolveRoute_NormalizesNestedSubTabsCaseInsensitively()
     {
         Assert.AreEqual(("Windows", "QuickSearch"), SettingsNavigationState.ResolveRoute("windows/quicksearch"));
+        Assert.AreEqual(("Windows", "QuickLaunch"), SettingsNavigationState.ResolveRoute("windows/quicklaunch"));
         Assert.AreEqual(("Windows", "InlineSearch"), SettingsNavigationState.ResolveRoute("Windows/inline"));
         Assert.AreEqual(("Index", "ContentSearch"), SettingsNavigationState.ResolveRoute("index/content"));
         Assert.AreEqual(("System", "StartupUpdates"), SettingsNavigationState.ResolveRoute("system/updates"));
+        Assert.AreEqual(("Search", "AppSources"), SettingsNavigationState.ResolveRoute("search/portable"));
         Assert.AreEqual(("Search", "Filters"), SettingsNavigationState.ResolveRoute("search/filters"));
     }
 

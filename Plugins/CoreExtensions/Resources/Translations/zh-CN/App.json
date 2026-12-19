@@ -1022,5 +1022,10 @@
   "InlineSearch_PlacementAlwaysTopRight": "始终窗口内右上",
   "InlineSearch_GesturesTitle": "内嵌卡片快捷手势",
   "InlineSearch_GesturesDesc": "按住图标拖动可移动位置（按应用分别记忆）；中键点击图标可临时关闭当前窗口的内嵌搜索；右键点击图标可立即回归默认停靠位置。",
-  "SettingsAlias_InlineSearchPlacement": "右上角 下方 位置 停靠 拖动 中键 右键 移动 重置"
+  "SettingsAlias_InlineSearchPlacement": "右上角 下方 位置 停靠 拖动 中键 右键 移动 重置",
+  "Search_TabAppSources": "应用来源与便携软件",
+  "Hotkeys_QuickPanelBlacklistMovedHint": "快速面板专属应用黑名单已移至「窗口与交互 → 快速面板」统一编辑。",
+  "Hotkeys_GoToQuickPanelBlacklist": "前往快速面板设置",
+  "Plugins_ProjectedReadOnlyTitle": "核心配置已整合至主设置页（此处仅供查看）",
+  "Plugins_ProjectedReadOnlyDesc": "以下配置项可在对应主设置页直接修改并统一应用，插件页不再提供重复编辑入口；组件开关仍可在「详情」页调整。"
 }

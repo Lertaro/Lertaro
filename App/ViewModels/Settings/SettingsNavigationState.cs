@@ -74,7 +74,7 @@ public sealed class SettingsNavigationState : ViewModelBase
             "service" => ("System", "Diagnostics"),
             "general" => ("Search", "Matching"),
             "favorites" => ("Library", "Favorites"),
-            "quicklaunch" => ("Library", "QuickLaunch"),
+            "quicklaunch" => ("Windows", "QuickLaunch"),
             "history" => ("Library", "History"),
             "quickpanel" => ("Windows", "QuickPanel"),
             "about" => ("System", "BackupAbout"),
@@ -116,6 +116,7 @@ public sealed class SettingsNavigationState : ViewModelBase
     private static string? NormalizeSearchTab(string? tab) => tab?.ToLowerInvariant() switch
     {
         "matching" => "Matching",
+        "appsources" or "portable" or "portableapps" => "AppSources",
         "filters" => "Filters",
         "commands" => "Commands",
         _ => null
@@ -124,6 +125,7 @@ public sealed class SettingsNavigationState : ViewModelBase
     private static string? NormalizeWindowsTab(string? tab) => tab?.ToLowerInvariant() switch
     {
         "quicksearch" or "layout" => "QuickSearch",
+        "quicklaunch" => "QuickLaunch",
         "fullsearch" or "searchwindow" => "FullSearch",
         "inlinesearch" or "inline" => "InlineSearch",
         "preview" or "previewwindow" or "previewproviders" => "Preview",
@@ -146,7 +148,6 @@ public sealed class SettingsNavigationState : ViewModelBase
     private static string? NormalizeLibraryTab(string? tab) => tab?.ToLowerInvariant() switch
     {
         "favorites" => "Favorites",
-        "quicklaunch" => "QuickLaunch",
         "history" => "History",
         _ => null
     };

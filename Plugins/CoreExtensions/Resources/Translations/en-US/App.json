@@ -1022,5 +1022,10 @@
   "InlineSearch_PlacementAlwaysTopRight": "Always top-right inside window",
   "InlineSearch_GesturesTitle": "Inline Card Gestures",
   "InlineSearch_GesturesDesc": "Drag the logo icon to reposition (remembered per app); middle-click the icon to dismiss inline search for the current window; right-click the icon to reset to the default dock edge.",
-  "SettingsAlias_InlineSearchPlacement": "top right below position dock move drag middle click right click reset"
+  "SettingsAlias_InlineSearchPlacement": "top right below position dock move drag middle click right click reset",
+  "Search_TabAppSources": "App Sources & Portable",
+  "Hotkeys_QuickPanelBlacklistMovedHint": "Quick Panel's dedicated process blacklist is edited in Windows & UI → Quick Panel.",
+  "Hotkeys_GoToQuickPanelBlacklist": "Open Quick Panel Settings",
+  "Plugins_ProjectedReadOnlyTitle": "Core settings moved to main Settings pages (read-only here)",
+  "Plugins_ProjectedReadOnlyDesc": "Edit these sections in the primary Settings pages and apply them together; component switches remain editable on the Details tab."
 }

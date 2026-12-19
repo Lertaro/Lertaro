@@ -18,32 +18,68 @@
                 <ResourceDictionary Source="FieldRowTemplate.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- RefEquals is not declared here: FieldRowTemplate.xaml above merges Templates.xaml, which
-                 already registers it under that key, and a second declaration would be a second instance
-                 of the same stateless converter. -->
             <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
             <conv:BoolToVisibilityConverter x:Key="InvertBoolToVis" Invert="True"/>
             <conv:NullToVisibilityConverter x:Key="NullToVis"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- IsSharedSizeScope lets every field row's editor column (SharedSizeGroup="FieldEditor") sync to
-         the widest editor currently on screen, so their editors all start at the same X instead of each
-         row sizing its own independently. Scoped to this control rather than the page, so one plugin's
-         wide editor cannot push another plugin's rows across. -->
     <Grid Grid.IsSharedSizeScope="True" Margin="0,4,0,0">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Global NonGroup fields (e.g. 设置搜索触发词), positioned ABOVE sub-tabs -->
-        <ItemsControl Grid.Row="0" ItemsSource="{Binding NonGroupConfigFields}"
+        <!-- Read-only summary of fields promoted to primary Settings pages (single editable source). -->
+        <Border Grid.Row="0" Margin="0,8,0,10" Padding="12,10" CornerRadius="6"
+                Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
+                Visibility="{Binding HasProjectedConfigFields, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ProjectedReadOnlyTitle]}"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ProjectedReadOnlyDesc]}"
+                                   FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource PrimarySettingsButton}"
+                            Padding="12,5" FontSize="11"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_GoToMainSettings]}"
+                            Visibility="{Binding HasProjectedSettingsRoute, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding ProjectedSettingsRoute}"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding ProjectedConfigFields}" Margin="0,8,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,6,6" Padding="7,2" CornerRadius="4"
+                                    Background="{DynamicResource BadgeBackground}"
+                                    BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
+                                <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource BadgeText}"/>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Global NonGroup unprojected fields -->
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding NonGroupConfigFields}"
                       Visibility="{Binding HasMultipleConfigGroups, Converter={StaticResource BoolToVis}}"/>
 
-        <!-- Fixed Sub-tab Header Bar and Hairline Divider Line (when 2+ groups exist) -->
-        <StackPanel Grid.Row="1" Visibility="{Binding HasMultipleConfigGroups, Converter={StaticResource BoolToVis}}">
+        <!-- Fixed Sub-tab Header Bar and Hairline Divider Line (when 2+ unprojected groups exist) -->
+        <StackPanel Grid.Row="2" Visibility="{Binding HasMultipleConfigGroups, Converter={StaticResource BoolToVis}}">
             <ctrl:TabStripScrollView Margin="0,12,0,16">
                 <ItemsControl ItemsSource="{Binding ConfigGroups}">
                     <ItemsControl.ItemsPanel>
@@ -99,7 +135,8 @@
             <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,0,0,12"/>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="2" Margin="0,4,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="3" Margin="0,4,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{Binding HasEditableConfigFields, Converter={StaticResource BoolToVis}}">
             <StackPanel>
                 <ItemsControl ItemsSource="{Binding ActiveConfigGroupChildren}"
                               Visibility="{Binding HasMultipleConfigGroups, Converter={StaticResource BoolToVis}}"/>
