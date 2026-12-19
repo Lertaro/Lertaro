@@ -92,6 +92,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <local:QuickPanelTabStrip Grid.Column="0" VerticalAlignment="Bottom"/>
@@ -107,6 +108,13 @@
                                   IsChecked="{Binding IsStayOpen, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
                                   ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_StayOpenTooltip]}"
                                   Style="{StaticResource QuickPanelStayOpenStyle}"/>
+                    <Button x:Name="BtnQuickPanelSettings" Grid.Column="3" Margin="2,-4,0,0" VerticalAlignment="Bottom"
+                            Width="28" Height="32" Focusable="False" Cursor="Hand"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Content="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                            ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_OpenSettingsTooltip]}"
+                            Click="BtnQuickPanelSettings_Click"/>
                 </Grid>
                 <!-- The whole content area listens for the click, not each group's list: the blank space
                      that should drop the selection is as much the gap between two groups and the run

@@ -1007,5 +1007,12 @@
   "Onboarding_Skip": "跳过",
   "Onboarding_Back": "上一步",
   "Onboarding_Next": "下一步",
-  "Onboarding_Finish": "完成并试搜一次"
+  "Onboarding_Finish": "完成并试搜一次",
+  "InlineSearch_LogoDragResetHint": "拖动图标移动卡片\n右键图标重置位置",
+  "InlineSearch_GestureHintBanner": "拖动图标移动 · 中键图标本次关闭 · 右键图标重置位置",
+  "InlineSearch_OpenSettingsTooltip": "内嵌搜索设置...",
+  "QuickSearch_OpenWindowSettings": "设置快速搜索窗口...",
+  "FullSearch_OpenWindowSettings": "设置完整搜索窗口...",
+  "QuickPanel_OpenSettingsTooltip": "快速面板设置...",
+  "QuickLook_OpenSettingsTooltip": "预览窗口设置..."
 }

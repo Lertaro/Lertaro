@@ -359,16 +359,13 @@ public static class SearchHistoryStore
 
     internal static List<HistoryEntry> FlattenAssociations(
         Dictionary<string, List<StoredAssociationEntry>> associations,
-        int minOrganicOpens)
-    {
-        return associations
+        int minOrganicOpens) => associations
             .SelectMany(kv => kv.Value
                 .Where(entry => entry.OrganicOpens >= minOrganicOpens)
                 .Select(entry => new HistoryEntry(kv.Key, entry.Path, entry.Kind, entry.LastOrganicTime, entry.OrganicOpens)))
             .OrderByDescending(entry => entry.Time)
             .ThenByDescending(entry => entry.Count)
             .ToList();
-    }
 
     /// <summary>Replaces the whole path-frecency store with these entries and prunes removed paths from associations.</summary>
     public static void SaveEntries(IEnumerable<HistoryEntry> entries)

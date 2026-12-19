@@ -1,5 +1,4 @@
 using System.IO.MemoryMappedFiles;
-using Lertaro.Core.IndexV2.Alias;
 
 namespace Lertaro.Core.IndexV2.Persistence;
 

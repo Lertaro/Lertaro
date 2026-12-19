@@ -94,6 +94,16 @@ public partial class QuickLookWindow : Window
 
     private const int WM_EXITSIZEMOVE = 0x0232;
 
+    private void BtnQuickLookSettings_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        // Keep the header's file-drag helper from capturing the press meant for this settings button.
+        e.Handled = true;
+        Services.AppWindow.AppWindowManager.ShowSettingsWindow("Windows/Preview");
+    }
+
+    private void BtnQuickLookSettings_Click(object sender, RoutedEventArgs e) =>
+        Services.AppWindow.AppWindowManager.ShowSettingsWindow("Windows/Preview");
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == WM_EXITSIZEMOVE)

@@ -31,12 +31,14 @@ internal sealed class TrayMenuController : IDisposable
     private MenuItem? _showWindow;
     private MenuItem? _send;
     private MenuItem? _toggleHotkeys;
+    private MenuItem? _contextAction;
     private MenuItem? _settings;
     private MenuItem? _about;
     private MenuItem? _cleanExit;
     private MenuItem? _exit;
     private Window? _anchor;
     private Action? _showWindowOverride;
+    private Action? _contextActionHandler;
 
     public TrayMenuController(Action visibilityChanged)
     {
@@ -50,6 +52,8 @@ internal sealed class TrayMenuController : IDisposable
     {
         EnsureInitialized();
         _showWindowOverride = null;
+        _contextActionHandler = null;
+        _contextAction!.Visibility = Visibility.Collapsed;
         _showWindow!.Visibility = Visibility.Visible;
         CloseMenu();
         EnsureAnchor();
@@ -94,13 +98,30 @@ internal sealed class TrayMenuController : IDisposable
         _anchor.Show();
     }
 
-    public void ShowAt(UIElement target, Action? onShowWindow, bool hideShowWindow)
+    public void ShowAt(UIElement target, Action? onShowWindow, bool hideShowWindow, (string Label, Action OnClick)? contextAction = null)
     {
         EnsureInitialized();
         _showWindowOverride = onShowWindow;
         _showWindow!.Visibility = hideShowWindow ? Visibility.Collapsed : Visibility.Visible;
+        ApplyContextAction(contextAction);
         CloseMenu();
         OpenMenu(target);
+    }
+
+    internal void ApplyContextAction((string Label, Action OnClick)? contextAction)
+    {
+        if (_contextAction == null) return;
+        if (contextAction is { } ctx && !string.IsNullOrEmpty(ctx.Label))
+        {
+            _contextAction.Header = ctx.Label;
+            _contextActionHandler = ctx.OnClick;
+            _contextAction.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            _contextActionHandler = null;
+            _contextAction.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void EnsureInitialized()
@@ -145,6 +166,13 @@ internal sealed class TrayMenuController : IDisposable
         });
         _send = Item("\uE709", ShowSendWindow);
         _toggleHotkeys = Item(string.Empty, ToggleHotkeys);
+        _contextAction = Item("\uE713", () =>
+        {
+            var action = _contextActionHandler;
+            _contextActionHandler = null;
+            action?.Invoke();
+        });
+        _contextAction.Visibility = Visibility.Collapsed;
         _settings = Item("\uE713", () => App.ShowSettingsWindow());
         _about = Item("\uE946", () => App.ShowSettingsWindow("About"));
         _cleanExit = Item("\uE74D", () => TrayCleanExitHelper.CleanExit());
@@ -154,6 +182,7 @@ internal sealed class TrayMenuController : IDisposable
         _menu.Items.Add(_send);
         _menu.Items.Add(QuickNavigationMenu.CreateSeparator());
         _menu.Items.Add(_toggleHotkeys);
+        _menu.Items.Add(_contextAction);
         _menu.Items.Add(_settings);
         _menu.Items.Add(QuickNavigationMenu.CreateSeparator());
         _menu.Items.Add(_about);
