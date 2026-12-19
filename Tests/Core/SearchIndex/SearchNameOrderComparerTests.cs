@@ -23,20 +23,11 @@ public sealed class SearchNameOrderComparerTests
     }
 
     [TestMethod]
-    public void DigitsComeBeforeLetters()
-    {
-        Assert.IsLessThan(0, Compare("a1", "aa"));
-    }
+    public void DigitsComeBeforeLetters() => Assert.IsLessThan(0, Compare("a1", "aa"));
 
     [TestMethod]
-    public void ShorterPrefixComesFirst()
-    {
-        Assert.IsLessThan(0, Compare("a", "aa"));
-    }
+    public void ShorterPrefixComesFirst() => Assert.IsLessThan(0, Compare("a", "aa"));
 
     [TestMethod]
-    public void UppercaseSortsBeforeLowercaseAtTheSameLetter()
-    {
-        Assert.IsLessThan(0, Compare("A", "a"));
-    }
+    public void UppercaseSortsBeforeLowercaseAtTheSameLetter() => Assert.IsLessThan(0, Compare("A", "a"));
 }

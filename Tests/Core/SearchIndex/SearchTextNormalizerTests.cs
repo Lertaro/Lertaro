@@ -1,5 +1,4 @@
 using Lertaro.Core.SearchIndex;
-using Lertaro.Core.SearchIndex.Fzf;
 using Lertaro.Core.SearchIndex.Query;
 
 namespace Lertaro.Core.Tests.SearchIndex;
@@ -10,10 +9,7 @@ namespace Lertaro.Core.Tests.SearchIndex;
 public sealed class SearchTextNormalizerTests
 {
     [TestMethod]
-    public void Normalize_FullWidthAsciiAndIdeographicSpace()
-    {
-        Assert.AreEqual("FSCapture2024 ", SearchTextNormalizer.Normalize("ＦＳＣａｐｔｕｒｅ２０２４　"));
-    }
+    public void Normalize_FullWidthAsciiAndIdeographicSpace() => Assert.AreEqual("FSCapture2024 ", SearchTextNormalizer.Normalize("ＦＳＣａｐｔｕｒｅ２０２４　"));
 
     [TestMethod]
     public void NeedsNormalization_OnlyWhenFoldingCanChangeTheText()
@@ -25,22 +21,13 @@ public sealed class SearchTextNormalizerTests
     }
 
     [TestMethod]
-    public void FullWidthQuery_MatchesHalfWidthName()
-    {
-        Assert.IsTrue(FuzzyMatcher.IsMatch("ｆａｓｔ", "fast"));
-    }
+    public void FullWidthQuery_MatchesHalfWidthName() => Assert.IsTrue(FuzzyMatcher.IsMatch("ｆａｓｔ", "fast"));
 
     [TestMethod]
-    public void HalfWidthQuery_MatchesFullWidthName()
-    {
-        Assert.IsTrue(FuzzyMatcher.IsMatch("fast", "ｆａｓｔ"));
-    }
+    public void HalfWidthQuery_MatchesFullWidthName() => Assert.IsTrue(FuzzyMatcher.IsMatch("fast", "ｆａｓｔ"));
 
     [TestMethod]
-    public void IdeographicSpace_IsATermSeparator()
-    {
-        Assert.IsTrue(FuzzyMatcher.IsMatch("fast　stone", "FastStone Capture"));
-    }
+    public void IdeographicSpace_IsATermSeparator() => Assert.IsTrue(FuzzyMatcher.IsMatch("fast　stone", "FastStone Capture"));
 
     [TestMethod]
     public void TabAndNewline_AreTermSeparators()

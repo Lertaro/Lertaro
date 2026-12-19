@@ -12,7 +12,7 @@ public sealed class SearchCandidateComparerTests
     private static SearchResult Row(string path, string? name = null, ulong key = 0) =>
         new()
         {
-            Name = name ?? System.IO.Path.GetFileName(path),
+            Name = name ?? Path.GetFileName(path),
             Path = path,
             IsDir = false,
             Drive = "D",

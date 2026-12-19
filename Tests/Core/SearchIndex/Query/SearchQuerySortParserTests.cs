@@ -10,7 +10,7 @@ public sealed class SearchQuerySortParserTests
     [DataRow(@"C:\Project  Files\report.txt :S", @"C:\Project  Files\report.txt", 1)]
     public void Strip_PreservesInternalPathWhitespace(string input, string expected, int count)
     {
-        var query = Core.SearchIndex.Query.SearchQuerySortParser.Strip(input, out var tokens);
+        var query = SearchQuerySortParser.Strip(input, out var tokens);
         Assert.AreEqual(expected, query);
         Assert.HasCount(count, tokens);
     }
