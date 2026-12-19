@@ -1018,5 +1018,10 @@
   "InlineSearch_PlacementAlwaysTopRight": "一律視窗內右上",
   "InlineSearch_GesturesTitle": "內嵌卡片快捷手勢",
   "InlineSearch_GesturesDesc": "按住圖示拖曳可移動位置（依應用程式分別記憶）；中鍵點擊圖示可暫時關閉目前視窗的內嵌搜尋；右鍵點擊圖示可立即重設回預設停靠位置。",
-  "SettingsAlias_InlineSearchPlacement": "右上角 下方 位置 停靠 拖曳 中鍵 右鍵 移動 重設"
+  "SettingsAlias_InlineSearchPlacement": "右上角 下方 位置 停靠 拖曳 中鍵 右鍵 移動 重設",
+  "Search_TabAppSources": "應用程式來源與免安裝",
+  "Hotkeys_QuickPanelBlacklistMovedHint": "快速面板專屬應用程式黑名單已移至「視窗與互動 → 快速面板」統一編輯。",
+  "Hotkeys_GoToQuickPanelBlacklist": "前往快速面板設定",
+  "Plugins_ProjectedReadOnlyTitle": "核心設定已整合至主設定頁（此處僅供檢視）",
+  "Plugins_ProjectedReadOnlyDesc": "以下設定項目可在對應主設定頁直接修改並統一套用，外掛頁不再提供重複編輯入口；元件開關仍可在「詳情」頁調整。"
 }

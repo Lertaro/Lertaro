@@ -4,9 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:services="clr-namespace:Lertaro.App.Services"
-             xmlns:ctrl="clr-namespace:Lertaro.App.Views.Controls"
              xmlns:sctrl="clr-namespace:Lertaro.App.Views.Settings.Controls"
              xmlns:general="clr-namespace:Lertaro.App.Views.Settings.General"
+             xmlns:ql="clr-namespace:Lertaro.App.Views.Settings.QuickLaunch"
              xmlns:qp="clr-namespace:Lertaro.App.Views.Settings.QuickPanel"
              xmlns:local="clr-namespace:Lertaro.App.Views.Settings.Windows"
              mc:Ignorable="d"
@@ -18,6 +18,46 @@
                 <ResourceDictionary Source="../../../Resources/Styles/Windows/SearchWindow.xaml"/>
                 <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Vertical sub-navigation button for 7 window modes so 880px width, 200% DPI, and long
+                 locales (es-ES / ja-JP) never overflow a horizontal tab bar. -->
+            <Style x:Key="WindowsSubNavButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="Margin" Value="0,0,0,2"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Rectangle x:Name="AccentBar" Width="3" HorizontalAlignment="Left"
+                                           RadiusX="1.5" RadiusY="1.5" Fill="Transparent" Margin="0,4"/>
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6"
+                                        Margin="5,0,0,0" Padding="{TemplateBinding Padding}">
+                                    <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               FontWeight="{TemplateBinding FontWeight}"/>
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackground}"/>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Active">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackground}"/>
+                                    <Setter TargetName="AccentBar" Property="Fill" Value="{DynamicResource AccentBlue}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -27,318 +67,267 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0">
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock Style="{StaticResource SettingsSectionTitle}"
                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_Title]}"/>
             <TextBlock Style="{StaticResource SettingsHintText}"
                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_Hint]}"/>
+            <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,12,0,0"/>
+        </StackPanel>
 
-            <ctrl:TabStripScrollView Margin="0,16,0,0">
-                <StackPanel Orientation="Horizontal">
-                    <StackPanel Margin="0,0,24,0">
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabQuickSearch]}"
-                                Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickSearch">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickSearch">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="156"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Vertical secondary navigation for all 7 window/interaction sub-pages -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Margin="0,0,16,0">
+                <StackPanel>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabQuickSearch]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickSearch">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickSearch"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickLaunch]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickLaunch">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickLaunch"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabFullSearch]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="FullSearch">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="FullSearch"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabInlineSearch]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="InlineSearch">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="InlineSearch"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabPreview]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="Preview">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="Preview"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabQuickPanel]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickPanel">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabQuickNav]}"
+                            Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickNavigation">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowsSubNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickNavigation"><Setter Property="Tag" Value="Active"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Column="1">
+                <!-- Scrollable sub-pages (QuickSearch, FullSearch, InlineSearch, Preview, QuickNavigation) -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickLaunch"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+
+                    <StackPanel Grid.IsSharedSizeScope="True" Margin="0,0,0,16">
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickSearch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                        </Border>
-                    </StackPanel>
+                            </StackPanel.Style>
+                            <sctrl:WindowPreviewBanner DiagramKind="QuickSearch"
+                                                       ShowClock="{Binding General.Layout.ShowClock}"
+                                                       ShowCategoryFilter="{Binding General.Layout.ShowCategoryFilter}"
+                                                       Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutTitle]}"
+                                                       Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickSearchDesc]}"
+                                                       HotkeyText="{Binding Hotkeys.ToggleHotkeyValue}"
+                                                       HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"
+                                                       ActionLabel="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_OpenDemoBtn]}"
+                                                       ActionCommand="{Binding Navigation.OpenWindowDemoCommand}"
+                                                       Tag="QuickSearch"/>
+                            <general:GeneralSettingsLayoutTab x:Name="TabLayout"/>
+                        </StackPanel>
 
-                    <StackPanel Margin="0,0,24,0">
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabFullSearch]}"
-                                Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="FullSearch">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="FullSearch">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="FullSearch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                        </Border>
-                    </StackPanel>
+                            </StackPanel.Style>
+                            <sctrl:WindowPreviewBanner DiagramKind="FullSearch"
+                                                       Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_SearchWindowTitle]}"
+                                                       Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerFullSearchDesc]}"
+                                                       ActionLabel="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_OpenDemoBtn]}"
+                                                       ActionCommand="{Binding Navigation.OpenWindowDemoCommand}"
+                                                       Tag="FullSearch"/>
+                            <general:GeneralSettingsSearchWindowTab x:Name="TabSearchWindow"/>
+                        </StackPanel>
 
-                    <StackPanel Margin="0,0,24,0">
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabInlineSearch]}"
-                                Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="InlineSearch">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="InlineSearch">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="InlineSearch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                        </Border>
-                    </StackPanel>
+                            </StackPanel.Style>
+                            <sctrl:WindowPreviewBanner DiagramKind="InlineSearch"
+                                                       Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabInlineSearch]}"
+                                                       Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerInlineSearchDesc]}"
+                                                       HotkeyText="{Binding Hotkeys.QuickSwitchComboHotkey}"
+                                                       HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
+                            <local:InlineSearchSettingsTab x:Name="TabInlineSearch"/>
+                        </StackPanel>
 
-                    <StackPanel Margin="0,0,24,0">
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabPreview]}"
-                                Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="Preview">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="Preview">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="Preview"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                        </Border>
-                    </StackPanel>
+                            </StackPanel.Style>
+                            <sctrl:WindowPreviewBanner DiagramKind="PreviewWindow"
+                                                       Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabPreview]}"
+                                                       Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerPreviewDesc]}"
+                                                       HotkeyText="{Binding Hotkeys.QuickLookHotkey}"
+                                                       HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
+                            <general:GeneralSettingsPreviewWindowTab x:Name="TabPreviewWindow"/>
+                            <general:GeneralSettingsPreviewProvidersTab x:Name="TabPreviewProviders" Margin="0,12,0,0"/>
+                            <Border x:Name="RowProjectedThumbnailExt" Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardThumbnailExtTitle]}"
+                                               FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                                    <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="ThumbnailGroup"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
 
-                    <StackPanel Margin="0,0,24,0">
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabQuickPanel]}"
-                                Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickPanel">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                        </Border>
-                    </StackPanel>
-
-                    <StackPanel>
-                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabQuickNav]}"
-                                Command="{Binding Navigation.SelectWindowsTabCommand}" CommandParameter="QuickNavigation">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickNavigation">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Border>
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickNavigation"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                        </Border>
+                            </StackPanel.Style>
+                            <sctrl:WindowPreviewBanner DiagramKind="QuickNavigation"
+                                                       Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_QuickNavTitle]}"
+                                                       Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickNavDesc]}"
+                                                       HotkeyText="{Binding Hotkeys.QuickNavigationHotkey}"
+                                                       HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
+                            <general:GeneralSettingsQuickNavigationTab x:Name="TabQuickNavigation"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </ctrl:TabStripScrollView>
-            <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,0,0,15"/>
-        </StackPanel>
+                </ScrollViewer>
 
-        <Grid Grid.Row="1">
-            <!-- Scrollable tabs (QuickSearch, FullSearch, InlineSearch, Preview, QuickNavigation) -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ScrollViewer.Style>
-                    <Style TargetType="ScrollViewer">
-                        <Setter Property="Visibility" Value="Visible"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ScrollViewer.Style>
+                <!-- Quick Launch (whole unsplit page) -->
+                <ql:QuickLaunchSettingsPage x:Name="TabQuickLaunch" DataContext="{Binding QuickLaunch}">
+                    <ql:QuickLaunchSettingsPage.Style>
+                        <Style TargetType="ql:QuickLaunchSettingsPage">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DataContext.Navigation.WindowsTab, RelativeSource={RelativeSource AncestorType=local:WindowsSettingsPage}}" Value="QuickLaunch">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ql:QuickLaunchSettingsPage.Style>
+                </ql:QuickLaunchSettingsPage>
 
-                <StackPanel Grid.IsSharedSizeScope="True" Margin="0,0,0,16">
-                    <!-- Quick Search -->
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickSearch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <sctrl:WindowPreviewBanner DiagramKind="QuickSearch"
-                                                   ShowClock="{Binding General.Layout.ShowClock}"
-                                                   ShowCategoryFilter="{Binding General.Layout.ShowCategoryFilter}"
-                                                   Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutTitle]}"
-                                                   Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickSearchDesc]}"
-                                                   HotkeyText="{Binding Hotkeys.ToggleHotkeyValue}"
-                                                   HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"
-                                                   ActionLabel="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_OpenDemoBtn]}"
-                                                   ActionCommand="{Binding Navigation.OpenWindowDemoCommand}"
-                                                   Tag="QuickSearch"/>
-                        <general:GeneralSettingsLayoutTab x:Name="TabLayout"/>
-                    </StackPanel>
-
-                    <!-- Full Search -->
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="FullSearch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <sctrl:WindowPreviewBanner DiagramKind="FullSearch"
-                                                   Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_SearchWindowTitle]}"
-                                                   Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerFullSearchDesc]}"
-                                                   ActionLabel="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_OpenDemoBtn]}"
-                                                   ActionCommand="{Binding Navigation.OpenWindowDemoCommand}"
-                                                   Tag="FullSearch"/>
-                        <general:GeneralSettingsSearchWindowTab x:Name="TabSearchWindow"/>
-                    </StackPanel>
-
-                    <!-- Inline Search & File Managers -->
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="InlineSearch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <sctrl:WindowPreviewBanner DiagramKind="InlineSearch"
-                                                   Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabInlineSearch]}"
-                                                   Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerInlineSearchDesc]}"
-                                                   HotkeyText="{Binding Hotkeys.QuickSwitchComboHotkey}"
-                                                   HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
-                        <local:InlineSearchSettingsTab x:Name="TabInlineSearch"/>
-                    </StackPanel>
-
-                    <!-- Preview & Thumbnails -->
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="Preview"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <sctrl:WindowPreviewBanner DiagramKind="PreviewWindow"
-                                                   Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabPreview]}"
-                                                   Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerPreviewDesc]}"
-                                                   HotkeyText="{Binding Hotkeys.QuickLookHotkey}"
-                                                   HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
-                        <general:GeneralSettingsPreviewWindowTab x:Name="TabPreviewWindow"/>
-                        <general:GeneralSettingsPreviewProvidersTab x:Name="TabPreviewProviders" Margin="0,12,0,0"/>
-                        <Border x:Name="RowProjectedThumbnailExt" Style="{StaticResource SettingsCard}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardThumbnailExtTitle]}"
-                                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
-                                <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="ThumbnailGroup"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
-                    <!-- Quick Navigation -->
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickNavigation"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <sctrl:WindowPreviewBanner DiagramKind="QuickNavigation"
-                                                   Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_QuickNavTitle]}"
-                                                   Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickNavDesc]}"
-                                                   HotkeyText="{Binding Hotkeys.QuickNavigationHotkey}"
-                                                   HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
-                        <general:GeneralSettingsQuickNavigationTab x:Name="TabQuickNavigation"/>
-                    </StackPanel>
-                </StackPanel>
-            </ScrollViewer>
-
-            <!-- Quick Panel manages its own two-pane scrolling layout -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <sctrl:WindowPreviewBanner Grid.Row="0" DiagramKind="QuickPanel"
-                                           Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}"
-                                           Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickPanelDesc]}"
-                                           HotkeyText="{Binding Hotkeys.QuickPanelHotkey}"
-                                           HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
-                <qp:QuickPanelSettingsPage x:Name="TabQuickPanel" Grid.Row="1" DataContext="{Binding QuickPanel}"/>
-                <Expander Grid.Row="2" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,10,0,0"
-                          Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardRecentFilesTitle]}">
-                    <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedRecentFiles"
-                                                     PluginDllName="Lertaro.Plugins.CoreExtensions.dll"
-                                                     GroupKey="RecentFilesGroup"/>
-                </Expander>
+                <!-- Quick Panel (manages its own two-pane layout + Recent Files + QuickPanel Blacklist) -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <sctrl:WindowPreviewBanner Grid.Row="0" DiagramKind="QuickPanel"
+                                               Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}"
+                                               Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickPanelDesc]}"
+                                               HotkeyText="{Binding Hotkeys.QuickPanelHotkey}"
+                                               HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
+                    <qp:QuickPanelSettingsPage x:Name="TabQuickPanel" Grid.Row="1" DataContext="{Binding QuickPanel}"/>
+                    <Expander Grid.Row="2" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,8,0,0"
+                              Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardRecentFilesTitle]}">
+                        <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedRecentFiles"
+                                                         PluginDllName="Lertaro.Plugins.CoreExtensions.dll"
+                                                         GroupKey="RecentFilesGroup"/>
+                    </Expander>
+                    <Expander Grid.Row="3" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,8,0,0"
+                              Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistTitle]}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistDesc]}"
+                                       Style="{StaticResource SettingsHintText}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                            <ContentControl x:Name="RowQuickPanelBlacklist" Focusable="False"
+                                            Content="{Binding Blacklist.QuickPanel}"
+                                            ContentTemplate="{StaticResource ProcessListEditorTemplate}"/>
+                        </StackPanel>
+                    </Expander>
+                </Grid>
             </Grid>
         </Grid>
     </Grid>

@@ -34,18 +34,24 @@
             </StackPanel>
         </Border>
 
-        <!-- The quick panel's own additions to the list above. Here rather than on its own page: this
-             is where a user comes to say "not in this app", and the panel reads both lists together. -->
-        <Border Style="{StaticResource SettingsCard}" Margin="0,15,0,0">
-            <StackPanel>
-                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistTitle]}"
-                           FontWeight="SemiBold" Margin="0,0,0,4"/>
-                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistDesc]}"
-                           Style="{StaticResource SettingsHintText}" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                <ContentControl x:Name="RowQuickPanelBlacklist" Focusable="False"
-                                Content="{Binding Blacklist.QuickPanel}"
-                                ContentTemplate="{StaticResource ProcessListEditorTemplate}"/>
-            </StackPanel>
+        <!-- Single-entry link: Quick Panel's own blacklist is edited in Windows -> Quick Panel. -->
+        <Border Style="{StaticResource SettingsCard}" Margin="0,15,0,0" Padding="14,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistTitle]}"
+                               FontWeight="SemiBold" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_QuickPanelBlacklistMovedHint]}"
+                               Style="{StaticResource SettingsHintText}" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="12"
+                        Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_GoToQuickPanelBlacklist]}"
+                        Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="Windows/QuickPanel"/>
+            </Grid>
         </Border>
     </StackPanel>
 </UserControl>

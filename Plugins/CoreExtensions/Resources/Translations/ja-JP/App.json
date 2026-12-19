@@ -1018,5 +1018,10 @@
   "InlineSearch_PlacementAlwaysTopRight": "常にウィンドウ内の右上",
   "InlineSearch_GesturesTitle": "インラインカードの操作",
   "InlineSearch_GesturesDesc": "ロゴアイコンをドラッグして位置を移動（アプリ別に記憶）、中クリックで現在のウィンドウのインライン検索を一時オフ、右クリックで既定位置にリセットします。",
-  "SettingsAlias_InlineSearchPlacement": "右上 下 位置 ドック 移動 ドラッグ 中クリック 右クリック リセット"
+  "SettingsAlias_InlineSearchPlacement": "右上 下 位置 ドック 移動 ドラッグ 中クリック 右クリック リセット",
+  "Search_TabAppSources": "アプリ参照先とポータブル",
+  "Hotkeys_QuickPanelBlacklistMovedHint": "クイックパネル専用の除外アプリ一覧は「ウィンドウと操作 → クイックパネル」で編集できます。",
+  "Hotkeys_GoToQuickPanelBlacklist": "クイックパネル設定を開く",
+  "Plugins_ProjectedReadOnlyTitle": "主要設定はメイン設定ページへ統合されました（表示のみ）",
+  "Plugins_ProjectedReadOnlyDesc": "以下の項目は対応するメイン設定ページで編集して適用してください。コンポーネントの切り替えは「詳細」タブで行えます。"
 }

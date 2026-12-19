@@ -90,4 +90,18 @@ public sealed class ProjectedPluginStoreTests
         Assert.AreEqual("SearchSettingsTrigger", picked[0].SchemaField.Key);
         Assert.AreEqual("CustomFolders", picked[1].SchemaField.Key);
     }
+
+    [TestMethod]
+    public void PluginInfoViewModel_SeparatesProjectedFieldsFromEditablePluginConfig()
+    {
+        var settings = new UserSettings();
+        var projectedPlugin = CreateSamplePlugin(ProjectedPluginStore.CoreExtensionsDll, settings);
+        Assert.IsTrue(projectedPlugin.HasProjectedConfigFields);
+        Assert.HasCount(2, projectedPlugin.ProjectedConfigFields);
+        Assert.IsFalse(projectedPlugin.HasEditableConfigFields);
+
+        var thirdPartyPlugin = CreateSamplePlugin("Lertaro.Plugins.Other.dll", settings);
+        Assert.IsFalse(thirdPartyPlugin.HasProjectedConfigFields);
+        Assert.IsTrue(thirdPartyPlugin.HasEditableConfigFields);
+    }
 }

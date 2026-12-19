@@ -1018,5 +1018,10 @@
   "InlineSearch_PlacementAlwaysTopRight": "Siempre arriba a la derecha dentro de la ventana",
   "InlineSearch_GesturesTitle": "Gestos de la tarjeta integrada",
   "InlineSearch_GesturesDesc": "Arrastra el logotipo para mover (se recuerda por app); clic central para ocultar en la ventana actual; clic derecho para restablecer la posición.",
-  "SettingsAlias_InlineSearchPlacement": "arriba derecha abajo posicion acoplar mover arrastrar clic central derecho restablecer"
+  "SettingsAlias_InlineSearchPlacement": "arriba derecha abajo posicion acoplar mover arrastrar clic central derecho restablecer",
+  "Search_TabAppSources": "Origen de apps y portables",
+  "Hotkeys_QuickPanelBlacklistMovedHint": "La lista negra exclusiva del panel rápido se edita en Ventanas e interacción → Panel rápido.",
+  "Hotkeys_GoToQuickPanelBlacklist": "Abrir ajustes del panel rápido",
+  "Plugins_ProjectedReadOnlyTitle": "Ajustes principales movidos a las páginas principales (solo lectura)",
+  "Plugins_ProjectedReadOnlyDesc": "Edita estas secciones en las páginas principales de Ajustes y aplícalas juntas; los interruptores de componentes siguen editables en Detalles."
 }

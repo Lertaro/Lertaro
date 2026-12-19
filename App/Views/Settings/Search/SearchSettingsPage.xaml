@@ -118,6 +118,32 @@
                         </Border>
                     </StackPanel>
                     <StackPanel Margin="0,0,28,0">
+                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_TabAppSources]}"
+                                Command="{Binding Navigation.SelectSearchTabCommand}" CommandParameter="AppSources">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="AppSources">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="AppSources">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,28,0">
                         <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_TabFilters]}"
                                 Command="{Binding Navigation.SelectSearchTabCommand}" CommandParameter="Filters">
                             <Button.Style>
@@ -219,16 +245,6 @@
                         </StackPanel>
                     </Border>
 
-                    <Border x:Name="RowProjectedPortableApps" Style="{StaticResource SettingsCard}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardPortableTitle]}"
-                                       FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardPortableDesc]}"
-                                       Style="{StaticResource SettingsHintText}" Margin="0,0,0,8"/>
-                            <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="CustomFoldersGroup"/>
-                        </StackPanel>
-                    </Border>
-
                     <Expander Style="{StaticResource SettingsAdvancedExpander}"
                               Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardAdvancedTitle]}">
                         <StackPanel>
@@ -254,6 +270,30 @@
                                        Style="{StaticResource SettingsHintText}" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Expander>
+                </StackPanel>
+
+                <!-- Tab 2: App Sources & Portable Software -->
+                <StackPanel x:Name="TabSearchAppSources">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="AppSources">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <Border x:Name="RowProjectedPortableApps" Style="{StaticResource SettingsCard}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardPortableTitle]}"
+                                       FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardPortableDesc]}"
+                                       Style="{StaticResource SettingsHintText}" Margin="0,0,0,8"/>
+                            <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="CustomFoldersGroup"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- Tab 2: Types & Filters -->
