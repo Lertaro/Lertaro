@@ -50,7 +50,18 @@ internal static class SettingsWindowSearchExtensions
     internal static List<SettingsSearchResultItem> BuildAllEntries(SettingsViewModel? vm, bool evaluateConditionalVisibility = true)
     {
         var entries = BuildStaticEntries(evaluateConditionalVisibility ? vm : null);
-        AddDynamicEntries(entries, vm);
+        AddDynamicEntries(entries, vm, loadPluginsIfNeeded: true);
+        return entries;
+    }
+
+    // Used on live typing inside the Settings window: never triggers a synchronous full-assembly plugin
+    // reflection scan on the first keystroke (issue #186). Primary settings and projected CoreExtensions/
+    // ContentSearch anchors are already in the static index; third-party plugin entries appear as soon as
+    // Plugins has been visited or prewarmed.
+    internal static List<SettingsSearchResultItem> BuildLiveSearchEntries(SettingsViewModel? vm)
+    {
+        var entries = BuildStaticEntries(vm);
+        AddDynamicEntries(entries, vm, loadPluginsIfNeeded: false);
         return entries;
     }
 
@@ -78,10 +89,12 @@ internal static class SettingsWindowSearchExtensions
         return results;
     }
 
-    private static void AddDynamicEntries(List<SettingsSearchResultItem> results, SettingsViewModel? vm)
+    private static void AddDynamicEntries(List<SettingsSearchResultItem> results, SettingsViewModel? vm, bool loadPluginsIfNeeded = true)
     {
         var pluginsSectionLabel = TranslationManager.Instance["Settings_Plugins"];
-        var plugins = vm?.Plugins.Plugins ?? (IEnumerable<PluginInfoViewModel>)PluginLoaderHelper.BuildPluginList(UserSettings.Load());
+        var plugins = loadPluginsIfNeeded
+            ? (vm?.Plugins.Plugins ?? (IEnumerable<PluginInfoViewModel>)PluginLoaderHelper.BuildPluginList(UserSettings.Load()))
+            : (IEnumerable<PluginInfoViewModel>?)vm?.ExistingPlugins?.Plugins ?? [];
         // SDK navigation uses positions in the canonical list. The live page may sink disabled
         // plugins or change its display sort; retain its VM instances, but not that display order.
         foreach (var plugin in PluginLoaderHelper.SortForDisplay(plugins))
@@ -116,6 +129,11 @@ internal static class SettingsWindowSearchExtensions
             {
                 foreach (var field in fields)
                 {
+                    // Skip fields/groups projected onto primary Settings pages so search never shows
+                    // duplicate entries (the canonical entry lives in SettingsSearchIndex).
+                    if (ProjectedPluginStore.IsProjectedConfigField(capturedPlugin.DllFileName, field.SchemaField.Key))
+                        continue;
+
                     // Keep the top-level tab as the reveal target even when the schema nests a
                     // second Group inside it. The nested group is only a visual section, not one of
                     // PluginInfoViewModel.ConfigGroups, so targeting it would leave the wrong tab
@@ -209,7 +227,7 @@ internal static class SettingsWindowSearchExtensions
         }
 
         var vm = window.DataContext as SettingsViewModel;
-        var results = RankSearchResults(query, BuildAllEntries(vm));
+        var results = RankSearchResults(query, BuildLiveSearchEntries(vm));
 
         window.LstSearchResults.ItemsSource = results;
         window.LstSearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

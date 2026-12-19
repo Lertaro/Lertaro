@@ -1,4 +1,5 @@
 using Lertaro.App.Helpers;
+using Lertaro.PluginSdk.Services;
 
 namespace Lertaro.App.Tests.Helpers;
 
@@ -65,5 +66,42 @@ public sealed class SettingsSearchRankerTests
 
         Assert.HasCount(1, ranked);
         Assert.AreEqual("监测文件夹白名单", ranked[0].Label);
+    }
+
+    [TestMethod]
+    public void Rank_MultiWordQuery_MatchesAcrossAliasAndLabel()
+    {
+        var entry = new SettingsSearchResultItem(
+            "监测文件夹",
+            "索引与正文搜索 › 内容搜索",
+            "Index",
+            null,
+            Aliases: "正文 全文 pdf word");
+
+        var ranked = SettingsSearchRanker.Rank("pdf 文件夹", [entry]);
+
+        Assert.HasCount(1, ranked);
+        Assert.AreEqual("监测文件夹", ranked[0].Label);
+        Assert.AreEqual("pdf", ranked[0].MatchedAlias);
+    }
+
+    [TestMethod]
+    public void RankSdkEntries_MirrorsTierOrderAndSurfacesMatchedAlias()
+    {
+        var entries = new[]
+        {
+            new SettingsSearchEntryInfo("Other", "System", 0, Description: "Manage portable paths"),
+            new SettingsSearchEntryInfo("Custom App Folders", "Search › App Sources", 1, Aliases: "便携软件 portable exe"),
+            new SettingsSearchEntryInfo("Portable Mode", "System", 2)
+        };
+
+        var ranked = SettingsSearchRanker.RankSdkEntries("portable", entries);
+
+        Assert.HasCount(3, ranked);
+        Assert.AreEqual("Portable Mode", ranked[0].Label);
+        Assert.AreEqual("", ranked[0].MatchedAlias);
+        Assert.AreEqual("Custom App Folders", ranked[1].Label);
+        Assert.AreEqual("portable", ranked[1].MatchedAlias);
+        Assert.AreEqual("Other", ranked[2].Label);
     }
 }

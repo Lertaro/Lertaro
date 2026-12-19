@@ -13,6 +13,41 @@ public sealed class ProjectedPluginStore
     public const string CoreExtensionsDll = "Lertaro.Plugins.CoreExtensions.dll";
     public const string ContentSearchDll = "Lertaro.Plugins.ContentSearch.dll";
 
+    private static readonly Dictionary<string, HashSet<string>> ProjectedFieldKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [CoreExtensionsDll] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "CommandGroup",
+            "ThumbnailGroup",
+            "CustomFoldersGroup",
+            "RecentFilesGroup",
+            "SearchSettingsTrigger",
+            "InlineSearchGroup",
+            "SearchFiltersGroup",
+            "QueryTokensGroup",
+            "CustomFiltersGroup"
+        },
+        [ContentSearchDll] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "TriggerKeyword",
+            "MonitoredFolders",
+            "IndexedExtensions",
+            "MaxFileSizeMb",
+            "MaxIndexSizeMb",
+            "ExcludedNamePatterns",
+            "ClearIndex",
+            "RebuildIndex"
+        }
+    };
+
+    /// <summary>Returns whether a plugin config group/field is projected onto a primary Settings page
+    /// so dynamic search skips duplicating it and the Plugins page treats it as read-only.</summary>
+    public static bool IsProjectedConfigField(string? dllFileName, string? fieldKey) =>
+        !string.IsNullOrEmpty(dllFileName)
+        && !string.IsNullOrEmpty(fieldKey)
+        && ProjectedFieldKeys.TryGetValue(dllFileName, out var keys)
+        && keys.Contains(fieldKey);
+
     private readonly UserSettings _userSettings;
     private readonly Func<string, UserSettings, PluginInfoViewModel?> _loader;
     private readonly Dictionary<string, PluginInfoViewModel> _cache = new(StringComparer.OrdinalIgnoreCase);

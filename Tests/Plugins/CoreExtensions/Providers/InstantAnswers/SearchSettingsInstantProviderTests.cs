@@ -24,6 +24,7 @@ public sealed class SearchSettingsInstantProviderTests
         SettingsWindowService.ShowWindowFunc = null;
         PluginSettingsService.NotifySettingChanged(PluginId, "SearchSettingsTrigger"); // busts the cached trigger word
         SettingsSearchService.GetEntriesFunc = () => Array.Empty<SettingsSearchEntryInfo>();
+        SettingsSearchService.SearchFunc = null;
     }
 
     [TestCleanup]
@@ -33,6 +34,7 @@ public sealed class SearchSettingsInstantProviderTests
         FuzzyMatchService.GetMatchScoreFunc = null;
         SettingsWindowService.ShowEntryFunc = null;
         SettingsWindowService.ShowWindowFunc = null;
+        SettingsSearchService.SearchFunc = null;
     }
 
     private static void ConfigureEntries(params SettingsSearchEntryInfo[] entries) =>
@@ -157,6 +159,32 @@ public sealed class SearchSettingsInstantProviderTests
 
         Assert.HasCount(1, results);
         Assert.AreEqual("界面语言", results[0].Title);
+    }
+
+    [TestMethod]
+    public void GetInstantResults_WhenHostSearchFuncWired_DelegatesToHostAndShowsMatchedAlias()
+    {
+        string? capturedQuery = null;
+        SettingsSearchService.SearchFunc = query =>
+        {
+            capturedQuery = query;
+            return
+            [
+                new SettingsSearchEntryInfo(
+                    "自定义应用搜索文件夹",
+                    "搜索与排序 › 应用来源",
+                    7,
+                    Aliases: "便携软件 绿色软件",
+                    MatchedAlias: "便携软件")
+            ];
+        };
+
+        var results = new SearchSettingsInstantProvider().GetInstantResults("set 便携软件").ToList();
+
+        Assert.AreEqual("便携软件", capturedQuery);
+        Assert.HasCount(1, results);
+        Assert.AreEqual("自定义应用搜索文件夹", results[0].Title);
+        Assert.AreEqual("搜索与排序 › 应用来源 · 便携软件", results[0].Description);
     }
 
     // "set" on its own is still a legitimate search for that text, so it must not put every settings row on
