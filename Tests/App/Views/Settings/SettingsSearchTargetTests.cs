@@ -145,4 +145,17 @@ public sealed class SettingsSearchTargetTests
         Assert.IsFalse(dynamicEntries.Contains("ProjectedMonitoredFolders"));
         Assert.IsTrue(dynamicEntries.Contains("UnprojectedExtraOption"));
     }
+
+    [TestMethod]
+    public void ApplyErrorMessage_UpdatesHasApplyErrorAndClearsViaDismissCommand()
+    {
+        Assert.IsFalse(_vm.HasApplyError);
+
+        _vm.ApplyErrorMessage = "Disk full";
+        Assert.IsTrue(_vm.HasApplyError);
+
+        _vm.DismissApplyErrorCommand.Execute(null);
+        Assert.IsFalse(_vm.HasApplyError);
+        Assert.IsNull(_vm.ApplyErrorMessage);
+    }
 }

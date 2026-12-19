@@ -1,5 +1,5 @@
 {
-  "Update_AddGitHubMirrorHint": "尚未設定 GitHub 下載鏡像。請在「設定 → 一般 → 系統」中新增鏡像位址後重試。",
+  "Update_AddGitHubMirrorHint": "尚未設定 GitHub 下載鏡像。請在「設定 → 系統與維護 → 啟動與更新 → 進階下載來源與權杖」中新增鏡像位址後重試。",
   "Common_CopyError": "複製錯誤資訊",
   "Plugins_EntryImport": "匯入項目",
   "Plugins_EntryExport": "匯出所選項目",
@@ -407,7 +407,7 @@
   "Exclusions_AlwaysTop": "始終置頂",
   "Exclusions_AlwaysTopTooltip": "勾選後，這條高優先規則涵蓋的項目會排在最前（仍須符合查詢條件）。",
   "Exclusions_AlwaysTopHint": "高優先級規則可勾選「始終置頂」，將符合查詢的結果排在最前。子路徑的明確規則覆蓋父路徑規則；改為一般或低優先級時，會取消置頂。",
-  "Exclusions_ProgramPriorityHint": "程式（捷徑）的優先順序不在這裡調整：請到 設定 → 一般 → 快速搜尋視窗 → 結果類型優先順序。可攜版程式的捷徑還要在 設定 → 外掛 → 核心功能擴充外掛 → 自訂應用程式搜尋資料夾 加入目錄；也可以在快速搜尋視窗輸入 set 自訂應用程式 直接跳過去。",
+  "Exclusions_ProgramPriorityHint": "程式（捷徑）的優先順序請前往「設定 → 搜尋與排序 → 比對與結果排序」中的結果類型優先順序調整；免安裝程式目錄請前往「設定 → 搜尋與排序 → 應用程式來源與免安裝」加入，亦可在快速搜尋框輸入 set 免安裝 直達。",
   "Exclusions_FilterAll": "全部",
   "Exclusions_EffectExclude": "排除",
   "Exclusions_EffectLow": "低",
@@ -1027,5 +1027,8 @@
   "Hotkeys_QuickPanelBlacklistMovedHint": "快速面板專屬應用程式黑名單已移至「視窗與互動 → 快速面板」統一編輯。",
   "Hotkeys_GoToQuickPanelBlacklist": "前往快速面板設定",
   "Plugins_ProjectedReadOnlyTitle": "核心設定已整合至主設定頁（此處僅供檢視）",
-  "Plugins_ProjectedReadOnlyDesc": "以下設定項目可在對應主設定頁直接修改並統一套用，外掛頁不再提供重複編輯入口；元件開關仍可在「詳情」頁調整。"
+  "Plugins_ProjectedReadOnlyDesc": "以下設定項目可在對應主設定頁直接修改並統一套用，外掛頁不再提供重複編輯入口；元件開關仍可在「詳情」頁調整。",
+  "Settings_RetryApply": "重試",
+  "Settings_EffectHookReload": "套用後重新載入鉤子生效",
+  "Settings_EffectRebuildContentIndex": "修改目錄/副檔名/規則並套用後將重建內文索引"
 }

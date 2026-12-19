@@ -1,5 +1,5 @@
 {
-  "Update_AddGitHubMirrorHint": "No hay ningún mirror de descarga de GitHub configurado. Añade una dirección de mirror en Ajustes → General → Sistema e inténtalo de nuevo.",
+  "Update_AddGitHubMirrorHint": "No hay ningún mirror de descarga de GitHub configurado. Añade una dirección en Ajustes → Sistema y mantenimiento → Inicio y actualizaciones → Mirrors y tokens de descarga e inténtalo de nuevo.",
   "Common_CopyError": "Copiar detalles del error",
   "Plugins_EntryImport": "Importar entrada",
   "Plugins_EntryExport": "Exportar entrada seleccionada",
@@ -407,7 +407,7 @@
   "Exclusions_AlwaysTop": "Fijar siempre al principio",
   "Exclusions_AlwaysTopTooltip": "Al marcarlo, las filas que esta regla alta coincide van primero, y siguen teniendo que coincidir con la consulta.",
   "Exclusions_AlwaysTopHint": "Las reglas de prioridad alta pueden fijar los resultados coincidentes al principio. Una regla explícita de una ruta hija prevalece sobre la de su padre. Cambiar a Normal o Baja elimina la fijación.",
-  "Exclusions_ProgramPriorityHint": "La prioridad de programas y accesos directos se ajusta en Configuración → General → Ventana de búsqueda rápida → Prioridad de tipos de resultado. Los accesos de versiones portables necesitan su carpeta en Configuración → Complementos → Extensiones principales → Carpetas de búsqueda de aplicaciones personalizadas, o escriba set aplicación personalizada en la ventana de búsqueda rápida.",
+  "Exclusions_ProgramPriorityHint": "La prioridad de programas y accesos directos se ajusta en Ajustes → Búsqueda y orden → Coincidencia y orden (Prioridad de tipos de resultado). Las carpetas de apps portables se gestionan en Ajustes → Búsqueda y orden → Origen de apps y portables, o escribe set portable en Búsqueda rápida.",
   "Exclusions_FilterAll": "Todo",
   "Exclusions_EffectExclude": "Excluir",
   "Exclusions_EffectLow": "Baja",
@@ -1027,5 +1027,8 @@
   "Hotkeys_QuickPanelBlacklistMovedHint": "La lista negra exclusiva del panel rápido se edita en Ventanas e interacción → Panel rápido.",
   "Hotkeys_GoToQuickPanelBlacklist": "Abrir ajustes del panel rápido",
   "Plugins_ProjectedReadOnlyTitle": "Ajustes principales movidos a las páginas principales (solo lectura)",
-  "Plugins_ProjectedReadOnlyDesc": "Edita estas secciones en las páginas principales de Ajustes y aplícalas juntas; los interruptores de componentes siguen editables en Detalles."
+  "Plugins_ProjectedReadOnlyDesc": "Edita estas secciones en las páginas principales de Ajustes y aplícalas juntas; los interruptores de componentes siguen editables en Detalles.",
+  "Settings_RetryApply": "Reintentar",
+  "Settings_EffectHookReload": "Recarga el hook al aplicar",
+  "Settings_EffectRebuildContentIndex": "Reconstruye el índice de contenido al aplicar"
 }

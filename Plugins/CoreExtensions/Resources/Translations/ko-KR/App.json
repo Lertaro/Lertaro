@@ -1,5 +1,5 @@
 {
-  "Update_AddGitHubMirrorHint": "GitHub 다운로드 미러가 설정되지 않았습니다. 설정 → 일반 → 시스템에서 미러 주소를 추가한 후 다시 시도하세요.",
+  "Update_AddGitHubMirrorHint": "GitHub 다운로드 미러가 설정되지 않았습니다. 「설정 → 시스템 및 유지관리 → 시작 및 업데이트 → 다운로드 미러 및 토큰」에서 미러 주소를 추가한 뒤 다시 시도하세요.",
   "Common_CopyError": "오류 정보 복사",
   "Plugins_EntryImport": "항목 가져오기",
   "Plugins_EntryExport": "선택한 항목 내보내기",
@@ -407,7 +407,7 @@
   "Exclusions_AlwaysTop": "항상 맨 위에 고정",
   "Exclusions_AlwaysTopTooltip": "선택하면 이 높음 우선순위 규칙에 일치하는 항목이 맨 앞에 배치됩니다. 검색어와의 일치는 여전히 필요합니다.",
   "Exclusions_AlwaysTopHint": "높은 우선순위 규칙은 검색어와 일치하는 결과를 맨 위에 고정할 수 있습니다. 하위 경로의 명시적 규칙이 상위 규칙보다 우선합니다. 보통 또는 낮음으로 변경하면 고정이 해제됩니다.",
-  "Exclusions_ProgramPriorityHint": "프로그램(바로 가기) 우선순위는 여기서 바꾸지 않습니다. 설정 → 일반 → 빠른 검색 창 → 결과 유형 우선순위에서 조정하세요. 포터블 앱 바로 가기는 설정 → 플러그인 → 핵심 기능 확장 → 사용자 지정 앱 검색 폴더에 폴더를 추가해야 하며, 빠른 검색 창에서 set 사용자 지정 앱을 입력해 이동할 수 있습니다.",
+  "Exclusions_ProgramPriorityHint": "프로그램(바로 가기) 우선순위는 「설정 → 검색 및 정렬 → 일치 및 정렬」의 결과 유형 우선순위에서 조정하세요. 포터블 앱 폴더는 「설정 → 검색 및 정렬 → 앱 소스 및 포터블」에서 추가할 수 있으며, 빠른 검색 창에 set 포터블을 입력해 바로 이동할 수 있습니다.",
   "Exclusions_FilterAll": "전체",
   "Exclusions_EffectExclude": "제외",
   "Exclusions_EffectLow": "낮음",
@@ -1027,5 +1027,8 @@
   "Hotkeys_QuickPanelBlacklistMovedHint": "빠른 패널 전용 제외 앱 목록은 「창 및 상호작용 → 빠른 패널」에서 편집합니다.",
   "Hotkeys_GoToQuickPanelBlacklist": "빠른 패널 설정 열기",
   "Plugins_ProjectedReadOnlyTitle": "핵심 설정이 기본 설정 페이지로 통합되었습니다 (보기 전용)",
-  "Plugins_ProjectedReadOnlyDesc": "아래 항목은 기본 설정 페이지에서 편집 후 적용할 수 있으며, 구성 요소 켜기/끄기는 '세부 정보' 탭에서 계속 조정할 수 있습니다."
+  "Plugins_ProjectedReadOnlyDesc": "아래 항목은 기본 설정 페이지에서 편집 후 적용할 수 있으며, 구성 요소 켜기/끄기는 '세부 정보' 탭에서 계속 조정할 수 있습니다.",
+  "Settings_RetryApply": "다시 시도",
+  "Settings_EffectHookReload": "적용 시 훅 재로드로 반영",
+  "Settings_EffectRebuildContentIndex": "적용 시 본문 인덱스 재구축"
 }

@@ -24,6 +24,7 @@ public class SettingsViewModel : ViewModelBase
     private bool _isServiceReady = true;
     private bool _isApplying;
     private bool _retryAfterFailure;
+    private string? _applyErrorMessage;
 
     public SettingsViewModel()
     {
@@ -43,6 +44,7 @@ public class SettingsViewModel : ViewModelBase
         LocalSend = new LocalSend.LocalSendSettingsViewModel(_userSettings);
         RefreshCommand = new RelayCommand(Refresh);
         ApplyCommand = new RelayCommand(Apply, () => CanApply);
+        DismissApplyErrorCommand = new RelayCommand(() => ApplyErrorMessage = null);
         _deferred = new DeferredSettingsViewModels(_userSettings, _searchService);
         ProjectedPlugins = new ProjectedPluginStore(_userSettings);
         Navigation = new SettingsNavigationState(_userSettings, () => _userSettings.Save());
@@ -111,7 +113,20 @@ public class SettingsViewModel : ViewModelBase
     public QuickPanel.QuickPanelSettingsViewModel QuickPanel { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ApplyCommand { get; }
+    public ICommand DismissApplyErrorCommand { get; }
     public bool RequiresPluginRestart => PluginManager.Instance.RequiresPluginRestart;
+
+    public string? ApplyErrorMessage
+    {
+        get => _applyErrorMessage;
+        internal set
+        {
+            if (SetProperty(ref _applyErrorMessage, value))
+                OnPropertyChanged(nameof(HasApplyError));
+        }
+    }
+
+    public bool HasApplyError => !string.IsNullOrEmpty(_applyErrorMessage);
 
     private bool _pluginRestartStarted;
     public async Task RestartPluginsAfterCloseAsync()
@@ -188,6 +203,7 @@ public class SettingsViewModel : ViewModelBase
     {
         if (!CanApply)
             return false;
+        ApplyErrorMessage = null;
         _isApplying = true;
         OnPropertyChanged(nameof(CanApply));
         try
@@ -319,9 +335,7 @@ public class SettingsViewModel : ViewModelBase
         {
             _retryAfterFailure = true;
             Logger.Log($"[Settings] Apply failed: {ex}", LogLevel.Error);
-            Views.Controls.Dialogs.CustomMessageBox.Show(
-                string.Format(TranslationManager.Instance["About_ConfigActionFailed"], ex.Message),
-                TranslationManager.Instance["Service_Error"], System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            ApplyErrorMessage = string.Format(TranslationManager.Instance["About_ConfigActionFailed"], ex.Message);
             return false;
         }
         finally

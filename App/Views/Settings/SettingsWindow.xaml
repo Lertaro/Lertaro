@@ -293,11 +293,37 @@
                          Window template to supply one, and the search result highlight flash (see
                          SettingsSearchHighlight) needs an AdornerLayer somewhere above the settings pages. -->
                     <AdornerDecorator Grid.Column="1" Margin="24,20,24,16">
-                    <!-- Pages are constructed lazily in code-behind (see SettingsWindow's PageXxx
-                         properties) and added to this host on first visit, instead of being declared
-                         here (issue #186): eagerly realizing every settings page's full visual tree up
-                         front made even opening "About" pay for every other tab's construction cost. -->
-                    <Grid x:Name="PagesHost"/>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <!-- Persistent in-page apply error banner with inline Retry instead of modal alert -->
+                            <Border Grid.Row="0" Margin="0,0,0,12" Padding="12,8" CornerRadius="6"
+                                    Background="{DynamicResource ErrorBackground}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1"
+                                    Visibility="{Binding HasApplyError, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding ApplyErrorMessage}" Foreground="{DynamicResource ErrorBrush}"
+                                               FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Grid.Column="1" Style="{StaticResource SettingsButton}" Padding="10,4" FontSize="11" Margin="0,0,6,0"
+                                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_RetryApply]}"
+                                            Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}"/>
+                                    <Button Grid.Column="2" Style="{StaticResource LinkButton}" FontSize="11" VerticalAlignment="Center"
+                                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Close]}"
+                                            Command="{Binding DismissApplyErrorCommand}"/>
+                                </Grid>
+                            </Border>
+                            <!-- Pages are constructed lazily in code-behind (see SettingsWindow's PageXxx
+                                 properties) and added to this host on first visit, instead of being declared
+                                 here (issue #186): eagerly realizing every settings page's full visual tree up
+                                 front made even opening "About" pay for every other tab's construction cost. -->
+                            <Grid x:Name="PagesHost" Grid.Row="1"/>
+                        </Grid>
                     </AdornerDecorator>
                 </Grid>
 

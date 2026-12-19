@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Lertaro.App.Helpers;
 
@@ -182,6 +183,82 @@ public sealed class SettingsSearchIndexTests
         Assert.AreEqual("TabQuickLaunch/RowQuickLaunchSourceTitle", entry.TargetElementName);
     }
 
+    [TestMethod]
+    public void TranslationFiles_ContainNoLegacySettingsPaths()
+    {
+        var legacyPatterns = new[]
+        {
+            "设置 → 通用",
+            "Settings → General",
+            "設定 → 一般",
+            "설정 → 일반",
+            "Ajustes → General",
+            "Configuración → General",
+            "插件 → 核心功能扩展插件 →",
+            "Plugins → Core Extensions →",
+            "外掛 → 核心功能擴充外掛 →",
+            "プラグイン → コア機能拡張 →",
+            "플러그인 → 핵심 기능 확장 →",
+            "Complementos → Extensiones principales →"
+        };
+
+        var violations = new List<string>();
+        foreach (var file in AppTranslationFiles())
+        {
+            var text = File.ReadAllText(file);
+            foreach (var pattern in legacyPatterns)
+            {
+                if (text.Contains(pattern, StringComparison.Ordinal))
+                    violations.Add($"{Path.GetFileName(Path.GetDirectoryName(file))}: '{pattern}'");
+            }
+        }
+
+        Assert.IsEmpty(violations, "legacy settings paths found in translations: " + string.Join(", ", violations));
+    }
+
+    [TestMethod]
+    public void AllSevenLocales_ShareIdenticalAppTranslationKeys()
+    {
+        var files = AppTranslationFiles().ToList();
+        Assert.HasCount(7, files);
+
+        var baselinePath = files.Single(f => f.EndsWith(Path.Combine("en-US", "App.json"), StringComparison.OrdinalIgnoreCase));
+        var baselineKeys = ReadJsonKeys(baselinePath);
+        var diffs = new List<string>();
+
+        foreach (var file in files)
+        {
+            var locale = Path.GetFileName(Path.GetDirectoryName(file))!;
+            var keys = ReadJsonKeys(file);
+            var missing = baselineKeys.Except(keys).ToList();
+            var extra = keys.Except(baselineKeys).ToList();
+            if (missing.Count > 0)
+                diffs.Add($"{locale} missing: {string.Join(", ", missing)}");
+            if (extra.Count > 0)
+                diffs.Add($"{locale} extra: {string.Join(", ", extra)}");
+        }
+
+        Assert.IsEmpty(diffs, string.Join(" | ", diffs));
+    }
+
+    [TestMethod]
+    public void AllSettingsSidebarTags_ResolveToCanonicalSections()
+    {
+        var settingsWindowXaml = Path.Combine(RepoRoot(), "App", "Views", "Settings", "SettingsWindow.xaml");
+        var text = File.ReadAllText(settingsWindowXaml);
+        var tags = Regex.Matches(text, @"<ListBoxItem\s+Tag=""([A-Za-z]+)""")
+            .Select(m => m.Groups[1].Value)
+            .ToList();
+
+        Assert.HasCount(10, tags);
+        foreach (var tag in tags)
+        {
+            var (section, subTab) = Lertaro.App.ViewModels.Settings.SettingsNavigationState.ResolveRoute(tag);
+            Assert.AreEqual(tag, section, $"sidebar tag '{tag}' must resolve to itself");
+            Assert.IsNull(subTab);
+        }
+    }
+
     // Every segment of every reveal path. The paths are "outer/inner" hops resolved one FindName at a
     // time (see SettingsSearchEntry), so a nested anchor only ever appears as a trailing segment.
     private static HashSet<string> IndexedAnchors() =>
@@ -191,14 +268,30 @@ public sealed class SettingsSearchIndexTests
             .Where(s => s.StartsWith("Row", StringComparison.Ordinal))
             .ToHashSet(StringComparer.Ordinal);
 
-    private static IEnumerable<string> SettingsXamlFiles()
+    private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md")))
             dir = dir.Parent;
         Assert.IsNotNull(dir, "could not locate the repository root");
+        return dir!.FullName;
+    }
 
-        var settings = Path.Combine(dir!.FullName, "App", "Views", "Settings");
+    private static IEnumerable<string> AppTranslationFiles()
+    {
+        var translationsDir = Path.Combine(RepoRoot(), "Plugins", "CoreExtensions", "Resources", "Translations");
+        return Directory.EnumerateFiles(translationsDir, "App.json", SearchOption.AllDirectories);
+    }
+
+    private static HashSet<string> ReadJsonKeys(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        return doc.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static IEnumerable<string> SettingsXamlFiles()
+    {
+        var settings = Path.Combine(RepoRoot(), "App", "Views", "Settings");
         Assert.IsTrue(Directory.Exists(settings), $"expected the settings pages at {settings}");
         return Directory.EnumerateFiles(settings, "*.xaml", SearchOption.AllDirectories);
     }

@@ -1,5 +1,5 @@
 {
-  "Update_AddGitHubMirrorHint": "GitHub ダウンロードミラーが未設定です。「設定 → 一般 → システム」でミラーのアドレスを追加して、もう一度お試しください。",
+  "Update_AddGitHubMirrorHint": "GitHub ダウンロードミラーが未設定です。「設定 → システムと保守 → 起動と更新 → 高度なダウンロード元とトークン」でミラーを追加して再試行してください。",
   "Common_CopyError": "エラー情報をコピー",
   "Plugins_EntryImport": "項目をインポート",
   "Plugins_EntryExport": "選択した項目をエクスポート",
@@ -407,7 +407,7 @@
   "Exclusions_AlwaysTop": "常に先頭に固定",
   "Exclusions_AlwaysTopTooltip": "チェックすると、この高優先ルールに一致する行が最も前に並びます（クエリへの一致は必要です）。",
   "Exclusions_AlwaysTopHint": "優先度「高」のルールでは、一致する検索結果を先頭に固定できます。子パスに明示したルールが親ルールより優先されます。「通常」または「低」に変更すると固定は解除されます。",
-  "Exclusions_ProgramPriorityHint": "プログラム（ショートカット）の優先度はここでは変えられません。設定 → 一般 → クイック検索ウィンドウ → 結果種類の優先度 で調整してください。ポータブル版は 設定 → プラグイン → コア機能拡張 → カスタムアプリ検索フォルダー に追加が必要です。クイック検索ウィンドウで set カスタムアプリ と入力して移動できます。",
+  "Exclusions_ProgramPriorityHint": "プログラム（ショートカット）の優先度は「設定 → 検索と並び順 → マッチングと並び順」の結果種類の優先度で調整してください。ポータブルアプリのフォルダーは「設定 → 検索と並び順 → アプリ参照先とポータブル」で追加できます（クイック検索で set ポータブル でも移動可能）。",
   "Exclusions_FilterAll": "すべて",
   "Exclusions_EffectExclude": "除外",
   "Exclusions_EffectLow": "低",
@@ -1027,5 +1027,8 @@
   "Hotkeys_QuickPanelBlacklistMovedHint": "クイックパネル専用の除外アプリ一覧は「ウィンドウと操作 → クイックパネル」で編集できます。",
   "Hotkeys_GoToQuickPanelBlacklist": "クイックパネル設定を開く",
   "Plugins_ProjectedReadOnlyTitle": "主要設定はメイン設定ページへ統合されました（表示のみ）",
-  "Plugins_ProjectedReadOnlyDesc": "以下の項目は対応するメイン設定ページで編集して適用してください。コンポーネントの切り替えは「詳細」タブで行えます。"
+  "Plugins_ProjectedReadOnlyDesc": "以下の項目は対応するメイン設定ページで編集して適用してください。コンポーネントの切り替えは「詳細」タブで行えます。",
+  "Settings_RetryApply": "再試行",
+  "Settings_EffectHookReload": "適用後にフック再起動で反映",
+  "Settings_EffectRebuildContentIndex": "適用後に本文インデックスを再構築"
 }

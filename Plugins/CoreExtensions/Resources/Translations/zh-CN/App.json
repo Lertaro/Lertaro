@@ -1,5 +1,5 @@
 {
-  "Update_AddGitHubMirrorHint": "尚未配置 GitHub 下载镜像。请在“设置 → 通用 → 系统”中添加镜像地址后重试。",
+  "Update_AddGitHubMirrorHint": "尚未配置 GitHub 下载镜像。请在“设置 → 系统与维护 → 启动与更新 → 高级下载源与令牌”中添加镜像地址后重试。",
   "Common_CopyError": "复制错误信息",
   "Plugins_EntryImport": "导入条目",
   "Plugins_EntryExport": "导出所选条目",
@@ -432,7 +432,7 @@
   "Exclusions_AlwaysTop": "始终置顶",
   "Exclusions_AlwaysTopTooltip": "勾选后，这条高优先规则命中的行会排在最前（仍需匹配查询）。",
   "Exclusions_AlwaysTopHint": "高优先级规则可勾选“始终置顶”，将符合查询的结果排在最前。子路径的显式规则覆盖父路径规则；改为正常或低优先级时，会取消置顶。",
-  "Exclusions_ProgramPriorityHint": "程序（快捷方式）的优先级不在这里调：到 设置 → 通用 → 快速搜索窗口 → 结果类型优先级。便携版程序的快捷方式还要在 设置 → 插件 → 核心功能扩展插件 → 自定义应用搜索文件夹 里加目录；也可以在快速搜索窗口输入 set 自定义应用 直接跳过去。",
+  "Exclusions_ProgramPriorityHint": "程序（快捷方式）的优先级请前往“设置 → 搜索与排序 → 匹配与结果排序”中的结果类型优先级调整；便携版程序目录请前往“设置 → 搜索与排序 → 应用来源与便携软件”添加，也可在快速搜索框输入 set 便携软件 直达。",
   "Exclusions_SearchExclude": "排除规则",
   "Exclusions_SearchLow": "低优先级规则",
   "Exclusions_SearchNormal": "正常优先级规则",
@@ -1027,5 +1027,8 @@
   "Hotkeys_QuickPanelBlacklistMovedHint": "快速面板专属应用黑名单已移至「窗口与交互 → 快速面板」统一编辑。",
   "Hotkeys_GoToQuickPanelBlacklist": "前往快速面板设置",
   "Plugins_ProjectedReadOnlyTitle": "核心配置已整合至主设置页（此处仅供查看）",
-  "Plugins_ProjectedReadOnlyDesc": "以下配置项可在对应主设置页直接修改并统一应用，插件页不再提供重复编辑入口；组件开关仍可在「详情」页调整。"
+  "Plugins_ProjectedReadOnlyDesc": "以下配置项可在对应主设置页直接修改并统一应用，插件页不再提供重复编辑入口；组件开关仍可在「详情」页调整。",
+  "Settings_RetryApply": "重试",
+  "Settings_EffectHookReload": "应用后重新加载钩子生效",
+  "Settings_EffectRebuildContentIndex": "修改目录/后缀/规则并应用后将重建正文索引"
 }

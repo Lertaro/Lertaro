@@ -1,5 +1,5 @@
 {
-  "Update_AddGitHubMirrorHint": "No GitHub download mirror is configured. Add a mirror address in Settings → General → System and try again.",
+  "Update_AddGitHubMirrorHint": "No GitHub download mirror is configured. Add a mirror address in Settings → System & Maintenance → Startup & Updates → Download Mirrors & Access Tokens and try again.",
   "Common_CopyError": "Copy error details",
   "Plugins_EntryImport": "Import entry",
   "Plugins_EntryExport": "Export selected entry",
@@ -407,7 +407,7 @@
   "Exclusions_AlwaysTop": "Always pin to top",
   "Exclusions_AlwaysTopTooltip": "Pinned rows from this high rule come first, and they still have to match the query.",
   "Exclusions_AlwaysTopHint": "High-priority rules can pin matching results to the top. An explicit rule for a child path overrides the parent rule. Changing the priority to Normal or Low clears pinning.",
-  "Exclusions_ProgramPriorityHint": "Program and shortcut priority is set elsewhere: Settings → General → Quick Search Window → Result type priority. Portable app shortcuts also need their folder under Settings → Plugins → Core Extensions → Custom app search folders, or type set custom app in the quick search window.",
+  "Exclusions_ProgramPriorityHint": "Program and shortcut priority is set under Settings → Search & Ranking → Matching & Ranking (Result type priority). Portable app folders are managed under Settings → Search & Ranking → App Sources & Portable, or type set portable in Quick Search.",
   "Exclusions_FilterAll": "All",
   "Exclusions_EffectExclude": "Exclude",
   "Exclusions_EffectLow": "Low",
@@ -1027,5 +1027,8 @@
   "Hotkeys_QuickPanelBlacklistMovedHint": "Quick Panel's dedicated process blacklist is edited in Windows & UI → Quick Panel.",
   "Hotkeys_GoToQuickPanelBlacklist": "Open Quick Panel Settings",
   "Plugins_ProjectedReadOnlyTitle": "Core settings moved to main Settings pages (read-only here)",
-  "Plugins_ProjectedReadOnlyDesc": "Edit these sections in the primary Settings pages and apply them together; component switches remain editable on the Details tab."
+  "Plugins_ProjectedReadOnlyDesc": "Edit these sections in the primary Settings pages and apply them together; component switches remain editable on the Details tab.",
+  "Settings_RetryApply": "Retry",
+  "Settings_EffectHookReload": "Reloads hook on Apply",
+  "Settings_EffectRebuildContentIndex": "Rebuilds content index on Apply"
 }

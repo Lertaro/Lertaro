@@ -37,9 +37,16 @@
                           Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_HideTrayIcon]}"
                           IsChecked="{Binding General.HideTrayIcon, Mode=TwoWay}" Margin="0,4"/>
 
-                <CheckBox x:Name="RowElevatedHook"
-                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ElevatedHook]}"
-                          IsChecked="{Binding General.RequestElevatedHook, Mode=TwoWay}" Margin="0,4"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <CheckBox x:Name="RowElevatedHook"
+                              Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ElevatedHook]}"
+                              IsChecked="{Binding General.RequestElevatedHook, Mode=TwoWay}" VerticalAlignment="Center"/>
+                    <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
+                            Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
+                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_EffectHookReload]}"
+                                   FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                    </Border>
+                </StackPanel>
                 <Expander Style="{StaticResource SettingsHintExpander}" Margin="24,0,0,4"
                           Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_ElevatedHookToggle]}">
                     <TextBlock Style="{StaticResource SettingsHintText}"

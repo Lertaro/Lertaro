@@ -282,8 +282,15 @@
 
                         <Border x:Name="RowProjectedContentSearchCore" Style="{StaticResource SettingsCard}" Margin="0">
                             <StackPanel>
-                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Index_ContentSearchTitle]}"
-                                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Index_ContentSearchTitle]}"
+                                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                                    <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
+                                            Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
+                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_EffectRebuildContentIndex]}"
+                                                   FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                    </Border>
+                                </StackPanel>
                                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Index_ContentSearchDesc]}"
                                            Style="{StaticResource SettingsHintText}" Margin="0,0,0,8"/>
                                 <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.ContentSearch.dll"
