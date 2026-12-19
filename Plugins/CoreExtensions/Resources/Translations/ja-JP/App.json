@@ -1003,5 +1003,12 @@
   "Onboarding_Skip": "スキップ",
   "Onboarding_Back": "戻る",
   "Onboarding_Next": "次へ",
-  "Onboarding_Finish": "完了して検索を試す"
+  "Onboarding_Finish": "完了して検索を試す",
+  "InlineSearch_LogoDragResetHint": "アイコンをドラッグして移動\n右クリックで位置をリセット",
+  "InlineSearch_GestureHintBanner": "アイコンをドラッグで移動 · 中クリックで一時非表示 · 右クリックで位置リセット",
+  "InlineSearch_OpenSettingsTooltip": "インライン検索の設定...",
+  "QuickSearch_OpenWindowSettings": "クイック検索ウィンドウの設定...",
+  "FullSearch_OpenWindowSettings": "フル検索ウィンドウの設定...",
+  "QuickPanel_OpenSettingsTooltip": "クイックパネルの設定...",
+  "QuickLook_OpenSettingsTooltip": "プレビューウィンドウの設定..."
 }

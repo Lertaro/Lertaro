@@ -75,8 +75,12 @@ public class TrayIconService : IDisposable
         }
     }
 
-    public void ShowMenuAt(UIElement target, Action? onShowWindow = null, bool hideShowWindow = false) =>
-        _menu.ShowAt(target, onShowWindow, hideShowWindow);
+    public void ShowMenuAt(
+        UIElement target,
+        Action? onShowWindow = null,
+        bool hideShowWindow = false,
+        (string Label, Action OnClick)? contextAction = null) =>
+        _menu.ShowAt(target, onShowWindow, hideShowWindow, contextAction);
 
     public void SetTrayIconVisible(bool visible)
     {

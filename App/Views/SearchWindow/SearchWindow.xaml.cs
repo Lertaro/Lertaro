@@ -59,7 +59,12 @@ public partial class SearchWindow : Window, ISearchWindow, IHasVisibleContentIns
         _menuPresenter = new ShellMenuPresenter(this);
         _chromeHandler = new SearchWindowChromeHandler(this);
         _inputHandler = new SearchWindowInputHandler(this);
-        SearchBox.IconLeftClicked += (_, _) => TrayIconService.Instance?.ShowMenuAt(SearchBox, hideShowWindow: true);
+        SearchBox.IconLeftClicked += (_, _) => TrayIconService.Instance?.ShowMenuAt(
+            SearchBox,
+            hideShowWindow: true,
+            contextAction: (
+                TranslationManager.Instance["FullSearch_OpenWindowSettings"],
+                () => AppWindowManager.ShowSettingsWindow("Windows/FullSearch")));
         SearchBox.IconMiddleClicked += () => SearchWindowStayOpenSupport.Toggle(this);
         SearchBox.IconRightClicked += _chromeHandler.CenterInWorkArea;
         this.PreviewKeyDown += Window_PreviewKeyDown;

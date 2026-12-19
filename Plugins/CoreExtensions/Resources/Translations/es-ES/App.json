@@ -1003,5 +1003,12 @@
   "Onboarding_Skip": "Omitir",
   "Onboarding_Back": "Atrás",
   "Onboarding_Next": "Siguiente",
-  "Onboarding_Finish": "Finalizar y probar"
+  "Onboarding_Finish": "Finalizar y probar",
+  "InlineSearch_LogoDragResetHint": "Arrastra el icono para mover\nClic derecho para restablecer la posición",
+  "InlineSearch_GestureHintBanner": "Arrastra el icono para mover · Clic central para ocultar · Clic derecho para restablecer",
+  "InlineSearch_OpenSettingsTooltip": "Ajustes de búsqueda integrada...",
+  "QuickSearch_OpenWindowSettings": "Ajustes de búsqueda rápida...",
+  "FullSearch_OpenWindowSettings": "Ajustes de búsqueda completa...",
+  "QuickPanel_OpenSettingsTooltip": "Ajustes del panel rápido...",
+  "QuickLook_OpenSettingsTooltip": "Ajustes de vista previa..."
 }

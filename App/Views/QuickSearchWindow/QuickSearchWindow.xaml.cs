@@ -307,11 +307,16 @@ public partial class QuickSearchWindow : Window, ISearchWindow, IHasVisibleConte
     private void ShowTrayMenu()
     {
         var queryText = (IsInActionsMode && _menuPresenter != null) ? _menuPresenter.SavedSearchQuery : TxtSearch.Text;
-        _trayService?.ShowMenuAt(RootGrid, () =>
-        {
-            RecordKeywordHistory();
-            FileExecutor.OpenFileOrFolder("__SHOW_MORE__", SearchResultTypePriority.StripLeadingTrigger(queryText), HideWindowNoRestore);
-        });
+        _trayService?.ShowMenuAt(
+            RootGrid,
+            () =>
+            {
+                RecordKeywordHistory();
+                FileExecutor.OpenFileOrFolder("__SHOW_MORE__", SearchResultTypePriority.StripLeadingTrigger(queryText), HideWindowNoRestore);
+            },
+            contextAction: (
+                TranslationManager.Instance["QuickSearch_OpenWindowSettings"],
+                () => AppWindowManager.ShowSettingsWindow("Windows/QuickSearch")));
     }
     private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
     {

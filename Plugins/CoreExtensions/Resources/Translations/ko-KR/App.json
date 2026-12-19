@@ -1003,5 +1003,12 @@
   "Onboarding_Skip": "건너뛰기",
   "Onboarding_Back": "이전",
   "Onboarding_Next": "다음",
-  "Onboarding_Finish": "완료하고 검색해 보기"
+  "Onboarding_Finish": "완료하고 검색해 보기",
+  "InlineSearch_LogoDragResetHint": "아이콘을 드래그하여 이동\n우클릭으로 위치 초기화",
+  "InlineSearch_GestureHintBanner": "아이콘 드래그 이동 · 가운데 클릭 임시 숨기기 · 우클릭 위치 초기화",
+  "InlineSearch_OpenSettingsTooltip": "인라인 검색 설정...",
+  "QuickSearch_OpenWindowSettings": "빠른 검색 창 설정...",
+  "FullSearch_OpenWindowSettings": "전체 검색 창 설정...",
+  "QuickPanel_OpenSettingsTooltip": "빠른 패널 설정...",
+  "QuickLook_OpenSettingsTooltip": "미리보기 창 설정..."
 }

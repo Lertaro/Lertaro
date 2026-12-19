@@ -11,7 +11,7 @@ internal static class SearchServiceHelper
         bool bypassExclusions,
         Action<SearchResult> onResult,
         CancellationToken token,
-        string? fileNameFilter = null, Lertaro.PluginSdk.Helpers.SearchCategoryFilter category = Lertaro.PluginSdk.Helpers.SearchCategoryFilter.All)
+        string? fileNameFilter = null, PluginSdk.Helpers.SearchCategoryFilter category = PluginSdk.Helpers.SearchCategoryFilter.All)
     {
         try
         {

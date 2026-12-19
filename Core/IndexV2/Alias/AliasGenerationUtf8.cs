@@ -1,4 +1,3 @@
-using Lertaro.Core.IndexV2.Persistence;
 using Lertaro.Core.SearchIndex;
 using Lertaro.Core.SearchIndex.Fzf;
 using Lertaro.PluginSdk.Abstractions.Plugins;

@@ -1003,5 +1003,12 @@
   "Onboarding_Skip": "Skip",
   "Onboarding_Back": "Back",
   "Onboarding_Next": "Next",
-  "Onboarding_Finish": "Finish & Try Searching"
+  "Onboarding_Finish": "Finish & Try Searching",
+  "InlineSearch_LogoDragResetHint": "Drag icon to move card\nRight-click icon to reset position",
+  "InlineSearch_GestureHintBanner": "Drag icon to move · Middle-click to hide for this window · Right-click to reset position",
+  "InlineSearch_OpenSettingsTooltip": "Inline Search Settings...",
+  "QuickSearch_OpenWindowSettings": "Quick Search Window Settings...",
+  "FullSearch_OpenWindowSettings": "Full Search Window Settings...",
+  "QuickPanel_OpenSettingsTooltip": "Quick Panel Settings...",
+  "QuickLook_OpenSettingsTooltip": "Preview Window Settings..."
 }

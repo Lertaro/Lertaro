@@ -119,6 +119,7 @@ public class UserSettings
     // user-settings.json is hand-editable, and a screen too short for the count gives fewer rows either way.
     public int InlineSearchWindowMaxRows { get; set; } = 10;
     public int InlineSearchDialogMaxRows { get; set; } = 4;
+    public bool InlineSearchGestureHintDismissed { get; set; }
     public string GlobalTokenPrefix { get; set; } = ":";
     public string LogLevel { get; set; } = "Info";
     public string PreferredLanguage { get; set; } = GetDefaultSystemLanguage();
