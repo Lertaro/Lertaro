@@ -45,6 +45,7 @@ internal static class UserSettingsPersistence
         var settings = LoadFromPath(SettingsPath, out _);
         ProtectStoredUpdateTokens(SettingsPath);
         IndexRuleMigration.Ensure(settings);
+        DefaultDisabledComponents.Ensure(settings);
         LegacyPluginSettingsMigration.Upgrade(SettingsPath, settings);
         if (settings.PluginSettingsStorageVersion != 1) throw new InvalidDataException("Unsupported plugin settings storage version.");
         settings.PluginSettings = PluginSettingsStore.Load(SettingsPath);
@@ -107,6 +108,7 @@ internal static class UserSettingsPersistence
             settings.GitHubUpdateToken = UpdateMirrorSettings.NormalizeToken(settings.GitHubUpdateToken);
             settings.GitLabUpdateToken = UpdateMirrorSettings.NormalizeToken(settings.GitLabUpdateToken);
             IndexRuleMigration.Ensure(settings);
+            DefaultDisabledComponents.Ensure(settings);
             return settings;
         }
         catch (Exception ex)
@@ -139,6 +141,7 @@ internal static class UserSettingsPersistence
             if (!SavePluginSettings(settings)) return false;
             settings.PluginSettingsStorageVersion = 1;
             IndexRuleMigration.MirrorLegacy(settings);
+            DefaultDisabledComponents.Ensure(settings);
             var json = JsonSerializer.Serialize(settings, WriteOptions);
             // Persist even an unchanged object: another process may have removed/replaced the file.
             if (!TryPersist(json, SettingsPath))
