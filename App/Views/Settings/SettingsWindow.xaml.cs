@@ -123,6 +123,33 @@ public partial class SettingsWindow : Window
         // window loses focus -- close it explicitly instead of leaving a stale flyout floating over
         // whatever the user alt-tabbed to.
         Deactivated += (_, _) => this.CloseSearchPopup();
+        PreviewKeyDown += OnWindowPreviewKeyDown;
+    }
+
+    private void OnWindowPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            FocusSearchBoxAndSelectAll();
+            e.Handled = true;
+            return;
+        }
+
+        if ((e.Key == Key.OemQuestion || e.Key == Key.Divide)
+            && Keyboard.Modifiers == ModifierKeys.None
+            && Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase
+            && Keyboard.FocusedElement is not PasswordBox)
+        {
+            FocusSearchBoxAndSelectAll();
+            e.Handled = true;
+        }
+    }
+
+    private void FocusSearchBoxAndSelectAll()
+    {
+        TxtSettingsSearch.Focus();
+        Keyboard.Focus(TxtSettingsSearch);
+        TxtSettingsSearch.SelectAll();
     }
 
     // Called on first Loaded, and again by AppWindowManager whenever an already-open (cached, just

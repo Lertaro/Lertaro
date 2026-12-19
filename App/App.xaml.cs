@@ -277,6 +277,8 @@ public partial class App : Application
                 cachedSettingsSearchEntries = list;
                 return cachedSettingsSearchEntries;
             };
+            PluginSdk.Services.SettingsSearchService.SearchFunc = query =>
+                Helpers.SettingsSearchRanker.RankSdkEntries(query, PluginSdk.Services.SettingsSearchService.GetEntries());
             PluginSdk.Logger.LogAction = (msg, lvl) => Logger.Log(msg, (LogLevel)(int)lvl);
             if (TranslationManager.Instance.CurrentCulture != settings.PreferredLanguage)
                 TranslationManager.Instance.CurrentCulture = settings.PreferredLanguage;

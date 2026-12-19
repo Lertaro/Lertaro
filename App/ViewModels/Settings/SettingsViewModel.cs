@@ -85,6 +85,7 @@ public class SettingsViewModel : ViewModelBase
     // pays that scan at all.
     private PluginManagementViewModel? _plugins;
     public PluginManagementViewModel Plugins => _plugins ??= new PluginManagementViewModel(_userSettings, ProjectedPlugins);
+    internal PluginManagementViewModel? ExistingPlugins => _plugins;
     public ProjectedPluginStore ProjectedPlugins { get; }
     public SettingsNavigationState Navigation { get; }
 

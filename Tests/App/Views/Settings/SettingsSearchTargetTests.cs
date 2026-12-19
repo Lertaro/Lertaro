@@ -105,4 +105,44 @@ public sealed class SettingsSearchTargetTests
         Assert.IsTrue(outer.IsExpanded);
         Assert.IsFalse(SettingsWindowSearchActivationHelper.ExpandAncestorExpanders(leaf));
     }
+
+    [TestMethod]
+    public void BuildLiveSearchEntries_DoesNotForcePluginManagementConstruction()
+    {
+        var entries = SettingsWindowSearchExtensions.BuildLiveSearchEntries(_vm);
+
+        Assert.IsNotEmpty(entries);
+        Assert.IsNull(_vm.ExistingPlugins);
+    }
+
+    [TestMethod]
+    public void BuildAllEntries_SkipsProjectedPluginConfigFields()
+    {
+        var settings = new UserSettings();
+        var projectedField = new PluginConfigFieldViewModel(
+            "Lertaro.Plugins.ContentSearch",
+            new PluginSdk.Abstractions.PluginConfigField { Key = "MonitoredFolders", LabelKey = "ProjectedMonitoredFolders" },
+            settings);
+        var unprojectedField = new PluginConfigFieldViewModel(
+            "Lertaro.Plugins.ContentSearch",
+            new PluginSdk.Abstractions.PluginConfigField { Key = "UnprojectedExtraOption", LabelKey = "UnprojectedExtraOption" },
+            settings);
+
+        _vm.Plugins.Plugins.Clear();
+        _vm.Plugins.Plugins.Add(new PluginInfoViewModel(
+            "ContentSearch",
+            "1.0.0",
+            ProjectedPluginStore.ContentSearchDll,
+            "1.0.0",
+            [],
+            [projectedField, unprojectedField]));
+
+        var dynamicEntries = SettingsWindowSearchExtensions.BuildAllEntries(_vm)
+            .Where(e => e.Section == "Plugins")
+            .Select(e => e.Label)
+            .ToList();
+
+        Assert.IsFalse(dynamicEntries.Contains("ProjectedMonitoredFolders"));
+        Assert.IsTrue(dynamicEntries.Contains("UnprojectedExtraOption"));
+    }
 }
