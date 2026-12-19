@@ -1014,5 +1014,13 @@
   "QuickSearch_OpenWindowSettings": "設定快速搜尋視窗...",
   "FullSearch_OpenWindowSettings": "設定完整搜尋視窗...",
   "QuickPanel_OpenSettingsTooltip": "快速面板設定...",
-  "QuickLook_OpenSettingsTooltip": "預覽視窗設定..."
+  "QuickLook_OpenSettingsTooltip": "預覽視窗設定...",
+  "Windows_CardInlinePlacementTitle": "顯示位置與操作手勢",
+  "InlineSearch_PlacementLabel": "預設停靠位置",
+  "InlineSearch_PlacementDesc": "優先停靠在目標視窗正下方；下方空間不足時自動回退至視窗內上方/右上區域。自訂停靠配接器與桌面模式維持原有停靠規則。",
+  "InlineSearch_PlacementBelowFirst": "優先視窗下方（放不下時視窗內右上）",
+  "InlineSearch_PlacementAlwaysTopRight": "一律視窗內右上",
+  "InlineSearch_GesturesTitle": "內嵌卡片快捷手勢",
+  "InlineSearch_GesturesDesc": "按住圖示拖曳可移動位置（依應用程式分別記憶）；中鍵點擊圖示可暫時關閉目前視窗的內嵌搜尋；右鍵點擊圖示可立即重設回預設停靠位置。",
+  "SettingsAlias_InlineSearchPlacement": "右上角 下方 位置 停靠 拖曳 中鍵 右鍵 移動 重設"
 }

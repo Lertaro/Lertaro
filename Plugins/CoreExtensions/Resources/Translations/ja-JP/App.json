@@ -1014,5 +1014,13 @@
   "QuickSearch_OpenWindowSettings": "クイック検索ウィンドウの設定...",
   "FullSearch_OpenWindowSettings": "フル検索ウィンドウの設定...",
   "QuickPanel_OpenSettingsTooltip": "クイックパネルの設定...",
-  "QuickLook_OpenSettingsTooltip": "プレビューウィンドウの設定..."
+  "QuickLook_OpenSettingsTooltip": "プレビューウィンドウの設定...",
+  "Windows_CardInlinePlacementTitle": "表示位置とジェスチャー",
+  "InlineSearch_PlacementLabel": "既定のドック位置",
+  "InlineSearch_PlacementDesc": "通常は対象ウィンドウの直下に表示し、下の空きが足りない場合のみウィンドウ内の右上へ切り替えます。専用ドックアダプターおよびデスクトップは既定の配置を維持します。",
+  "InlineSearch_PlacementBelowFirst": "ウィンドウの下を優先（入らない場合は内側の右上）",
+  "InlineSearch_PlacementAlwaysTopRight": "常にウィンドウ内の右上",
+  "InlineSearch_GesturesTitle": "インラインカードの操作",
+  "InlineSearch_GesturesDesc": "ロゴアイコンをドラッグして位置を移動（アプリ別に記憶）、中クリックで現在のウィンドウのインライン検索を一時オフ、右クリックで既定位置にリセットします。",
+  "SettingsAlias_InlineSearchPlacement": "右上 下 位置 ドック 移動 ドラッグ 中クリック 右クリック リセット"
 }

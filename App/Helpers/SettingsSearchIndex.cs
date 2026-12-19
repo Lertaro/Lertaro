@@ -109,6 +109,8 @@ public static class SettingsSearchIndex
             DescriptionKey: "General_InlineSearchWindowMaxRowsDesc", AliasKey: "SettingsAlias_InlineSearch"),
         new("General_InlineSearchDialogMaxRows", "Windows", vm => vm.Navigation.WindowsTab = "InlineSearch", "TabInlineSearch/RowInlineSearchDialogMaxRows", "Windows_TabInlineSearch",
             DescriptionKey: "General_InlineSearchDialogMaxRowsDesc", AliasKey: "SettingsAlias_InlineSearch"),
+        new("InlineSearch_PlacementLabel", "Windows", vm => vm.Navigation.WindowsTab = "InlineSearch", "TabInlineSearch/RowInlineSearchPlacement", "Windows_TabInlineSearch",
+            DescriptionKey: "InlineSearch_PlacementDesc", AliasKey: "SettingsAlias_InlineSearchPlacement"),
         new("General_OpenFoldersInNewExplorerTabs", "Windows", vm => vm.Navigation.WindowsTab = "InlineSearch", "TabInlineSearch/RowOpenFoldersInNewExplorerTabs", "Windows_TabInlineSearch",
             DescriptionKey: "General_OpenFoldersInNewExplorerTabsHint", AliasKey: "SettingsAlias_FileManager"),
         new("General_DefaultFileManagerEnabled", "Windows", vm => vm.Navigation.WindowsTab = "InlineSearch", "TabInlineSearch/RowDefaultFileManagerEnabled", "Windows_TabInlineSearch",

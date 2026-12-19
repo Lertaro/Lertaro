@@ -95,7 +95,40 @@
             </StackPanel>
         </Border>
 
-        <!-- Card 3: Folder opening & third-party file manager -->
+        <!-- Card 3: Display placement & interaction gestures -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardInlinePlacementTitle]}"
+                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+
+                <Grid x:Name="RowInlineSearchPlacement" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="GeneralLabel"/>
+                        <ColumnDefinition Width="*" MaxWidth="340"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_PlacementLabel]}"
+                               Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="1" Style="{StaticResource SettingsComboBox}"
+                              ItemsSource="{Binding General.InlineSearchPlacementOptions}"
+                              SelectedValuePath="Value" DisplayMemberPath="Label"
+                              SelectedValue="{Binding General.InlineSearchPlacement, Mode=TwoWay}"/>
+                </Grid>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,4,0,10"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_PlacementDesc]}"/>
+
+                <Border Padding="10,8" CornerRadius="6"
+                        Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource SettingsRowBorderBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_GesturesTitle]}"
+                                   FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBlock Style="{StaticResource SettingsHintText}"
+                                   Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_GesturesDesc]}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Card 4: Folder opening & third-party file manager -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardFileManagerTitle]}"

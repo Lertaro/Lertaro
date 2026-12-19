@@ -1014,5 +1014,13 @@
   "QuickSearch_OpenWindowSettings": "빠른 검색 창 설정...",
   "FullSearch_OpenWindowSettings": "전체 검색 창 설정...",
   "QuickPanel_OpenSettingsTooltip": "빠른 패널 설정...",
-  "QuickLook_OpenSettingsTooltip": "미리보기 창 설정..."
+  "QuickLook_OpenSettingsTooltip": "미리보기 창 설정...",
+  "Windows_CardInlinePlacementTitle": "표시 위치 및 제스처",
+  "InlineSearch_PlacementLabel": "기본 도킹 위치",
+  "InlineSearch_PlacementDesc": "대상 창 바로 아래에 우선 표시하며, 아래 공간이 부족할 때만 창 안쪽 오른쪽 위로 전환합니다. 사용자 지정 도킹 어댑터와 바탕 화면은 기존 규칙을 유지합니다.",
+  "InlineSearch_PlacementBelowFirst": "창 아래 우선 (공간 부족 시 안쪽 오른쪽 위)",
+  "InlineSearch_PlacementAlwaysTopRight": "항상 창 안쪽 오른쪽 위",
+  "InlineSearch_GesturesTitle": "인라인 카드 제스처",
+  "InlineSearch_GesturesDesc": "로고 아이콘을 드래그해 위치 이동(앱별 기억), 가운데 클릭으로 현재 창에서 임시 숨기기, 우클릭으로 기본 위치로 초기화할 수 있습니다.",
+  "SettingsAlias_InlineSearchPlacement": "오른쪽 위 아래 위치 도킹 이동 드래그 가운데 클릭 우클릭 초기화"
 }

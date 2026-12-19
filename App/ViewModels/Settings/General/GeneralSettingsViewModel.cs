@@ -34,6 +34,8 @@ public class GeneralSettingsViewModel : ViewModelBase
     private int _inlineSearchWindowWidthPercent;
     private int _inlineSearchWindowMaxRows;
     private int _inlineSearchDialogMaxRows;
+    private string _inlineSearchPlacement = InlineSearchPlacementModes.BelowFirst;
+    private IReadOnlyList<InlinePlacementOption>? _inlineSearchPlacementOptions;
     private bool _hideTrayIcon;
     private bool _openFoldersInNewExplorerTabs;
     private string _globalTokenPrefix;
@@ -82,6 +84,7 @@ public class GeneralSettingsViewModel : ViewModelBase
         _inlineSearchWindowWidthPercent = userSettings.InlineSearchWindowWidthPercent ?? UiMetrics.DefaultInlineCardWidthPercent;
         _inlineSearchWindowMaxRows = userSettings.InlineSearchWindowMaxRows;
         _inlineSearchDialogMaxRows = userSettings.InlineSearchDialogMaxRows;
+        _inlineSearchPlacement = InlineSearchPlacementModes.Normalize(userSettings.InlineSearchPlacement);
         _hideTrayIcon = userSettings.HideTrayIcon;
         _openFoldersInNewExplorerTabs = userSettings.DefaultFileManager.OpenFoldersInNewExplorerTabs;
         _globalTokenPrefix = userSettings.GlobalTokenPrefix;
@@ -94,9 +97,12 @@ public class GeneralSettingsViewModel : ViewModelBase
         {
             _logLevelOptions = null;
             _languageOptions = null;
+            _inlineSearchPlacementOptions = null;
 
             OnPropertyChanged(nameof(LogLevelOptions));
             OnPropertyChanged(nameof(LanguageOptions));
+            OnPropertyChanged(nameof(InlineSearchPlacementOptions));
+            OnPropertyChanged(nameof(InlineSearchPlacement));
             Layout.Display.NotifyLanguageChanged();
             MainWindow.Display.NotifyLanguageChanged();
 
@@ -297,6 +303,18 @@ public class GeneralSettingsViewModel : ViewModelBase
         }
     }
 
+    public string InlineSearchPlacement
+    {
+        get => _inlineSearchPlacement;
+        set => SetProperty(ref _inlineSearchPlacement, InlineSearchPlacementModes.Normalize(value));
+    }
+
+    public IReadOnlyList<InlinePlacementOption> InlineSearchPlacementOptions => _inlineSearchPlacementOptions ??=
+    [
+        new(InlineSearchPlacementModes.BelowFirst, TranslationManager.Instance["InlineSearch_PlacementBelowFirst"]),
+        new(InlineSearchPlacementModes.AlwaysTopRight, TranslationManager.Instance["InlineSearch_PlacementAlwaysTopRight"])
+    ];
+
     public bool HideTrayIcon
     {
         get => _hideTrayIcon;
@@ -399,3 +417,5 @@ public class GeneralSettingsViewModel : ViewModelBase
         TranslationManager.Instance.PropertyChanged -= _translationHandler;
     }
 }
+
+public sealed record InlinePlacementOption(string Value, string Label);

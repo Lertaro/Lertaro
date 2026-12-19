@@ -1014,5 +1014,13 @@
   "QuickSearch_OpenWindowSettings": "Ajustes de búsqueda rápida...",
   "FullSearch_OpenWindowSettings": "Ajustes de búsqueda completa...",
   "QuickPanel_OpenSettingsTooltip": "Ajustes del panel rápido...",
-  "QuickLook_OpenSettingsTooltip": "Ajustes de vista previa..."
+  "QuickLook_OpenSettingsTooltip": "Ajustes de vista previa...",
+  "Windows_CardInlinePlacementTitle": "Posición y gestos",
+  "InlineSearch_PlacementLabel": "Posición de acoplamiento predeterminada",
+  "InlineSearch_PlacementDesc": "Coloca la tarjeta debajo de la ventana primero y pasa a la esquina superior derecha interior si no hay espacio. Los adaptadores personalizados y el escritorio conservan sus reglas.",
+  "InlineSearch_PlacementBelowFirst": "Debajo de la ventana primero (arriba derecha si no cabe)",
+  "InlineSearch_PlacementAlwaysTopRight": "Siempre arriba a la derecha dentro de la ventana",
+  "InlineSearch_GesturesTitle": "Gestos de la tarjeta integrada",
+  "InlineSearch_GesturesDesc": "Arrastra el logotipo para mover (se recuerda por app); clic central para ocultar en la ventana actual; clic derecho para restablecer la posición.",
+  "SettingsAlias_InlineSearchPlacement": "arriba derecha abajo posicion acoplar mover arrastrar clic central derecho restablecer"
 }
