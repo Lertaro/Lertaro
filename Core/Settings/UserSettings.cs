@@ -1,5 +1,16 @@
 namespace Lertaro.Core;
 
+public static class InlineSearchPlacementModes
+{
+    public const string BelowFirst = "BelowFirst";
+    public const string AlwaysTopRight = "AlwaysTopRight";
+
+    public static string Normalize(string? value) =>
+        string.Equals(value, AlwaysTopRight, StringComparison.OrdinalIgnoreCase)
+            ? AlwaysTopRight
+            : BelowFirst;
+}
+
 public class UserSettings
 {
     [System.Text.Json.Serialization.JsonExtensionData]
@@ -119,6 +130,7 @@ public class UserSettings
     // user-settings.json is hand-editable, and a screen too short for the count gives fewer rows either way.
     public int InlineSearchWindowMaxRows { get; set; } = 10;
     public int InlineSearchDialogMaxRows { get; set; } = 4;
+    public string InlineSearchPlacement { get; set; } = InlineSearchPlacementModes.BelowFirst;
     public bool InlineSearchGestureHintDismissed { get; set; }
     public string GlobalTokenPrefix { get; set; } = ":";
     public string LogLevel { get; set; } = "Info";

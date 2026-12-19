@@ -62,6 +62,7 @@ internal static class GeneralSettingsApplier
         userSettings.InlineSearchWindowWidthPercent = ToStoredInlineCardWidthPercent(inlineSearchWindowWidthPercent);
         userSettings.InlineSearchWindowMaxRows = inlineSearchWindowMaxRows;
         userSettings.InlineSearchDialogMaxRows = inlineSearchDialogMaxRows;
+        userSettings.InlineSearchPlacement = InlineSearchPlacementModes.Normalize(vm.InlineSearchPlacement);
         userSettings.HideTrayIcon = hideTrayIcon;
         userSettings.DefaultFileManager.OpenFoldersInNewExplorerTabs = openFoldersInNewExplorerTabs;
         userSettings.GlobalTokenPrefix = string.IsNullOrWhiteSpace(globalTokenPrefix) ? ":" : globalTokenPrefix;

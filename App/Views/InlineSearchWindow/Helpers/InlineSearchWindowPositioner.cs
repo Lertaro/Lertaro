@@ -36,6 +36,7 @@ public class InlineSearchWindowPositioner
     private double _cachedWindowWidth;
     private double _cachedWindowHeight;
     private bool _cachedIsResultsVisible;
+    private string? _cachedPlacementMode;
 
     public InlineSearchWindowPositioner(Lertaro.App.InlineSearchWindow window)
     {
@@ -239,6 +240,8 @@ public class InlineSearchWindowPositioner
             : _window.Height;
         var windowWidth = _window.Width;
 
+        var placementMode = InlineSearchPlacementModes.Normalize(UserSettings.Load().InlineSearchPlacement);
+
         if (_hasCachedInputs
             && _cachedActiveHwnd == tracker.ActiveHwnd
             && _cachedIsDesktop == tracker.IsDesktop
@@ -249,6 +252,7 @@ public class InlineSearchWindowPositioner
             && _cachedWindowWidth == windowWidth
             && _cachedWindowHeight == windowHeight
             && _cachedIsResultsVisible == isResultsVisible
+            && string.Equals(_cachedPlacementMode, placementMode, StringComparison.Ordinal)
             && (!tracker.IsDesktop || _cachedMousePosition == mousePosition))
         {
             return;
@@ -271,13 +275,9 @@ public class InlineSearchWindowPositioner
         // difference between hanging below and lying over the dialog -- so the vertical clamp below has to
         // be measured the same way, or it would simply pull the card back up again.
         var screen = Screen.FromHandle(tracker.ActiveHwnd);
-        var hangsBelow = false;
-        if (hasValidRect && dockTopRight == null)
-        {
-            var spaceBelow = screen.Bounds.Bottom - rect.Bottom;
-            hangsBelow = InlineCardMetrics.HasRoomToHangBelow(
-                spaceBelow / targetDpiScaleY, _window.CardSizing.FullCardHeight());
-        }
+        var spaceBelowDip = hasValidRect ? (screen.Bounds.Bottom - rect.Bottom) / targetDpiScaleY : 0;
+        var hangsBelow = ShouldHangBelow(
+            hasValidRect, dockTopRight, tracker.IsDesktop, placementMode, spaceBelowDip, _window.CardSizing.FullCardHeight());
 
         // Both placements draw the card as a drop-down from an edge the row count cannot move -- the
         // anchored window's bottom when there is room outside it, its top when there is not -- so they share
@@ -412,6 +412,24 @@ public class InlineSearchWindowPositioner
         _cachedWindowWidth = windowWidth;
         _cachedWindowHeight = windowHeight;
         _cachedIsResultsVisible = isResultsVisible;
+        _cachedPlacementMode = placementMode;
+    }
+
+    internal static bool ShouldHangBelow(
+        bool hasValidRect,
+        System.Drawing.Point? dockTopRight,
+        bool isDesktop,
+        string? placementMode,
+        double spaceBelowDip,
+        double fullCardHeightDip)
+    {
+        if (!hasValidRect || dockTopRight != null || isDesktop)
+            return false;
+
+        if (string.Equals(placementMode, InlineSearchPlacementModes.AlwaysTopRight, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        return InlineCardMetrics.HasRoomToHangBelow(spaceBelowDip, fullCardHeightDip);
     }
 
     // The card's internal order follows the direction it grows in: a drop-down puts the search box on top

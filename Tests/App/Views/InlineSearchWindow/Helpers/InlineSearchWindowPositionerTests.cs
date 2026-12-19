@@ -181,4 +181,28 @@ public sealed class InlineSearchWindowPositionerTests
         // client area of the window being covered. Reaching it here would lift the card off the edge it hangs
         // from -- and 1101 is the lister's own bottom edge, measured with nothing below it to change.
         Assert.AreEqual(1101, InlineSearchWindowPositioner.CalculatePhysTop(true, OpusLister(), null, 0, 244));
+
+    [TestMethod]
+    public void ShouldHangBelow_RespectsPlacementModeAndPreservesCustomAnchorAndDesktop()
+    {
+        Assert.IsTrue(InlineSearchWindowPositioner.ShouldHangBelow(
+            hasValidRect: true, dockTopRight: null, isDesktop: false,
+            Core.InlineSearchPlacementModes.BelowFirst, spaceBelowDip: 400, fullCardHeightDip: 300));
+
+        Assert.IsFalse(InlineSearchWindowPositioner.ShouldHangBelow(
+            hasValidRect: true, dockTopRight: null, isDesktop: false,
+            Core.InlineSearchPlacementModes.BelowFirst, spaceBelowDip: 120, fullCardHeightDip: 300));
+
+        Assert.IsFalse(InlineSearchWindowPositioner.ShouldHangBelow(
+            hasValidRect: true, dockTopRight: null, isDesktop: false,
+            Core.InlineSearchPlacementModes.AlwaysTopRight, spaceBelowDip: 600, fullCardHeightDip: 300));
+
+        Assert.IsFalse(InlineSearchWindowPositioner.ShouldHangBelow(
+            hasValidRect: true, dockTopRight: new System.Drawing.Point(900, 100), isDesktop: false,
+            Core.InlineSearchPlacementModes.BelowFirst, spaceBelowDip: 600, fullCardHeightDip: 300));
+
+        Assert.IsFalse(InlineSearchWindowPositioner.ShouldHangBelow(
+            hasValidRect: true, dockTopRight: null, isDesktop: true,
+            Core.InlineSearchPlacementModes.BelowFirst, spaceBelowDip: 600, fullCardHeightDip: 300));
+    }
 }

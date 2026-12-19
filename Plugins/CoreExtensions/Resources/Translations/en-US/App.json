@@ -1010,5 +1010,13 @@
   "QuickSearch_OpenWindowSettings": "Quick Search Window Settings...",
   "FullSearch_OpenWindowSettings": "Full Search Window Settings...",
   "QuickPanel_OpenSettingsTooltip": "Quick Panel Settings...",
-  "QuickLook_OpenSettingsTooltip": "Preview Window Settings..."
+  "QuickLook_OpenSettingsTooltip": "Preview Window Settings...",
+  "Windows_CardInlinePlacementTitle": "Placement & Gestures",
+  "InlineSearch_PlacementLabel": "Default dock placement",
+  "InlineSearch_PlacementDesc": "Places the card below the target window first, falling back to the top-right area inside the window when room below is insufficient. Custom dock adapters and desktop mode keep their own docking rules.",
+  "InlineSearch_PlacementBelowFirst": "Below window first (top-right inside if cramped)",
+  "InlineSearch_PlacementAlwaysTopRight": "Always top-right inside window",
+  "InlineSearch_GesturesTitle": "Inline Card Gestures",
+  "InlineSearch_GesturesDesc": "Drag the logo icon to reposition (remembered per app); middle-click the icon to dismiss inline search for the current window; right-click the icon to reset to the default dock edge.",
+  "SettingsAlias_InlineSearchPlacement": "top right below position dock move drag middle click right click reset"
 }
