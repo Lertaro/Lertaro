@@ -56,4 +56,39 @@ public sealed class SettingsNavigationStateTests
             vm.Cleanup();
         }
     }
+
+    [TestMethod]
+    public void OnboardingCard_StartsExpandedForNewUsersAndCollapsedForExistingUsers()
+    {
+        var fresh = new Core.UserSettings { OnboardingVersion = 0 };
+        var persisted = 0;
+        var navNew = new SettingsNavigationState(fresh, () => persisted++);
+
+        Assert.IsTrue(navNew.IsOnboardingVisible);
+        Assert.AreEqual(1, navNew.OnboardingStep);
+
+        navNew.NextOnboardingStepCommand.Execute(null);
+        Assert.AreEqual(2, navNew.OnboardingStep);
+        Assert.IsTrue(navNew.CanGoBackOnboarding);
+
+        navNew.NextOnboardingStepCommand.Execute(null);
+        Assert.AreEqual(3, navNew.OnboardingStep);
+        Assert.IsFalse(navNew.CanGoNextOnboarding);
+
+        navNew.DismissOnboardingCommand.Execute(null);
+        Assert.IsFalse(navNew.IsOnboardingVisible);
+        Assert.AreEqual(Core.UserSettings.CurrentOnboardingVersion, fresh.OnboardingVersion);
+        Assert.AreEqual(1, persisted);
+
+        var existing = new Core.UserSettings { OnboardingVersion = Core.UserSettings.CurrentOnboardingVersion };
+        var navExisting = new SettingsNavigationState(existing);
+        Assert.IsFalse(navExisting.IsOnboardingVisible);
+
+        string? navigatedRoute = null;
+        navExisting.NavigateRequested += route => navigatedRoute = route;
+        navExisting.OpenOnboardingCommand.Execute(null);
+        Assert.IsTrue(navExisting.IsOnboardingVisible);
+        Assert.AreEqual(1, navExisting.OnboardingStep);
+        Assert.AreEqual("Home", navigatedRoute);
+    }
 }

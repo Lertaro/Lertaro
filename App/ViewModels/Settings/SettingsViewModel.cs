@@ -45,7 +45,7 @@ public class SettingsViewModel : ViewModelBase
         ApplyCommand = new RelayCommand(Apply, () => CanApply);
         _deferred = new DeferredSettingsViewModels(_userSettings, _searchService);
         ProjectedPlugins = new ProjectedPluginStore(_userSettings);
-        Navigation = new SettingsNavigationState();
+        Navigation = new SettingsNavigationState(_userSettings, () => _userSettings.Save());
         _statusMonitor = new SettingsStatusMonitor(_searchService, ApplyUiState);
         TranslationManager.Instance.PropertyChanged += OnLanguageChanged;
         RefreshLists();

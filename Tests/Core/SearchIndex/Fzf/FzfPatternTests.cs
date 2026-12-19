@@ -237,24 +237,16 @@ public sealed class FzfPatternTests
     }
 
     [TestMethod]
-    public void CouldHaveJoinedTerm_TwoPlainAndWords_IsTrue()
-    {
-        Assert.IsTrue(FzfPattern.Parse("read me").CouldHaveJoinedTerm);
-    }
+    public void CouldHaveJoinedTerm_TwoPlainAndWords_IsTrue() => Assert.IsTrue(FzfPattern.Parse("read me").CouldHaveJoinedTerm);
 
     [TestMethod]
-    public void CouldHaveJoinedTerm_QueryWithExclusion_IsFalse()
-    {
+    public void CouldHaveJoinedTerm_QueryWithExclusion_IsFalse() =>
         // Two term sets, but one is a `!term` -- HasExclusions must veto it exactly like
         // TryBuildJoinedTerm's own guard did before it delegated here.
         Assert.IsFalse(FzfPattern.Parse("read !md").CouldHaveJoinedTerm);
-    }
 
     [TestMethod]
-    public void CouldHaveJoinedTerm_TargetedAtADrive_IsFalse()
-    {
-        Assert.IsFalse(FzfPattern.Parse("c:readme report").CouldHaveJoinedTerm);
-    }
+    public void CouldHaveJoinedTerm_TargetedAtADrive_IsFalse() => Assert.IsFalse(FzfPattern.Parse("c:readme report").CouldHaveJoinedTerm);
 
     [TestMethod]
     public void CouldHaveJoinedTerm_AndFirstOrGroups_IsFalse()

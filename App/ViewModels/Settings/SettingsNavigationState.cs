@@ -1,29 +1,43 @@
 using System.Windows.Input;
 using Lertaro.App.Helpers;
 using Lertaro.App.Services.AppWindow;
+using Lertaro.Core;
 
 namespace Lertaro.App.ViewModels.Settings;
 
 /// <summary>
 /// Manages section/sub-tab selection, backward-compatible route resolution for URI/SDK deep links,
-/// and cross-page navigation commands across the reorganized Settings window.
+/// inline Home quick-start card state, and cross-page navigation commands across the Settings window.
 /// </summary>
 public sealed class SettingsNavigationState : ViewModelBase
 {
+    private readonly UserSettings? _userSettings;
+    private readonly Action? _persistOnboarding;
     private string _searchTab = "Matching";
     private string _windowsTab = "QuickSearch";
     private string _libraryTab = "Favorites";
     private string _systemTab = "StartupUpdates";
+    private bool _isOnboardingVisible;
+    private int _onboardingStep = 1;
 
-    public SettingsNavigationState()
+    public SettingsNavigationState(UserSettings? userSettings = null, Action? persistOnboarding = null)
     {
+        _userSettings = userSettings;
+        _persistOnboarding = persistOnboarding;
+        _isOnboardingVisible = userSettings != null
+            && userSettings.OnboardingVersion < UserSettings.CurrentOnboardingVersion;
+
         SelectSearchTabCommand = new RelayCommand<string>(tab => { if (!string.IsNullOrEmpty(tab)) SearchTab = tab; });
         SelectWindowsTabCommand = new RelayCommand<string>(tab => { if (!string.IsNullOrEmpty(tab)) WindowsTab = tab; });
         SelectLibraryTabCommand = new RelayCommand<string>(tab => { if (!string.IsNullOrEmpty(tab)) LibraryTab = tab; });
         SelectSystemTabCommand = new RelayCommand<string>(tab => { if (!string.IsNullOrEmpty(tab)) SystemTab = tab; });
         NavigateCommand = new RelayCommand<string>(route => { if (!string.IsNullOrEmpty(route)) NavigateRequested?.Invoke(route); });
         OpenWindowDemoCommand = new RelayCommand<string>(OpenWindowDemo);
-        OpenOnboardingCommand = new RelayCommand(() => OnboardingRequested?.Invoke());
+        OpenOnboardingCommand = new RelayCommand(OpenOnboarding);
+        NextOnboardingStepCommand = new RelayCommand(() => { if (OnboardingStep < 3) OnboardingStep++; });
+        PreviousOnboardingStepCommand = new RelayCommand(() => { if (OnboardingStep > 1) OnboardingStep--; });
+        DismissOnboardingCommand = new RelayCommand(DismissOnboarding);
+        FinishOnboardingCommand = new RelayCommand(FinishOnboarding);
     }
 
     public event Action<string>? NavigateRequested;
@@ -34,6 +48,36 @@ public sealed class SettingsNavigationState : ViewModelBase
     public string LibraryTab { get => _libraryTab; set => SetProperty(ref _libraryTab, value); }
     public string SystemTab { get => _systemTab; set => SetProperty(ref _systemTab, value); }
 
+    public bool IsOnboardingVisible
+    {
+        get => _isOnboardingVisible;
+        set => SetProperty(ref _isOnboardingVisible, value);
+    }
+
+    public int OnboardingStep
+    {
+        get => _onboardingStep;
+        set
+        {
+            var clamped = Math.Clamp(value, 1, 3);
+            if (!SetProperty(ref _onboardingStep, clamped))
+                return;
+            OnPropertyChanged(nameof(IsOnboardingStep1));
+            OnPropertyChanged(nameof(IsOnboardingStep2));
+            OnPropertyChanged(nameof(IsOnboardingStep3));
+            OnPropertyChanged(nameof(CanGoBackOnboarding));
+            OnPropertyChanged(nameof(CanGoNextOnboarding));
+            OnPropertyChanged(nameof(OnboardingStepLabel));
+        }
+    }
+
+    public bool IsOnboardingStep1 => _onboardingStep == 1;
+    public bool IsOnboardingStep2 => _onboardingStep == 2;
+    public bool IsOnboardingStep3 => _onboardingStep == 3;
+    public bool CanGoBackOnboarding => _onboardingStep > 1;
+    public bool CanGoNextOnboarding => _onboardingStep < 3;
+    public string OnboardingStepLabel => $"{_onboardingStep} / 3";
+
     public ICommand SelectSearchTabCommand { get; }
     public ICommand SelectWindowsTabCommand { get; }
     public ICommand SelectLibraryTabCommand { get; }
@@ -41,6 +85,40 @@ public sealed class SettingsNavigationState : ViewModelBase
     public ICommand NavigateCommand { get; }
     public ICommand OpenWindowDemoCommand { get; }
     public ICommand OpenOnboardingCommand { get; }
+    public ICommand NextOnboardingStepCommand { get; }
+    public ICommand PreviousOnboardingStepCommand { get; }
+    public ICommand DismissOnboardingCommand { get; }
+    public ICommand FinishOnboardingCommand { get; }
+
+    private void OpenOnboarding()
+    {
+        OnboardingStep = 1;
+        IsOnboardingVisible = true;
+        NavigateRequested?.Invoke("Home");
+        OnboardingRequested?.Invoke();
+    }
+
+    private void DismissOnboarding()
+    {
+        IsOnboardingVisible = false;
+        MarkOnboardingCompleted();
+    }
+
+    private void FinishOnboarding()
+    {
+        IsOnboardingVisible = false;
+        MarkOnboardingCompleted();
+        OpenWindowDemo("QuickSearch");
+    }
+
+    private void MarkOnboardingCompleted()
+    {
+        if (_userSettings == null || _userSettings.OnboardingVersion >= UserSettings.CurrentOnboardingVersion)
+            return;
+
+        _userSettings.OnboardingVersion = UserSettings.CurrentOnboardingVersion;
+        _persistOnboarding?.Invoke();
+    }
 
     /// <summary>
     /// Normalizes a section or "Section/SubTab" route (including legacy section tags such as

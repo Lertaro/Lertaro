@@ -14,7 +14,7 @@ public sealed class SearchResultRankingTests
     private static SearchResult Result(string path, ulong key = 0, bool isDir = false) =>
         new()
         {
-            Name = System.IO.Path.GetFileName(path),
+            Name = Path.GetFileName(path),
             Path = path,
             IsDir = isDir,
             Drive = path[..1],
@@ -189,13 +189,13 @@ public sealed class SearchResultRankingTests
                 s.HistoryX100,
                 TypeRank: 0,
                 IsDir: false,
-                System.IO.Path.GetFileName(s.Path),
+                Path.GetFileName(s.Path),
                 s.Path,
                 RankPolicy.DriveRank("D"),
                 EngineTieBits),
             Evidence: s.Match.Shape == MatchRank.ShapeNoName
                 ? MatchEvidence.LegacyUnknown
-                : MatchEvidence.Accepted(query, System.IO.Path.GetFileName(s.Path), MatchEvidenceField.FileName, s.Match)))
+                : MatchEvidence.Accepted(query, Path.GetFileName(s.Path), MatchEvidenceField.FileName, s.Match)))
             .ToArray();
         var budget = RankPolicy.BuildHistoryBudget(quickSignals.Select(q => q.Signals));
         var quickKeys = quickSignals

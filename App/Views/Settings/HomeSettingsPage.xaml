@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:services="clr-namespace:Lertaro.App.Services"
+             xmlns:sctrl="clr-namespace:Lertaro.App.Views.Settings.Controls"
              mc:Ignorable="d"
              d:DesignHeight="540" d:DesignWidth="760">
     <UserControl.Resources>
@@ -49,6 +50,9 @@
                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_Title]}"/>
             <TextBlock Style="{StaticResource SettingsHintText}"
                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_Hint]}"/>
+
+            <!-- Collapsible 3-step quick-start card (auto-expanded for brand-new profiles only) -->
+            <sctrl:HomeQuickStartCard/>
 
             <!-- Compact Service Status Strip -->
             <Border Style="{StaticResource SettingsCard}" Margin="0,14,0,16" Padding="14,12">

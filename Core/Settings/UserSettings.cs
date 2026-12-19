@@ -128,10 +128,15 @@ public class UserSettings
     // contexts the card is docked in: an ordinary window, and a file dialog it covers. Both default to the
     // count the card has always used there, both are clamped by App's InlineCardMetrics.ResolveRowCap because
     // user-settings.json is hand-editable, and a screen too short for the count gives fewer rows either way.
+    public const int CurrentOnboardingVersion = 1;
+
     public int InlineSearchWindowMaxRows { get; set; } = 10;
     public int InlineSearchDialogMaxRows { get; set; } = 4;
     public string InlineSearchPlacement { get; set; } = InlineSearchPlacementModes.BelowFirst;
     public bool InlineSearchGestureHintDismissed { get; set; }
+    // 0 means a brand-new user profile that has never seen or dismissed the Home quick-start card.
+    // Existing profiles loaded from disk/backups are silently migrated to CurrentOnboardingVersion.
+    public int OnboardingVersion { get; set; }
     public string GlobalTokenPrefix { get; set; } = ":";
     public string LogLevel { get; set; } = "Info";
     public string PreferredLanguage { get; set; } = GetDefaultSystemLanguage();
