@@ -33,6 +33,7 @@
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="Padding" Value="16"/>
         <Setter Property="Margin" Value="0,12,0,0"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimary}"/>
     </Style>
 
     <Style x:Key="SettingsRow" TargetType="Border">
@@ -316,6 +317,7 @@
                             <ToggleButton x:Name="HeaderToggle"
                                           IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                           Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                          Foreground="{TemplateBinding Foreground}"
                                           HorizontalContentAlignment="Stretch" Padding="16,12">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
@@ -326,6 +328,7 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <ContentPresenter Grid.Column="0" Content="{TemplateBinding Content}"
+                                                                  TextElement.Foreground="{TemplateBinding Foreground}"
                                                                   VerticalAlignment="Center"/>
                                                 <TextBlock x:Name="Chevron" Grid.Column="1" Text="&#xE70D;"
                                                            FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
@@ -343,11 +346,14 @@
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </ToggleButton.Template>
-                                <ContentPresenter ContentSource="Header" TextElement.FontSize="13" TextElement.FontWeight="SemiBold"/>
+                                <ContentPresenter ContentSource="Header"
+                                                  TextElement.Foreground="{DynamicResource TextPrimary}"
+                                                  TextElement.FontSize="13" TextElement.FontWeight="SemiBold"/>
                             </ToggleButton>
                             <Border x:Name="ContentDivider" Height="1" Background="{DynamicResource SettingsRowBorderBrush}"
                                     Margin="16,0" Visibility="Collapsed"/>
-                            <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Margin="16,12,16,16"/>
+                            <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Margin="16,12,16,16"
+                                              TextElement.Foreground="{DynamicResource TextPrimary}"/>
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -370,7 +376,8 @@
                 <ControlTemplate TargetType="Expander">
                     <StackPanel>
                         <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                      HorizontalAlignment="Left" Cursor="Hand" Background="Transparent" BorderThickness="0">
+                                      HorizontalAlignment="Left" Cursor="Hand" Background="Transparent" BorderThickness="0"
+                                      Foreground="{DynamicResource AccentBlue}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,2">
@@ -380,11 +387,11 @@
                                     </StackPanel>
                                 </ControlTemplate>
                             </ToggleButton.Template>
-                            <ContentPresenter ContentSource="Header"/>
+                            <ContentPresenter ContentSource="Header" TextElement.Foreground="{DynamicResource AccentBlue}"/>
                         </ToggleButton>
                         <Border x:Name="HintBody" Visibility="Collapsed" Margin="0,4,0,4" Padding="10,8" CornerRadius="6"
                                 Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource SettingsRowBorderBrush}" BorderThickness="1">
-                            <ContentPresenter/>
+                            <ContentPresenter TextElement.Foreground="{DynamicResource TextPrimary}"/>
                         </Border>
                     </StackPanel>
                     <ControlTemplate.Triggers>

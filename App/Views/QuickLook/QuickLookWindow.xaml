@@ -63,12 +63,25 @@
                 </StackPanel>
                 <Button x:Name="BtnQuickLookSettings" Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0"
                         Focusable="False" VerticalAlignment="Center" Cursor="Hand"
-                        Background="Transparent" BorderThickness="0"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Content="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
                         ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLook_OpenSettingsTooltip]}"
                         PreviewMouseLeftButtonDown="BtnQuickLookSettings_PreviewMouseLeftButtonDown"
-                        Click="BtnQuickLookSettings_Click"/>
+                        Click="BtnQuickLookSettings_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                <TextBlock x:Name="Glyph" Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackground}"/>
+                                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
                 <!-- Affordance only; the drag target is the whole row above, not just these bars. -->
                 <TextBlock x:Name="TxtDragGrip" Grid.Column="3" Text="&#xE76F;" FontFamily="{DynamicResource AppIconFontFamily}"
                            FontSize="14" Foreground="{DynamicResource TextSecondary}" Opacity="0.5"

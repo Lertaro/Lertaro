@@ -17,6 +17,7 @@
 
             <Style x:Key="HomeActionCardButton" TargetType="Button">
                 <Setter Property="Background" Value="{DynamicResource SettingsCardBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Cursor" Value="Hand"/>

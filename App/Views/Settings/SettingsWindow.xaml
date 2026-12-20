@@ -131,6 +131,7 @@
                 <Popup x:Name="SearchResultsPopup" PlacementTarget="{Binding ElementName=SearchBoxBorder}"
                        Placement="Bottom" HorizontalOffset="-70" Width="520" VerticalOffset="4" StaysOpen="True">
                     <Border Background="{DynamicResource ContentBg}" BorderBrush="{DynamicResource WindowBorderBrush}"
+                            TextElement.Foreground="{DynamicResource TextPrimary}"
                             BorderThickness="1" Padding="0,4">
                         <StackPanel>
                             <ListBox x:Name="LstSearchResults" MaxHeight="440"
@@ -149,6 +150,7 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0"
+                                                           Foreground="{DynamicResource TextPrimary}"
                                                            local:TextHighlighter.Text="{Binding Label}"
                                                            local:TextHighlighter.HighlightText="{Binding Text, ElementName=TxtSettingsSearch}"
                                                            local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"

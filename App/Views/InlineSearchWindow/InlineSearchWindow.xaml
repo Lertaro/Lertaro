@@ -86,25 +86,12 @@
                     <!-- 4. Search Box (Bottom Anchored) -->
                     <Border x:Name="SearchBoxBorder" Grid.Row="3" Background="{DynamicResource CardBackground}"
                             CornerRadius="{StaticResource CornerRadiusWindowBottom}"
-                            Padding="12,8,8,8">
+                            Padding="12,8,12,8">
                         <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <local:SearchBoxControl x:Name="SearchBox" Grid.Column="0" FontSize="14" Padding="0" IsIconOnLeft="False"
-                                                        SearchText="{Binding SearchQuery, Mode=TwoWay}" IsServiceRunning="{Binding IsServiceConnected}"/>
-                                <Button x:Name="BtnInlineSettings" Grid.Column="1" Width="24" Height="24" Margin="4,0,0,0"
-                                        Focusable="False" VerticalAlignment="Center" Cursor="Hand"
-                                        Background="Transparent" BorderThickness="0"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Content="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
-                                        ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_OpenSettingsTooltip]}"
-                                        Click="BtnInlineSettings_Click"/>
-                            </Grid>
+                            <local:SearchBoxControl x:Name="SearchBox" FontSize="14" Padding="0" IsIconOnLeft="False"
+                                                    SearchText="{Binding SearchQuery, Mode=TwoWay}" IsServiceRunning="{Binding IsServiceConnected}"/>
                             <!-- First-time dismissible gesture hint; hides permanently once dismissed. -->
-                            <Border x:Name="GestureHintBar" Visibility="Collapsed" Margin="0,6,4,0" Padding="8,4" CornerRadius="4"
+                            <Border x:Name="GestureHintBar" Visibility="Collapsed" Margin="0,6,0,0" Padding="8,4" CornerRadius="4"
                                     Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -116,11 +103,24 @@
                                                Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_GestureHintBanner]}"/>
                                     <Button x:Name="BtnDismissGestureHint" Grid.Column="1" Width="20" Height="20" Margin="6,0,0,0"
                                             Focusable="False" VerticalAlignment="Center" Cursor="Hand"
-                                            Background="Transparent" BorderThickness="0"
-                                            Foreground="{DynamicResource TextSecondary}"
-                                            Content="&#xE711;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="9"
                                             ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Close]}"
-                                            Click="BtnDismissGestureHint_Click"/>
+                                            Click="BtnDismissGestureHint_Click">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                                    <TextBlock x:Name="Glyph" Text="&#xE711;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="9"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ItemHover}"/>
+                                                        <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
                                 </Grid>
                             </Border>
                         </StackPanel>

@@ -272,12 +272,6 @@ public partial class InlineSearchWindow : Window, ISearchWindow
         _activeTimer.Start();
     }
 
-    private void BtnInlineSettings_Click(object sender, RoutedEventArgs e)
-    {
-        HideWindow();
-        AppWindowManager.ShowSettingsWindow("Windows/InlineSearch");
-    }
-
     private void BtnDismissGestureHint_Click(object sender, RoutedEventArgs e)
     {
         GestureHintBar.Visibility = Visibility.Collapsed;
