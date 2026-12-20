@@ -1,3 +1,4 @@
+using Lertaro.App.Views.Settings;
 using Lertaro.Core;
 using Lertaro.Core.SearchIndex;
 using Lertaro.PluginSdk.Abstractions.Plugins;
@@ -106,6 +107,16 @@ public sealed class AliasRankingTests
             AliasProviderRegistry.Register(new FakeReadingsProvider());
             _registered = true;
         }
+    }
+
+    [StaTestMethod]
+    public void FontPickerMatchesRegisteredInitialsAndFullReadings()
+    {
+        var font = new FontPicker.FontEntry(new System.Windows.Media.FontFamily("学习"),
+            System.Windows.Markup.XmlLanguage.GetLanguage("zh-CN"));
+        Assert.IsTrue(font.Matches(FuzzyQuery.Parse("xx")));
+        Assert.IsTrue(font.Matches(FuzzyQuery.Parse("xuexi")));
+        Assert.IsFalse(font.Matches(FuzzyQuery.Parse("ex")));
     }
 
     [TestMethod]

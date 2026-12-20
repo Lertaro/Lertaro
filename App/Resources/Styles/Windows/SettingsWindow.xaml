@@ -95,9 +95,7 @@
         <Setter Property="Visibility" Value="Collapsed"/>
     </Style>
 
-    <!-- Plain-text "select all / deselect all" toggle: a real Button (chrome, border,
-         background) reads as a heavier action than it is next to a group label, so this
-         uses a hyperlink look instead to match its actual weight. -->
+    <!-- Lightweight actions beside settings labels, including font and plugin choices. -->
     <Style x:Key="LinkButton" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -112,6 +110,11 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="LinkText" Property="TextDecorations" Value="Underline"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                            <Setter TargetName="LinkText" Property="TextDecorations" Value="{x:Null}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

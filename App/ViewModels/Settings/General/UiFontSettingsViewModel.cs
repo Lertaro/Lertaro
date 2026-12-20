@@ -18,23 +18,19 @@ public sealed class UiFontSettingsViewModel : ViewModelBase
     {
         _userSettings = userSettings;
         _slots = BuildSlots();
-        ChooseFontCommand = new RelayCommand<int>(position => ChooseFont(position));
         ClearFontCommand = new RelayCommand<int>(position => ClearFont(position));
     }
 
     public IReadOnlyList<UiFontSlot> Slots => _slots;
-    public ICommand ChooseFontCommand { get; }
     public ICommand ClearFontCommand { get; }
 
-    private void ChooseFont(int position)
+    internal void ChooseFont(int position, string family)
     {
         var index = position - 1;
         // Rows only accept a font for their own position, or the next empty one: holes in a fallback
         // chain would leave later rows without a preceding family to fall back from.
-        if (index < 0 || index > _userSettings.UiFontFamilies.Count) return;
-        var current = index < _userSettings.UiFontFamilies.Count ? _userSettings.UiFontFamilies[index] : null;
-        var family = SystemFontPicker.Pick(current);
-        if (string.IsNullOrWhiteSpace(family)) return;
+        if (index < 0 || index >= UiFontSettings.MaxFamilies || index > _userSettings.UiFontFamilies.Count
+            || string.IsNullOrWhiteSpace(family)) return;
         if (index < _userSettings.UiFontFamilies.Count)
             _userSettings.UiFontFamilies[index] = family;
         else
