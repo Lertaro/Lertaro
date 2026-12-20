@@ -117,8 +117,7 @@ public sealed class UserSettingsParseTests
         var settings = new UserSettings
         {
             DisabledPluginAssemblies = ["Lertaro.Plugins.A.dll"],
-            DisabledPluginComponents = ["Lertaro.Plugins.A.dll::Action::One"],
-            DisabledComponentDefaultsVersion = DefaultDisabledComponents.CurrentVersion
+            DisabledPluginComponents = ["Lertaro.Plugins.A.dll::Action::One"]
         };
         var restored = UserSettings.TryParse(JsonSerializer.Serialize(settings));
         Assert.IsNotNull(restored);

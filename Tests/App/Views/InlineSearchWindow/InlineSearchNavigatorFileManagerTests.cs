@@ -5,7 +5,7 @@ namespace Lertaro.App.Tests.Views.InlineSearchWindow;
 
 // Which folder-opens the inline window is allowed to hand to the host it is docked in, and which
 // belong to the user's configured file manager instead. The distinction is not "is this Explorer" --
-// the desktop IS Explorer (handled by its own adapter for Progman/WorkerW) -- it is whether there is a
+// the desktop IS Explorer, and matches the same adapter (Progman/WorkerW) -- it is whether there is a
 // window to navigate in place at all. There isn't on the desktop, so Explorer answers by opening a new
 // window, which is the exact act the setting exists to redirect.
 [TestClass]

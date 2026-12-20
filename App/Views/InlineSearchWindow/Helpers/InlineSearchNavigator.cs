@@ -212,8 +212,8 @@ public static class InlineSearchNavigator
     /// configured default file manager instead.
     /// </summary>
     /// <remarks>
-    /// The desktop matches the desktop Explorer adapter like any Explorer window does (Progman/WorkerW,
-    /// see ExplorerDesktopInlineSearchAdapter.CanHandle), but unlike one it has nothing to navigate in place --
+    /// The desktop matches the Explorer adapter like any Explorer window does (Progman/WorkerW, see
+    /// ExplorerInlineSearchAdapter.CanHandle), but unlike one it has nothing to navigate in place --
     /// Explorer answers by opening a brand new window, which is precisely the act
     /// "open folders with a third-party file manager" exists to redirect. Inside a real Explorer window
     /// the shortcut stays: navigating the window the user is already standing in is the point of inline

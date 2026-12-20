@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Lertaro.App.Helpers.Visuals;
 
 namespace Lertaro.App.Views.InlineSearchWindow.Helpers;
 
@@ -40,22 +41,30 @@ internal static class InlineCardSpace
         return (1.0, 1.0);
     }
 
-    /// <summary>
-    /// The working area the card is being docked inside: the anchored window's monitor when there is one, this
-    /// window's own otherwise (or the mouse's, before this window has a handle). Empty when there is neither.
-    /// </summary>
-    internal static Rectangle WorkingAreaFor(Lertaro.App.InlineSearchWindow window, Point mousePosition)
+    // Size and place against the same monitor. The desktop HWND can span multiple screens.
+    internal static (Screen Screen, double X, double Y) TargetDisplayFor(Lertaro.App.InlineSearchWindow window)
     {
         var tracker = window.Manager.ExplorerTracker;
-        var hwnd = new WindowInteropHelper(window).Handle;
-
-        if (tracker.IsDesktop)
+        var hwnd = tracker.IsDesktop ? new WindowInteropHelper(window).Handle : tracker.ActiveHwnd;
+        if (tracker.IsDesktop && (!window.IsVisible || hwnd == IntPtr.Zero || WindowParking.IsParked(window)))
         {
-            var screen = window.IsVisible && hwnd != IntPtr.Zero ? Screen.FromHandle(hwnd) : Screen.FromPoint(mousePosition);
-            return screen.WorkingArea;
+            var mouse = Control.MousePosition;
+            var scale = DpiScaleFor(MonitorForPoint(mouse));
+            return (Screen.FromPoint(mouse), scale.X, scale.Y);
         }
 
-        return tracker.ActiveHwnd != IntPtr.Zero ? Screen.FromHandle(tracker.ActiveHwnd).WorkingArea : Rectangle.Empty;
+        var dpi = DpiScaleFor(MonitorForWindow(hwnd));
+        return (Screen.FromHandle(hwnd), dpi.X, dpi.Y);
+    }
+
+    // Center only the search box. Results grow below it without moving the input as the list changes.
+    internal static (double Left, double Top) DesktopAnchor(
+        Rectangle work, double width, double searchBoxHeight, double cardHeight = 0)
+    {
+        // All dimensions here are already in physical pixels.
+        var (left, top) = WindowCentering.CenterInWork(work.Left, work.Top, work.Width, work.Height, width, searchBoxHeight, 1, 1);
+        // Even the minimum row count or a long path banner may overrun a small screen.
+        return (left, Math.Min(top, Math.Max(work.Top, work.Bottom - cardHeight)));
     }
 
     internal static bool TryGetDock(Core.Hook.ExplorerTracker tracker, out Core.Hook.ExplorerTracker.RECT rect)
@@ -79,6 +88,14 @@ internal static class InlineCardSpace
     internal static double AvailableHeight(Lertaro.App.InlineSearchWindow window, double fullCardHeight)
     {
         var tracker = window.Manager.ExplorerTracker;
+        if (tracker.IsDesktop)
+        {
+            var (display, _, scaleY) = TargetDisplayFor(window);
+            var work = display.WorkingArea;
+            var anchor = DesktopAnchor(work, 0, window.CardSizing.SearchBoxHeight() * scaleY);
+            return (work.Bottom - anchor.Top) / scaleY;
+        }
+
         var dpiScaleY = VisualTreeHelper.GetDpi(window).DpiScaleY;
         if (dpiScaleY <= 0) dpiScaleY = 1.0;
 

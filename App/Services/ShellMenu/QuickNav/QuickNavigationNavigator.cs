@@ -127,7 +127,7 @@ public static class QuickNavigationNavigator
     // This is a NAVIGATION menu -- picking a file should land on it (selected, in its folder) rather than
     // launch it, UNLESS the active host is the desktop: there's no Explorer pane to navigate-and-select
     // within there, so acting on an item means opening it directly, same as double-clicking either would on
-    // the desktop -- mirrors the desktop Explorer adapter's own identical ExecuteItem branch, which
+    // the desktop -- mirrors ExplorerInlineSearchAdapter.ExecuteItem's own identical desktop branch, which
     // this fallback only runs alongside when no adapter/Hook connection is available to make that call in
     // the first place.
     private static void OpenDirectly(string path, bool isDesktop)

@@ -159,13 +159,6 @@ public class UserSettings
     /// </summary>
     public List<string> DisabledPluginComponents { get; set; } = new();
 
-    /// <summary>
-    /// Version of the shipped default-disabled component list already applied to this settings file.
-    /// 0 means the file predates <see cref="DefaultDisabledComponents"/>; its Ensure method upgrades it
-    /// once and records the version, so a later explicit enable is not overwritten on every load.
-    /// </summary>
-    public int DisabledComponentDefaultsVersion { get; set; }
-
     /// <summary>Whole plugin DLL filenames excluded before loading. Changes take effect after restart.</summary>
     public List<string> DisabledPluginAssemblies { get; set; } = new();
 

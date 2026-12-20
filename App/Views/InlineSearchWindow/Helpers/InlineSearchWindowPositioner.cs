@@ -32,7 +32,7 @@ public class InlineSearchWindowPositioner
     private Core.Hook.ExplorerTracker.RECT _cachedRect;
     private Core.Hook.ExplorerTracker.RECT? _cachedAnchor;
     private Core.Hook.ExplorerTracker.RECT? _cachedFileList;
-    private System.Drawing.Point _cachedMousePosition;
+    private Rectangle _cachedWorkingArea;
     private double _cachedWindowWidth;
     private double _cachedWindowHeight;
     private bool _cachedIsResultsVisible;
@@ -175,8 +175,8 @@ public class InlineSearchWindowPositioner
         _window.UpdateLayout();
         var tracker = _window.Manager.ExplorerTracker;
 
-        // Nothing tracked and not the desktop: there is no edge to dock to and WorkingAreaFor answers
-        // Empty, so every placement below would leave the target at its (0,0) initializer and fling the
+        // Nothing tracked and not the desktop: there is no edge to dock to, so every placement
+        // below would leave the target at its (0,0) initializer and fling the
         // still-visible card into the screen corner -- reachable in the 200ms between a deactivation and
         // the manager's deferred close, and at startup before the IPC mirror's first state arrives.
         // Keeping the last position for those moments is the honest answer.
@@ -200,22 +200,10 @@ public class InlineSearchWindowPositioner
         var dockTopRight = geometry.DockTopRight;
         var anchor = geometry.Anchor;
         var fileList = geometry.FileList;
-        var mousePosition = System.Windows.Forms.Control.MousePosition;
 
         var hwnd = new WindowInteropHelper(_window).Handle;
-        var targetMonitor = tracker.IsDesktop
-            ? (_window.IsVisible && hwnd != IntPtr.Zero
-                ? InlineCardSpace.MonitorForWindow(hwnd)
-                : InlineCardSpace.MonitorForPoint(mousePosition))
-            : tracker.ActiveHwnd != IntPtr.Zero
-                ? InlineCardSpace.MonitorForWindow(tracker.ActiveHwnd)
-                : IntPtr.Zero;
-        var (targetDpiScaleX, targetDpiScaleY) = InlineCardSpace.DpiScaleFor(targetMonitor);
-
-        // The screen this card has to share with the window it is docked to, read once: it bounds the width
-        // below and clamps the placement further down, and the two have to agree about how wide the card may
-        // get before it runs off the monitor.
-        var workingArea = InlineCardSpace.WorkingAreaFor(_window, mousePosition);
+        var (screen, targetDpiScaleX, targetDpiScaleY) = InlineCardSpace.TargetDisplayFor(_window);
+        var workingArea = screen.WorkingArea;
 
         // The desktop has no window whose width could be the 100% the user's percent is taken of, so it keeps
         // its own fixed share and stays out of that setting's reach.
@@ -249,7 +237,7 @@ public class InlineSearchWindowPositioner
             && _cachedWindowWidth == windowWidth
             && _cachedWindowHeight == windowHeight
             && _cachedIsResultsVisible == isResultsVisible
-            && (!tracker.IsDesktop || _cachedMousePosition == mousePosition))
+            && _cachedWorkingArea == workingArea)
         {
             return;
         }
@@ -270,7 +258,6 @@ public class InlineSearchWindowPositioner
         // the taskbar, and on a screen where the dialog nearly fills the monitor that strip is the whole
         // difference between hanging below and lying over the dialog -- so the vertical clamp below has to
         // be measured the same way, or it would simply pull the card back up again.
-        var screen = Screen.FromHandle(tracker.ActiveHwnd);
         var hangsBelow = false;
         if (hasValidRect && dockTopRight == null)
         {
@@ -279,12 +266,7 @@ public class InlineSearchWindowPositioner
                 spaceBelow / targetDpiScaleY, _window.CardSizing.FullCardHeight());
         }
 
-        // Both placements draw the card as a drop-down from an edge the row count cannot move -- the
-        // anchored window's bottom when there is room outside it, its top when there is not -- so they share
-        // the internal layout as well as the horizontal anchor below.
-        var dropDown = hasValidRect;
-
-        ApplyLayoutMode(dropDown, isResultsVisible);
+        ApplyLayoutMode(hasValidRect || tracker.IsDesktop, isResultsVisible);
 
         var physWindowWidth = windowWidth * targetDpiScaleX;
         var physWindowHeight = windowHeight * targetDpiScaleY;
@@ -296,8 +278,8 @@ public class InlineSearchWindowPositioner
 
         if (tracker.IsDesktop)
         {
-            targetPhysLeft = workingArea.Right - physWindowWidth + physXamlMargin;
-            targetPhysTop = workingArea.Bottom - physWindowHeight + physXamlMarginY;
+            (targetPhysLeft, targetPhysTop) = InlineCardSpace.DesktopAnchor(
+                workingArea, physWindowWidth, _window.CardSizing.SearchBoxHeight() * targetDpiScaleY, physWindowHeight);
         }
         else if (tracker.ActiveHwnd != IntPtr.Zero)
         {
@@ -408,7 +390,7 @@ public class InlineSearchWindowPositioner
         _cachedRect = rect;
         _cachedAnchor = anchor;
         _cachedFileList = fileList;
-        _cachedMousePosition = mousePosition;
+        _cachedWorkingArea = workingArea;
         _cachedWindowWidth = windowWidth;
         _cachedWindowHeight = windowHeight;
         _cachedIsResultsVisible = isResultsVisible;

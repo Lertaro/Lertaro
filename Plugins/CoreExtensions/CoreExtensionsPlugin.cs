@@ -138,6 +138,14 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                 {
                     new PluginConfigField
                     {
+                        Key = "InlineSearchEnableDesktop",
+                        LabelKey = "CoreExtensions_Config_InlineSearchDesktopLabel",
+                        DescriptionKey = "CoreExtensions_Config_InlineSearchDesktopDesc",
+                        FieldType = ConfigFieldType.Boolean,
+                        DefaultValue = true
+                    },
+                    new PluginConfigField
+                    {
                         Key = "InlineSearchAlwaysOpen",
                         LabelKey = "CoreExtensions_Config_InlineSearchAlwaysOpenLabel",
                         DescriptionKey = "CoreExtensions_Config_InlineSearchAlwaysOpenDesc",

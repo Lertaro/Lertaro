@@ -34,7 +34,9 @@ public sealed class CoreExtensionsPluginTests
     }
 
     [TestMethod]
-    public void GetConfigSchema_ContainsInlineSearchGroupWithAlwaysOpenFieldEnabledByDefault()
+    [DataRow("InlineSearchAlwaysOpen")]
+    [DataRow("InlineSearchEnableDesktop")]
+    public void GetConfigSchema_InlineSearchToggleEnabledByDefault(string key)
     {
         var plugin = new CoreExtensionsPlugin();
         var schema = plugin.GetConfigSchema();
@@ -44,10 +46,10 @@ public sealed class CoreExtensionsPluginTests
         Assert.IsNotNull(group, "Config schema must contain InlineSearchGroup.");
         Assert.AreEqual(ConfigFieldType.Group, group.FieldType);
 
-        var field = group.SubFields?.FirstOrDefault(f => f.Key == "InlineSearchAlwaysOpen");
-        Assert.IsNotNull(field, "InlineSearchGroup must contain InlineSearchAlwaysOpen field.");
+        var field = group.SubFields?.SingleOrDefault(f => f.Key == key);
+        Assert.IsNotNull(field, key);
         Assert.AreEqual(ConfigFieldType.Boolean, field.FieldType);
-        Assert.IsTrue((bool)field.DefaultValue!, "InlineSearchAlwaysOpen must default to true.");
+        Assert.IsTrue((bool)field.DefaultValue!, key);
     }
 
     // The inline window's shortcut-command opt-out lives in this plugin's inline section because it applies
