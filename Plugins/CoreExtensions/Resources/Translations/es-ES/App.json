@@ -91,16 +91,16 @@
   "QuickLaunch_SourceDesc": "Solo las fuentes habilitadas que contienen datos aparecen como pestañas en la ventana de búsqueda rápida.",
   "QuickLaunch_SourceEnabledTooltip": "Mostrar esta fuente en la ventana de búsqueda rápida",
   "QuickLaunch_ManualSource": "Inicio rápido",
-  "Settings_LocalSend": "LocalSend",
-  "Settings_LocalSend_Title": "Transferencia LAN",
+  "Settings_LocalSend": "Compatible con LocalSend",
+  "Settings_LocalSend_Title": "Compatible con LocalSend",
   "Settings_LocalSend_SendTitle": "Enviar archivos / texto",
   "Settings_LocalSend_SendWindowTitle": "Enviar a otros dispositivos...",
   "Settings_LocalSend_Send": "Enviar",
   "Settings_LocalSend_BackToSend": "Volver a enviar",
   "Settings_LocalSend_TooManyAttempts": "Demasiados intentos de PIN. Inténtalo de nuevo más tarde.",
   "Settings_LocalSend_TargetPin": "PIN de destino (opcional)",
-  "Settings_LocalSend_Description": "Compatible con el protocolo LocalSend: descubre dispositivos de la red local y transfiere archivos entre ellos.",
-  "Settings_LocalSend_Enable": "Habilitar servicio de transferencia LAN",
+  "Settings_LocalSend_Description": "Implementación independiente compatible con el protocolo LocalSend (Apache 2.0). Descubre e intercambia archivos o texto con teléfonos y equipos que usen LocalSend en tu red local.",
+  "Settings_LocalSend_Enable": "Activar servicio compatible con LocalSend",
   "Settings_LocalSend_EnableDesc": "Permite el descubrimiento de dispositivos y transferencia de archivos en la red local",
   "Settings_LocalSend_DeviceAlias": "Nombre del dispositivo",
   "Settings_LocalSend_DeviceAliasDesc": "El nombre que verán otros dispositivos en la red",
@@ -1037,5 +1037,6 @@
   "ProjectedPlugin_PendingEnableTitle": "Activación pendiente de aplicar",
   "ProjectedPlugin_PendingEnableDesc": "Pulsa Aplicar o Aceptar para guardar; al cerrar Ajustes la app se reiniciará para cargar esta configuración.",
   "ProjectedPlugin_MissingTitle": "No se encontró el complemento",
-  "ProjectedPlugin_MissingDesc": "No se encontró el ensamblado en la carpeta Plugins. Comprueba la instalación o abre la página Complementos."
+  "ProjectedPlugin_MissingDesc": "No se encontró el ensamblado en la carpeta Plugins. Comprueba la instalación o abre la página Complementos.",
+  "SettingsAlias_LocalSend": "transferencia lan red local enviar recibir archivos movil compatible localsend"
 }

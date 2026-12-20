@@ -91,16 +91,16 @@
   "QuickLaunch_SourceDesc": "現在データがある有効なソースだけがクイック検索ウィンドウのタブとして表示されます。",
   "QuickLaunch_SourceEnabledTooltip": "このソースをクイック検索ウィンドウに表示",
   "QuickLaunch_ManualSource": "クイック起動",
-  "Settings_LocalSend": "LocalSend",
-  "Settings_LocalSend_Title": "LAN転送",
+  "Settings_LocalSend": "LocalSend 互換転送",
+  "Settings_LocalSend_Title": "LocalSend 互換転送",
   "Settings_LocalSend_SendTitle": "ファイル / テキストの送信",
   "Settings_LocalSend_SendWindowTitle": "他のデバイスへ送信...",
   "Settings_LocalSend_Send": "送信",
   "Settings_LocalSend_BackToSend": "送信画面に戻る",
   "Settings_LocalSend_TooManyAttempts": "PIN の試行回数が多すぎます。しばらくしてから再試行してください。",
   "Settings_LocalSend_TargetPin": "送信先 PIN (任意)",
-  "Settings_LocalSend_Description": "LocalSendプロトコルに対応し、LAN内のデバイスと相互検出してファイルを転送できます。",
-  "Settings_LocalSend_Enable": "LAN転送サービスを有効化",
+  "Settings_LocalSend_Description": "LocalSend プロトコル（Apache 2.0）に準拠した独自実装です。LAN 内の LocalSend 対応スマホや PC と相互検出し、ファイルやテキストを送受信できます。",
+  "Settings_LocalSend_Enable": "LocalSend 互換転送サービスを有効化",
   "Settings_LocalSend_EnableDesc": "ローカルネットワークでのデバイス検出とファイル転送を許可します",
   "Settings_LocalSend_DeviceAlias": "デバイス名",
   "Settings_LocalSend_DeviceAliasDesc": "ネットワーク上の他のデバイスに表示される自機の名称",
@@ -1037,5 +1037,6 @@
   "ProjectedPlugin_PendingEnableTitle": "有効化予定（適用待ち）",
   "ProjectedPlugin_PendingEnableDesc": "「適用」または「OK」で保存すると、設定ウィンドウを閉じた後に再起動して設定が表示されます。",
   "ProjectedPlugin_MissingTitle": "対応するプラグインが見つかりません",
-  "ProjectedPlugin_MissingDesc": "Plugins フォルダーに対象のプラグインがありません。インストール状態または「プラグイン」ページをご確認ください。"
+  "ProjectedPlugin_MissingDesc": "Plugins フォルダーに対象のプラグインがありません。インストール状態または「プラグイン」ページをご確認ください。",
+  "SettingsAlias_LocalSend": "LAN転送 ファイル共有 スマホ 送信 受信 互換 localsend"
 }

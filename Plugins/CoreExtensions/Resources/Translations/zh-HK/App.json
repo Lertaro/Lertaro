@@ -91,16 +91,16 @@
   "QuickLaunch_SourceDesc": "只有已啟用而且目前有資料嘅來源，先會顯示為快速搜尋視窗底部嘅標籤。",
   "QuickLaunch_SourceEnabledTooltip": "喺快速搜尋視窗顯示呢個來源",
   "QuickLaunch_ManualSource": "快速啟動",
-  "Settings_LocalSend": "局域網傳輸",
-  "Settings_LocalSend_Title": "局域網傳輸",
+  "Settings_LocalSend": "LocalSend 互通",
+  "Settings_LocalSend_Title": "LocalSend 互通",
   "Settings_LocalSend_SendTitle": "傳送檔案 / 文字",
   "Settings_LocalSend_SendWindowTitle": "傳送至其他裝置...",
   "Settings_LocalSend_Send": "傳送",
   "Settings_LocalSend_BackToSend": "返回傳送頁",
   "Settings_LocalSend_TooManyAttempts": "PIN 嘗試次數過多，請稍後重試。",
   "Settings_LocalSend_TargetPin": "目標 PIN 碼 (如有)",
-  "Settings_LocalSend_Description": "基於 LocalSend 協議，與局域網內運行 LocalSend 的裝置互相發現並傳輸檔案。",
-  "Settings_LocalSend_Enable": "啓用局域網傳輸服務",
+  "Settings_LocalSend_Description": "獨立實作並相容 LocalSend 協議（Apache 2.0），可與局域網內執行 LocalSend 的手機或電腦互相發現並傳輸檔案與文字。",
+  "Settings_LocalSend_Enable": "啓用 LocalSend 互通服務",
   "Settings_LocalSend_EnableDesc": "允許局域網內的裝置發現本機並進行檔案傳輸",
   "Settings_LocalSend_DeviceAlias": "本機裝置別名",
   "Settings_LocalSend_DeviceAliasDesc": "在局域網其他裝置上顯示的本機名稱",
@@ -1037,5 +1037,6 @@
   "ProjectedPlugin_PendingEnableTitle": "已標記啟用，等待套用",
   "ProjectedPlugin_PendingEnableDesc": "請點擊右下角「套用」或「確定」儲存；關閉設定視窗後應用程式將靜默重啟並載入此外掛設定。",
   "ProjectedPlugin_MissingTitle": "未偵測到對應外掛",
-  "ProjectedPlugin_MissingDesc": "在 Plugins 目錄中找不到此外掛組件。請確認安裝完整或前往「擴充外掛」頁檢查狀態。"
+  "ProjectedPlugin_MissingDesc": "在 Plugins 目錄中找不到此外掛組件。請確認安裝完整或前往「擴充外掛」頁檢查狀態。",
+  "SettingsAlias_LocalSend": "局域網傳輸 局域網 傳檔案 手機互傳 快傳 模擬 相容 localsend lan"
 }

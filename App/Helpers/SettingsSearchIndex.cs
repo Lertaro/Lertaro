@@ -300,8 +300,8 @@ public static class SettingsSearchIndex
         new("Settings_History_Clear_All", "Library", vm => { vm.Navigation.LibraryTab = "History"; vm.History.SelectedTab = "Associations"; }, "TabHistory/TabQueryAssociations/BtnClearAll", "Settings_History", "Settings_History_Tab_Associations"),
 
         // LocalSend
-        new("Settings_LocalSend_Title", "LocalSend"),
-        new("Settings_LocalSend_Enable", "LocalSend", TargetElementName: "RowLocalSendEnable"),
+        new("Settings_LocalSend_Title", "LocalSend", DescriptionKey: "Settings_LocalSend_Description", AliasKey: "SettingsAlias_LocalSend"),
+        new("Settings_LocalSend_Enable", "LocalSend", TargetElementName: "RowLocalSendEnable", DescriptionKey: "Settings_LocalSend_EnableDesc", AliasKey: "SettingsAlias_LocalSend"),
         new("Settings_LocalSend_DeviceAlias", "LocalSend", TargetElementName: "RowLocalSendDeviceAlias"),
         new("Settings_LocalSend_DiscoveryTimeout", "LocalSend", TargetElementName: "RowLocalSendDiscoveryTimeout"),
         new("Settings_LocalSend_Port", "LocalSend", TargetElementName: "RowLocalSendPort"),

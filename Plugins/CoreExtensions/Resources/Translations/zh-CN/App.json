@@ -91,16 +91,16 @@
   "QuickLaunch_SourceDesc": "只有已启用且当前有数据的数据源，才会显示为快速搜索窗口底部的标签页。",
   "QuickLaunch_SourceEnabledTooltip": "在快速搜索窗口中显示此数据源",
   "QuickLaunch_ManualSource": "快速启动",
-  "Settings_LocalSend": "局域网传输",
-  "Settings_LocalSend_Title": "局域网传输",
+  "Settings_LocalSend": "LocalSend 互通",
+  "Settings_LocalSend_Title": "LocalSend 互通",
   "Settings_LocalSend_SendTitle": "发送文件 / 文本",
   "Settings_LocalSend_SendWindowTitle": "发送到其他设备...",
   "Settings_LocalSend_Send": "发送",
   "Settings_LocalSend_BackToSend": "返回发送页",
   "Settings_LocalSend_TooManyAttempts": "PIN 尝试次数过多，请稍后重试。",
   "Settings_LocalSend_TargetPin": "目标 PIN 码 (如有)",
-  "Settings_LocalSend_Description": "基于 LocalSend 协议，与局域网内运行 LocalSend 的设备互相发现并传输文件。",
-  "Settings_LocalSend_Enable": "启用局域网传输服务",
+  "Settings_LocalSend_Description": "独立实现并兼容 LocalSend 协议（Apache 2.0），可与局域网内运行 LocalSend 的手机或电脑互相发现并传输文件与文本。",
+  "Settings_LocalSend_Enable": "启用 LocalSend 互通服务",
   "Settings_LocalSend_EnableDesc": "允许局域网内的设备发现本机并进行文件传输",
   "Settings_LocalSend_DeviceAlias": "本机设备别名",
   "Settings_LocalSend_DeviceAliasDesc": "在局域网其他设备上显示的本机名称",
@@ -1037,5 +1037,6 @@
   "ProjectedPlugin_PendingEnableTitle": "已标记启用，等待应用",
   "ProjectedPlugin_PendingEnableDesc": "请点击右下角「应用」或「确定」保存；关闭设置窗口后应用将静默重启并加载该插件的配置项。",
   "ProjectedPlugin_MissingTitle": "未检测到对应插件",
-  "ProjectedPlugin_MissingDesc": "在 Plugins 目录中未找到该插件程序集。请确认安装完整或前往「扩展插件」页检查状态。"
+  "ProjectedPlugin_MissingDesc": "在 Plugins 目录中未找到该插件程序集。请确认安装完整或前往「扩展插件」页检查状态。",
+  "SettingsAlias_LocalSend": "局域网传输 局域网 传文件 手机互传 快传 模拟 兼容 localsend lan"
 }

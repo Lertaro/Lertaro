@@ -91,16 +91,16 @@
   "QuickLaunch_SourceDesc": "현재 데이터가 있는 사용 설정된 원본만 빠른 검색 창의 탭으로 표시됩니다.",
   "QuickLaunch_SourceEnabledTooltip": "이 원본을 빠른 검색 창에 표시",
   "QuickLaunch_ManualSource": "빠른 실행",
-  "Settings_LocalSend": "LocalSend",
-  "Settings_LocalSend_Title": "로컬 네트워크 전송",
+  "Settings_LocalSend": "LocalSend 호환 전송",
+  "Settings_LocalSend_Title": "LocalSend 호환 전송",
   "Settings_LocalSend_SendTitle": "파일 / 텍스트 전송",
   "Settings_LocalSend_SendWindowTitle": "다른 기기로 전송...",
   "Settings_LocalSend_Send": "전송",
   "Settings_LocalSend_BackToSend": "보내기로 돌아가기",
   "Settings_LocalSend_TooManyAttempts": "PIN 시도 횟수가 너무 많습니다. 나중에 다시 시도하세요.",
   "Settings_LocalSend_TargetPin": "대상 PIN (선택 사항)",
-  "Settings_LocalSend_Description": "LocalSend 프로토콜과 호환되며 로컬 네트워크의 기기를 검색해 파일을 주고받습니다.",
-  "Settings_LocalSend_Enable": "로컬 네트워크 전송 서비스 활성화",
+  "Settings_LocalSend_Description": "LocalSend 프로토콜(Apache 2.0)과 호환되는 독립 구현입니다. 로컬 네트워크의 LocalSend 기기(스마트폰·PC)와 서로 검색해 파일과 텍스트를 주고받습니다.",
+  "Settings_LocalSend_Enable": "LocalSend 호환 전송 서비스 활성화",
   "Settings_LocalSend_EnableDesc": "로컬 네트워크에서 기기 검색 및 파일 전송을 허용합니다",
   "Settings_LocalSend_DeviceAlias": "기기 이름",
   "Settings_LocalSend_DeviceAliasDesc": "네트워크의 다른 기기에 표시되는 이 PC의 이름",
@@ -1037,5 +1037,6 @@
   "ProjectedPlugin_PendingEnableTitle": "활성화 예약됨 (적용 대기 중)",
   "ProjectedPlugin_PendingEnableDesc": "'적용' 또는 '확인'을 눌러 저장하면 설정 창을 닫은 뒤 자동으로 다시 시작되어 설정이 로드됩니다.",
   "ProjectedPlugin_MissingTitle": "플러그인을 찾을 수 없습니다",
-  "ProjectedPlugin_MissingDesc": "Plugins 폴더에서 해당 플러그인을 찾지 못했습니다. 설치 상태를 확인하거나 '플러그인' 페이지에서 확인하세요."
+  "ProjectedPlugin_MissingDesc": "Plugins 폴더에서 해당 플러그인을 찾지 못했습니다. 설치 상태를 확인하거나 '플러그인' 페이지에서 확인하세요.",
+  "SettingsAlias_LocalSend": "로컬 네트워크 전송 파일 공유 휴대폰 보내기 받기 호환 localsend lan"
 }
