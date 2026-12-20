@@ -1038,5 +1038,6 @@
   "ProjectedPlugin_PendingEnableDesc": "「適用」または「OK」で保存すると、設定ウィンドウを閉じた後に再起動して設定が表示されます。",
   "ProjectedPlugin_MissingTitle": "対応するプラグインが見つかりません",
   "ProjectedPlugin_MissingDesc": "Plugins フォルダーに対象のプラグインがありません。インストール状態または「プラグイン」ページをご確認ください。",
-  "SettingsAlias_LocalSend": "LAN転送 ファイル共有 スマホ 送信 受信 互換 localsend"
+  "SettingsAlias_LocalSend": "LAN転送 ファイル共有 スマホ 送信 受信 互換 localsend",
+  "Plugins_ComponentGoToSettings": "設定 →"
 }

@@ -1038,5 +1038,6 @@
   "ProjectedPlugin_PendingEnableDesc": "請點擊右下角「套用」或「確定」儲存；關閉設定視窗後應用程式將靜默重啟並載入此外掛設定。",
   "ProjectedPlugin_MissingTitle": "未偵測到對應外掛",
   "ProjectedPlugin_MissingDesc": "在 Plugins 目錄中找不到此外掛組件。請確認安裝完整或前往「擴充外掛」頁檢查狀態。",
-  "SettingsAlias_LocalSend": "區域網路傳輸 局域網 傳檔案 手機互傳 快傳 模擬 相容 localsend lan"
+  "SettingsAlias_LocalSend": "區域網路傳輸 局域網 傳檔案 手機互傳 快傳 模擬 相容 localsend lan",
+  "Plugins_ComponentGoToSettings": "設定 →"
 }

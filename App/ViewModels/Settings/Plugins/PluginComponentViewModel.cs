@@ -27,6 +27,19 @@ public class PluginComponentViewModel : ViewModelBase
 
     public string Description { get; }
 
+    public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
+
+    /// <summary>Primary Settings route where this component's behavior or hotkeys can be configured.</summary>
+    public string? SettingsRoute => PluginSettingsRouteMap.ResolveComponentSettingsRoute(ComponentId, ComponentType)?.Route;
+
+    public bool HasSettingsRoute => !string.IsNullOrEmpty(SettingsRoute);
+
+    /// <summary>Short localized badge naming the Settings area/window where this component takes effect.</summary>
+    public string ScopeLabel => PluginSettingsRouteMap.TranslateOrEmpty(
+        PluginSettingsRouteMap.ResolveComponentSettingsRoute(ComponentId, ComponentType)?.ScopeLabelKey);
+
+    public bool HasScopeLabel => !string.IsNullOrWhiteSpace(ScopeLabel);
+
     /// <summary>
     /// Whether the user can toggle this component on/off.
     /// TranslationProvider and ThemeProvider components are shown read-only and cannot be disabled.

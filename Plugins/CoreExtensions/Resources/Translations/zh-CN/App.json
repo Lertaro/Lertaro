@@ -1038,5 +1038,6 @@
   "ProjectedPlugin_PendingEnableDesc": "请点击右下角「应用」或「确定」保存；关闭设置窗口后应用将静默重启并加载该插件的配置项。",
   "ProjectedPlugin_MissingTitle": "未检测到对应插件",
   "ProjectedPlugin_MissingDesc": "在 Plugins 目录中未找到该插件程序集。请确认安装完整或前往「扩展插件」页检查状态。",
-  "SettingsAlias_LocalSend": "局域网传输 局域网 传文件 手机互传 快传 模拟 兼容 localsend lan"
+  "SettingsAlias_LocalSend": "局域网传输 局域网 传文件 手机互传 快传 模拟 兼容 localsend lan",
+  "Plugins_ComponentGoToSettings": "配置 →"
 }

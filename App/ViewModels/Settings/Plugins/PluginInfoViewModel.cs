@@ -54,6 +54,9 @@ public class PluginComponentGroupViewModel : ViewModelBase
 
     public PluginComponentType ComponentType { get; }
     public string GroupName => TranslationManager.Instance[$"Plugins_Type{ComponentType}"];
+    public string GroupDescription => PluginSettingsRouteMap.TranslateOrEmpty(
+        PluginSettingsRouteMap.ResolveComponentGroupDescriptionKey(ComponentType));
+    public bool HasGroupDescription => !string.IsNullOrWhiteSpace(GroupDescription);
     public ObservableCollection<PluginComponentViewModel> Components { get; }
 
     // A single toggleable component has nothing to "select all" -- its own checkbox already does that.
@@ -298,6 +301,18 @@ public class PluginInfoViewModel : ViewModelBase
     // primary Settings pages are surfaced as a read-only summary card so there is only one editable copy.
     public List<PluginConfigFieldViewModel> ProjectedConfigFields =>
         ConfigFields.Where(f => ProjectedPluginStore.IsProjectedConfigField(DllFileName, f.SchemaField.Key)).ToList();
+    public IReadOnlyList<ProjectedConfigLink> ProjectedConfigLinks =>
+        ProjectedConfigFields
+            .Select(f =>
+            {
+                var target = PluginSettingsRouteMap.ResolveProjectedFieldRoute(DllFileName, f.SchemaField.Key);
+                return new ProjectedConfigLink(
+                    f.Label,
+                    f.Description,
+                    target?.Route ?? ProjectedSettingsRoute ?? "Home",
+                    PluginSettingsRouteMap.TranslateOrEmpty(target?.TargetLabelKey));
+            })
+            .ToList();
     public bool HasProjectedConfigFields => ProjectedConfigFields.Count > 0;
     private List<PluginConfigFieldViewModel> EditableConfigFields =>
         ConfigFields.Where(f => !ProjectedPluginStore.IsProjectedConfigField(DllFileName, f.SchemaField.Key)).ToList();

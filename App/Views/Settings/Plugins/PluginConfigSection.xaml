@@ -55,7 +55,7 @@
                             Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding ProjectedSettingsRoute}"/>
                 </Grid>
-                <ItemsControl ItemsSource="{Binding ProjectedConfigFields}" Margin="0,8,0,0">
+                <ItemsControl ItemsSource="{Binding ProjectedConfigLinks}" Margin="0,10,0,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel/>
@@ -63,11 +63,33 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Margin="0,0,6,6" Padding="7,2" CornerRadius="4"
-                                    Background="{DynamicResource BadgeBackground}"
-                                    BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
-                                <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource BadgeText}"/>
-                            </Border>
+                            <Button Margin="0,0,8,8" Cursor="Hand"
+                                    ToolTip="{Binding Description}"
+                                    Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding Route}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="ChipBd" Padding="9,5" CornerRadius="6"
+                                                Background="{DynamicResource SettingsCardBackground}"
+                                                BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text=" → " FontSize="10" Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
+                                                           Visibility="{Binding TargetPageLabel, Converter={StaticResource StringToVis}}"/>
+                                                <TextBlock Text="{Binding TargetPageLabel}" FontSize="10" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"
+                                                           Visibility="{Binding TargetPageLabel, Converter={StaticResource StringToVis}}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ChipBd" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                                                <Setter TargetName="ChipBd" Property="Background" Value="{DynamicResource BadgeBackground}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

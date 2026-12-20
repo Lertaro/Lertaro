@@ -1038,5 +1038,6 @@
   "ProjectedPlugin_PendingEnableDesc": "Pulsa Aplicar o Aceptar para guardar; al cerrar Ajustes la app se reiniciará para cargar esta configuración.",
   "ProjectedPlugin_MissingTitle": "No se encontró el complemento",
   "ProjectedPlugin_MissingDesc": "No se encontró el ensamblado en la carpeta Plugins. Comprueba la instalación o abre la página Complementos.",
-  "SettingsAlias_LocalSend": "transferencia lan red local enviar recibir archivos movil compatible localsend"
+  "SettingsAlias_LocalSend": "transferencia lan red local enviar recibir archivos movil compatible localsend",
+  "Plugins_ComponentGoToSettings": "Ajustes →"
 }

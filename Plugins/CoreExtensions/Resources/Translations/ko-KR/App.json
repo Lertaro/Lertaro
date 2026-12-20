@@ -1038,5 +1038,6 @@
   "ProjectedPlugin_PendingEnableDesc": "'적용' 또는 '확인'을 눌러 저장하면 설정 창을 닫은 뒤 자동으로 다시 시작되어 설정이 로드됩니다.",
   "ProjectedPlugin_MissingTitle": "플러그인을 찾을 수 없습니다",
   "ProjectedPlugin_MissingDesc": "Plugins 폴더에서 해당 플러그인을 찾지 못했습니다. 설치 상태를 확인하거나 '플러그인' 페이지에서 확인하세요.",
-  "SettingsAlias_LocalSend": "로컬 네트워크 전송 파일 공유 휴대폰 보내기 받기 호환 localsend lan"
+  "SettingsAlias_LocalSend": "로컬 네트워크 전송 파일 공유 휴대폰 보내기 받기 호환 localsend lan",
+  "Plugins_ComponentGoToSettings": "설정 →"
 }

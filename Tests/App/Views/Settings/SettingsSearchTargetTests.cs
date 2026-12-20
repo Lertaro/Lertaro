@@ -173,6 +173,7 @@ public sealed class SettingsSearchTargetTests
                 var page = window.GetSectionPage(section);
                 Assert.IsNotNull(page, $"section '{section}' did not construct a page");
             }
+            Assert.IsNotNull(new Lertaro.App.Views.Settings.Plugins.PluginCard().Content);
             Assert.IsNotNull(new Lertaro.App.Views.Settings.Plugins.PluginConfigSection().Content);
 
             // Backup & About embeds AboutSettingsPage (which sets DataContext = this); verify the

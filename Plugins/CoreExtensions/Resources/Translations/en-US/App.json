@@ -1038,5 +1038,6 @@
   "ProjectedPlugin_PendingEnableDesc": "Click Apply or OK to save. Lertaro will restart silently when Settings closes to load this plugin's configuration.",
   "ProjectedPlugin_MissingTitle": "Plugin assembly not found",
   "ProjectedPlugin_MissingDesc": "This plugin DLL was not found under the Plugins folder. Check your installation or open the Plugins page.",
-  "SettingsAlias_LocalSend": "lan transfer share send file phone airdrop localsend compatible"
+  "SettingsAlias_LocalSend": "lan transfer share send file phone airdrop localsend compatible",
+  "Plugins_ComponentGoToSettings": "Configure →"
 }
