@@ -21,7 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Core.csproj" />
     <None Include="..\..\portable-updater.ps1" Link="portable-updater.ps1" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\portable-updater.bat" Link="portable-updater.bat" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\portable-cleanup.ps1" Link="portable-cleanup.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- An empty Data folder beside the test assembly makes testhost a portable copy (DataDirectoryResolver), so

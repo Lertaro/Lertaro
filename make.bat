@@ -180,10 +180,6 @@ if not "%PLUGINS_EXIT%"=="0" (
 :: Copy portable updater/cleanup files and clean PDB files
 echo.
 echo [3/4] Copying portable updater/cleanup files and cleaning PDB files...
-copy "%ROOT%portable-updater.bat" "%OUT%\" >nul
-if errorlevel 1 (
-    echo [Warning] Failed to copy portable-updater.bat.
-)
 copy "%ROOT%portable-updater.ps1" "%OUT%\" >nul
 if errorlevel 1 exit /b 1
 copy "%ROOT%install-dotnet-runtime.bat" "%OUT%\" >nul
@@ -191,9 +187,9 @@ if errorlevel 1 (
     echo [Warning] Failed to copy install-dotnet-runtime.bat.
 )
 copy "%ROOT%portable-cleanup.bat" "%OUT%\" >nul
-if errorlevel 1 (
-    echo [Warning] Failed to copy portable-cleanup.bat.
-)
+if errorlevel 1 exit /b 1
+copy "%ROOT%portable-cleanup.ps1" "%OUT%\" >nul
+if errorlevel 1 exit /b 1
 del /s /q "%OUT%\*.pdb" >nul 2>&1
 
 echo.

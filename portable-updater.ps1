@@ -158,7 +158,7 @@ function Complete-LertaroUpdate {
     } finally { if ($Lease) { $Lease.Dispose() } }
 }
 
-# A folder the user downloaded (portable-updater.bat) is not under the installation's staging area, and
+# A manually downloaded folder is not under the installation's staging area, and
 # the copier refuses to read a user-writable source with its own rights. Copying it into the installation
 # first keeps one code path for the copy itself, and that path's refusal of links covers this one too.
 function Copy-LertaroManualPayload([string]$Source, [string]$TargetRoot) {
@@ -261,5 +261,5 @@ try {
     Complete-LertaroUpdate -Result $result -RestartSafe $restartSafe -Sc $sc -TargetRoot $targetRoot -Lease $lease
 }
 # To the raw error stream rather than Write-Error: under $ErrorActionPreference = 'Stop' an error record is
-# itself a terminating error, and the exit code is what the caller (and portable-updater.bat) reads.
+# itself a terminating error, and the exit code is what the caller reads.
 if ($result.Status -ne 'success') { [Console]::Error.WriteLine($result.Message); exit 1 }

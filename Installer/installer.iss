@@ -60,10 +60,8 @@ SetupArchitecture=x64
 PrivilegesRequired=admin
 VersionInfoVersion={#AppVersion4}
 VersionInfoTextVersion={#AppVersion}
-; Automatically check and close running instances of the App (and the lff CLI companion, which sits
-; in the same install directory and can otherwise hold its own exe/dll files locked)
-CloseApplications=yes
-CloseApplicationsFilter={#AppExeName},{#CliExeName}
+; The maintenance helper handles all sessions, including disconnected desktops.
+CloseApplications=no
 
 [Languages]
 Name: "en_US"; MessagesFile: "compiler:Default.isl"
@@ -97,10 +95,9 @@ Name: "{commondesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desk
 
 [Run]
 ; Run the app as original non-elevated user at the end
-Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: postinstall nowait runasoriginaluser skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: postinstall nowait runasoriginaluser skipifsilent; Check: OfferLaunch
 
-; Service stop/delete on uninstall is handled in CurUninstallStepChanged below (which also kills the
-; app and hook process first), so no [UninstallRun] entries are needed.
+#include "Maintenance.iss"
 
 [Code]
 var
@@ -269,15 +266,7 @@ begin
   WizardForm.NextButton.Enabled := False;
   WizardForm.BackButton.Enabled := False;
   try
-    // 1. Force stop the service before installing new files (deleting it is only done on uninstall,
-    // see CurUninstallStepChanged below), and any running copy of the CLI companion -- it sits in the
-    // same install directory as everything else here, so a locked lff.exe/lff.dll can block the file
-    // copy below just as easily as a locked App/Service file would.
-    Exec('sc.exe', 'stop ' + '{#ServiceName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec('taskkill.exe', '/F /IM ' + '{#ServiceExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec('taskkill.exe', '/F /IM ' + '{#CliExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-
-    // 2. Check and Download .NET 10.0 Desktop Runtime if missing
+    // Leave the existing copy running until all prerequisites have succeeded.
     if not IsDotNet10Installed() then
     begin
       DownloadPage.Clear;
@@ -309,23 +298,16 @@ begin
         Result := FmtMessage(CustomMessage('DotNetInstallFailed'), [IntToStr(ResultCode)]);
       end;
     end;
+    if Result <> '' then Exit;
+    if not RunMaintenance('Prepare') then
+    begin
+      ResumeAfterSetup;
+      Result := CustomMessage('MaintenanceFailed');
+    end;
   finally
     WizardForm.NextButton.Enabled := True;
     WizardForm.BackButton.Enabled := True;
   end;
-end;
-
-procedure StartServiceIfRegistered;
-var
-  ResultCode: Integer;
-begin
-  // PrepareToInstall stops and kills the service so its files can be replaced, and nothing started it
-  // again: until it runs, the App that [Run] launches has no index and no updater until it happens to
-  // start the service itself. Only when the machine ever registered it -- an installation whose App was
-  // never run has no service, and `sc start` on that is just error 1060.
-  if RegKeyExists(HKEY_LOCAL_MACHINE, 'SYSTEM\CurrentControlSet\Services\{#ServiceName}') then
-    if not Exec('sc.exe', 'start ' + '{#ServiceName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
-      Log('Could not run sc.exe to start the service.');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -335,36 +317,20 @@ begin
     if WizardIsTaskSelected('addtopath') then
       EnvAddPath(ExpandConstant('{app}'));
     DisableUserShadowStackOnOldWindows;
-    StartServiceIfRegistered;
+    ResumeAfterSetup;
   end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
-var
-  ResultCode: Integer;
 begin
   if CurUninstallStep = usUninstall then
   begin
-    // Force stop app, CLI companion, and service on uninstallation
-    Exec('taskkill.exe', '/F /IM ' + '{#AppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec('taskkill.exe', '/F /IM ' + '{#CliExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec('sc.exe', 'stop ' + '{#ServiceName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec('taskkill.exe', '/F /IM ' + '{#ServiceExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec('sc.exe', 'delete ' + '{#ServiceName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    if not RunMaintenance('Remove') then
+    begin
+      SuppressibleMsgBox(CustomMessage('MaintenanceFailed'), mbError, MB_OK, IDOK);
+      Abort;
+    end;
   end;
-
-  // Always attempted (see EnvRemovePath's own comment on why) -- after files are gone (usPostUninstall),
-  // not usUninstall (which the block above uses to stop processes still holding files open).
   if CurUninstallStep = usPostUninstall then
-  begin
     EnvRemovePath(ExpandConstant('{app}'));
-
-    // Both are HKCU writes the running app itself makes (StartupManager.cs / UrlProtocolManager.cs),
-    // not the installer -- so the installer is the only place left to clean them up. RegDeleteValue
-    // only removes Lertaro's own value from the shared Run key (never the key itself, other apps use
-    // it too); RegDeleteKeyIncludingSubkeys removes the whole lertaro:// protocol registration tree.
-    // Both no-op harmlessly if already absent.
-    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Lertaro');
-    RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\lertaro');
-  end;
 end;

@@ -8,3 +8,5 @@ es_ES.DotNetDownloadFailed=Error al descargar .NET 10.0 Desktop Runtime. Por fav
 es_ES.DotNetInstallFailed=Error al instalar .NET 10.0 Desktop Runtime (Código: %1).
 es_ES.CommandLineTools=Herramientas de línea de comandos
 es_ES.AddLffToPath=Añadir la herramienta de búsqueda de línea de comandos lff a PATH
+es_ES.MaintenanceFailed=No se pudo cerrar Lertaro o detener su servicio. Cierra Lertaro en todas las sesiones y vuelve a intentarlo.
+es_ES.RestoreFailed=No se pudo restaurar el servicio de Lertaro o todas las sesiones activas. Comprueba el servicio y vuelve a abrir Lertaro.

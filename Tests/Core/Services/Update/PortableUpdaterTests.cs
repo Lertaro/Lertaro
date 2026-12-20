@@ -7,43 +7,6 @@ namespace Lertaro.Core.Tests.Services.Update;
 public sealed class PortableUpdaterTests
 {
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public async Task BatchLauncher_PreservesSpecialCharacterPaths_AndDefaultsToItsOwnFolder(bool omitDestination)
-    {
-        var root = Directory.CreateTempSubdirectory("LertaroPortable_").FullName;
-        try
-        {
-            var launchDirectory = Directory.CreateDirectory(Path.Combine(root, "launcher space ! &' (中文)")).FullName;
-            var source = Directory.CreateDirectory(Path.Combine(root, "source space ! &' (中文)")).FullName;
-            var destination = Directory.CreateDirectory(Path.Combine(root, "target space ! &' (中文)")).FullName;
-            var launcher = Path.Combine(launchDirectory, "portable-updater.bat");
-            File.Copy(Path.Combine(AppContext.BaseDirectory, "portable-updater.bat"), launcher);
-            WriteRecorder(Path.Combine(launchDirectory, "portable-updater.ps1"), 0);
-            var command = $"\"{launcher}\" \"{source}\"";
-            if (!omitDestination) command += $" \"{destination}\"";
-            // cmd /s /c needs an outer quote around the whole command, in addition to each path's quotes.
-            var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe"))
-            {
-                Arguments = $"/d /s /c \"{command}\"",
-                WorkingDirectory = launchDirectory,
-                RedirectStandardInput = true
-            };
-            start.Environment["TEMP"] = Directory.CreateDirectory(Path.Combine(root, "temp with spaces")).FullName;
-
-            var run = await RunAsync(start);
-
-            Assert.AreEqual(0, run.ExitCode, run.Output + run.Error);
-            using var recorded = JsonDocument.Parse(File.ReadAllText(Path.Combine(launchDirectory, "arguments.json")));
-            Assert.AreEqual(source, recorded.RootElement.GetProperty("Source").GetString());
-            Assert.AreEqual(omitDestination ? launchDirectory + Path.DirectorySeparatorChar : destination,
-                recorded.RootElement.GetProperty("Destination").GetString());
-            Assert.IsTrue(recorded.RootElement.GetProperty("Manual").GetBoolean());
-        }
-        finally { Directory.Delete(root, true); }
-    }
-
-    [TestMethod]
     public async Task ManualElevation_QuotesPathsAsData_AndReturnsTheChildExitCode()
     {
         var root = Directory.CreateTempSubdirectory("LertaroPortable_").FullName;
@@ -151,11 +114,7 @@ public sealed class PortableUpdaterTests
         foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", runner,
             Path.Combine(AppContext.BaseDirectory, "portable-updater.ps1"), action, target, recorder, testSource, testDestination })
             start.ArgumentList.Add(argument);
-        return await RunAsync(start);
-    }
 
-    private static async Task<(int ExitCode, string Output, string Error)> RunAsync(ProcessStartInfo start)
-    {
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         start.RedirectStandardOutput = true;
@@ -163,11 +122,6 @@ public sealed class PortableUpdaterTests
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
-        if (start.RedirectStandardInput)
-        {
-            await process.StandardInput.WriteLineAsync();
-            process.StandardInput.Close();
-        }
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
