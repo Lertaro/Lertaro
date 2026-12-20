@@ -35,7 +35,7 @@
          takes no further dependencies and converts synchronously, so a first call costs ~30ms on the
          calling thread and nothing is ever awaited on it. -->
     <PackageReference Include="OpenccNetLib" Version="1.7.0" />
-    <PackageReference Include="System.Formats.Cbor" Version="11.0.0" />
+    <PackageReference Include="System.Formats.Cbor" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

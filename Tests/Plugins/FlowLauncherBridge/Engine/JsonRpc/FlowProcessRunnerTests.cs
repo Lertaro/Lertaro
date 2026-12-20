@@ -171,11 +171,11 @@ public sealed class FlowProcessRunnerTests
             [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'saved'), 'closed')
             """);
         var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PowerShell", "7", "pwsh.exe");
+        if (!File.Exists(executable)) executable = "pwsh.exe";
         var runner = new FlowProcessRunner(new PluginMetadata { ID = "writer", Name = "writer" }, executable, script);
         var api = new FakePublicApi((_, _) => { });
         try
         {
-            Assert.IsTrue(File.Exists(executable), "This external-writer integration test requires the installed PowerShell 7 host.");
             var query = runner.ExecuteQueryAsync(new Query { Search = "test" }, api);
             var deadline = DateTime.UtcNow.AddSeconds(10);
             while (!File.Exists(started) && !query.IsCompleted && DateTime.UtcNow < deadline) await Task.Delay(20);
