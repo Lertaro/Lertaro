@@ -35,6 +35,7 @@ public class InlineSearchWindowPositioner
     private Rectangle _cachedWorkingArea;
     private double _cachedWindowWidth;
     private double _cachedWindowHeight;
+    private double _cachedDesktopFullHeight;
     private bool _cachedIsResultsVisible;
 
     public InlineSearchWindowPositioner(Lertaro.App.InlineSearchWindow window)
@@ -226,6 +227,7 @@ public class InlineSearchWindowPositioner
             ? (_window.ActualHeight > 0 ? _window.ActualHeight : 550.0)
             : _window.Height;
         var windowWidth = _window.Width;
+        var desktopFullHeight = tracker.IsDesktop ? _window.CardSizing.FullCardHeight() * targetDpiScaleY : 0;
 
         if (_hasCachedInputs
             && _cachedActiveHwnd == tracker.ActiveHwnd
@@ -236,6 +238,7 @@ public class InlineSearchWindowPositioner
             && SameRect(_cachedFileList, fileList)
             && _cachedWindowWidth == windowWidth
             && _cachedWindowHeight == windowHeight
+            && _cachedDesktopFullHeight == desktopFullHeight
             && _cachedIsResultsVisible == isResultsVisible
             && _cachedWorkingArea == workingArea)
         {
@@ -279,7 +282,7 @@ public class InlineSearchWindowPositioner
         if (tracker.IsDesktop)
         {
             (targetPhysLeft, targetPhysTop) = InlineCardSpace.DesktopAnchor(
-                workingArea, physWindowWidth, _window.CardSizing.SearchBoxHeight() * targetDpiScaleY, physWindowHeight);
+                workingArea, physWindowWidth, desktopFullHeight, physWindowHeight);
         }
         else if (tracker.ActiveHwnd != IntPtr.Zero)
         {
@@ -393,6 +396,7 @@ public class InlineSearchWindowPositioner
         _cachedWorkingArea = workingArea;
         _cachedWindowWidth = windowWidth;
         _cachedWindowHeight = windowHeight;
+        _cachedDesktopFullHeight = desktopFullHeight;
         _cachedIsResultsVisible = isResultsVisible;
     }
 

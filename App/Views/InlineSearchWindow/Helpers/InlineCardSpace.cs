@@ -57,12 +57,13 @@ internal static class InlineCardSpace
         return (Screen.FromHandle(hwnd), dpi.X, dpi.Y);
     }
 
-    // Center only the search box. Results grow below it without moving the input as the list changes.
+    // Center the fully expanded card so the input stays put as results grow downwards.
     internal static (double Left, double Top) DesktopAnchor(
-        Rectangle work, double width, double searchBoxHeight, double cardHeight = 0)
+        Rectangle work, double width, double fullCardHeight, double cardHeight = 0)
     {
         // All dimensions here are already in physical pixels.
-        var (left, top) = WindowCentering.CenterInWork(work.Left, work.Top, work.Width, work.Height, width, searchBoxHeight, 1, 1);
+        var height = Math.Min(fullCardHeight, work.Height * InlineCardMetrics.WorkingAreaHeightShare);
+        var (left, top) = WindowCentering.CenterInWork(work.Left, work.Top, work.Width, work.Height, width, height, 1, 1);
         // Even the minimum row count or a long path banner may overrun a small screen.
         return (left, Math.Min(top, Math.Max(work.Top, work.Bottom - cardHeight)));
     }
@@ -92,8 +93,8 @@ internal static class InlineCardSpace
         {
             var (display, _, scaleY) = TargetDisplayFor(window);
             var work = display.WorkingArea;
-            var anchor = DesktopAnchor(work, 0, window.CardSizing.SearchBoxHeight() * scaleY);
-            return (work.Bottom - anchor.Top) / scaleY;
+            var anchor = DesktopAnchor(work, 0, fullCardHeight * scaleY);
+            return Math.Min(work.Height * InlineCardMetrics.WorkingAreaHeightShare, work.Bottom - anchor.Top) / scaleY;
         }
 
         var dpiScaleY = VisualTreeHelper.GetDpi(window).DpiScaleY;
