@@ -158,4 +158,27 @@ public sealed class SettingsSearchTargetTests
         Assert.IsFalse(_vm.HasApplyError);
         Assert.IsNull(_vm.ApplyErrorMessage);
     }
+
+    // Constructing the window and every settings page resolves all StaticResource references in BAML,
+    // catching missing dictionary merges (like LinkButton) that XAML compilation does not check.
+    [StaTestMethod]
+    public void SettingsWindow_AndAllSectionPages_BuildWithEveryStaticResourceResolved()
+    {
+        var window = new SettingsWindow();
+        try
+        {
+            Assert.IsNotNull(window.Content);
+            foreach (var section in new[] { "Home", "Search", "Windows", "Index", "Hotkeys", "Library", "LocalSend", "Plugins", "Appearance", "System" })
+            {
+                var page = window.GetSectionPage(section);
+                Assert.IsNotNull(page, $"section '{section}' did not construct a page");
+            }
+            Assert.IsNotNull(new Lertaro.App.Views.Settings.Plugins.PluginConfigSection().Content);
+        }
+        finally
+        {
+            (window.DataContext as SettingsViewModel)?.Cleanup();
+            window.Close();
+        }
+    }
 }
