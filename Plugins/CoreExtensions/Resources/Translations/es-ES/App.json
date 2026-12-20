@@ -1030,5 +1030,12 @@
   "Plugins_ProjectedReadOnlyDesc": "Edita estas secciones en las páginas principales de Ajustes y aplícalas juntas; los interruptores de componentes siguen editables en Detalles.",
   "Settings_RetryApply": "Reintentar",
   "Settings_EffectHookReload": "Recarga el hook al aplicar",
-  "Settings_EffectRebuildContentIndex": "Reconstruye el índice de contenido al aplicar"
+  "Settings_EffectRebuildContentIndex": "Reconstruye el índice de contenido al aplicar",
+  "ProjectedPlugin_DisabledTitle": "Este complemento integrado está desactivado",
+  "ProjectedPlugin_DisabledDesc": "Actívalo y pulsa Aplicar; Lertaro se reiniciará en segundo plano al cerrar Ajustes para cargar estas opciones.",
+  "ProjectedPlugin_EnableBtn": "Activar complemento",
+  "ProjectedPlugin_PendingEnableTitle": "Activación pendiente de aplicar",
+  "ProjectedPlugin_PendingEnableDesc": "Pulsa Aplicar o Aceptar para guardar; al cerrar Ajustes la app se reiniciará para cargar esta configuración.",
+  "ProjectedPlugin_MissingTitle": "No se encontró el complemento",
+  "ProjectedPlugin_MissingDesc": "No se encontró el ensamblado en la carpeta Plugins. Comprueba la instalación o abre la página Complementos."
 }

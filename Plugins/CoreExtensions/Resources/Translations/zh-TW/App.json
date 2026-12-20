@@ -1030,5 +1030,12 @@
   "Plugins_ProjectedReadOnlyDesc": "以下設定項目可在對應主設定頁直接修改並統一套用，外掛頁不再提供重複編輯入口；元件開關仍可在「詳情」頁調整。",
   "Settings_RetryApply": "重試",
   "Settings_EffectHookReload": "套用後重新載入鉤子生效",
-  "Settings_EffectRebuildContentIndex": "修改目錄/副檔名/規則並套用後將重建內文索引"
+  "Settings_EffectRebuildContentIndex": "修改目錄/副檔名/規則並套用後將重建內文索引",
+  "ProjectedPlugin_DisabledTitle": "對應內建外掛目前未啟用",
+  "ProjectedPlugin_DisabledDesc": "啟用此外掛並點擊「套用」後，將在關閉設定時自動重啟以載入此處的設定項目。",
+  "ProjectedPlugin_EnableBtn": "立即啟用外掛",
+  "ProjectedPlugin_PendingEnableTitle": "已標記啟用，等待套用",
+  "ProjectedPlugin_PendingEnableDesc": "請點擊右下角「套用」或「確定」儲存；關閉設定視窗後應用程式將靜默重啟並載入此外掛設定。",
+  "ProjectedPlugin_MissingTitle": "未偵測到對應外掛",
+  "ProjectedPlugin_MissingDesc": "在 Plugins 目錄中找不到此外掛組件。請確認安裝完整或前往「擴充外掛」頁檢查狀態。"
 }

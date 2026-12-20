@@ -125,7 +125,7 @@
                         </StackPanel>
                         <Border Grid.Column="2" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="8,0,0,0"
                                 Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
-                            <TextBlock Text="{Binding Hotkeys.ToggleHotkeyValue}" FontSize="11" Foreground="{DynamicResource BadgeText}"/>
+                            <TextBlock Text="{Binding Hotkeys.ToggleHotkeyDisplayValue}" FontSize="11" Foreground="{DynamicResource BadgeText}"/>
                         </Border>
                     </Grid>
                 </Button>

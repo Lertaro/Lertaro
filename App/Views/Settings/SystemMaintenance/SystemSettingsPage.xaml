@@ -140,9 +140,11 @@
                 </local:SystemDiagnosticsTab.Style>
             </local:SystemDiagnosticsTab>
 
-            <settings:AboutSettingsPage x:Name="TabBackupAbout">
-                <settings:AboutSettingsPage.Style>
-                    <Style TargetType="settings:AboutSettingsPage">
+            <!-- Wrapped in a Grid that inherits SettingsViewModel DataContext because AboutSettingsPage
+                 sets DataContext = this in its constructor. -->
+            <Grid x:Name="TabBackupAboutHost">
+                <Grid.Style>
+                    <Style TargetType="Grid">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Navigation.SystemTab}" Value="BackupAbout">
@@ -150,8 +152,9 @@
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </settings:AboutSettingsPage.Style>
-            </settings:AboutSettingsPage>
+                </Grid.Style>
+                <settings:AboutSettingsPage x:Name="TabBackupAbout"/>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

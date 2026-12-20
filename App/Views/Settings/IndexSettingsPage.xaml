@@ -302,7 +302,8 @@
                                   Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Index_ContentSearchAdvancedTitle]}">
                             <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedContentSearchAdvanced"
                                                              PluginDllName="Lertaro.Plugins.ContentSearch.dll"
-                                                             FieldKeys="MaxFileSizeMb,MaxIndexSizeMb,ExcludedNamePatterns,ClearIndex,RebuildIndex"/>
+                                                             FieldKeys="MaxFileSizeMb,MaxIndexSizeMb,ExcludedNamePatterns,ClearIndex,RebuildIndex"
+                                                             ShowUnavailableNotice="False"/>
                         </Expander>
                     </StackPanel>
                 </StackPanel>

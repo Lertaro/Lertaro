@@ -65,6 +65,7 @@ public class SettingsViewModel : ViewModelBase
     private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e)
     {
         ApplyUiState();
+        Hotkeys.NotifyLanguageChanged();
         QuickPanel.NotifyLanguageChanged();
         QuickLaunch.NotifyLanguageChanged();
         ProjectedPlugins.NotifyLanguageChanged();
@@ -99,6 +100,12 @@ public class SettingsViewModel : ViewModelBase
         var plugin = ProjectedPlugins.GetOrLoad(dllFileName, _plugins?.Plugins);
         return ProjectedPluginStore.ResolveFields(plugin, groupKey, fieldKeys);
     }
+
+    public ProjectedPluginStatus ResolveProjectedPluginStatus(string dllFileName) =>
+        ProjectedPlugins.ResolvePluginStatus(dllFileName, _plugins?.Plugins);
+
+    public bool EnableProjectedPlugin(string dllFileName) =>
+        ProjectedPlugins.EnablePlugin(dllFileName, _plugins?.Plugins);
 
     public HotkeySettingsViewModel Hotkeys { get; }
     public BlacklistSettingsViewModel Blacklist { get; }

@@ -235,6 +235,7 @@
   "Command_Config_CurrentDirectory": "在目前目錄中執行",
   "Command_Config_CurrentDirectoryDesc": "內嵌搜尋使用所在目錄，快速搜尋使用最近瀏覽的目錄。未取得目錄時使用使用者主目錄；選定目錄無法使用時停止執行。",
   "Command_Config_ShowInQuickNav": "在快速導航中顯示",
+  "Command_Config_ShowInQuickNavDesc": "在「快速導航」彈出選單（連按兩下/中鍵點擊檔案總管或桌面空白處，或按快速導航快速鍵呼出）及資料夾動作選單中顯示「在此目錄執行命令」項目。",
   "Command_RunHere": "在此目錄執行命令",
   "Command_Input": "命令",
   "Command_InputDesc": "留空開啟所選解譯器；前綴 # 表示系統管理員權限，$ 表示一般權限。",

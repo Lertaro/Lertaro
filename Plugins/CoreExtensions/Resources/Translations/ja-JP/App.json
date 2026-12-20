@@ -1030,5 +1030,12 @@
   "Plugins_ProjectedReadOnlyDesc": "以下の項目は対応するメイン設定ページで編集して適用してください。コンポーネントの切り替えは「詳細」タブで行えます。",
   "Settings_RetryApply": "再試行",
   "Settings_EffectHookReload": "適用後にフック再起動で反映",
-  "Settings_EffectRebuildContentIndex": "適用後に本文インデックスを再構築"
+  "Settings_EffectRebuildContentIndex": "適用後に本文インデックスを再構築",
+  "ProjectedPlugin_DisabledTitle": "対応する内蔵プラグインは無効になっています",
+  "ProjectedPlugin_DisabledDesc": "プラグインを有効にして「適用」を押すと、設定を閉じた際に自動で再起動して設定項目が読み込まれます。",
+  "ProjectedPlugin_EnableBtn": "プラグインを有効化",
+  "ProjectedPlugin_PendingEnableTitle": "有効化予定（適用待ち）",
+  "ProjectedPlugin_PendingEnableDesc": "「適用」または「OK」で保存すると、設定ウィンドウを閉じた後に再起動して設定が表示されます。",
+  "ProjectedPlugin_MissingTitle": "対応するプラグインが見つかりません",
+  "ProjectedPlugin_MissingDesc": "Plugins フォルダーに対象のプラグインがありません。インストール状態または「プラグイン」ページをご確認ください。"
 }

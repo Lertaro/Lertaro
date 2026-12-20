@@ -103,13 +103,23 @@ public class HotkeySettingsViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _toggleHotkeyValue, value))
+            {
                 OnPropertyChanged(nameof(IsToggleModifierClick));
+                OnPropertyChanged(nameof(ToggleHotkeyDisplayValue));
+            }
         }
     }
 
     // Whether the toggle hotkey is currently a bare modifier (double-tap mode) -- drives the
-    // "(Double Tap)" hint shown next to the recorder.
+    // "(Double Tap)" hint shown next to the recorder and on Home/Windows hotkey badges.
     public bool IsToggleModifierClick => HotkeyStringFormat.IsBareModifier(_toggleHotkeyValue, out _);
+
+    public string ToggleHotkeyDisplayValue =>
+        IsToggleModifierClick
+            ? $"{_toggleHotkeyValue} {TranslationManager.Instance["Hotkeys_ToggleDoubleTapHint"]}"
+            : _toggleHotkeyValue;
+
+    public void NotifyLanguageChanged() => OnPropertyChanged(nameof(ToggleHotkeyDisplayValue));
 
     // Opts every global hotkey (this one, Quick Switch, inline search) out of the automatic
     // fullscreen-app exemption -- see KeyboardHookService's shouldDisableAllHooks gate.

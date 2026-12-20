@@ -17,13 +17,10 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+    <!-- Single outer ScrollViewer so top cards and expanded diagnostics never squeeze the embedded
+         service log panel into zero height at normal window sizes. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,16">
             <!-- Card 1: Performance & External Compatibility -->
             <Border Style="{StaticResource SettingsCard}" Margin="0">
                 <StackPanel>
@@ -65,9 +62,9 @@
                                Style="{StaticResource SettingsHintText}" Margin="24,2,0,0"/>
                 </StackPanel>
             </Expander>
-        </StackPanel>
 
-        <!-- Embedded Service Status & Log Viewer -->
-        <settings:ServiceSettingsPage x:Name="SubPageService" Grid.Row="1"/>
-    </Grid>
+            <!-- Embedded Service Status & Log Viewer with dedicated height so logs stay comfortably readable -->
+            <settings:ServiceSettingsPage x:Name="SubPageService" Height="460" Margin="0,16,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

@@ -174,11 +174,38 @@ public sealed class SettingsSearchTargetTests
                 Assert.IsNotNull(page, $"section '{section}' did not construct a page");
             }
             Assert.IsNotNull(new Lertaro.App.Views.Settings.Plugins.PluginConfigSection().Content);
+
+            // Backup & About embeds AboutSettingsPage (which sets DataContext = this); verify the
+            // host container reveals it when selected without inheriting the wrong DataContext.
+            window.SelectSection("System/BackupAbout");
+            window.PageSystem.Measure(new System.Windows.Size(800, 600));
+            window.PageSystem.Arrange(new System.Windows.Rect(0, 0, 800, 600));
+            window.PageSystem.UpdateLayout();
+            var aboutHost = window.PageSystem.FindName("TabBackupAboutHost") as System.Windows.FrameworkElement;
+            var aboutTab = window.PageSystem.FindName("TabBackupAbout") as System.Windows.FrameworkElement;
+            Assert.IsNotNull(aboutHost);
+            Assert.IsNotNull(aboutTab);
+            Assert.AreEqual(System.Windows.Visibility.Visible, aboutHost!.Visibility);
+            Assert.AreEqual(System.Windows.Visibility.Visible, aboutTab!.Visibility);
         }
         finally
         {
             (window.DataContext as SettingsViewModel)?.Cleanup();
             window.Close();
         }
+    }
+
+    [TestMethod]
+    public void ToggleHotkeyDisplayValue_AppendsDoubleTapHintOnlyForBareModifier()
+    {
+        _vm.Hotkeys.ToggleHotkeyValue = "Ctrl";
+        Assert.IsTrue(_vm.Hotkeys.IsToggleModifierClick);
+        Assert.Contains(
+            Lertaro.App.Services.TranslationManager.Instance["Hotkeys_ToggleDoubleTapHint"],
+            _vm.Hotkeys.ToggleHotkeyDisplayValue);
+
+        _vm.Hotkeys.ToggleHotkeyValue = "Alt+Space";
+        Assert.IsFalse(_vm.Hotkeys.IsToggleModifierClick);
+        Assert.AreEqual("Alt+Space", _vm.Hotkeys.ToggleHotkeyDisplayValue);
     }
 }

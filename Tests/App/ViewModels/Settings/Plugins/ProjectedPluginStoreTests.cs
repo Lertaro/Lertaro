@@ -104,4 +104,26 @@ public sealed class ProjectedPluginStoreTests
         Assert.IsFalse(thirdPartyPlugin.HasProjectedConfigFields);
         Assert.IsTrue(thirdPartyPlugin.HasEditableConfigFields);
     }
+
+    [TestMethod]
+    public void ResolvePluginStatus_AndEnablePlugin_HandleDisabledPendingAndMissingStates()
+    {
+        var settings = new UserSettings
+        {
+            DisabledPluginAssemblies = [ProjectedPluginStore.ContentSearchDll]
+        };
+        var disabledStub = new PluginInfoViewModel(
+            "ContentSearch", "1.0.0", ProjectedPluginStore.ContentSearchDll, "1.0.0", [], [], isPluginEnabled: false);
+        var store = new ProjectedPluginStore(settings, (dll, _) =>
+            dll.Equals(ProjectedPluginStore.ContentSearchDll, StringComparison.OrdinalIgnoreCase) ? disabledStub : null);
+
+        Assert.AreEqual(ProjectedPluginStatus.Missing, store.ResolvePluginStatus("Missing.dll"));
+        Assert.AreEqual(ProjectedPluginStatus.Disabled, store.ResolvePluginStatus(ProjectedPluginStore.ContentSearchDll));
+
+        Assert.IsTrue(store.EnablePlugin(ProjectedPluginStore.ContentSearchDll));
+        Assert.AreEqual(ProjectedPluginStatus.PendingEnable, store.ResolvePluginStatus(ProjectedPluginStore.ContentSearchDll));
+
+        store.CommitPendingConfigs();
+        Assert.IsFalse(settings.DisabledPluginAssemblies.Contains(ProjectedPluginStore.ContentSearchDll));
+    }
 }

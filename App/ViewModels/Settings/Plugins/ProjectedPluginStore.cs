@@ -3,6 +3,14 @@ using Lertaro.Core;
 
 namespace Lertaro.App.ViewModels.Settings.Plugins;
 
+public enum ProjectedPluginStatus
+{
+    Ready,
+    Disabled,
+    PendingEnable,
+    Missing
+}
+
 /// <summary>
 /// Lazily caches single-plugin ViewModels projected onto primary Settings pages (such as CoreExtensions
 /// and ContentSearch) without forcing a full-assembly plugin scan, and shares those exact instances with
@@ -146,10 +154,45 @@ public sealed class ProjectedPluginStore
 
     public IEnumerable<PluginInfoViewModel> CachedPlugins => _cache.Values;
 
+    public ProjectedPluginStatus ResolvePluginStatus(string dllFileName, IEnumerable<PluginInfoViewModel>? loadedPlugins = null)
+    {
+        var plugin = GetOrLoad(dllFileName, loadedPlugins);
+        if (plugin == null)
+            return ProjectedPluginStatus.Missing;
+
+        if (!plugin.IsPluginEnabled)
+            return ProjectedPluginStatus.Disabled;
+
+        return plugin.ConfigFields.Count > 0
+            ? ProjectedPluginStatus.Ready
+            : ProjectedPluginStatus.PendingEnable;
+    }
+
+    public bool EnablePlugin(string dllFileName, IEnumerable<PluginInfoViewModel>? loadedPlugins = null)
+    {
+        var plugin = GetOrLoad(dllFileName, loadedPlugins);
+        if (plugin == null)
+            return false;
+
+        plugin.IsPluginEnabled = true;
+        return true;
+    }
+
     public void CommitPendingConfigs()
     {
         if (_cache.Count == 0)
             return;
+        PluginManagementViewModel.SavePluginEnablement(_userSettings, _cache.Values);
+        var disabled = new HashSet<string>(_userSettings.DisabledPluginComponents, StringComparer.OrdinalIgnoreCase);
+        var componentsChanged = false;
+        foreach (var c in _cache.Values.SelectMany(p => p.RawComponents).Where(c => c.IsToggleable && c.IsDirty))
+        {
+            if (c.IsEnabled) disabled.Remove(c.ComponentId);
+            else disabled.Add(c.ComponentId);
+            componentsChanged = true;
+        }
+        if (componentsChanged)
+            _userSettings.DisabledPluginComponents = disabled.ToList();
         PluginConfigCommitSupport.CommitPending(_cache.Values);
     }
 

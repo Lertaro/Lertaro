@@ -1030,5 +1030,12 @@
   "Plugins_ProjectedReadOnlyDesc": "Edit these sections in the primary Settings pages and apply them together; component switches remain editable on the Details tab.",
   "Settings_RetryApply": "Retry",
   "Settings_EffectHookReload": "Reloads hook on Apply",
-  "Settings_EffectRebuildContentIndex": "Rebuilds content index on Apply"
+  "Settings_EffectRebuildContentIndex": "Rebuilds content index on Apply",
+  "ProjectedPlugin_DisabledTitle": "This built-in plugin is currently disabled",
+  "ProjectedPlugin_DisabledDesc": "Enable the plugin and click Apply; Lertaro will restart silently after closing Settings to load its options here.",
+  "ProjectedPlugin_EnableBtn": "Enable Plugin",
+  "ProjectedPlugin_PendingEnableTitle": "Enabled — pending Apply",
+  "ProjectedPlugin_PendingEnableDesc": "Click Apply or OK to save. Lertaro will restart silently when Settings closes to load this plugin's configuration.",
+  "ProjectedPlugin_MissingTitle": "Plugin assembly not found",
+  "ProjectedPlugin_MissingDesc": "This plugin DLL was not found under the Plugins folder. Check your installation or open the Plugins page."
 }

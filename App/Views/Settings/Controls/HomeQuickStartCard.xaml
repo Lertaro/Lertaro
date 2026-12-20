@@ -51,7 +51,12 @@
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step1HotkeyLabel]}"
                                VerticalAlignment="Center" Margin="0,0,12,0" FontSize="12"/>
                     <ctrl:HotkeyRecorderControl Width="200" Height="28"
+                                                RequireModifier="True" AllowBareModifier="True" DefaultValue="Ctrl"
                                                 Value="{Binding Hotkeys.ToggleHotkeyValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock VerticalAlignment="Center" Margin="8,0,0,0"
+                               Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_ToggleDoubleTapHint]}"
+                               Style="{StaticResource SettingsHintText}"
+                               Visibility="{Binding Hotkeys.IsToggleModifierClick, Converter={StaticResource BoolToVis}}"/>
                 </StackPanel>
             </StackPanel>
 

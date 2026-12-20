@@ -235,6 +235,7 @@
   "Command_Config_CurrentDirectory": "현재 디렉터리에서 실행",
   "Command_Config_CurrentDirectoryDesc": "인라인 검색은 현재 폴더, 빠른 검색은 마지막으로 탐색한 폴더를 사용합니다. 폴더 정보를 얻지 못한 경우 사용자 홈 폴더를 사용하며, 선택한 폴더를 사용할 수 없으면 실행을 중지합니다.",
   "Command_Config_ShowInQuickNav": "빠른 탐색에 표시",
+  "Command_Config_ShowInQuickNavDesc": "빠른 탐색 팝업 메뉴(탐색기/바탕 화면 빈 공간을 더블 클릭·가운데 클릭하거나 단축키로 여는 메뉴)와 폴더 동작 메뉴에 '여기서 명령 실행' 항목을 추가합니다.",
   "Command_RunHere": "여기서 명령 실행",
   "Command_Input": "명령",
   "Command_InputDesc": "비워 두면 선택한 인터프리터를 엽니다. # 접두사는 관리자 권한, $ 접두사는 일반 권한입니다.",

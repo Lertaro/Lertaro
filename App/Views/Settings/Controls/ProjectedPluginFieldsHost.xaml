@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:Lertaro.App.Services"
              mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -17,5 +18,32 @@
 
     <Grid Grid.IsSharedSizeScope="True">
         <ItemsControl x:Name="FieldsItemsControl"/>
+
+        <!-- Shown when the backing plugin is disabled, pending restart, or not installed so the
+             projected settings section never collapses into a silent blank area. -->
+        <Border x:Name="UnavailableBanner" Visibility="Collapsed" Padding="12,10" CornerRadius="6"
+                Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtUnavailableTitle" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TxtUnavailableDesc" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                               TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnEnablePlugin" Style="{StaticResource PrimarySettingsButton}"
+                            Padding="12,5" FontSize="11" Margin="0,0,8,0" Visibility="Collapsed"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[ProjectedPlugin_EnableBtn]}"
+                            Click="BtnEnablePlugin_Click"/>
+                    <Button Style="{StaticResource LinkButton}" FontSize="11" VerticalAlignment="Center"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Plugins]}"
+                            Click="BtnOpenPlugins_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

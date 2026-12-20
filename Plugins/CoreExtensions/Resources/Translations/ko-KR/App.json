@@ -1030,5 +1030,12 @@
   "Plugins_ProjectedReadOnlyDesc": "아래 항목은 기본 설정 페이지에서 편집 후 적용할 수 있으며, 구성 요소 켜기/끄기는 '세부 정보' 탭에서 계속 조정할 수 있습니다.",
   "Settings_RetryApply": "다시 시도",
   "Settings_EffectHookReload": "적용 시 훅 재로드로 반영",
-  "Settings_EffectRebuildContentIndex": "적용 시 본문 인덱스 재구축"
+  "Settings_EffectRebuildContentIndex": "적용 시 본문 인덱스 재구축",
+  "ProjectedPlugin_DisabledTitle": "해당 기본 플러그인이 비활성화되어 있습니다",
+  "ProjectedPlugin_DisabledDesc": "플러그인을 활성화하고 '적용'을 클릭하면 설정 창을 닫을 때 자동으로 다시 시작되어 설정 항목이 표시됩니다.",
+  "ProjectedPlugin_EnableBtn": "플러그인 활성화",
+  "ProjectedPlugin_PendingEnableTitle": "활성화 예약됨 (적용 대기 중)",
+  "ProjectedPlugin_PendingEnableDesc": "'적용' 또는 '확인'을 눌러 저장하면 설정 창을 닫은 뒤 자동으로 다시 시작되어 설정이 로드됩니다.",
+  "ProjectedPlugin_MissingTitle": "플러그인을 찾을 수 없습니다",
+  "ProjectedPlugin_MissingDesc": "Plugins 폴더에서 해당 플러그인을 찾지 못했습니다. 설치 상태를 확인하거나 '플러그인' 페이지에서 확인하세요."
 }

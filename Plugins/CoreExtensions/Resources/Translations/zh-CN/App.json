@@ -1030,5 +1030,12 @@
   "Plugins_ProjectedReadOnlyDesc": "以下配置项可在对应主设置页直接修改并统一应用，插件页不再提供重复编辑入口；组件开关仍可在「详情」页调整。",
   "Settings_RetryApply": "重试",
   "Settings_EffectHookReload": "应用后重新加载钩子生效",
-  "Settings_EffectRebuildContentIndex": "修改目录/后缀/规则并应用后将重建正文索引"
+  "Settings_EffectRebuildContentIndex": "修改目录/后缀/规则并应用后将重建正文索引",
+  "ProjectedPlugin_DisabledTitle": "对应内置插件当前未启用",
+  "ProjectedPlugin_DisabledDesc": "启用该插件并点击「应用」后，将在关闭设置时自动重启以加载此处的配置项。",
+  "ProjectedPlugin_EnableBtn": "立即启用插件",
+  "ProjectedPlugin_PendingEnableTitle": "已标记启用，等待应用",
+  "ProjectedPlugin_PendingEnableDesc": "请点击右下角「应用」或「确定」保存；关闭设置窗口后应用将静默重启并加载该插件的配置项。",
+  "ProjectedPlugin_MissingTitle": "未检测到对应插件",
+  "ProjectedPlugin_MissingDesc": "在 Plugins 目录中未找到该插件程序集。请确认安装完整或前往「扩展插件」页检查状态。"
 }

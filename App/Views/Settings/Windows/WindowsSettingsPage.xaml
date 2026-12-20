@@ -186,7 +186,7 @@
                                                        ShowCategoryFilter="{Binding General.Layout.ShowCategoryFilter}"
                                                        Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutTitle]}"
                                                        Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickSearchDesc]}"
-                                                       HotkeyText="{Binding Hotkeys.ToggleHotkeyValue}"
+                                                       HotkeyText="{Binding Hotkeys.ToggleHotkeyDisplayValue}"
                                                        HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"
                                                        ActionLabel="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_OpenDemoBtn]}"
                                                        ActionCommand="{Binding Navigation.OpenWindowDemoCommand}"
