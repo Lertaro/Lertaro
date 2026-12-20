@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Lertaro.Core.Indexer.NetworkDrive;
 
 using Lertaro.Core.Services.Network;
@@ -12,6 +13,23 @@ public static class SearchServiceManagementExtensions
     {
         var response = await service.SendPipeCommandAsync(new SearchRequestMessage { Id = SearchRequestId.GetServiceLog }, token).ConfigureAwait(false);
         return response.Kind == PipeResponseKind.ServiceLog ? response.Message : throw new IOException(response.Message);
+    }
+
+    // Count across all sessions, including disconnected desktops. Reading another user's
+    // executable path or token can fail for a standard user, so only inspect process IDs.
+    internal static bool IsOnlyAppProcess(int callerPid, string processName = "Lertaro.App")
+    {
+        try
+        {
+            var apps = Process.GetProcessesByName(processName);
+            try { return apps.Length == 1 && apps[0].Id == callerPid; }
+            finally { foreach (var app in apps) app.Dispose(); }
+        }
+        catch (Exception ex)
+        {
+            Logger.Log($"[CleanExit] Could not enumerate App processes: {ex.Message}", LogLevel.Warn);
+            return false;
+        }
     }
 
     public static async Task<bool> StopServiceAsync(this SearchService service, CancellationToken token = default)

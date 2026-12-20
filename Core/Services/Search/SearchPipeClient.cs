@@ -55,9 +55,12 @@ internal sealed class SearchPipeClient
     // it never has a "runas" UAC prompt of its own to show. requestElevation is honored server-side only
     // when that session's user is genuinely an administrator; a session with no administrator refuses the
     // request outright, and the caller decides whether to ask again without it (see HookLaunchBroker).
+    internal static SearchRequestMessage HookLaunchRequest(bool requestElevation) =>
+        new() { Id = SearchRequestId.LaunchHook, RequestElevation = requestElevation };
+
     public async Task<(bool Ok, int Pid, string? Error)> RequestHookLaunchAsync(bool requestElevation, CancellationToken token = default)
     {
-        var resp = await SendPipeCommandAsync(new SearchRequestMessage { Id = SearchRequestId.LaunchHook, RequestElevation = requestElevation }, token).ConfigureAwait(false);
+        var resp = await SendPipeCommandAsync(HookLaunchRequest(requestElevation), token).ConfigureAwait(false);
         return resp.Kind == PipeResponseKind.HookLaunched ? (true, resp.Pid, null) : (false, 0, resp.Message);
     }
 

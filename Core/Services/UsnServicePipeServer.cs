@@ -183,9 +183,10 @@ public sealed class UsnServicePipeServer : IDisposable
 
     internal static async Task HandleStopRequestAsync(NamedPipeServerStream pipe, Action? stopService, CancellationToken token)
     {
-        // Clean exit is available to every genuine App, including standard accounts. SCM STOP remains
-        // restricted; no arbitrary PID/path is accepted and no UAC round trip is needed.
-        if (stopService == null || !PipeClientIdentity.IsAuthorizedApp(pipe))
+        // Recheck at the service boundary even for clients with an older or stale menu.
+        if (stopService == null || !PipeClientIdentity.IsAuthorizedApp(pipe) ||
+            !PipeClientIdentity.TryGetClientProcessId(pipe, out var callerPid) ||
+            !SearchServiceManagementExtensions.IsOnlyAppProcess(callerPid))
         {
             await PipeResponseBinarySerializer.WriteErrorAsync(pipe, "Unauthorized caller or shutdown unavailable.", token);
             return;
