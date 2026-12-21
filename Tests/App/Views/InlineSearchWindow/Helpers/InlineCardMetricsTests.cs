@@ -21,6 +21,34 @@ public sealed class InlineCardMetricsTests
     private static bool[] Items(params bool[] isHeader) => isHeader;
 
     [TestMethod]
+    [DataRow(4, 0, 5)]
+    [DataRow(4, 1, 4)]
+    [DataRow(4, 2, 5)]
+    [DataRow(4, 6, 4)]
+    [DataRow(10, 0, 12)]
+    [DataRow(10, 1, 11)]
+    [DataRow(10, 6, 10)]
+    public void ComputeLayout_OnlyVisibleTitlesAddHeight(int budget, int firstVisible, int rows)
+    {
+        var items = new bool[30];
+        items[0] = items[5] = true;
+
+        var layout = InlineCardMetrics.ComputeLayout(items, false, budget, budget + 2, firstVisible);
+
+        Assert.AreEqual(rows, layout.ShownItems);
+        Assert.AreEqual(rows, layout.AreaRows);
+    }
+
+    [TestMethod]
+    public void ComputeLayout_StaleOffsetAfterResultsShrink_FillsTheLastPage()
+    {
+        var items = Items(false, false, false, true, false, false);
+        var layout = InlineCardMetrics.ComputeLayout(items, false, 4, 6, firstVisible: 20);
+
+        Assert.AreEqual(5, layout.ShownItems);
+    }
+
+    [TestMethod]
     public void ComputeLayout_NoHeaders_ShowsTheWholeBudget()
     {
         var layout = InlineCardMetrics.ComputeLayout(Items(false, false, false), isSearching: true);

@@ -19,7 +19,25 @@ internal static class InlineSearchWindowResultsWiring
                 && e.Parameter is AppSearchResult { IsDir: false } file
                 && InlineDialogNavigation.FolderTarget(file) != null));
 
-        lstResults.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((s, e) => inputHandler.UpdateShortcutHints()));
+        lstResults.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
+        {
+            inputHandler.UpdateShortcutHints();
+            if (e.VerticalChange != 0 && e.ViewportHeight != window.CardSizing.CurrentLayout().ShownItems)
+            {
+                window.CardSizing.RequestCardHeight();
+                if (window.ViewModel.IsSearching) inputHandler.QueueResultsLayoutUpdate();
+            }
+
+            // A title scrolling out shrinks the viewport after WPF has already scrolled to the
+            // selected row or the end. Keep that bottom row in view through the resize.
+            if (e.ViewportHeightChange < 0 && e.ExtentHeightChange == 0 && e.VerticalOffset > 0
+                && e.OriginalSource is ScrollViewer viewer)
+            {
+                var oldEnd = e.VerticalOffset + e.ViewportHeight - e.ViewportHeightChange;
+                if (oldEnd == e.ExtentHeight) viewer.ScrollToBottom();
+                else if (lstResults.SelectedIndex == oldEnd - 1) lstResults.ScrollIntoView(lstResults.SelectedItem);
+            }
+        }));
         lstResults.SelectionChanged += (s, e) =>
         {
             inputHandler.SyncExplorerSelection();

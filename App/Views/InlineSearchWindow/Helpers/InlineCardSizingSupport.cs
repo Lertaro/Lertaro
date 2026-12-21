@@ -1,4 +1,5 @@
 using System.Windows;
+using Lertaro.App.Helpers;
 using Lertaro.App.Services;
 using Lertaro.Core;
 
@@ -159,11 +160,15 @@ internal sealed class InlineCardSizingSupport
         IReadOnlyList<AppSearchResult> results,
         bool isSearching)
     {
-        var isHeader = new bool[results.Count];
-        for (var i = 0; i < results.Count; i++)
-            isHeader[i] = results[i].IsSearchSectionHeader;
+        var viewer = WpfUiHelper.GetScrollViewer(_window.LstResults);
+        var first = Math.Clamp(WpfUiHelper.GetFirstVisibleIndex(viewer, UiMetrics.InlineRowHeight), 0, results.Count);
+        // Only the current page and, near the end, the last full page can affect the height.
+        Span<bool> isHeader = stackalloc bool[Math.Min(_rowBudget, results.Count)];
+        var start = Math.Min(first, results.Count - isHeader.Length);
+        for (var i = 0; i < isHeader.Length; i++)
+            isHeader[i] = results[start + i].IsSearchSectionHeader;
 
-        return InlineCardMetrics.ComputeLayout(isHeader, isSearching, RowCap, _rowBudget);
+        return InlineCardMetrics.ComputeLayout(isHeader, isSearching, RowCap, _rowBudget, first - start);
     }
 
     /// <summary>Sizes the window shell to the settled row count.</summary>

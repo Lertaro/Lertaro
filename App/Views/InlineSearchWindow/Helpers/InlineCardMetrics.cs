@@ -72,17 +72,32 @@ internal static class InlineCardMetrics
     /// there. No synthetic rows are rendered for the reserved space.
     /// </remarks>
     internal static CardLayout ComputeLayout(
-        IReadOnlyList<bool> isHeader,
+        ReadOnlySpan<bool> isHeader,
         bool isSearching,
         int resultBudget = DefaultRows,
-        int listRowBudget = int.MaxValue)
+        int listRowBudget = int.MaxValue,
+        int firstVisible = 0)
     {
         var budget = Math.Max(0, resultBudget);
-        var scanLimit = Math.Min(Math.Max(0, listRowBudget), isHeader.Count);
+        var scanLimit = Math.Min(Math.Max(0, listRowBudget), isHeader.Length);
+
+        // A shorter list or a larger viewport can leave the old offset past the last full page.
+        // Backfill from above just as the ScrollViewer will when it applies the new height.
+        var start = Math.Clamp(firstVisible, 0, isHeader.Length);
+        if (isHeader.Length - start < scanLimit)
+        {
+            var remaining = budget - isHeader[start..].Count(false);
+            while (remaining > 0 && start > isHeader.Length - scanLimit)
+            {
+                start--;
+                if (!isHeader[start]) remaining--;
+            }
+        }
+        isHeader = isHeader.Slice(start, Math.Min(scanLimit, isHeader.Length - start));
 
         var resultsKept = 0;
         var lastIncludedResult = -1;
-        for (var i = 0; i < scanLimit; i++)
+        for (var i = 0; i < isHeader.Length; i++)
         {
             if (isHeader[i]) continue;
             if (resultsKept == budget) break;
@@ -97,20 +112,9 @@ internal static class InlineCardMetrics
         // While searching, the area keeps the full budget, titles and all, without ever asking for more rows
         // than the room the card was given. Once settled, it is exactly the bounded list contents.
         var areaRows = isSearching
-            ? Math.Min(listRowBudget, budget + CountHeaders(isHeader, scanLimit))
+            ? Math.Min(listRowBudget, budget + isHeader.Count(true))
             : shownItems;
         return new CardLayout(shownItems, areaRows);
-    }
-
-    private static int CountHeaders(IReadOnlyList<bool> isHeader, int limit)
-    {
-        var count = 0;
-        for (var i = 0; i < limit; i++)
-        {
-            if (isHeader[i]) count++;
-        }
-
-        return count;
     }
 
     /// <summary>The pixel height of the row area for <paramref name="rows"/> rows.</summary>
