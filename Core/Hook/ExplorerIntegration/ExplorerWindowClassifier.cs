@@ -145,17 +145,12 @@ internal sealed class ExplorerWindowClassifier
                         {
                             if (!string.IsNullOrEmpty(activePath))
                             {
-                                // The desktop reports a path like any Explorer window, but it is not a file manager, so it must not become
-                                // the folder the user was working in -- Quick Switch reads this memory when no provider window is
-                                // known. Judged from the window, never by comparing paths.
-                                if (!isDesktop && _dialogTracker.LastActiveExplorerPath != activePath)
+                                // The desktop is a target only on a direct return to a dialog.
+                                if (!isDesktop)
+                                {
                                     _dialogTracker.SetLastActiveExplorerPath(activePath);
-
-                                // Remember the provider while it is the active window: that is when its scope
-                                // is still readable, and a folder that did not move is no reason to forget it.
-                                // The path travels with it: Quick Switch picks among these windows by which one
-                                // shares the dialog's process, and an entry without a folder cannot be chosen.
-                                _tracker.RememberPathProvider(_tracker.ActiveInlineAdapter, rootHwnd, activePath);
+                                    _tracker.RememberPathProvider(_tracker.ActiveInlineAdapter, rootHwnd, activePath);
+                                }
 
                                 if (activePath != _tracker.LastPath)
                                 {
@@ -245,9 +240,7 @@ internal sealed class ExplorerWindowClassifier
         // Capture the actual departing provider before ActiveHwnd selects the dialog's adapters.
         var providerAdapter = previousWasPathProvider ? _tracker.ActiveInlineAdapter : null;
         var providerHwnd = _tracker.ActiveHwnd;
-        _tracker.IsExplorerOrDesktopActive = true;
-        _tracker.IsDesktop = false;
-        _tracker.ActiveHwnd = mainDialog;
+        _tracker.ActivateDialog(mainDialog);
 
         if (previousWasPathProvider) _tracker.RememberPathProvider(providerAdapter, providerHwnd);
 
@@ -269,8 +262,8 @@ internal sealed class ExplorerWindowClassifier
         // since a read aimed at a handle nobody owns any more answers for whatever holds it now -- and an
         // adapter that reports nothing for it publishes nothing (see RaisePathProviderScope).
         var remembered = _tracker.LastPathProvider;
-        string? providerScope = null;
-        if (isNewActivation && !previousWasPathProvider && remembered is { } provider
+        var providerScope = _tracker.DialogDesktopPath;
+        if (isNewActivation && !previousWasPathProvider && providerScope == null && remembered is { } provider
             && ExplorerNativeHooks.IsWindow(provider.Hwnd))
             providerScope = ExplorerStaInvoker.RunOnStaWithTimeout(
                 () => provider.Adapter.GetSearchScope(provider.Hwnd), null, pluginReadTimeout);
@@ -278,7 +271,8 @@ internal sealed class ExplorerWindowClassifier
         var follow = isNewActivation
             ? _dialogTracker.NoteDialogSeen(mainDialog, previousWasPathProvider,
                 providerAdapter == null ? null : () => ExplorerStaInvoker.RunOnStaWithTimeout(
-                    () => providerAdapter.GetSearchScope(providerHwnd), null, pluginReadTimeout))
+                    () => providerAdapter.GetSearchScope(providerHwnd), null, pluginReadTimeout),
+                _tracker.DialogDesktopPath)
             : null;
 
         // Bounded dispatch (see the collector loop above). On timeout the null fallback flows into the
@@ -305,7 +299,7 @@ internal sealed class ExplorerWindowClassifier
         // After the activation event, deliberately: for a dialog host the App closes the card and makes a
         // fresh one with an empty box, so a provider folder that arrives before that is handed to a card about
         // to be thrown away, and the search it triggers runs against the file manager instead of the dialog.
-        _tracker.RaisePathProviderScope(providerScope);
+        if (isNewActivation) _tracker.RaisePathProviderScope(providerScope);
 
         // The dialog's own folder is what the inline list searches while the dialog is up, so it goes out
         // flagged as a dialog path: a mirror only replaces its last-browsed path for a non-dialog one, which

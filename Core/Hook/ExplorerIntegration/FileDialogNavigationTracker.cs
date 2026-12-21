@@ -17,7 +17,8 @@ internal sealed class FileDialogNavigationTracker
     /// Returns the folder to follow on reactivation. A direct return counts even if the same
     /// folder was visited again. After an intervening app, only follow a changed provider path.
     /// </summary>
-    public string? NoteDialogSeen(IntPtr mainDialog, bool previousWasPathProvider, Func<string?>? readProviderPath = null)
+    public string? NoteDialogSeen(IntPtr mainDialog, bool previousWasPathProvider,
+        Func<string?>? readProviderPath = null, string? desktopPath = null)
     {
         if (!_lastProviderByDialog.TryGetValue(mainDialog, out var previous))
         {
@@ -33,6 +34,7 @@ internal sealed class FileDialogNavigationTracker
 
         // Consume the visit even when following is disabled, so enabling it cannot replay an old trip.
         _lastProviderByDialog[mainDialog] = _lastActiveExplorerPath;
+        if (desktopPath != null) return desktopPath;
         return previousWasPathProvider || !SameFolder(previous, _lastActiveExplorerPath) ? _lastActiveExplorerPath : null;
     }
 

@@ -46,6 +46,31 @@ public sealed class ExplorerTrackerTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void PublishCurrentState_DesktopTargetDoesNotReplaceDialogScopeOrPreviousFolder(bool dialogRecognized)
+    {
+        using var tracker = new ExplorerTracker();
+        using var mirror = new ExplorerTracker();
+        mirror.UpdatePath(@"Z:\Reports", false);
+        mirror.ActiveHwnd = Dialog;
+        mirror.IsActiveWindowDialog = dialogRecognized;
+        tracker.IsDesktop = true;
+        tracker.ActivateDialog(Dialog);
+        tracker.IsActiveWindowDialog = true;
+        tracker.LastPath = @"C:\Dialog";
+        tracker.OnPathCaptured += (value, desktop, dialog) => mirror.UpdatePath(value, desktop, dialog);
+
+        tracker.PublishCurrentState();
+
+        Assert.IsNotNull(tracker.DialogDesktopPath);
+        Assert.AreEqual(tracker.DialogDesktopPath, mirror.LastActiveExplorerPath);
+        Assert.AreEqual(@"C:\Dialog", mirror.ActivePath);
+        mirror.ActiveHwnd = OtherDialog;
+        Assert.AreEqual(@"Z:\Reports", mirror.LastActiveExplorerPath);
+    }
+
+    [TestMethod]
     public void UpdatePath_DesktopDoesNotReplaceTheLastBrowsedFolder()
     {
         using var tracker = new ExplorerTracker();

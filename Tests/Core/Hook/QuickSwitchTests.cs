@@ -85,6 +85,37 @@ public sealed class QuickSwitchTests
     }
 
     [TestMethod]
+    public void Execute_DirectDesktopReturn_WinsOverSameProcessOnlyForThisActivation()
+    {
+        using var tracker = Tracker((Dialog, 42, true), (ExplorerA, 42, true));
+        tracker.RememberPathProvider(new ProviderAdapter(), ExplorerA, @"Z:\Work");
+        tracker.IsDesktop = true;
+        tracker.ActivateDialog(Dialog);
+        tracker.IsActiveWindowDialog = true;
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolderOption.DoNotVerify);
+        string? target = null;
+        Assert.IsTrue(QuickSwitchNavigator.Execute(tracker, Dialog, (_, _, path) => target = path));
+        Assert.AreEqual(desktop.TrimEnd('\\') + "\\", target);
+
+        tracker.Deactivate();
+        tracker.ActivateDialog(Dialog);
+        Assert.AreEqual(@"Z:\Work", tracker.SelectQuickSwitchPath(Dialog));
+    }
+
+    [TestMethod]
+    public void SelectQuickSwitchPath_InterveningApplicationKeepsTheLastBrowsedFolder()
+    {
+        using var tracker = Tracker((Dialog, 42, true));
+        tracker.UpdatePath(@"Z:\Work", false);
+        tracker.IsDesktop = true;
+        tracker.UpdatePath(@"D:\Desktop", true);
+        tracker.Deactivate();
+        tracker.ActivateDialog(Dialog);
+
+        Assert.AreEqual(@"Z:\Work", tracker.SelectQuickSwitchPath(Dialog));
+    }
+
+    [TestMethod]
     public void Execute_KnownFolder_NavigatesOnceWithATrailingSeparator()
     {
         using var tracker = DialogTracker(browsedFolder: @"D:\Work");

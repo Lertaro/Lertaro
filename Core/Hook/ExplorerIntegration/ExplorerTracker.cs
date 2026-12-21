@@ -30,7 +30,10 @@ public class ExplorerTracker : IDisposable
     public string? LastPath { get; set; }
     public Func<string, string?>? PathNormalizer { get; set; }
     public IntPtr LastActiveHwnd { get; set; }
-    public string? LastActiveExplorerPath => _dialogTracker.LastActiveExplorerPath;
+    // A direct return from the desktop belongs to this dialog activation only. Passing through
+    // the desktop must not overwrite the last folder browsed in a file manager.
+    internal string? DialogDesktopPath { get; private set; }
+    public string? LastActiveExplorerPath => DialogDesktopPath ?? _dialogTracker.LastActiveExplorerPath;
     // The last window that was really a path provider (a file manager, not a dialog). Deciding the browsed
     // folder from "whatever window happened to be active just before the dialog" is not reliable: with two
     // file managers open, or when focus passes through an unrelated window on the way to the dialog, that
@@ -121,13 +124,13 @@ public class ExplorerTracker : IDisposable
     /// <remarks>Callers hold <see cref="StateLock"/>.</remarks>
     internal string? SelectQuickSwitchPath(IntPtr dialogHwnd, uint dialogProcessId = 0)
     {
+        if (dialogHwnd == ActiveHwnd && DialogDesktopPath != null) return DialogDesktopPath;
+
         // Dead windows are dropped as the list is read rather than on a timer: a closed file manager must not
         // keep answering for a folder nobody is looking at any more.
         _pathProviders.RemoveAll(entry => !WindowIsAlive(entry.Hwnd));
 
-        // The desktop reports a path like any Explorer window, but it is not a file manager and must not
-        // become the folder Quick Switch lands on. Judged from the provider WINDOW, never by comparing paths, so
-        // a file manager parked on the desktop folder stays a legitimate destination.
+        // The desktop is only a direct target, never a fallback provider.
         _pathProviders.RemoveAll(entry => ExplorerNativeHooks.IsDesktopWindow(entry.Hwnd, out _));
 
         if (dialogProcessId == 0 && dialogHwnd != IntPtr.Zero) dialogProcessId = WindowProcessId(dialogHwnd);
@@ -151,12 +154,10 @@ public class ExplorerTracker : IDisposable
         return null;
     }
 
-    // Publishes the provider's folder as the last browsed path, which is what the App's mirror tracker turns
-    // into LastActiveExplorerPath. An unread provider must not erase a known folder: a mirror takes any
-    // non-dialog path at face value, and Quick Switch gives up on an empty one.
+    // Tag a direct desktop return so the mirror can keep it separate from file manager history.
     internal void RaisePathProviderScope(string? path)
     {
-        if (!string.IsNullOrEmpty(path)) RaisePathCaptured(path, false, false);
+        if (!string.IsNullOrEmpty(path)) RaisePathCaptured(path, DialogDesktopPath != null, false);
     }
     public string? LastActiveExplorerClassName { get; set; }
     public string? LastActiveExplorerWindowTitle { get; set; }
@@ -179,9 +180,24 @@ public class ExplorerTracker : IDisposable
         get => _activeHwnd;
         set
         {
+            if (_activeHwnd != value) DialogDesktopPath = null;
             _activeHwnd = value;
             RefreshActiveWindowAdapters();
         }
+    }
+
+    internal void ActivateDialog(IntPtr hwnd)
+    {
+        var fromDesktop = IsDesktop;
+        IsExplorerOrDesktopActive = true;
+        IsDesktop = false;
+        ActiveHwnd = hwnd;
+        if (!fromDesktop) return;
+
+        // Resolve the user's redirected desktop even if inline search on the desktop is disabled
+        // or the last path read timed out. Do not probe a network folder on the tracker thread.
+        var path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolderOption.DoNotVerify);
+        if (Path.IsPathFullyQualified(path)) DialogDesktopPath = path;
     }
 
     /// <summary>Re-evaluates the cached adapters after settings or component enablement changes.</summary>
@@ -326,6 +342,7 @@ public class ExplorerTracker : IDisposable
         lock (StateLock)
         {
             ActiveInlineAdapter = adapter;
+            if (_activeHwnd != hwnd) DialogDesktopPath = null;
             _activeHwnd = hwnd;
             IsExplorerOrDesktopActive = adapter != null;
             if (adapter != null && hwnd != IntPtr.Zero)
@@ -359,8 +376,7 @@ public class ExplorerTracker : IDisposable
         // that connected after the provider was last read stayed empty -- no "jump to the open folder" row and
         // no scope -- until some unrelated path event happened to correct it. Before the dialog's own path, so
         // the ordering matches a live activation (see ExplorerWindowClassifier.TrackFileDialogWindow).
-        if (!string.IsNullOrEmpty(LastActiveExplorerPath))
-            RaisePathCaptured(LastActiveExplorerPath, false, false);
+        RaisePathProviderScope(LastActiveExplorerPath);
         // Even an unreadable dialog must replace the provider path just sent to the mirror.
         if (IsActiveWindowDialog || !string.IsNullOrEmpty(LastPath))
             RaisePathCaptured(LastPath ?? string.Empty, IsDesktop, IsActiveWindowDialog);
@@ -453,6 +469,10 @@ public class ExplorerTracker : IDisposable
             }
 
             if (pathIsDialog) RememberDialogPath(_activeHwnd, path);
+            // The provider arrives after activation but before the dialog's own path. The mirror's
+            // adapter may still be resolving, so use the foreground window's desktop flag here.
+            else if (isDesktop && !IsDesktop && _activeHwnd != IntPtr.Zero && isDialog == false)
+                DialogDesktopPath = path;
             else if (!isDesktop)
             {
                 _dialogTracker.SetLastActiveExplorerPath(path);

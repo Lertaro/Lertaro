@@ -17,6 +17,22 @@ public sealed class FileDialogNavigationTrackerTests
     }
 
     [TestMethod]
+    public void DesktopReturn_FollowsOnlyOnDirectReactivationAndKeepsTheBrowsedFolder()
+    {
+        const string desktop = @"D:\Redirected\Desktop";
+        var tracker = new FileDialogNavigationTracker();
+        tracker.SetLastActiveExplorerPath(@"Z:\Work");
+
+        Assert.IsNull(tracker.NoteDialogSeen(Dialog, false, desktopPath: desktop));
+        var folder = tracker.NoteDialogSeen(Dialog, false, desktopPath: desktop);
+        Assert.AreEqual(desktop + "\\", FileDialogNavigationTracker.FollowTarget(folder, @"C:\Home", enabled: true));
+        Assert.IsNull(FileDialogNavigationTracker.FollowTarget(folder, desktop, enabled: true));
+        Assert.IsNull(FileDialogNavigationTracker.FollowTarget(folder, @"C:\Home", enabled: false));
+        Assert.AreEqual(@"Z:\Work", tracker.LastActiveExplorerPath);
+        Assert.IsNull(tracker.NoteDialogSeen(Dialog, false));
+    }
+
+    [TestMethod]
     public void ReturningFromProvider_RefreshesLastActiveExplorerPathEvenWithoutAPoll()
     {
         var tracker = new FileDialogNavigationTracker();
