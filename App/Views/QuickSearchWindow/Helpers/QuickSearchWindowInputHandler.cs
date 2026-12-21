@@ -48,6 +48,8 @@ public class QuickSearchWindowInputHandler
 
     public void HandleWindowPreviewKeyDown(KeyEventArgs e)
     {
+        if (_window.SearchBox.Composition.OwnsKey(e.Key, Keyboard.Modifiers)) return;
+
         // The category filter bar is cycled by a key of the user's own (Tab by default) once there is
         // something to filter. Before any input it is left to
         // the code below, and this has to run BEFORE HandleCommonSearchKeys because that method claims bare

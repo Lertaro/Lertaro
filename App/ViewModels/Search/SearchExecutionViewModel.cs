@@ -288,8 +288,15 @@ public class SearchExecutionViewModel : ViewModelBase, IDisposable
 
     public void PerformSearch(string query) => _dispatcher.PerformSearch(query);
 
-    private void ReplaceResults(IEnumerable<AppSearchResult> results) =>
+    // Two IME candidates can yield identical rows, in which case CollectionChanged never fires.
+    // Record the query before reconciliation so synchronous selection callbacks see the new owner.
+    internal string? ResultsQuery { get; private set; }
+
+    private void ReplaceResults(IEnumerable<AppSearchResult> results)
+    {
+        ResultsQuery = SearchQuery;
         SearchResultsReconciler.Replace(Results, results, SelectedResult, v => SelectedResult = v);
+    }
 
     public void CancelPendingSearch() => _engine.CancelPendingSearch();
 

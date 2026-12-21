@@ -110,7 +110,7 @@
 
             <!-- TextBox -->
             <TextBox x:Name="TxtSearch" Grid.Column="2" Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
-                     Text="{Binding SearchText, ElementName=root, UpdateSourceTrigger=PropertyChanged}"
+                     Text="{Binding SearchText, ElementName=root, UpdateSourceTrigger=Explicit}"
                      FontSize="{Binding FontSize, ElementName=root}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource TextPrimary}">
                 <TextBox.Style>
                     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">

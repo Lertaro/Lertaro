@@ -35,6 +35,8 @@ public class SearchWindowInputHandler
 
     public void HandleWindowPreviewKeyDown(KeyEventArgs e)
     {
+        if (_window.SearchBox.Composition.OwnsKey(e.Key, Keyboard.Modifiers)) return;
+
         if (SearchInputHelper.HandleCommonSearchKeys(e, _window, _window.MenuPresenter))
             return;
 

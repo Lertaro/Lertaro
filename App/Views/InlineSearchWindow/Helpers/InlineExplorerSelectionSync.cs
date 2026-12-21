@@ -14,6 +14,13 @@ internal sealed class InlineExplorerSelectionSync
 
     public InlineExplorerSelectionSync(Lertaro.App.InlineSearchWindow window) => _window = window;
 
+    // Recheck on delivery: both selection and focus callbacks can outlive the candidate.
+    internal static bool CanSync(bool visible, bool composing, string? paintedQuery, string? currentQuery) =>
+        visible && !composing && paintedQuery == currentQuery;
+
+    private bool CanSync() => CanSync(_window.IsVisible, _window.SearchBox.Composition.IsActive,
+        _window.ViewModel.Search.ResultsQuery, _window.ViewModel.SearchQuery);
+
     // Sends the current selection to the host, unless a result-set refresh is mid-burst (the coalesced
     // callback will send once it settles -- see BeginResultRefresh).
     public void Sync()
@@ -54,14 +61,17 @@ internal sealed class InlineExplorerSelectionSync
         _window.Dispatcher.BeginInvoke(new Action(() =>
         {
             Interlocked.Exchange(ref _refreshQueued, 0);
+            // A candidate may have been replaced or cancelled while this paint was queued.
+            // SelectionChanged is synchronous. Keep it coalesced with the send below.
+            if (_window.ViewModel.Search.ResultsQuery == _window.ViewModel.SearchQuery) autoSelectIfNeeded();
             _refreshInProgress = false;
-            autoSelectIfNeeded();
             Send();
         }), DispatcherPriority.Input);
     }
 
     private void Send()
     {
+        if (!CanSync()) return;
         var target = ResolveMirrorTarget();
         if (target is not { } resolved)
             return;
@@ -117,7 +127,7 @@ internal sealed class InlineExplorerSelectionSync
             _reclaimFocusTimer.Tick += (s, e) =>
             {
                 _reclaimFocusTimer!.Stop();
-                if (_window.IsVisible) _window.ActivateAndFocusSearchBox();
+                if (CanSync()) _window.ActivateAndFocusSearchBox();
             };
         }
         _reclaimFocusTimer.Stop();

@@ -23,7 +23,6 @@ public partial class InlineSearchWindow : Window, ISearchWindow
     private readonly InlineSearchManager _manager;
     private readonly ShellMenuPresenter _menuPresenter;
     private readonly InlineSearchWindowInputHandler _inputHandler;
-    private bool _isImeComposing;
     private readonly InlineSearchWindowPositioner _positioner;
     private readonly DispatcherTimer _activeTimer;
     private string _searchText = string.Empty;
@@ -62,11 +61,6 @@ public partial class InlineSearchWindow : Window, ISearchWindow
         this.DataContext = _viewModel;
         _menuPresenter = new ShellMenuPresenter(this);
         _inputHandler = new InlineSearchWindowInputHandler(this);
-        TextCompositionManager.AddPreviewTextInputStartHandler(SearchBox.SearchTextBox, (_, _) => _isImeComposing = true);
-        TextCompositionManager.AddPreviewTextInputUpdateHandler(SearchBox.SearchTextBox, (_, _) => _isImeComposing = true);
-        TextCompositionManager.AddPreviewTextInputHandler(SearchBox.SearchTextBox, (_, _) => _isImeComposing = false);
-        SearchBox.SearchTextBox.PreviewKeyDown += (_, e) => _isImeComposing = e.Key == Key.Escape ? false : _isImeComposing;
-        SearchBox.SearchTextBox.LostKeyboardFocus += (_, _) => _isImeComposing = false;
         _positioner = new InlineSearchWindowPositioner(this);
 
         // The logo is this card's drag handle, exactly as it is the quick window's: SearchBoxControl tells a
@@ -103,24 +97,11 @@ public partial class InlineSearchWindow : Window, ISearchWindow
         };
         _activeTimer.Start();
 
-        SearchBox.SearchTextBox.TextChanged += (s, e) =>
+        SearchBox.SearchTextBox.TextChanged += (_, _) =>
         {
-            if (_isImeComposing) return;
-            // While in Actions mode, ShellMenuPresenter owns this text (filtering the actions list, and
-            // restoring the saved query on exit) -- treating either as "new typing" here would wipe the
-            // results selection/scroll position the user had before entering the actions menu.
-            if (_menuPresenter.IsInActionsMode) return;
-
-            if (_searchText != SearchBox.SearchTextBox.Text)
-            {
-                _viewModel.IsInlineSearchContext = true;
-                _searchText = SearchBox.SearchTextBox.Text;
-                LstResults.SelectedIndex = -1;
-                _inputHandler.ResetUserNavigation();
-                _viewModel.SearchQuery = _searchText;
-            }
-
+            if (!SearchBox.Composition.IsActive) CommitSearchText(false);
         };
+        SearchBox.Composition.Completed += CommitSearchText;
         this.PreviewKeyDown += (s, e) => _inputHandler.HandlePreviewKeyDown(e);
 
         // Use custom template for inline search that hides path/ParentDir
@@ -284,6 +265,14 @@ public partial class InlineSearchWindow : Window, ISearchWindow
         // without it every adapter is told the session was cancelled rather than confirmed.
         _manager.IsExecuting = true;
         HideWindow();
+    }
+
+    private void CommitSearchText(bool alreadyPublished)
+    {
+        // Filtering actions and restoring their saved query must preserve the user's selection.
+        if (_menuPresenter.IsInActionsMode || _searchText == SearchTextBox.Text) return;
+        _searchText = SearchTextBox.Text;
+        _inputHandler.CommitQuery(_searchText, alreadyPublished);
     }
 
     public void UpdateSearchDisplay(string text)

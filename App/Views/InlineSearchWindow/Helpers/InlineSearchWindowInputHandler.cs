@@ -14,6 +14,16 @@ public class InlineSearchWindowInputHandler
 
     public void ResetUserNavigation() => _userNavigatedSinceLastQuery = false;
 
+    internal void CommitQuery(string query, bool alreadyPublished)
+    {
+        ResetUserNavigation();
+        // If the final preview already painted, there may be no further collection change.
+        if (alreadyPublished && _window.ViewModel.Search.ResultsQuery == query)
+            SuppressExplorerSelectionSyncForResultRefresh();
+        else
+            _window.LstResults.SelectedIndex = -1;
+    }
+
     public InlineSearchWindowInputHandler(Lertaro.App.InlineSearchWindow window)
     {
         _window = window ?? throw new ArgumentNullException(nameof(window));
@@ -23,6 +33,8 @@ public class InlineSearchWindowInputHandler
 
     public void HandlePreviewKeyDown(System.Windows.Input.KeyEventArgs e)
     {
+        if (_window.SearchBox.Composition.OwnsKey(e.Key, Keyboard.Modifiers)) return;
+
         if (SearchInputHelper.HandleCommonSearchKeys(e, _window, _window.MenuPresenter))
             return;
 
