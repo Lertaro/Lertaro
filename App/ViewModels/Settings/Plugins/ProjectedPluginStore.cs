@@ -32,7 +32,6 @@ public sealed class ProjectedPluginStore
             "SearchSettingsTrigger",
             "InlineSearchGroup",
             "SearchFiltersGroup",
-            "QueryTokensGroup",
             "CustomFiltersGroup"
         },
         [ContentSearchDll] = new(StringComparer.OrdinalIgnoreCase)
@@ -58,18 +57,29 @@ public sealed class ProjectedPluginStore
 
     private readonly UserSettings _userSettings;
     private readonly Func<string, UserSettings, PluginInfoViewModel?> _loader;
+    private readonly Func<char>? _getTokenPrefix;
     private readonly Dictionary<string, PluginInfoViewModel> _cache = new(StringComparer.OrdinalIgnoreCase);
 
-    public ProjectedPluginStore(UserSettings userSettings)
-        : this(userSettings, PluginLoaderHelper.BuildSinglePlugin)
+    public ProjectedPluginStore(UserSettings userSettings, Func<char>? getTokenPrefix = null)
+        : this(userSettings, PluginLoaderHelper.BuildSinglePlugin, getTokenPrefix)
     {
     }
 
-    internal ProjectedPluginStore(UserSettings userSettings, Func<string, UserSettings, PluginInfoViewModel?> loader)
+    internal ProjectedPluginStore(
+        UserSettings userSettings,
+        Func<string, UserSettings, PluginInfoViewModel?> loader,
+        Func<char>? getTokenPrefix = null)
     {
         _userSettings = userSettings;
         _loader = loader;
+        _getTokenPrefix = getTokenPrefix;
     }
+
+    internal IEnumerable<string> ValidationErrors =>
+        _cache.Values.SelectMany(p => p.ConfigFields).SelectMany(f => f.Validation.Errors);
+
+    internal IEnumerable<PluginConfigFieldViewModel> LoadedFields =>
+        _cache.Values.SelectMany(p => p.ConfigFields).SelectMany(f => f.Validation.LoadedFields());
 
     /// <summary>Returns an already-loaded plugin instance from <paramref name="loadedPlugins"/> or lazily
     /// builds and caches only that plugin.</summary>
@@ -85,14 +95,25 @@ public sealed class ProjectedPluginStore
             p.DllFileName.Equals(dllFileName, StringComparison.OrdinalIgnoreCase));
         if (existing != null)
         {
+            AttachTokenPrefix(existing);
             _cache[dllFileName] = existing;
             return existing;
         }
 
         var built = _loader(dllFileName, _userSettings);
         if (built != null)
+        {
+            AttachTokenPrefix(built);
             _cache[dllFileName] = built;
+        }
         return built;
+    }
+
+    private void AttachTokenPrefix(PluginInfoViewModel plugin)
+    {
+        if (_getTokenPrefix == null) return;
+        foreach (var field in plugin.ConfigFields)
+            field.GetTokenPrefix = _getTokenPrefix;
     }
 
     /// <summary>Replaces matching newly-scanned plugins with already-projected live instances so edits

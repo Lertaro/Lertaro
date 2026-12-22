@@ -288,6 +288,21 @@ public sealed class SettingsSearchTargetTests
             Assert.IsNotNull(aboutTab);
             Assert.AreEqual(Visibility.Visible, aboutHost!.Visibility);
             Assert.AreEqual(Visibility.Visible, aboutTab!.Visibility);
+
+            // Search -> Syntax embeds SearchSyntaxSettingsPage with TwoWay chapter binding.
+            window.SelectSection("Search/Syntax");
+            window.PageSearch.Measure(new Size(800, 600));
+            window.PageSearch.Arrange(new Rect(0, 0, 800, 600));
+            window.PageSearch.UpdateLayout();
+            var syntaxTab = window.PageSearch.FindName("TabSearchSyntax") as SearchSyntaxSettingsPage;
+            Assert.IsNotNull(syntaxTab);
+            Assert.AreEqual(Visibility.Visible, syntaxTab!.Visibility);
+            Assert.IsFalse(syntaxTab.ShowTitle);
+
+            var regexEntry = SettingsSearchIndex.Entries.Single(e => e.LabelKey == "SearchSyntax_Tab_Regex");
+            regexEntry.Activate!((SettingsViewModel)window.DataContext);
+            window.PageSearch.UpdateLayout();
+            Assert.AreEqual("Regex", syntaxTab.SelectedChapter);
         }
         finally
         {

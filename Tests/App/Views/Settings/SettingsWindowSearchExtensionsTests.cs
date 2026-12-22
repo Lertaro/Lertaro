@@ -348,17 +348,23 @@ public sealed class SettingsWindowSearchExtensionsTests
     }
 
     [TestMethod]
-    public void JumpToEntryIndexFor_TheTokenPrefixRow_IsNotItsRawIndex()
+    public void JumpToEntryIndexFor_TheTokenPrefixRow_ResolvesToItsBuiltSlot()
     {
-        // The concrete row the startup notice jumps to: conditional entries precede it, so its built index is
-        // smaller than its raw one -- the raw index landed on General_DefaultFileManagerEnabled instead.
-        var rawIndex = SettingsSearchIndex.Entries.ToList().FindIndex(entry => entry.LabelKey == "General_GlobalTokenPrefix");
         var builtIndex = SettingsWindowSearchExtensions.JumpToEntryIndexFor("General_GlobalTokenPrefix");
 
-        Assert.IsGreaterThan(0, rawIndex);
         Assert.IsGreaterThanOrEqualTo(0, builtIndex);
-        Assert.IsLessThan(rawIndex, builtIndex, "conditional entries precede this row, so the built index must be smaller");
         Assert.AreEqual("General_GlobalTokenPrefix", BuiltEntries()[builtIndex].LabelKey);
+
+        // Conditional rows are omitted from the built list, so any unconditional row after the first
+        // conditional entry must sit at a smaller built index than its raw SettingsSearchIndex position.
+        var firstConditionalRaw = SettingsSearchIndex.Entries.ToList().FindIndex(entry => entry.IsVisible != null);
+        Assert.IsGreaterThanOrEqualTo(0, firstConditionalRaw);
+        var laterEntry = SettingsSearchIndex.Entries.Skip(firstConditionalRaw + 1).First(entry => entry.IsVisible == null);
+        var rawIndex = SettingsSearchIndex.Entries.ToList().FindIndex(entry => entry.LabelKey == laterEntry.LabelKey);
+        var laterBuilt = SettingsWindowSearchExtensions.JumpToEntryIndexFor(laterEntry.LabelKey);
+
+        Assert.IsLessThan(rawIndex, laterBuilt, "conditional entries precede this row, so the built index must be smaller");
+        Assert.AreEqual(laterEntry.LabelKey, BuiltEntries()[laterBuilt].LabelKey);
     }
 
     [TestMethod]
@@ -388,12 +394,14 @@ public sealed class SettingsWindowSearchExtensionsTests
         var results = SettingsWindowSearchExtensions.BuildAllEntries(vm: settingsVm);
 
         var targetItem = results.Single(r => r.Reveal?.GroupItem == history);
-        Assert.AreEqual("QuickLaunch", targetItem.Section);
+        Assert.AreEqual("Windows", targetItem.Section);
         Assert.AreEqual("History", targetItem.Label);
-        Assert.AreEqual("QuickLaunchSourcesList", targetItem.Reveal!.ListElementName);
+        Assert.AreEqual("TabQuickLaunch/QuickLaunchSourcesList", targetItem.Reveal!.ListElementName);
 
+        settingsVm.Navigation.WindowsTab = "QuickSearch";
         settingsVm.QuickLaunch.SelectedSection = "Items";
         targetItem.Activate!(settingsVm);
+        Assert.AreEqual("QuickLaunch", settingsVm.Navigation.WindowsTab);
         Assert.AreEqual("Sources", settingsVm.QuickLaunch.SelectedSection);
     }
 

@@ -261,10 +261,14 @@ internal static class SettingsWindowSearchExtensions
         foreach (var source in quickLaunchSources)
         {
             var capturedSource = source;
-            void SelectSourcesSection(SettingsViewModel v) => v.QuickLaunch.SelectedSection = "Sources";
+            void SelectSourcesSection(SettingsViewModel v)
+            {
+                v.Navigation.WindowsTab = "QuickLaunch";
+                v.QuickLaunch.SelectedSection = "Sources";
+            }
 
-            results.Add(new SettingsSearchResultItem(capturedSource.Name, $"{quickLaunchSectionLabel} › {quickLaunchSourcesLabel}", "QuickLaunch", SelectSourcesSection,
-                Reveal: new SettingsSearchDynamicReveal("QuickLaunchSourcesList", capturedSource)));
+            results.Add(new SettingsSearchResultItem(capturedSource.Name, $"{windowsSectionLabel} › {quickLaunchSectionLabel} › {quickLaunchSourcesLabel}", "Windows", SelectSourcesSection,
+                Reveal: new SettingsSearchDynamicReveal("TabQuickLaunch/QuickLaunchSourcesList", capturedSource)));
         }
     }
 

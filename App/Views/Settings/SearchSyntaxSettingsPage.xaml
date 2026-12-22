@@ -34,14 +34,15 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Style="{StaticResource SettingsSectionTitle}"
-                       Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[SearchSyntax_Title]}"/>
+                       Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[SearchSyntax_Title]}"
+                       Visibility="{Binding ShowTitle, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"/>
             <TextBlock Style="{StaticResource SettingsHintText}"
                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[SearchSyntax_Hint]}"/>
         </StackPanel>
 
         <!-- Tab header row: same Button+underline shape as the General page (TabHeaderButtonStyle /
              TabUnderlineStyle live in the SettingsWindow style dictionary). -->
-        <ctrl:TabStripScrollView Grid.Row="1" Margin="0,16,0,0">
+        <ctrl:TabStripScrollView Grid.Row="1" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal">
                 <StackPanel Margin="0,0,28,0">
                     <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[SearchSyntax_Tab_Basic]}"

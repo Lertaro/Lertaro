@@ -131,6 +131,6 @@ public static class LegacySettingsNoticeService
             return;
         }
 
-        App.ShowSettingsWindow("General");
+        App.ShowSettingsWindow("Search/Matching");
     }
 }

@@ -242,9 +242,14 @@
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_QuickGuideDesc]}"
                                    Style="{StaticResource SettingsHintText}" Margin="0,2,12,0"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Style="{StaticResource SettingsButton}" VerticalAlignment="Center"
-                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_QuickGuideBtn]}"
-                            Command="{Binding Navigation.OpenOnboardingCommand}"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SettingsButton}" Margin="0,0,8,0" VerticalAlignment="Center"
+                                Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SearchSyntax]}"
+                                Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/Syntax"/>
+                        <Button Style="{StaticResource SettingsButton}" VerticalAlignment="Center"
+                                Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_QuickGuideBtn]}"
+                                Command="{Binding Navigation.OpenOnboardingCommand}"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </StackPanel>

@@ -104,4 +104,27 @@ public sealed class SettingsSearchRankerTests
         Assert.AreEqual("portable", ranked[1].MatchedAlias);
         Assert.AreEqual("Other", ranked[2].Label);
     }
+
+    [TestMethod]
+    public void Rank_RegexTimeout_ClearsPartialResultsAndSetsTimedOutFlag()
+    {
+        var entries = new[]
+        {
+            new SettingsSearchResultItem("aaaa", "Search", "Search", null),
+            new SettingsSearchResultItem(new string('a', 35) + "!", "Search", "Search", null)
+        };
+
+        // Lookahead forces the backtracking engine, triggering SearchRegexTimeoutException on the second entry.
+        var ranked = SettingsSearchRanker.Rank("/^(?=(a+)+$)/", entries, out var timedOut);
+
+        Assert.IsTrue(timedOut);
+        Assert.IsEmpty(ranked);
+
+        var sdkEntries = new[]
+        {
+            new SettingsSearchEntryInfo("aaaa", "Search", 0),
+            new SettingsSearchEntryInfo(new string('a', 35) + "!", "Search", 1)
+        };
+        Assert.IsEmpty(SettingsSearchRanker.RankSdkEntries("/^(?=(a+)+$)/", sdkEntries));
+    }
 }

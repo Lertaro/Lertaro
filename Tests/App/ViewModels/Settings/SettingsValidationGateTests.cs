@@ -288,6 +288,42 @@ public sealed class SettingsValidationGateTests
             "asking through the lazy property would build the page just to be told it is clean");
     }
 
+    [TestMethod]
+    public void Gate_ProjectedPluginTriggerError_BlocksWithoutBuildingPluginsPageAndDeduplicatesWhenShared()
+    {
+        var settings = new UserSettings();
+        var general = new GeneralSettingsViewModel(settings);
+        try
+        {
+            var projectedPlugin = PluginWithKeywordField();
+            var store = new ProjectedPluginStore(
+                settings,
+                (_, _) => projectedPlugin,
+                () => general.DraftTokenPrefix);
+            var loaded = store.GetOrLoad(ProjectedPluginStore.ContentSearchDll);
+            Assert.AreSame(projectedPlugin, loaded);
+
+            // Stage an invalid trigger keyword on the projected field.
+            projectedPlugin.ConfigFields[0].Value = Reserved + "audio";
+
+            var gateWithoutPluginsPage = new SettingsValidationGate(general, () => null, store);
+            var projectedErrors = gateWithoutPluginsPage.Errors;
+            Assert.HasCount(1, projectedErrors);
+            StringAssert.StartsWith(projectedErrors[0], "test_plugin.keyword: ");
+
+            // When Plugins page is later loaded and shares the same PluginInfoViewModel instance,
+            // the error must not be reported twice.
+            var pluginsVm = new PluginManagementViewModel(settings, store, () => general.DraftTokenPrefix);
+            pluginsVm.Plugins.Add(projectedPlugin);
+            var gateWithBoth = new SettingsValidationGate(general, () => pluginsVm, store);
+            Assert.HasCount(1, gateWithBoth.Errors);
+        }
+        finally
+        {
+            general.Cleanup();
+        }
+    }
+
     // The field whose rule is invisible to WPF's Validation.Error, so it used to slip through Apply: an
     // instant-answer trigger keyword starting with a character the search syntax consumes.
     private static PluginInfoViewModel PluginWithKeywordField()

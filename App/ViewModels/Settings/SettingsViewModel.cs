@@ -36,11 +36,12 @@ public class SettingsViewModel : ViewModelBase
         LocalDrive = new LocalDriveSettingsViewModel(_searchService, RefreshLists);
         NetworkDrive = new NetworkDriveSettingsViewModel(_searchService, RefreshLists);
         General = new GeneralSettingsViewModel(_userSettings);
-        General.PendingTriggerKeywords = () => _plugins?.LoadedFields
+        ProjectedPlugins = new ProjectedPluginStore(_userSettings, () => General.DraftTokenPrefix);
+        General.PendingTriggerKeywords = () => CollectLoadedPluginFields()
             .Where(field => field.SchemaField.Validation == PluginSdk.Abstractions.ConfigFieldValidation.TriggerKeyword)
-            .Select(field => field.Value as string ?? string.Empty) ?? [];
+            .Select(field => field.Value as string ?? string.Empty);
         General.PropertyChanged += OnGeneralValidationChanged;
-        Validation = new SettingsValidationGate(General, () => _plugins);
+        Validation = new SettingsValidationGate(General, () => _plugins, ProjectedPlugins);
         Exclusions = new ExclusionSettingsViewModel(_userSettings);
         Blacklist = new BlacklistSettingsViewModel(_userSettings);
         Hotkeys = new HotkeySettingsViewModel(_userSettings, Blacklist);
@@ -52,7 +53,6 @@ public class SettingsViewModel : ViewModelBase
         ApplyCommand = new RelayCommand(() => Apply(), () => CanApply);
         DismissApplyErrorCommand = new RelayCommand(() => ApplyErrorMessage = null);
         _deferred = new DeferredSettingsViewModels(_userSettings, _searchService);
-        ProjectedPlugins = new ProjectedPluginStore(_userSettings);
         Navigation = new SettingsNavigationState(_userSettings, () => _userSettings.Save());
         _statusMonitor = new SettingsStatusMonitor(_searchService, ApplyUiState);
         TranslationManager.Instance.PropertyChanged += OnLanguageChanged;
@@ -211,10 +211,13 @@ public class SettingsViewModel : ViewModelBase
 
     private bool _isSaved;
 
+    private IEnumerable<PluginConfigFieldViewModel> CollectLoadedPluginFields() =>
+        (_plugins?.LoadedFields ?? []).Concat(ProjectedPlugins.LoadedFields).Distinct();
+
     private void OnGeneralValidationChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(General.GlobalTokenPrefix) || _plugins == null) return;
-        foreach (var field in _plugins.LoadedFields)
+        if (e.PropertyName != nameof(General.GlobalTokenPrefix)) return;
+        foreach (var field in CollectLoadedPluginFields())
             field.RefreshTriggerValidation();
     }
 

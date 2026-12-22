@@ -47,7 +47,6 @@ public partial class SettingsWindow : Window
     private PluginManagementSettingsPage? _pagePlugins;
     private AppearanceSettingsPage? _pageAppearance;
     private SystemSettingsPage? _pageSystem;
-    private SearchSyntaxSettingsPage? _pageSearchSyntax;
     private FrameworkElement? _currentPage;
     private readonly SettingsPagePrewarmer _pagePrewarmer;
 
@@ -61,7 +60,6 @@ public partial class SettingsWindow : Window
     internal PluginManagementSettingsPage PagePlugins => _pagePlugins ??= AddPage(new PluginManagementSettingsPage { DataContext = ((SettingsViewModel)DataContext).Plugins });
     internal AppearanceSettingsPage PageAppearance => _pageAppearance ??= AddPage(new AppearanceSettingsPage());
     internal SystemSettingsPage PageSystem => _pageSystem ??= AddPage(new SystemSettingsPage());
-    internal SearchSyntaxSettingsPage PageSearchSyntax => _pageSearchSyntax ??= AddPage(new SearchSyntaxSettingsPage());
 
     private T AddPage<T>(T page) where T : FrameworkElement
     {
