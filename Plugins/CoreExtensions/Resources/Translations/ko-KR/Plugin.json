@@ -211,7 +211,7 @@
   "CoreExtensions_CustomFilterProvider_Name": "사용자 지정 필터(접두사 + 키워드)",
   "CoreExtensions_Config_CustomFiltersGroupLabel": "사용자 지정 필터",
   "CoreExtensions_Config_CustomFiltersLabel": "필터 규칙 목록",
-  "CoreExtensions_Config_CustomFiltersDesc": "항목 분류를 한 목록으로 정리했으며 두 사용을 함께 씁니다: 검색창에 플러그인 토큰 접두사 문자 뒤에 키워드를 입력하거나(예: \\doc), 필터 행으로 표시를 켜서 클릭 가능한 행으로 만들면 전체 검색 창 사이드바와 빠른 창의 유형 필터 바에 동시에 나타납니다. 접두사 문자는 「설정 → 일반 → 시스템」의 앱 공통 값이며, 규칙에서도 같은 방식으로 다른 항목을 참조할 수 있습니다.",
+  "CoreExtensions_Config_CustomFiltersDesc": "항목 분류를 한 목록으로 정리했으며 두 사용을 함께 씁니다: 검색창에 플러그인 토큰 접두사 문자 뒤에 키워드를 입력하거나(예: \\doc), 필터 행으로 표시를 켜서 클릭 가능한 행으로 만들면 전체 검색 창 사이드바와 빠른 창의 유형 필터 바에 동시에 나타납니다. 접두사 문자는 「설정 → 검색 및 정렬 → 일치 및 정렬」의 앱 공통 값이며, 규칙에서도 같은 방식으로 다른 항목을 참조할 수 있습니다.",
   "CoreExtensions_Config_CustomFilters_EnabledLabel": "활성화",
   "CoreExtensions_Config_CustomFilters_KeywordLabel": "트리거 키워드",
   "CoreExtensions_Config_CustomFilters_KeywordDesc": "이 필터의 트리거 키워드입니다. 「규칙」에서 다른 필터를 참조할 때 쓰는 이름이기도 합니다.",

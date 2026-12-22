@@ -211,7 +211,7 @@
   "CoreExtensions_CustomFilterProvider_Name": "自定义过滤器（前导字符 + 关键字）",
   "CoreExtensions_Config_CustomFiltersGroupLabel": "自定义过滤器",
   "CoreExtensions_Config_CustomFiltersLabel": "过滤器规则列表",
-  "CoreExtensions_Config_CustomFiltersDesc": "这是一张条目分类表，两种用法共用：在搜索框输入插件标记前导字符再加关键字（例如 \\doc）；或勾选“显示为筛选行”让它成为可点击的行，同时出现在完整搜索窗口的侧栏和快速窗口的类型筛选栏。前导字符是「设置 → 通用 → 系统」里的全局配置，规则里也可以用同样的写法引用其他条目。",
+  "CoreExtensions_Config_CustomFiltersDesc": "这是一张条目分类表，两种用法共用：在搜索框输入插件标记前导字符再加关键字（例如 \\doc）；或勾选“显示为筛选行”让它成为可点击的行，同时出现在完整搜索窗口的侧栏和快速窗口的类型筛选栏。前导字符是「设置 → 搜索与排序 → 匹配与排序」里的全局配置，规则里也可以用同样的写法引用其他条目。",
   "CoreExtensions_Config_CustomFilters_EnabledLabel": "是否启用",
   "CoreExtensions_Config_CustomFilters_KeywordLabel": "触发关键字",
   "CoreExtensions_Config_CustomFilters_KeywordDesc": "此过滤器的触发词；「规则」栏引用其他过滤器时用的也是这个名字。",

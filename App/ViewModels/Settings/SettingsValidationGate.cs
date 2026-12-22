@@ -27,7 +27,8 @@ namespace Lertaro.App.ViewModels.Settings;
 /// </remarks>
 public sealed class SettingsValidationGate(
     GeneralSettingsViewModel general,
-    Func<PluginManagementViewModel?> plugins) : System.ComponentModel.INotifyPropertyChanged
+    Func<PluginManagementViewModel?> plugins,
+    ProjectedPluginStore? projectedPlugins = null) : System.ComponentModel.INotifyPropertyChanged
 {
     public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
@@ -39,9 +40,24 @@ public sealed class SettingsValidationGate(
         get
         {
             var errors = new List<string>(general.ValidationErrors);
+            var seenPlugins = new HashSet<PluginInfoViewModel>(ReferenceEqualityComparer.Instance);
             var pluginPage = plugins();
             if (pluginPage != null)
-                errors.AddRange(pluginPage.ValidationErrors);
+            {
+                foreach (var plugin in pluginPage.Plugins)
+                {
+                    if (seenPlugins.Add(plugin))
+                        errors.AddRange(plugin.ConfigFields.SelectMany(f => f.Validation.Errors));
+                }
+            }
+            if (projectedPlugins != null)
+            {
+                foreach (var plugin in projectedPlugins.CachedPlugins)
+                {
+                    if (seenPlugins.Add(plugin))
+                        errors.AddRange(plugin.ConfigFields.SelectMany(f => f.Validation.Errors));
+                }
+            }
             return errors;
         }
     }

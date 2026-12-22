@@ -65,12 +65,20 @@ public static class SettingsSearchIndex
             AliasKey: "CoreExtensions_Alias_CustomFilters"),
         new("CoreExtensions_Config_CustomFiltersGroupLabel", "Search", vm => vm.Navigation.SearchTab = "Filters", "RowProjectedCustomFilters", "Search_TabFilters",
             DescriptionKey: "CoreExtensions_Config_CustomFiltersDesc", AliasKey: "CoreExtensions_Alias_CustomFilters"),
-        new("CoreExtensions_Config_QueryTokensGroupLabel", "Search", vm => vm.Navigation.SearchTab = "Filters", "RowProjectedQueryTokens", "Search_TabFilters",
-            AliasKey: "SettingsAlias_QueryTokens"),
         new("Search_TabCommands", "Search", vm => vm.Navigation.SearchTab = "Commands", "TabSearchCommands"),
         new("Command_Name", "Search", vm => vm.Navigation.SearchTab = "Commands", "RowProjectedCommands", "Search_TabCommands"),
         new("CoreExtensions_Config_SearchSettingsTriggerLabel", "Search", vm => vm.Navigation.SearchTab = "Commands", "RowProjectedSettingsTrigger", "Search_TabCommands",
             DescriptionKey: "CoreExtensions_Config_SearchSettingsTriggerDesc", AliasKey: "CoreExtensions_Alias_SearchSettingsTrigger"),
+        new("Settings_SearchSyntax", "Search", vm => vm.Navigation.SearchTab = "Syntax", "TabSearchSyntax",
+            DescriptionKey: "SearchSyntax_Hint", AliasKey: "SettingsAlias_SearchSyntax"),
+        new("SearchSyntax_Tab_Regex", "Search", vm => { vm.Navigation.SearchTab = "Syntax"; vm.Navigation.SearchSyntaxChapter = "Regex"; }, "TabSearchSyntax", "Settings_SearchSyntax",
+            DescriptionKey: "SearchSyntax_Hint", AliasKey: "SettingsAlias_SearchSyntaxRegex"),
+        new("SearchSyntax_Tab_SortFilter", "Search", vm => { vm.Navigation.SearchTab = "Syntax"; vm.Navigation.SearchSyntaxChapter = "SortFilter"; }, "TabSearchSyntax", "Settings_SearchSyntax",
+            DescriptionKey: "SearchSyntax_Hint"),
+        new("SearchSyntax_Tab_Tokens", "Search", vm => { vm.Navigation.SearchTab = "Syntax"; vm.Navigation.SearchSyntaxChapter = "Tokens"; }, "TabSearchSyntax", "Settings_SearchSyntax",
+            DescriptionKey: "SearchSyntax_Hint", AliasKey: "SettingsAlias_QueryTokens"),
+        new("SearchSyntax_Tab_PathJump", "Search", vm => { vm.Navigation.SearchTab = "Syntax"; vm.Navigation.SearchSyntaxChapter = "PathJump"; }, "TabSearchSyntax", "Settings_SearchSyntax",
+            DescriptionKey: "SearchSyntax_Hint"),
 
         // Windows & Interaction
         new("Settings_Windows", "Windows", DescriptionKey: "Windows_Hint"),
@@ -331,9 +339,6 @@ public static class SettingsSearchIndex
         new("Settings_Plugins", "Plugins"),
         new("Plugins_TabManagement", "Plugins", vm => vm.Plugins.IsRuntimeStatusTab = false, "TabManagement"),
         new("Plugins_TabRuntimeStatus", "Plugins", vm => vm.Plugins.IsRuntimeStatusTab = true, "TabRuntimeStatus"),
-
-        // Search syntax help
-        new("Settings_SearchSyntax", "SearchSyntax"),
 
         // Appearance & Language
         new("Settings_Appearance", "Appearance", DescriptionKey: "Appearance_Hint", AliasKey: "SettingsAlias_Appearance"),

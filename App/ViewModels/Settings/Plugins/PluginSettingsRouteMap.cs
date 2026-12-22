@@ -89,7 +89,7 @@ internal static class PluginSettingsRouteMap
             return fieldKey.ToLowerInvariant() switch
             {
                 "customfoldersgroup" => ("Search/AppSources", "Search_TabAppSources"),
-                "searchfiltersgroup" or "customfiltersgroup" or "querytokensgroup" => ("Search/Filters", "Search_TabFilters"),
+                "searchfiltersgroup" or "customfiltersgroup" => ("Search/Filters", "Search_TabFilters"),
                 "commandgroup" or "searchsettingstrigger" => ("Search/Commands", "Search_TabCommands"),
                 "inlinesearchgroup" => ("Windows/InlineSearch", "Windows_TabInlineSearch"),
                 "thumbnailgroup" => ("Windows/Preview", "Windows_TabPreview"),

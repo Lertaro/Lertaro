@@ -15,6 +15,8 @@
   <Project Path="Plugins/BulkRenameUtility/BulkRenameUtility.csproj" />
   <Project Path="Plugins/Tessoa/Tessoa.csproj" />
   <Project Path="Plugins/FileFilters/FileFilters.csproj" />
+  <Project Path="Plugins/Files/Files.csproj" />
+  <Project Path="Plugins/OneCommander/OneCommander.csproj" />
   <Project Path="Plugins/BrowserData/BrowserData.csproj" />
   <Project Path="Plugins/ProcessManager/ProcessManager.csproj" />
   <Project Path="Plugins/WindowSwitcher/WindowSwitcher.csproj" />

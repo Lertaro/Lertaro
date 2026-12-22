@@ -211,7 +211,7 @@
   "CoreExtensions_CustomFilterProvider_Name": "Filtros personalizados (prefijo + palabra clave)",
   "CoreExtensions_Config_CustomFiltersGroupLabel": "Filtros personalizados",
   "CoreExtensions_Config_CustomFiltersLabel": "Reglas de filtro",
-  "CoreExtensions_Config_CustomFiltersDesc": "Una sola lista de categorías de entrada, usada de dos maneras: escribe el prefijo de tokens de complemento seguido de la palabra clave en el cuadro de búsqueda (por ejemplo \\doc), o activa Mostrar como fila de filtro para que sea una fila clicable, que aparece a la vez en la barra lateral de la ventana completa y en la barra de filtros por tipo de la ventana rápida. El prefijo es el común de Configuración → General → Sistema; una regla puede referirse a otra entrada de la misma manera.",
+  "CoreExtensions_Config_CustomFiltersDesc": "Una sola lista de categorías de entrada, usada de dos maneras: escribe el prefijo de tokens de complemento seguido de la palabra clave en el cuadro de búsqueda (por ejemplo \\doc), o activa Mostrar como fila de filtro para que sea una fila clicable, que aparece a la vez en la barra lateral de la ventana completa y en la barra de filtros por tipo de la ventana rápida. El prefijo es el común de Ajustes → Búsqueda y orden → Coincidencia y orden; una regla puede referirse a otra entrada de la misma manera.",
   "CoreExtensions_Config_CustomFilters_EnabledLabel": "Habilitado",
   "CoreExtensions_Config_CustomFilters_KeywordLabel": "Palabra clave",
   "CoreExtensions_Config_CustomFilters_KeywordDesc": "Palabra clave de este filtro. Es también el nombre con el que otras reglas lo referencian.",

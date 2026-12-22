@@ -211,7 +211,7 @@
   "CoreExtensions_CustomFilterProvider_Name": "自訂篩選器（前導字元 + 關鍵字）",
   "CoreExtensions_Config_CustomFiltersGroupLabel": "自訂篩選器",
   "CoreExtensions_Config_CustomFiltersLabel": "篩選器規則清單",
-  "CoreExtensions_Config_CustomFiltersDesc": "這是一張項目分類表，兩種用法共用：在搜尋方塊輸入外掛標記前導字元再加關鍵字（例如 \\doc）；或勾選「顯示為篩選列」讓它成為可點擊的列，同時出現在完整搜尋視窗的側欄和快速視窗的類型篩選欄。前導字元是「設定 → 一般 → 系統」裡的全域設定，規則中也可以用同樣的寫法引用其他項目。",
+  "CoreExtensions_Config_CustomFiltersDesc": "這是一張項目分類表，兩種用法共用：在搜尋方塊輸入外掛標記前導字元再加關鍵字（例如 \\doc）；或勾選「顯示為篩選列」讓它成為可點擊的列，同時出現在完整搜尋視窗的側欄和快速視窗的類型篩選欄。前導字元是「設定 → 搜尋與排序 → 比對與排序」裡的全域設定，規則中也可以用同樣的寫法引用其他項目。",
   "CoreExtensions_Config_CustomFilters_EnabledLabel": "是否啟用",
   "CoreExtensions_Config_CustomFilters_KeywordLabel": "觸發關鍵字",
   "CoreExtensions_Config_CustomFilters_KeywordDesc": "此篩選器的觸發詞；「規則」欄引用其他篩選器時用的也是這個名稱。",

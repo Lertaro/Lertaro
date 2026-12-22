@@ -211,7 +211,7 @@
   "CoreExtensions_CustomFilterProvider_Name": "Custom Filters (prefix + keyword)",
   "CoreExtensions_Config_CustomFiltersGroupLabel": "Custom Filters",
   "CoreExtensions_Config_CustomFiltersLabel": "Filter Rules",
-  "CoreExtensions_Config_CustomFiltersDesc": "One list of entry categories, used both ways: type the plugin token prefix followed by a keyword in the search box (for example \\doc), or turn on Show as a filter row to make it a clickable row, which puts it in the full window's sidebar and the quick window's type filter bar at the same time. The prefix is the app-wide one under Settings → General → System; a rule may reference another entry the same way.",
+  "CoreExtensions_Config_CustomFiltersDesc": "One list of entry categories, used both ways: type the plugin token prefix followed by a keyword in the search box (for example \\doc), or turn on Show as a filter row to make it a clickable row, which puts it in the full window's sidebar and the quick window's type filter bar at the same time. The prefix is the app-wide one under Settings → Search & Ranking → Matching & Ranking; a rule may reference another entry the same way.",
   "CoreExtensions_Config_CustomFilters_EnabledLabel": "Enabled",
   "CoreExtensions_Config_CustomFilters_KeywordLabel": "Trigger Keyword",
   "CoreExtensions_Config_CustomFilters_KeywordDesc": "Trigger keyword for this filter. It is also the name other rules use to reference it.",

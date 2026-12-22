@@ -14,6 +14,7 @@ public sealed class SettingsNavigationStateTests
         Assert.AreEqual(("Windows", "QuickLaunch"), SettingsNavigationState.ResolveRoute("QuickLaunch"));
         Assert.AreEqual(("Library", "History"), SettingsNavigationState.ResolveRoute("History"));
         Assert.AreEqual(("Windows", "QuickPanel"), SettingsNavigationState.ResolveRoute("QuickPanel"));
+        Assert.AreEqual(("Search", "Syntax"), SettingsNavigationState.ResolveRoute("SearchSyntax"));
         Assert.AreEqual(("System", "BackupAbout"), SettingsNavigationState.ResolveRoute("About"));
         Assert.AreEqual(("Home", null), SettingsNavigationState.ResolveRoute(null));
     }
@@ -28,6 +29,8 @@ public sealed class SettingsNavigationStateTests
         Assert.AreEqual(("System", "StartupUpdates"), SettingsNavigationState.ResolveRoute("system/updates"));
         Assert.AreEqual(("Search", "AppSources"), SettingsNavigationState.ResolveRoute("search/portable"));
         Assert.AreEqual(("Search", "Filters"), SettingsNavigationState.ResolveRoute("search/filters"));
+        Assert.AreEqual(("Search", "Syntax"), SettingsNavigationState.ResolveRoute("search/syntax"));
+        Assert.AreEqual(("Search", "Syntax"), SettingsNavigationState.ResolveRoute("search/regex"));
     }
 
     [TestMethod]

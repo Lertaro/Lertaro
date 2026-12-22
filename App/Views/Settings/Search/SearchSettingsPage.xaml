@@ -5,7 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:services="clr-namespace:Lertaro.App.Services"
              xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals"
+             xmlns:conv="clr-namespace:Lertaro.App.Converters"
              xmlns:ctrl="clr-namespace:Lertaro.App.Views.Controls"
+             xmlns:settings="clr-namespace:Lertaro.App.Views.Settings"
              xmlns:sctrl="clr-namespace:Lertaro.App.Views.Settings.Controls"
              mc:Ignorable="d"
              d:DesignHeight="560" d:DesignWidth="760">
@@ -17,61 +19,60 @@
                 <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
+            <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+
             <DataTemplate x:Key="ResultTypeOrderItemTemplate">
                 <Border BorderBrush="{DynamicResource SettingsRowBorderBrush}" BorderThickness="0,0,0,1" Padding="0,9">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                        <Grid Grid.Column="0" Width="18" Height="24" Margin="0,0,10,0" Background="Transparent" VerticalAlignment="Center" Cursor="SizeAll" helpers:DragReorder.IsHandle="True">
-                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                            <Ellipse Grid.Row="0" Grid.Column="0" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
-                            <Ellipse Grid.Row="0" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
-                            <Ellipse Grid.Row="1" Grid.Column="0" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
-                            <Ellipse Grid.Row="1" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
-                            <Ellipse Grid.Row="2" Grid.Column="0" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
-                            <Ellipse Grid.Row="2" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                            <Grid Grid.Column="0" Width="18" Height="24" Margin="0,0,10,0" Background="Transparent" VerticalAlignment="Center" Cursor="SizeAll" helpers:DragReorder.IsHandle="True">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <Ellipse Grid.Row="0" Grid.Column="0" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                                <Ellipse Grid.Row="0" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                                <Ellipse Grid.Row="1" Grid.Column="0" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                                <Ellipse Grid.Row="1" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                                <Ellipse Grid.Row="2" Grid.Column="0" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                                <Ellipse Grid.Row="2" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
+                            </Grid>
+
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBox x:Name="RowResultTypeTrigger" Text="{Binding TriggerChar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="1" Width="32" Height="32" Padding="0"
+                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                         Style="{StaticResource SettingsTextBox}" Margin="0,0,6,0">
+                                    <TextBox.ToolTip>
+                                        <ToolTip>
+                                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeTriggerTooltip]}"
+                                                       TextWrapping="Wrap" MaxWidth="260"/>
+                                        </ToolTip>
+                                    </TextBox.ToolTip>
+                                </TextBox>
+                                <Button Content="&#xE74A;" Style="{StaticResource QuickNavIconButton}"
+                                        ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveUpTooltip]}"
+                                        Command="{Binding DataContext.General.ResultTypeOrder.MoveUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                                <Button Content="&#xE74B;" Style="{StaticResource QuickNavIconButton}"
+                                        ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveDownTooltip]}"
+                                        Command="{Binding DataContext.General.ResultTypeOrder.MoveDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </StackPanel>
                         </Grid>
 
-                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBox x:Name="RowResultTypeTrigger" Text="{Binding TriggerChar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     MaxLength="1" Width="32" Height="32" Padding="0"
-                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                     Style="{StaticResource SettingsTextBox}" Margin="0,0,6,0">
-                                <TextBox.ToolTip>
-                                    <ToolTip>
-                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeTriggerTooltip]}"
-                                                   TextWrapping="Wrap" MaxWidth="260"/>
-                                    </ToolTip>
-                                </TextBox.ToolTip>
-                            </TextBox>
-                            <Button Content="&#xE74A;" Style="{StaticResource QuickNavIconButton}"
-                                    ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveUpTooltip]}"
-                                    Command="{Binding DataContext.General.ResultTypeOrder.MoveUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}"/>
-                            <Button Content="&#xE74B;" Style="{StaticResource QuickNavIconButton}"
-                                    ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveDownTooltip]}"
-                                    Command="{Binding DataContext.General.ResultTypeOrder.MoveDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}"/>
-                        </StackPanel>
-
-                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                                   Text="{Binding ConflictWarning}" FontSize="10"
-                                   Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
-                                   Margin="0,4,0,0" HorizontalAlignment="Left"
-                                   Visibility="{Binding ConflictWarning, Converter={StaticResource StringToVis}}"/>
-                    </Grid>
+                        <TextBlock Text="{Binding Error}" FontSize="11"
+                                   Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"
+                                   Margin="18,4,0,0" HorizontalAlignment="Left"
+                                   Visibility="{Binding Error, Converter={StaticResource NullToVis}}"/>
+                    </StackPanel>
                 </Border>
             </DataTemplate>
         </ResourceDictionary>
@@ -169,7 +170,7 @@
                             </Border.Style>
                         </Border>
                     </StackPanel>
-                    <StackPanel>
+                    <StackPanel Margin="0,0,28,0">
                         <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_TabCommands]}"
                                 Command="{Binding Navigation.SelectSearchTabCommand}" CommandParameter="Commands">
                             <Button.Style>
@@ -195,13 +196,50 @@
                             </Border.Style>
                         </Border>
                     </StackPanel>
+                    <StackPanel>
+                        <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SearchSyntax]}"
+                                Command="{Binding Navigation.SelectSearchTabCommand}" CommandParameter="Syntax">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="Syntax">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="Syntax">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </ctrl:TabStripScrollView>
             <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,0,0,15"/>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Grid.IsSharedSizeScope="True" Margin="0,0,0,16">
+        <Grid Grid.Row="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="Syntax">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <StackPanel Grid.IsSharedSizeScope="True" Margin="0,0,0,16">
                 <!-- Tab 1: Matching & Ranking -->
                 <StackPanel x:Name="TabSearchMatching">
                     <StackPanel.Style>
@@ -268,6 +306,10 @@
                             </Grid>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GlobalTokenPrefixDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding General.PrefixError}"
+                                       Foreground="{DynamicResource ErrorBrush}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding General.HasPrefixError, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                     </Expander>
                 </StackPanel>
@@ -316,14 +358,9 @@
                     <Border x:Name="RowProjectedCustomFilters" Style="{StaticResource SettingsCard}">
                         <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="CustomFiltersGroup"/>
                     </Border>
-
-                    <Expander Style="{StaticResource SettingsAdvancedExpander}"
-                              Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardQueryTokensTitle]}">
-                        <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedQueryTokens" PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="QueryTokensGroup"/>
-                    </Expander>
                 </StackPanel>
 
-                <!-- Tab 3: Commands & Triggers -->
+                <!-- Tab 4: Commands & Triggers -->
                 <StackPanel x:Name="TabSearchCommands">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
@@ -344,7 +381,24 @@
                         <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" FieldKeys="SearchSettingsTrigger"/>
                     </Border>
                 </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Tab 5: Search Syntax & Regex Guide -->
+            <settings:SearchSyntaxSettingsPage x:Name="TabSearchSyntax"
+                                               ShowTitle="False"
+                                               SelectedChapter="{Binding Navigation.SearchSyntaxChapter, Mode=TwoWay}">
+                <settings:SearchSyntaxSettingsPage.Style>
+                    <Style TargetType="settings:SearchSyntaxSettingsPage">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Navigation.SearchTab}" Value="Syntax">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </settings:SearchSyntaxSettingsPage.Style>
+            </settings:SearchSyntaxSettingsPage>
+        </Grid>
     </Grid>
 </UserControl>

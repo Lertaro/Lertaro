@@ -211,7 +211,7 @@
   "CoreExtensions_CustomFilterProvider_Name": "カスタムフィルター（接頭辞 + キーワード）",
   "CoreExtensions_Config_CustomFiltersGroupLabel": "カスタムフィルター",
   "CoreExtensions_Config_CustomFiltersLabel": "フィルタールール一覧",
-  "CoreExtensions_Config_CustomFiltersDesc": "項目の分類を一覧にしたもので、二つの使い方を共有します：検索ボックスでプラグイントークンのプレフィックス文字の後にキーワードを入力する方法（例 \\doc）、そして「フィルター行として表示」をオンにしてクリックできる行にする方法で、後者は全文検索ウィンドウのサイドバーとクイックウィンドウの種類フィルターバーの両方に出ます。プレフィックス文字は「設定 → 一般 → システム」の共通設定で、ルールでも同じ書き方で他の項目を参照できます。",
+  "CoreExtensions_Config_CustomFiltersDesc": "項目の分類を一覧にしたもので、二つの使い方を共有します：検索ボックスでプラグイントークンのプレフィックス文字の後にキーワードを入力する方法（例 \\doc）、そして「フィルター行として表示」をオンにしてクリックできる行にする方法で、後者は全文検索ウィンドウのサイドバーとクイックウィンドウの種類フィルターバーの両方に出ます。プレフィックス文字は「設定 → 検索と並び順 → 一致と優先順位」の共通設定で、ルールでも同じ書き方で他の項目を参照できます。",
   "CoreExtensions_Config_CustomFilters_EnabledLabel": "有効化",
   "CoreExtensions_Config_CustomFilters_KeywordLabel": "トリガーキーワード",
   "CoreExtensions_Config_CustomFilters_KeywordDesc": "このフィルターのトリガーキーワード。「ルール」欄で他のフィルターを参照するときの名前でもあります。",

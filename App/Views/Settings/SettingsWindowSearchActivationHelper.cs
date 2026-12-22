@@ -139,12 +139,11 @@ internal static class SettingsWindowSearchActivationHelper
         "Plugins" => window.PagePlugins,
         "Appearance" => window.PageAppearance,
         "System" => window.PageSystem,
-        "SearchSyntax" => window.PageSearchSyntax,
         _ => null,
     };
 
     // The launch panel's tab-strip menu lands on the data-source checkbox for one tab, not just the
-    // QuickLaunch page: the page opens on the item list, so the section switch happens here too before
+    // Start Page tab: the page opens on the item list, so the section switch happens here too before
     // the same deferred container-resolution + highlight the search reveal uses.
     internal static void ShowQuickLaunchSource(this SettingsWindow window, string sourceId)
     {
@@ -154,14 +153,15 @@ internal static class SettingsWindowSearchActivationHelper
         var source = vm.QuickLaunch.Sources.FirstOrDefault(option =>
             string.Equals(option.Id, sourceId, StringComparison.OrdinalIgnoreCase));
 
-        window.SelectSection("QuickLaunch");
+        window.SelectSection("Windows/QuickLaunch");
         vm.QuickLaunch.SelectedSection = "Sources";
         if (source == null)
             return;
 
         window.Dispatcher.BeginInvoke(new Action(() =>
         {
-            if (window.PageQuickLaunch.FindName("QuickLaunchSourcesList") is ItemsControl list
+            if (window.PageWindows.FindName("TabQuickLaunch") is FrameworkElement quickLaunchPage
+                && quickLaunchPage.FindName("QuickLaunchSourcesList") is ItemsControl list
                 && list.ItemContainerGenerator.ContainerFromItem(source) is FrameworkElement target)
             {
                 target.BringIntoView();

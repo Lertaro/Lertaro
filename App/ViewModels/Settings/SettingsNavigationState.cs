@@ -14,6 +14,7 @@ public sealed class SettingsNavigationState : ViewModelBase
     private readonly UserSettings? _userSettings;
     private readonly Action? _persistOnboarding;
     private string _searchTab = "Matching";
+    private string _searchSyntaxChapter = "Basic";
     private string _windowsTab = "QuickSearch";
     private string _libraryTab = "Favorites";
     private string _systemTab = "StartupUpdates";
@@ -44,6 +45,7 @@ public sealed class SettingsNavigationState : ViewModelBase
     public event Action? OnboardingRequested;
 
     public string SearchTab { get => _searchTab; set => SetProperty(ref _searchTab, value); }
+    public string SearchSyntaxChapter { get => _searchSyntaxChapter; set => SetProperty(ref _searchSyntaxChapter, value); }
     public string WindowsTab { get => _windowsTab; set => SetProperty(ref _windowsTab, value); }
     public string LibraryTab { get => _libraryTab; set => SetProperty(ref _libraryTab, value); }
     public string SystemTab { get => _systemTab; set => SetProperty(ref _systemTab, value); }
@@ -155,6 +157,7 @@ public sealed class SettingsNavigationState : ViewModelBase
             "quicklaunch" => ("Windows", "QuickLaunch"),
             "history" => ("Library", "History"),
             "quickpanel" => ("Windows", "QuickPanel"),
+            "searchsyntax" => ("Search", "Syntax"),
             "about" => ("System", "BackupAbout"),
             _ => (head, tail)
         };
@@ -197,6 +200,7 @@ public sealed class SettingsNavigationState : ViewModelBase
         "appsources" or "portable" or "portableapps" => "AppSources",
         "filters" => "Filters",
         "commands" => "Commands",
+        "syntax" or "searchsyntax" or "regex" => "Syntax",
         _ => null
     };
 

@@ -188,6 +188,21 @@ public sealed class SettingsSearchTargetTests
             Assert.IsNotNull(aboutTab);
             Assert.AreEqual(System.Windows.Visibility.Visible, aboutHost!.Visibility);
             Assert.AreEqual(System.Windows.Visibility.Visible, aboutTab!.Visibility);
+
+            // Search -> Syntax embeds SearchSyntaxSettingsPage with TwoWay chapter binding.
+            window.SelectSection("Search/Syntax");
+            window.PageSearch.Measure(new System.Windows.Size(800, 600));
+            window.PageSearch.Arrange(new System.Windows.Rect(0, 0, 800, 600));
+            window.PageSearch.UpdateLayout();
+            var syntaxTab = window.PageSearch.FindName("TabSearchSyntax") as Lertaro.App.Views.Settings.SearchSyntaxSettingsPage;
+            Assert.IsNotNull(syntaxTab);
+            Assert.AreEqual(System.Windows.Visibility.Visible, syntaxTab!.Visibility);
+            Assert.IsFalse(syntaxTab.ShowTitle);
+
+            var regexEntry = SettingsSearchIndex.Entries.Single(e => e.LabelKey == "SearchSyntax_Tab_Regex");
+            regexEntry.Activate!((SettingsViewModel)window.DataContext);
+            window.PageSearch.UpdateLayout();
+            Assert.AreEqual("Regex", syntaxTab.SelectedChapter);
         }
         finally
         {
