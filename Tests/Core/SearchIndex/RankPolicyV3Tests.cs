@@ -1,4 +1,3 @@
-using Lertaro.Core.IndexV2.Search;
 using Lertaro.Core.SearchIndex;
 
 namespace Lertaro.Core.Tests.SearchIndex;

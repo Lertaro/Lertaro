@@ -33,6 +33,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml"/>
                 <ResourceDictionary Source="../../Resources/Styles/Windows/SearchWindow.xaml"/>
+                <ResourceDictionary Source="../../Resources/Styles/Windows/SettingsWindow.xaml"/>
                 <ResourceDictionary Source="../../Resources/Styles/Windows/SettingsSidebar.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
@@ -73,7 +74,7 @@
                         <!-- Centered in the remaining space between the title and the window buttons,
                              not the sidebar, so the sidebar stays full-width and the search box lives
                              in the title bar as requested. -->
-                        <Border x:Name="SearchBoxBorder" Grid.Column="1" Width="320" Height="28" CornerRadius="{StaticResource CornerRadiusControl}"
+                        <Border x:Name="SearchBoxBorder" Grid.Column="1" Width="380" Height="28" CornerRadius="{StaticResource CornerRadiusControl}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Background="{DynamicResource ControlBackground}"
                                 BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1">
@@ -128,11 +129,12 @@
                      (a layered popup cannot). The painted corner goes with it: an opaque popup paints the
                      client area it does not cover black, so a radius would leave four black wedges. -->
                 <Popup x:Name="SearchResultsPopup" PlacementTarget="{Binding ElementName=SearchBoxBorder}"
-                       Placement="Bottom" Width="320" VerticalOffset="4" StaysOpen="True">
+                       Placement="Bottom" HorizontalOffset="-70" Width="520" VerticalOffset="4" StaysOpen="True">
                     <Border Background="{DynamicResource ContentBg}" BorderBrush="{DynamicResource WindowBorderBrush}"
+                            TextElement.Foreground="{DynamicResource TextPrimary}"
                             BorderThickness="1" Padding="0,4">
                         <StackPanel>
-                            <ListBox x:Name="LstSearchResults" MaxHeight="400"
+                            <ListBox x:Name="LstSearchResults" MaxHeight="440"
                                      BorderThickness="0" Background="Transparent"
                                      ItemContainerStyle="{StaticResource SidebarItemStyle}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -141,23 +143,62 @@
                                      MouseUp="LstSearchResults_MouseUp">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Margin="0,2">
-                                            <TextBlock local:TextHighlighter.Text="{Binding Label}"
-                                                       local:TextHighlighter.HighlightText="{Binding Text, ElementName=TxtSettingsSearch}"
-                                                       local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
-                                                       FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding SectionLabel}" FontSize="11"
+                                        <StackPanel Margin="0,3">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Foreground="{DynamicResource TextPrimary}"
+                                                           local:TextHighlighter.Text="{Binding Label}"
+                                                           local:TextHighlighter.HighlightText="{Binding Text, ElementName=TxtSettingsSearch}"
+                                                           local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
+                                                           FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Margin="8,0,0,0" Padding="6,1" CornerRadius="4"
+                                                        Background="{DynamicResource BadgeBackground}"
+                                                        BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1"
+                                                        VerticalAlignment="Center"
+                                                        Visibility="{Binding MatchedAlias, Converter={StaticResource StringToVis}}">
+                                                    <TextBlock Text="{Binding MatchedAlias}" FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
+                                            <TextBlock Text="{Binding SectionLabel}" FontSize="10"
                                                        Foreground="{DynamicResource TextSecondary2}" Margin="0,2,0,0"
                                                        TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <TextBlock x:Name="TxtSearchNoResults"
-                                       Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SearchNoResults]}"
-                                       Visibility="Collapsed" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource TextSecondary2}" FontSize="12"
-                                       Margin="12,10"/>
+                            <StackPanel x:Name="PanelSearchNoResults" Visibility="Collapsed" Margin="12,10">
+                                <TextBlock x:Name="TxtSearchNoResults"
+                                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SearchNoResults]}"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary2}" FontSize="12"/>
+                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_NoResultsTipTitle]}"
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,8,0,6"/>
+                                <WrapPanel>
+                                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_PortableApps]}"
+                                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/AppSources"
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_ContentSearch]}"
+                                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="Index/ContentSearch"
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_Ranking]}"
+                                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="Index/Exclusions"
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_Hotkey]}"
+                                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="Hotkeys"
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_Elevated]}"
+                                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="System/StartupUpdates"
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                </WrapPanel>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </Popup>
@@ -170,8 +211,6 @@
 
                     <Border Grid.Column="0" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
                         <DockPanel LastChildFill="True">
-                            <!-- Docked Bottom so "About" always sits at the sidebar's bottom edge regardless
-                                 of window height, instead of just trailing the last item in the main list. -->
                             <ListBox x:Name="LstSectionsBottom" DockPanel.Dock="Bottom" BorderThickness="0" Background="Transparent"
                                      Margin="0,0,0,8"
                                      FontSize="15"
@@ -179,26 +218,20 @@
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
                                      SelectionChanged="LstSectionsBottom_SelectionChanged">
-                                <ListBoxItem Tag="Appearance" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Appearance]}">
+                                <ListBoxItem Tag="Appearance" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_AppearanceLang]}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE790;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Appearance]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_AppearanceLang]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                     </StackPanel>
                                 </ListBoxItem>
-                                <ListBoxItem Tag="About" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_About]}">
+                                <ListBoxItem Tag="System" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_System]}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE946;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_About]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                        <TextBlock Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
+                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_System]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                     </StackPanel>
                                 </ListBoxItem>
                             </ListBox>
                             <Border DockPanel.Dock="Bottom" Height="1" Background="{DynamicResource BorderColor}" Margin="8,4"/>
-                            <!-- CanContentScroll="False": a ListBox scrolls by ITEM by default, so its
-                                 viewport is rounded down to a whole number of rows. Every row that
-                                 fits by a fraction is one the viewport does not count, which showed a
-                                 scrollbar with all nine sections already visible and then scrolled a
-                                 full row past the last one into blank space. Pixel scrolling measures
-                                 what is actually there. -->
                             <ListBox x:Name="LstSections" BorderThickness="0" Background="Transparent" Margin="0,8"
                                  FontSize="15"
                                  ItemContainerStyle="{StaticResource SettingsSidebarItemStyle}"
@@ -206,22 +239,28 @@
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  ScrollViewer.CanContentScroll="False"
                                  SelectionChanged="LstSections_SelectionChanged">
-                            <ListBoxItem Tag="Service" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Service]}">
+                            <ListBoxItem Tag="Home" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Home]}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9F5;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Service]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                    <TextBlock Text="&#xE80F;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Home]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                 </StackPanel>
                             </ListBoxItem>
-                            <ListBoxItem Tag="Index" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Index]}">
+                            <ListBoxItem Tag="Search" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Search]}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Search]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem Tag="Windows" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Windows]}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE737;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Windows]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem Tag="Index" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_IndexAndContent]}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE8EF;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Index]}" Style="{StaticResource SidebarNavigationLabel}"/>
-                                </StackPanel>
-                            </ListBoxItem>
-                            <ListBoxItem Tag="General" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_General]}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_General]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_IndexAndContent]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                 </StackPanel>
                             </ListBoxItem>
                             <ListBoxItem Tag="Hotkeys" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Hotkeys]}">
@@ -230,40 +269,22 @@
                                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Hotkeys]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                 </StackPanel>
                             </ListBoxItem>
-                            <ListBoxItem Tag="Plugins" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Plugins]}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xECAA;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Plugins]}" Style="{StaticResource SidebarNavigationLabel}"/>
-                                </StackPanel>
-                            </ListBoxItem>
-                            <ListBoxItem Tag="Favorites" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Favorites]}">
+                            <ListBoxItem Tag="Library" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Library]}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE728;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Favorites]}" Style="{StaticResource SidebarNavigationLabel}"/>
-                                </StackPanel>
-                            </ListBoxItem>
-                            <ListBoxItem Tag="History" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History]}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE81C;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History]}" Style="{StaticResource SidebarNavigationLabel}"/>
-                                </StackPanel>
-                            </ListBoxItem>
-                            <ListBoxItem Tag="QuickLaunch" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickLaunch]}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE768;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickLaunch]}" Style="{StaticResource SidebarNavigationLabel}"/>
-                                </StackPanel>
-                            </ListBoxItem>
-                            <ListBoxItem Tag="QuickPanel" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE8A1;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
-                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Library]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                 </StackPanel>
                             </ListBoxItem>
                             <ListBoxItem Tag="LocalSend" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Title]}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE898;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
                                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Title]}" Style="{StaticResource SidebarNavigationLabel}"/>
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem Tag="Plugins" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Plugins]}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xECAA;" FontFamily="{DynamicResource AppIconFontFamily}" Style="{StaticResource SidebarNavigationIcon}"/>
+                                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Plugins]}" Style="{StaticResource SidebarNavigationLabel}"/>
                                 </StackPanel>
                             </ListBoxItem>
                         </ListBox>
@@ -274,11 +295,37 @@
                          Window template to supply one, and the search result highlight flash (see
                          SettingsSearchHighlight) needs an AdornerLayer somewhere above the settings pages. -->
                     <AdornerDecorator Grid.Column="1" Margin="24,20,24,16">
-                    <!-- Pages are constructed lazily in code-behind (see SettingsWindow's PageXxx
-                         properties) and added to this host on first visit, instead of being declared
-                         here (issue #186): eagerly realizing every settings page's full visual tree up
-                         front made even opening "About" pay for every other tab's construction cost. -->
-                    <Grid x:Name="PagesHost"/>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <!-- Persistent in-page apply error banner with inline Retry instead of modal alert -->
+                            <Border Grid.Row="0" Margin="0,0,0,12" Padding="12,8" CornerRadius="6"
+                                    Background="{DynamicResource ErrorBackground}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1"
+                                    Visibility="{Binding HasApplyError, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding ApplyErrorMessage}" Foreground="{DynamicResource ErrorBrush}"
+                                               FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Grid.Column="1" Style="{StaticResource SettingsButton}" Padding="10,4" FontSize="11" Margin="0,0,6,0"
+                                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_RetryApply]}"
+                                            Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}"/>
+                                    <Button Grid.Column="2" Style="{StaticResource LinkButton}" FontSize="11" VerticalAlignment="Center"
+                                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Close]}"
+                                            Command="{Binding DismissApplyErrorCommand}"/>
+                                </Grid>
+                            </Border>
+                            <!-- Pages are constructed lazily in code-behind (see SettingsWindow's PageXxx
+                                 properties) and added to this host on first visit, instead of being declared
+                                 here (issue #186): eagerly realizing every settings page's full visual tree up
+                                 front made even opening "About" pay for every other tab's construction cost. -->
+                            <Grid x:Name="PagesHost" Grid.Row="1"/>
+                        </Grid>
                     </AdornerDecorator>
                 </Grid>
 

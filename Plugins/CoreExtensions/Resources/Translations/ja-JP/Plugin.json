@@ -235,6 +235,7 @@
   "Command_Config_CurrentDirectory": "現在のフォルダーで実行",
   "Command_Config_CurrentDirectoryDesc": "インライン検索ではそのフォルダー、クイック検索では最後に表示したフォルダーを使用します。フォルダーを取得できていない場合はユーザーフォルダーを使用し、選択したフォルダーが利用できない場合は実行を停止します。",
   "Command_Config_ShowInQuickNav": "クイックナビゲーションに表示",
+  "Command_Config_ShowInQuickNavDesc": "クイックナビゲーションメニュー（エクスプローラーやデスクトップの空白をダブルクリック/中クリック、またはショートカットで開くメニュー）とフォルダーのアクションメニューに「ここでコマンドを実行」を追加します。",
   "Command_RunHere": "ここでコマンドを実行",
   "Command_Input": "コマンド",
   "Command_InputDesc": "空欄で選択したインタープリターを開きます。# は管理者権限、$ は通常権限です。",
@@ -242,5 +243,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "クイックナビゲーションメニューを開いたフォルダーで、選択したインタープリターを使ってコマンドを実行します。",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "サムネイル プレビュー 画像 動画 拡張子",
+  "CoreExtensions_Alias_CustomFolders": "ポータブル アプリ見つからない exe ショートカット スタートメニュー",
+  "CoreExtensions_Alias_RecentFiles": "最近のファイル クイックパネル ダウンロード",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set 設定検索 トリガー",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "インライン検索 Enter 直接開く フォルダ移動",
+  "CoreExtensions_Alias_InlineSearchActions": "インライン検索 クイックコマンド プラグイン",
+  "CoreExtensions_Alias_CustomFilters": "フィルター 分類 :@doc 文書 画像 動画 拡張子"
 }

@@ -54,6 +54,9 @@ public class PluginComponentGroupViewModel : ViewModelBase
 
     public PluginComponentType ComponentType { get; }
     public string GroupName => TranslationManager.Instance[$"Plugins_Type{ComponentType}"];
+    public string GroupDescription => PluginSettingsRouteMap.TranslateOrEmpty(
+        PluginSettingsRouteMap.ResolveComponentGroupDescriptionKey(ComponentType));
+    public bool HasGroupDescription => !string.IsNullOrWhiteSpace(GroupDescription);
     public ObservableCollection<PluginComponentViewModel> Components { get; }
 
     // A single toggleable component has nothing to "select all" -- its own checkbox already does that.
@@ -157,6 +160,12 @@ public class PluginInfoViewModel : ViewModelBase
     public string? WebsiteUrl { get; }
     public string? WebsiteLabel { get; }
     public bool HasWebsite => !string.IsNullOrWhiteSpace(WebsiteUrl);
+    public string? ProjectedSettingsRoute => DllFileName.Equals(ProjectedPluginStore.CoreExtensionsDll, StringComparison.OrdinalIgnoreCase)
+        ? "Search/Matching"
+        : DllFileName.Equals(ProjectedPluginStore.ContentSearchDll, StringComparison.OrdinalIgnoreCase)
+            ? "Index/ContentSearch"
+            : null;
+    public bool HasProjectedSettingsRoute => !string.IsNullOrEmpty(ProjectedSettingsRoute);
     public string DisplayWebsiteLabel => !string.IsNullOrWhiteSpace(WebsiteLabel)
         ? WebsiteLabel
         : TranslationManager.Instance["Plugins_VisitWebsite"];
@@ -287,18 +296,37 @@ public class PluginInfoViewModel : ViewModelBase
     private ICommand? _showConfigCommand;
     public ICommand ShowConfigCommand => _showConfigCommand ??= new RelayCommand(() => IsConfigTab = true);
 
-    // A plugin schema with 2+ top-level Group fields renders them as tabs (like the Hotkeys page)
-    // instead of stacking every group's contents vertically down the page. A single group, or none,
-    // isn't worth a tab bar, so those still render inline via ConfigFields as before.
-    public bool HasMultipleConfigGroups => ConfigFields.Count(f => f.IsGroup) > 1;
-    public List<PluginConfigFieldViewModel> ConfigGroups => ConfigFields.Where(f => f.IsGroup).ToList();
-    public List<PluginConfigFieldViewModel> NonGroupConfigFields => ConfigFields.Where(f => !f.IsGroup).ToList();
+    // A plugin schema with 2+ top-level unprojected Group fields renders them as tabs (like the Hotkeys
+    // page) instead of stacking every group's contents vertically down the page. Fields projected onto
+    // primary Settings pages are surfaced as a read-only summary card so there is only one editable copy.
+    public List<PluginConfigFieldViewModel> ProjectedConfigFields =>
+        ConfigFields.Where(f => ProjectedPluginStore.IsProjectedConfigField(DllFileName, f.SchemaField.Key)).ToList();
+    public IReadOnlyList<ProjectedConfigLink> ProjectedConfigLinks =>
+        ProjectedConfigFields
+            .Select(f =>
+            {
+                var target = PluginSettingsRouteMap.ResolveProjectedFieldRoute(DllFileName, f.SchemaField.Key);
+                return new ProjectedConfigLink(
+                    f.Label,
+                    f.Description,
+                    target?.Route ?? ProjectedSettingsRoute ?? "Home",
+                    PluginSettingsRouteMap.TranslateOrEmpty(target?.TargetLabelKey));
+            })
+            .ToList();
+    public bool HasProjectedConfigFields => ProjectedConfigFields.Count > 0;
+    private List<PluginConfigFieldViewModel> EditableConfigFields =>
+        ConfigFields.Where(f => !ProjectedPluginStore.IsProjectedConfigField(DllFileName, f.SchemaField.Key)).ToList();
+    public bool HasEditableConfigFields => EditableConfigFields.Count > 0;
+
+    public bool HasMultipleConfigGroups => EditableConfigFields.Count(f => f.IsGroup) > 1;
+    public List<PluginConfigFieldViewModel> ConfigGroups => EditableConfigFields.Where(f => f.IsGroup).ToList();
+    public List<PluginConfigFieldViewModel> NonGroupConfigFields => EditableConfigFields.Where(f => !f.IsGroup).ToList();
 
     public ObservableCollection<PluginConfigFieldViewModel>? ActiveConfigGroupChildren
         => HasMultipleConfigGroups ? SelectedConfigGroup?.Children : null;
 
-    public ObservableCollection<PluginConfigFieldViewModel>? FlatConfigFields
-        => !HasMultipleConfigGroups ? ConfigFields : null;
+    public IReadOnlyList<PluginConfigFieldViewModel>? FlatConfigFields
+        => !HasMultipleConfigGroups ? EditableConfigFields : null;
 
     private PluginConfigFieldViewModel? _selectedConfigGroup;
     public PluginConfigFieldViewModel? SelectedConfigGroup

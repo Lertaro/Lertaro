@@ -68,4 +68,35 @@ public sealed class UserSettingsPersistenceTests
             Assert.AreEqual("gitlab-test-token", restored.GitLabUpdateToken);
         }
     }
+
+    [TestMethod]
+    public void LoadFromPath_BrandNewDirectory_LeavesOnboardingVersionZero()
+    {
+        var loaded = UserSettingsPersistence.LoadFromPath(_path, out var persistedJson);
+
+        Assert.IsNull(persistedJson);
+        Assert.AreEqual(0, loaded.OnboardingVersion);
+    }
+
+    [TestMethod]
+    public void LoadFromPath_ExistingSettingsFile_SilentlyMarksOnboarded()
+    {
+        File.WriteAllText(_path, """{"DisabledPluginAssemblies":[]}""");
+
+        var loaded = UserSettingsPersistence.LoadFromPath(_path, out var persistedJson);
+
+        Assert.IsNotNull(persistedJson);
+        Assert.AreEqual(UserSettings.CurrentOnboardingVersion, loaded.OnboardingVersion);
+    }
+
+    [TestMethod]
+    public void LoadFromPath_BackupOnlyProfile_SilentlyMarksOnboarded()
+    {
+        File.WriteAllText(_path + ".bak.1", """{"DisabledPluginAssemblies":[]}""");
+
+        var loaded = UserSettingsPersistence.LoadFromPath(_path, out var persistedJson);
+
+        Assert.IsNull(persistedJson);
+        Assert.AreEqual(UserSettings.CurrentOnboardingVersion, loaded.OnboardingVersion);
+    }
 }

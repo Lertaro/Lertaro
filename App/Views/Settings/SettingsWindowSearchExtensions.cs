@@ -6,7 +6,6 @@ using Lertaro.App.ViewModels.Settings;
 using Lertaro.App.ViewModels.Settings.Plugins;
 using Lertaro.App.ViewModels.Settings.QuickPanel;
 using Lertaro.Core;
-using Lertaro.Core.SearchIndex;
 
 namespace Lertaro.App;
 
@@ -18,7 +17,14 @@ internal static class SettingsWindowSearchExtensions
 
     internal static string BuildBreadcrumb(SettingsSearchEntry entry)
     {
-        var parts = new List<string> { TranslationManager.Instance[entry.Section == "LocalSend" ? "Settings_LocalSend_Title" : $"Settings_{entry.Section}"] };
+        var sectionKey = entry.Section switch
+        {
+            "LocalSend" => "Settings_LocalSend_Title",
+            "Appearance" => "Settings_AppearanceLang",
+            "Index" => "Settings_IndexAndContent",
+            _ => $"Settings_{entry.Section}"
+        };
+        var parts = new List<string> { TranslationManager.Instance[sectionKey] };
         if (entry.TabLabelKey != null)
             parts.Add(TranslationManager.Instance[entry.TabLabelKey]);
         if (entry.SubTabLabelKey != null)
@@ -44,9 +50,23 @@ internal static class SettingsWindowSearchExtensions
     internal static List<SettingsSearchResultItem> BuildAllEntries(SettingsViewModel? vm, bool evaluateConditionalVisibility = true)
     {
         var entries = BuildStaticEntries(evaluateConditionalVisibility ? vm : null);
-        AddDynamicEntries(entries, vm);
+        AddDynamicEntries(entries, vm, loadPluginsIfNeeded: true);
         return entries;
     }
+
+    // Used on live typing inside the Settings window: never triggers a synchronous full-assembly plugin
+    // reflection scan on the first keystroke (issue #186). Primary settings and projected CoreExtensions/
+    // ContentSearch anchors are already in the static index; third-party plugin entries appear as soon as
+    // Plugins has been visited or prewarmed.
+    internal static List<SettingsSearchResultItem> BuildLiveSearchEntries(SettingsViewModel? vm)
+    {
+        var entries = BuildStaticEntries(vm);
+        AddDynamicEntries(entries, vm, loadPluginsIfNeeded: false);
+        return entries;
+    }
+
+    private static string TryTranslate(string? key) =>
+        !string.IsNullOrEmpty(key) && TranslationManager.Instance.TryGet(key, out var value) ? value : string.Empty;
 
     private static List<SettingsSearchResultItem> BuildStaticEntries(SettingsViewModel? vm)
     {
@@ -56,16 +76,25 @@ internal static class SettingsWindowSearchExtensions
             if (entry.IsVisible != null && (vm == null || !entry.IsVisible(vm)))
                 continue;
 
-            results.Add(new SettingsSearchResultItem(TranslationManager.Instance[entry.LabelKey], BuildBreadcrumb(entry), entry.Section, entry.Activate, entry.TargetElementName));
+            results.Add(new SettingsSearchResultItem(
+                TranslationManager.Instance[entry.LabelKey],
+                BuildBreadcrumb(entry),
+                entry.Section,
+                entry.Activate,
+                entry.TargetElementName,
+                Description: TryTranslate(entry.DescriptionKey),
+                Aliases: TryTranslate(entry.AliasKey)));
         }
 
         return results;
     }
 
-    private static void AddDynamicEntries(List<SettingsSearchResultItem> results, SettingsViewModel? vm)
+    private static void AddDynamicEntries(List<SettingsSearchResultItem> results, SettingsViewModel? vm, bool loadPluginsIfNeeded = true)
     {
         var pluginsSectionLabel = TranslationManager.Instance["Settings_Plugins"];
-        var plugins = vm?.Plugins.Plugins ?? (IEnumerable<PluginInfoViewModel>)PluginLoaderHelper.BuildPluginList(UserSettings.Load());
+        var plugins = loadPluginsIfNeeded
+            ? (vm?.Plugins.Plugins ?? (IEnumerable<PluginInfoViewModel>)PluginLoaderHelper.BuildPluginList(UserSettings.Load()))
+            : (IEnumerable<PluginInfoViewModel>?)vm?.ExistingPlugins?.Plugins ?? [];
         // SDK navigation uses positions in the canonical list. The live page may sink disabled
         // plugins or change its display sort; retain its VM instances, but not that display order.
         foreach (var plugin in PluginLoaderHelper.SortForDisplay(plugins))
@@ -79,7 +108,8 @@ internal static class SettingsWindowSearchExtensions
             }
 
             results.Add(new SettingsSearchResultItem(plugin.Name, pluginsSectionLabel, "Plugins", RevealPlugin,
-                Reveal: new SettingsSearchDynamicReveal("PluginsList", capturedPlugin)));
+                Reveal: new SettingsSearchDynamicReveal("PluginsList", capturedPlugin),
+                Description: plugin.Description));
 
             var componentNames = plugin.RawComponents.ToLookup(c => c.DisplayName);
             foreach (var component in plugin.RawComponents)
@@ -89,7 +119,8 @@ internal static class SettingsWindowSearchExtensions
                     breadcrumb += " › " + TranslationManager.Instance[$"Plugins_Type{component.ComponentType}"];
 
                 results.Add(new SettingsSearchResultItem(component.DisplayName, breadcrumb, "Plugins", RevealPlugin,
-                    Reveal: new SettingsSearchDynamicReveal(string.Empty, component)));
+                    Reveal: new SettingsSearchDynamicReveal(string.Empty, component),
+                    Description: component.Description));
             }
 
             var configTabLabel = TranslationManager.Instance["Common_Configure"];
@@ -98,6 +129,11 @@ internal static class SettingsWindowSearchExtensions
             {
                 foreach (var field in fields)
                 {
+                    // Skip fields/groups projected onto primary Settings pages so search never shows
+                    // duplicate entries (the canonical entry lives in SettingsSearchIndex).
+                    if (ProjectedPluginStore.IsProjectedConfigField(capturedPlugin.DllFileName, field.SchemaField.Key))
+                        continue;
+
                     // Keep the top-level tab as the reveal target even when the schema nests a
                     // second Group inside it. The nested group is only a visual section, not one of
                     // PluginInfoViewModel.ConfigGroups, so targeting it would leave the wrong tab
@@ -123,7 +159,9 @@ internal static class SettingsWindowSearchExtensions
                         }
 
                         results.Add(new SettingsSearchResultItem(label, breadcrumb, "Plugins", RevealPluginConfig,
-                            Reveal: new SettingsSearchDynamicReveal(string.Empty, field)));
+                            Reveal: new SettingsSearchDynamicReveal(string.Empty, field),
+                            Description: field.Description,
+                            Aliases: field.SearchAliases));
                     }
 
                     if (field.Children is { Count: > 0 })
@@ -161,16 +199,21 @@ internal static class SettingsWindowSearchExtensions
             }
         }
 
+        var windowsSectionLabel = TranslationManager.Instance["Settings_Windows"];
         var quickPanelSectionLabel = TranslationManager.Instance["Settings_QuickPanel"];
         var quickPanelPluginTabsLabel = TranslationManager.Instance["QuickPanel_PluginTabs"];
         var quickPanelPluginTabs = vm?.QuickPanel.PluginTabs ?? QuickPanelPluginTabCatalog.Available(UserSettings.Load().QuickPanel);
         foreach (var pluginTab in quickPanelPluginTabs)
         {
             var capturedTab = pluginTab;
-            void SelectPluginTabSection(SettingsViewModel v) => v.QuickPanel.SelectedSection = "PluginTabs";
+            void SelectPluginTabSection(SettingsViewModel v)
+            {
+                v.Navigation.WindowsTab = "QuickPanel";
+                v.QuickPanel.SelectedSection = "PluginTabs";
+            }
 
-            results.Add(new SettingsSearchResultItem(capturedTab.Name, $"{quickPanelSectionLabel} › {quickPanelPluginTabsLabel}", "QuickPanel", SelectPluginTabSection,
-                Reveal: new SettingsSearchDynamicReveal("QuickPanelPluginTabsList", capturedTab)));
+            results.Add(new SettingsSearchResultItem(capturedTab.Name, $"{windowsSectionLabel} › {quickPanelSectionLabel} › {quickPanelPluginTabsLabel}", "Windows", SelectPluginTabSection,
+                Reveal: new SettingsSearchDynamicReveal("TabQuickPanel/QuickPanelPluginTabsList", capturedTab)));
         }
     }
 
@@ -184,11 +227,11 @@ internal static class SettingsWindowSearchExtensions
         }
 
         var vm = window.DataContext as SettingsViewModel;
-        var results = RankSearchResults(query, BuildAllEntries(vm));
+        var results = RankSearchResults(query, BuildLiveSearchEntries(vm));
 
         window.LstSearchResults.ItemsSource = results;
         window.LstSearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        window.TxtSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        window.PanelSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         window.SearchResultsPopup.IsOpen = true;
         window.LstSearchResults.SelectedIndex = results.Count > 0 ? 0 : -1;
     }
@@ -234,15 +277,6 @@ internal static class SettingsWindowSearchExtensions
     }
 
     internal static List<SettingsSearchResultItem> RankSearchResults(
-        string query, IEnumerable<SettingsSearchResultItem> entries) => entries
-            .Select((entry, index) => (entry, index))
-            .Where(candidate => FuzzyMatcher.IsMatch(query, candidate.entry.Label))
-            .Select(candidate => (
-                candidate.entry,
-                candidate.index,
-                score: FuzzyMatcher.ComputeMatchWeight(candidate.entry.Label, query)))
-            .OrderByDescending(candidate => candidate.score)
-            .ThenBy(candidate => candidate.index)
-            .Select(candidate => candidate.entry)
-            .ToList();
+        string query, IEnumerable<SettingsSearchResultItem> entries) =>
+        SettingsSearchRanker.Rank(query, entries);
 }

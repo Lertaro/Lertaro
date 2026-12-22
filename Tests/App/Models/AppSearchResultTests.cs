@@ -201,5 +201,5 @@ public sealed class AppSearchResultTests
     [DataRow("Application", false)]
     [DataRow("PluginAction", false)]
     public void IsInstantResult_IsWhatPluginsSeeThroughTheSdkInterface(string kind, bool expected) =>
-        Assert.AreEqual(expected, ((Lertaro.PluginSdk.Abstractions.ISearchResult)new AppSearchResult { ResultKind = kind }).IsInstantResult);
+        Assert.AreEqual(expected, ((PluginSdk.Abstractions.ISearchResult)new AppSearchResult { ResultKind = kind }).IsInstantResult);
 }

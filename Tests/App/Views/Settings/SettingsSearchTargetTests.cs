@@ -18,11 +18,12 @@ public sealed class SettingsSearchTargetTests
     [TestMethod]
     public void QueryAssociations_ActivatesItsOwnHistoryControls()
     {
-        foreach (var target in new[] { "TabQueryAssociations", "TabQueryAssociations/ChkEnable", "TabQueryAssociations/BtnClearAll" })
+        foreach (var target in new[] { "TabHistory/TabQueryAssociations", "TabHistory/TabQueryAssociations/ChkEnable", "TabHistory/TabQueryAssociations/BtnClearAll" })
         {
             _vm.History.SelectedTab = "Search";
             var entry = SettingsSearchIndex.Entries.Single(e => e.TargetElementName == target);
             entry.Activate!(_vm);
+            Assert.AreEqual("History", _vm.Navigation.LibraryTab);
             Assert.AreEqual("Associations", _vm.History.SelectedTab);
         }
     }
@@ -52,8 +53,9 @@ public sealed class SettingsSearchTargetTests
         Assert.IsTrue(folder.IsExpanded);
 
         var processes = SettingsSearchIndex.Entries.Single(e => e.LabelKey == "QuickPanel_ProcessesDesc");
-        Assert.AreEqual("WorkspaceTabs/RowQuickPanelProcesses", processes.TargetElementName);
+        Assert.AreEqual("TabQuickPanel/WorkspaceTabs/RowQuickPanelProcesses", processes.TargetElementName);
         processes.Activate!(_vm);
+        Assert.AreEqual("QuickPanel", _vm.Navigation.WindowsTab);
         Assert.AreEqual("Processes", panel.SelectedSubTab);
         panel.SelectedTab = null;
         Assert.IsFalse(processes.IsVisible!(_vm));
@@ -69,7 +71,7 @@ public sealed class SettingsSearchTargetTests
             _vm.LocalSend.QuickSave = enabled;
             var live = SettingsWindowSearchExtensions.BuildAllEntries(_vm);
             Assert.AreEqual(enabled, live.Any(x => x.TargetElementName == "RowLocalSendDownloadDir"));
-            Assert.AreEqual(_vm.QuickPanel.HasPluginTabs, live.Any(x => x.TargetElementName == "QuickPanelPluginTabsList/RowPluginTabViewList"));
+            Assert.AreEqual(_vm.QuickPanel.HasPluginTabs, live.Any(x => x.TargetElementName == "TabQuickPanel/QuickPanelPluginTabsList/RowPluginTabViewList"));
             var sdk = SettingsWindowSearchExtensions.BuildAllEntries(_vm, false);
             CollectionAssert.AreEqual(before.Select(x => x.Label).ToArray(), sdk.Select(x => x.Label).ToArray());
         }
@@ -87,5 +89,124 @@ public sealed class SettingsSearchTargetTests
         Assert.AreNotEqual(entries[0].SectionLabel, entries[1].SectionLabel);
         Assert.AreSame(first, entries[0].Reveal!.GroupItem);
         Assert.AreSame(second, entries[1].Reveal!.GroupItem);
+    }
+
+    [StaTestMethod]
+    public void ExpandAncestorExpanders_OpensNestedCollapsedExpanders()
+    {
+        var leaf = new System.Windows.Controls.TextBlock { Text = "Leaf" };
+        var inner = new System.Windows.Controls.Expander { IsExpanded = false, Content = leaf };
+        var outer = new System.Windows.Controls.Expander { IsExpanded = false, Content = inner };
+
+        var expanded = SettingsWindowSearchActivationHelper.ExpandAncestorExpanders(leaf);
+
+        Assert.IsTrue(expanded);
+        Assert.IsTrue(inner.IsExpanded);
+        Assert.IsTrue(outer.IsExpanded);
+        Assert.IsFalse(SettingsWindowSearchActivationHelper.ExpandAncestorExpanders(leaf));
+    }
+
+    [TestMethod]
+    public void BuildLiveSearchEntries_DoesNotForcePluginManagementConstruction()
+    {
+        var entries = SettingsWindowSearchExtensions.BuildLiveSearchEntries(_vm);
+
+        Assert.IsNotEmpty(entries);
+        Assert.IsNull(_vm.ExistingPlugins);
+    }
+
+    [TestMethod]
+    public void BuildAllEntries_SkipsProjectedPluginConfigFields()
+    {
+        var settings = new UserSettings();
+        var projectedField = new PluginConfigFieldViewModel(
+            "Lertaro.Plugins.ContentSearch",
+            new PluginSdk.Abstractions.PluginConfigField { Key = "MonitoredFolders", LabelKey = "ProjectedMonitoredFolders" },
+            settings);
+        var unprojectedField = new PluginConfigFieldViewModel(
+            "Lertaro.Plugins.ContentSearch",
+            new PluginSdk.Abstractions.PluginConfigField { Key = "UnprojectedExtraOption", LabelKey = "UnprojectedExtraOption" },
+            settings);
+
+        _vm.Plugins.Plugins.Clear();
+        _vm.Plugins.Plugins.Add(new PluginInfoViewModel(
+            "ContentSearch",
+            "1.0.0",
+            ProjectedPluginStore.ContentSearchDll,
+            "1.0.0",
+            [],
+            [projectedField, unprojectedField]));
+
+        var dynamicEntries = SettingsWindowSearchExtensions.BuildAllEntries(_vm)
+            .Where(e => e.Section == "Plugins")
+            .Select(e => e.Label)
+            .ToList();
+
+        Assert.IsFalse(dynamicEntries.Contains("ProjectedMonitoredFolders"));
+        Assert.IsTrue(dynamicEntries.Contains("UnprojectedExtraOption"));
+    }
+
+    [TestMethod]
+    public void ApplyErrorMessage_UpdatesHasApplyErrorAndClearsViaDismissCommand()
+    {
+        Assert.IsFalse(_vm.HasApplyError);
+
+        _vm.ApplyErrorMessage = "Disk full";
+        Assert.IsTrue(_vm.HasApplyError);
+
+        _vm.DismissApplyErrorCommand.Execute(null);
+        Assert.IsFalse(_vm.HasApplyError);
+        Assert.IsNull(_vm.ApplyErrorMessage);
+    }
+
+    // Constructing the window and every settings page resolves all StaticResource references in BAML,
+    // catching missing dictionary merges (like LinkButton) that XAML compilation does not check.
+    [StaTestMethod]
+    public void SettingsWindow_AndAllSectionPages_BuildWithEveryStaticResourceResolved()
+    {
+        var window = new SettingsWindow();
+        try
+        {
+            Assert.IsNotNull(window.Content);
+            foreach (var section in new[] { "Home", "Search", "Windows", "Index", "Hotkeys", "Library", "LocalSend", "Plugins", "Appearance", "System" })
+            {
+                var page = window.GetSectionPage(section);
+                Assert.IsNotNull(page, $"section '{section}' did not construct a page");
+            }
+            Assert.IsNotNull(new Lertaro.App.Views.Settings.Plugins.PluginCard().Content);
+            Assert.IsNotNull(new Lertaro.App.Views.Settings.Plugins.PluginConfigSection().Content);
+
+            // Backup & About embeds AboutSettingsPage (which sets DataContext = this); verify the
+            // host container reveals it when selected without inheriting the wrong DataContext.
+            window.SelectSection("System/BackupAbout");
+            window.PageSystem.Measure(new System.Windows.Size(800, 600));
+            window.PageSystem.Arrange(new System.Windows.Rect(0, 0, 800, 600));
+            window.PageSystem.UpdateLayout();
+            var aboutHost = window.PageSystem.FindName("TabBackupAboutHost") as System.Windows.FrameworkElement;
+            var aboutTab = window.PageSystem.FindName("TabBackupAbout") as System.Windows.FrameworkElement;
+            Assert.IsNotNull(aboutHost);
+            Assert.IsNotNull(aboutTab);
+            Assert.AreEqual(System.Windows.Visibility.Visible, aboutHost!.Visibility);
+            Assert.AreEqual(System.Windows.Visibility.Visible, aboutTab!.Visibility);
+        }
+        finally
+        {
+            (window.DataContext as SettingsViewModel)?.Cleanup();
+            window.Close();
+        }
+    }
+
+    [TestMethod]
+    public void ToggleHotkeyDisplayValue_AppendsDoubleTapHintOnlyForBareModifier()
+    {
+        _vm.Hotkeys.ToggleHotkeyValue = "Ctrl";
+        Assert.IsTrue(_vm.Hotkeys.IsToggleModifierClick);
+        Assert.Contains(
+            Lertaro.App.Services.TranslationManager.Instance["Hotkeys_ToggleDoubleTapHint"],
+            _vm.Hotkeys.ToggleHotkeyDisplayValue);
+
+        _vm.Hotkeys.ToggleHotkeyValue = "Alt+Space";
+        Assert.IsFalse(_vm.Hotkeys.IsToggleModifierClick);
+        Assert.AreEqual("Alt+Space", _vm.Hotkeys.ToggleHotkeyDisplayValue);
     }
 }

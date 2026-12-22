@@ -1,0 +1,110 @@
+<UserControl x:Class="Lertaro.App.Views.Settings.Controls.HomeQuickStartCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:Lertaro.App.Services"
+             xmlns:ctrl="clr-namespace:Lertaro.App.Views.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="220" d:DesignWidth="700">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SearchWindow.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource SettingsCard}" Margin="0,14,0,4" Padding="16,14"
+            BorderBrush="{DynamicResource AccentBlue}"
+            Visibility="{Binding Navigation.IsOnboardingVisible, Converter={StaticResource BoolToVis}}">
+        <StackPanel>
+            <!-- Header: Title, step badge, skip -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_WindowTitle]}"
+                           VerticalAlignment="Center"/>
+                <Border Grid.Column="1" CornerRadius="4" Padding="7,2" Margin="8,0"
+                        Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Navigation.OnboardingStepLabel}" FontSize="11" Foreground="{DynamicResource BadgeText}"/>
+                </Border>
+                <Button Grid.Column="2" Style="{StaticResource LinkButton}" FontSize="12" VerticalAlignment="Center"
+                        Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Skip]}"
+                        Command="{Binding Navigation.DismissOnboardingCommand}"/>
+            </Grid>
+
+            <!-- Step 1: Core modes + Global Hotkey -->
+            <StackPanel Visibility="{Binding Navigation.IsOnboardingStep1, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step1Title]}"
+                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step1Desc]}"
+                           Style="{StaticResource SettingsHintText}" Margin="0,4,0,10"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step1HotkeyLabel]}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" FontSize="12"/>
+                    <ctrl:HotkeyRecorderControl Width="200" Height="28"
+                                                RequireModifier="True" AllowBareModifier="True" DefaultValue="Ctrl"
+                                                Value="{Binding Hotkeys.ToggleHotkeyValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock VerticalAlignment="Center" Margin="8,0,0,0"
+                               Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_ToggleDoubleTapHint]}"
+                               Style="{StaticResource SettingsHintText}"
+                               Visibility="{Binding Hotkeys.IsToggleModifierClick, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Step 2: Popular features & quick jumps -->
+            <StackPanel Visibility="{Binding Navigation.IsOnboardingStep2, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step2Title]}"
+                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step2Desc]}"
+                           Style="{StaticResource SettingsHintText}" Margin="0,4,0,10"/>
+                <CheckBox IsChecked="{Binding General.StartWithWindows, Mode=TwoWay}" Margin="0,2,0,4"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step2Startup]}"/>
+                <CheckBox IsChecked="{Binding General.RequestElevatedHook, Mode=TwoWay}" Margin="0,2,0,10"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step2Elevated]}"/>
+                <WrapPanel>
+                    <Button Style="{StaticResource SettingsButton}" Margin="0,0,8,4" Padding="10,5" FontSize="12"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step2ContentBtn]}"
+                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="Index/ContentSearch"/>
+                    <Button Style="{StaticResource SettingsButton}" Margin="0,0,0,4" Padding="10,5" FontSize="12"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step2PortableBtn]}"
+                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/AppSources"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Step 3: Search settings in plain words -->
+            <StackPanel Visibility="{Binding Navigation.IsOnboardingStep3, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step3Title]}"
+                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step3Desc]}"
+                           Style="{StaticResource SettingsHintText}" Margin="0,4,0,4"/>
+            </StackPanel>
+
+            <!-- Step navigation footer -->
+            <Grid Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SettingsButton}" Margin="0,0,8,0" Padding="12,5" FontSize="12"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Back]}"
+                            Visibility="{Binding Navigation.CanGoBackOnboarding, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding Navigation.PreviousOnboardingStepCommand}"/>
+                    <Button Style="{StaticResource PrimarySettingsButton}" Padding="14,5" FontSize="12"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Next]}"
+                            Visibility="{Binding Navigation.CanGoNextOnboarding, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding Navigation.NextOnboardingStepCommand}"/>
+                    <Button Style="{StaticResource PrimarySettingsButton}" Padding="14,5" FontSize="12"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Finish]}"
+                            Visibility="{Binding Navigation.IsOnboardingStep3, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding Navigation.FinishOnboardingCommand}"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,6 +1,5 @@
 using Lertaro.Core.IndexV2.Search;
 using Lertaro.Core.SearchIndex.Fzf;
-using Lertaro.Core.Tests.IndexV2;
 using Lertaro.PluginSdk.Helpers;
 
 namespace Lertaro.Core.Tests.IndexV2.Search;

@@ -242,10 +242,27 @@ public partial class InlineSearchWindow : Window, ISearchWindow
     {
         _positioner.InvalidateDialogGeometry();
         InlineOpenedFoldersRefreshHelper.BeginSession(this);
+        var gestureHint = TranslationManager.Instance["InlineSearch_LogoDragResetHint"];
         var hideHint = TranslationManager.Instance["InlineSearch_HideWithMiddleClick"];
         SearchBox.IconClickHint = _manager.ExplorerTracker.IsActiveWindowDialog
-            ? $"{TranslationManager.Instance["InlineSearch_QuickNavTooltip"]}\n{hideHint}" : hideHint;
+            ? $"{TranslationManager.Instance["InlineSearch_QuickNavTooltip"]}\n{gestureHint}\n{hideHint}"
+            : $"{gestureHint}\n{hideHint}";
+        GestureHintBar.Visibility = Core.UserSettings.Load().InlineSearchGestureHintDismissed
+            ? Visibility.Collapsed
+            : Visibility.Visible;
         _activeTimer.Start();
+    }
+
+    private void BtnDismissGestureHint_Click(object sender, RoutedEventArgs e)
+    {
+        GestureHintBar.Visibility = Visibility.Collapsed;
+        var settings = Core.UserSettings.Load();
+        if (!settings.InlineSearchGestureHintDismissed)
+        {
+            settings.InlineSearchGestureHintDismissed = true;
+            settings.Save();
+        }
+        _sizing.ApplyCardHeight();
     }
 
     /// <summary>Puts back the keyboard layout that the last summon adopted from its host.</summary>

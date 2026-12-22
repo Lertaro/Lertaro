@@ -44,16 +44,10 @@ public sealed class IndexRuleSyntaxTests
     }
 
     [TestMethod]
-    public void TrailingSeparator_IsRemovedFromGlob()
-    {
-        Assert.AreEqual("target", Parse("target\\").Text);
-    }
+    public void TrailingSeparator_IsRemovedFromGlob() => Assert.AreEqual("target", Parse("target\\").Text);
 
     [TestMethod]
-    public void ExtendedPathPrefixQuestionMark_IsNotAWildcard()
-    {
-        Assert.AreEqual(IndexRuleKind.Path, Parse(@"\\?\C:\very\long\path").Kind);
-    }
+    public void ExtendedPathPrefixQuestionMark_IsNotAWildcard() => Assert.AreEqual(IndexRuleKind.Path, Parse(@"\\?\C:\very\long\path").Kind);
 
     [TestMethod]
     public void DelimitedInput_IsClassifiedAsRegexAndStoresTheBody()
@@ -95,10 +89,7 @@ public sealed class IndexRuleSyntaxTests
     }
 
     [TestMethod]
-    public void Effect_IsCarriedThrough()
-    {
-        Assert.AreEqual(IndexRuleEffect.High, Parse("build\\", IndexRuleEffect.High).Effect);
-    }
+    public void Effect_IsCarriedThrough() => Assert.AreEqual(IndexRuleEffect.High, Parse("build\\", IndexRuleEffect.High).Effect);
 
     [TestMethod]
     public void ResolvePath_ExpandsEnvironmentVariables()
@@ -131,8 +122,5 @@ public sealed class IndexRuleSyntaxTests
     }
 
     [TestMethod]
-    public void Clean_UnwrapsRepeatedQuotes()
-    {
-        Assert.AreEqual("a b", IndexRuleSyntax.Clean("  \"'a b'\"  "));
-    }
+    public void Clean_UnwrapsRepeatedQuotes() => Assert.AreEqual("a b", IndexRuleSyntax.Clean("  \"'a b'\"  "));
 }

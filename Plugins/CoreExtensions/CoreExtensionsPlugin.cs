@@ -54,6 +54,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                         Key = "ThumbnailExtensions",
                         LabelKey = "CoreExtensions_Config_ThumbnailExtensionsLabel",
                         DescriptionKey = "CoreExtensions_Config_ThumbnailExtensionsDesc",
+                        SearchAliasesKey = "CoreExtensions_Alias_ThumbnailExtensions",
                         FieldType = ConfigFieldType.StringList,
                         DefaultValue = new List<string>
                         {
@@ -75,6 +76,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                         Key = "CustomFolders",
                         LabelKey = "CoreExtensions_Config_CustomFoldersLabel",
                         DescriptionKey = "CoreExtensions_Config_CustomFoldersDesc",
+                        SearchAliasesKey = "CoreExtensions_Alias_CustomFolders",
                         FieldType = ConfigFieldType.StringList,
                         // Windows' own "all apps" folder, so the field starts out naming the one app source
                         // that is meaningful without the user inventing a path. Read from the roots helper
@@ -100,6 +102,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                         Key = Providers.QuickPanel.RecentFilesTabProvider.DirectoriesKey,
                         LabelKey = "CoreExtensions_Config_RecentFilesDirectoriesLabel",
                         DescriptionKey = "CoreExtensions_Config_RecentFilesDirectoriesDesc",
+                        SearchAliasesKey = "CoreExtensions_Alias_RecentFiles",
                         FieldType = ConfigFieldType.StringList,
                         DefaultValue = Providers.QuickPanel.RecentFilesTabProvider.DefaultDirectories()
                     },
@@ -126,6 +129,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                 IsTriggerWord = true,
                 LabelKey = "CoreExtensions_Config_SearchSettingsTriggerLabel",
                 DescriptionKey = "CoreExtensions_Config_SearchSettingsTriggerDesc",
+                SearchAliasesKey = "CoreExtensions_Alias_SearchSettingsTrigger",
                 FieldType = ConfigFieldType.Text,
                 DefaultValue = "set"
             },
@@ -149,6 +153,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                         Key = "InlineSearchAlwaysOpen",
                         LabelKey = "CoreExtensions_Config_InlineSearchAlwaysOpenLabel",
                         DescriptionKey = "CoreExtensions_Config_InlineSearchAlwaysOpenDesc",
+                        SearchAliasesKey = "CoreExtensions_Alias_InlineSearchAlwaysOpen",
                         FieldType = ConfigFieldType.Boolean,
                         DefaultValue = true
                     },
@@ -162,6 +167,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                         Key = "InlineSearchEnableSearchActions",
                         LabelKey = "CoreExtensions_Config_InlineSearchSearchActionsLabel",
                         DescriptionKey = "CoreExtensions_Config_InlineSearchSearchActionsDesc",
+                        SearchAliasesKey = "CoreExtensions_Alias_InlineSearchActions",
                         FieldType = ConfigFieldType.Boolean,
                         DefaultValue = true
                     }
@@ -219,6 +225,7 @@ public class CoreExtensionsPlugin : IPlugin, IActionProvider, IConfigurable
                         Key = Providers.QueryTokens.CustomFilterQueryTokenProvider.SettingKey,
                         LabelKey = "CoreExtensions_Config_CustomFiltersLabel",
                         DescriptionKey = "CoreExtensions_Config_CustomFiltersDesc",
+                        SearchAliasesKey = "CoreExtensions_Alias_CustomFilters",
                         FieldType = ConfigFieldType.Array,
                         DefaultValue = Providers.QueryTokens.CustomFilterQueryTokenProvider.DefaultFiltersSchema(),
                         SubFields = new List<PluginConfigField>

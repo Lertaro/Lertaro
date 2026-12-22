@@ -17,9 +17,22 @@ public static class SettingsSearchService
     public static Action? InvalidateFunc { get; set; }
 
     /// <summary>
+    /// Delegate function set by the host to run its unified multi-field semantic ranker (label,
+    /// colloquial aliases, breadcrumb, description, and cross-field multi-term matching) over the
+    /// searchable settings catalog.
+    /// </summary>
+    public static Func<string, IReadOnlyList<SettingsSearchEntryInfo>>? SearchFunc { get; set; }
+
+    /// <summary>
     /// Gets every currently-reachable settings entry.
     /// </summary>
     public static IReadOnlyList<SettingsSearchEntryInfo> GetEntries() => GetEntriesFunc();
+
+    /// <summary>
+    /// Searches settings entries using the host's unified multi-field ranker when wired.
+    /// </summary>
+    public static IReadOnlyList<SettingsSearchEntryInfo> Search(string query) =>
+        SearchFunc != null ? SearchFunc(query) : Array.Empty<SettingsSearchEntryInfo>();
 
     /// <summary>Notifies the host that the searchable settings entry list may have changed.</summary>
     public static void Invalidate() => InvalidateFunc?.Invoke();
@@ -32,4 +45,13 @@ public static class SettingsSearchService
 /// <param name="Breadcrumb">The translated "Section &gt; Tab &gt; SubTab" path this entry lives under.</param>
 /// <param name="Index">This entry's position in the host's internal list. It is not stable across app
 /// restarts or settings-page changes, and is only meaningful within the same running process.</param>
-public sealed record SettingsSearchEntryInfo(string Label, string Breadcrumb, int Index);
+/// <param name="Description">Optional translated short description shown as subtitle and searched at lower weight.</param>
+/// <param name="Aliases">Optional translated colloquial keywords searched alongside the label.</param>
+/// <param name="MatchedAlias">Optional colloquial alias token that matched the current search query.</param>
+public sealed record SettingsSearchEntryInfo(
+    string Label,
+    string Breadcrumb,
+    int Index,
+    string Description = "",
+    string Aliases = "",
+    string MatchedAlias = "");

@@ -34,18 +34,28 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_CardTitle]}"
                                Style="{StaticResource SettingsSectionTitle}" Margin="0,0,0,6"/>
-                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_CardDesc]}"
-                               Style="{StaticResource SettingsHintText}" Margin="0,0,0,10" TextWrapping="Wrap"/>
-
-                    <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,0,0,10"/>
-                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_PriorityHint]}"
-                               Style="{StaticResource SettingsHintText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_AlwaysTopHint]}"
-                               Style="{StaticResource SettingsHintText}" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_ProgramPriorityHint]}"
-                               Style="{StaticResource SettingsHintText}" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_RegexCostHint]}"
-                               Style="{StaticResource SettingsHintText}" Margin="0,0,0,14" TextWrapping="Wrap"/>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Expander Grid.Column="0" Style="{StaticResource SettingsHintExpander}"
+                                  Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_SyntaxToggle]}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_CardDesc]}"
+                                           Style="{StaticResource SettingsHintText}" Margin="0,0,0,6"/>
+                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_PriorityHint]}"
+                                           Style="{StaticResource SettingsHintText}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_AlwaysTopHint]}"
+                                           Style="{StaticResource SettingsHintText}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_RegexCostHint]}"
+                                           Style="{StaticResource SettingsHintText}"/>
+                            </StackPanel>
+                        </Expander>
+                        <Button Grid.Column="1" Style="{StaticResource LinkButton}" FontSize="11" VerticalAlignment="Top" Margin="12,4,0,0"
+                                Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_JumpProgramOrder]}"
+                                Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/Matching"/>
+                    </Grid>
 
                     <!-- One picker for everything: kind is recognized from the text, only the effect is chosen. -->
                     <Grid Margin="0,0,0,6">

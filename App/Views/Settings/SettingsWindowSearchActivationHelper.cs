@@ -28,8 +28,7 @@ internal static class SettingsWindowSearchActivationHelper
             {
                 if (ResolveNamedElement(window.GetSectionPage(section), targetName) is FrameworkElement target)
                 {
-                    target.BringIntoView();
-                    SettingsSearchHighlight.Show(target);
+                    RevealElement(target);
                 }
             }), DispatcherPriority.ContextIdle);
         }
@@ -45,21 +44,45 @@ internal static class SettingsWindowSearchActivationHelper
                 if (reveal.ListElementName.Length == 0)
                 {
                     if (FindDescendantByDataContext(page, reveal.GroupItem) is not { } found) return;
-                    found.BringIntoView();
-                    SettingsSearchHighlight.Show(found);
+                    RevealElement(found);
                     return;
                 }
 
-                if (page.FindName(reveal.ListElementName) is not ItemsControl list
+                if (ResolveNamedElement(page, reveal.ListElementName) is not ItemsControl list
                     || list.ItemContainerGenerator.ContainerFromItem(reveal.GroupItem) is not FrameworkElement groupContainer)
                     return;
 
                 var target = reveal.ChildItem != null ? FindDescendantByDataContext(groupContainer, reveal.ChildItem) : null;
                 target ??= groupContainer;
-                target.BringIntoView();
-                SettingsSearchHighlight.Show(target);
+                RevealElement(target);
             }), DispatcherPriority.ContextIdle);
         }
+    }
+
+    internal static bool ExpandAncestorExpanders(DependencyObject element)
+    {
+        var expandedAny = false;
+        var current = element;
+        while (current != null)
+        {
+            if (current is Expander expander && !expander.IsExpanded)
+            {
+                expander.IsExpanded = true;
+                expandedAny = true;
+            }
+
+            current = LogicalTreeHelper.GetParent(current)
+                ?? (current is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(current) : null);
+        }
+        return expandedAny;
+    }
+
+    private static void RevealElement(FrameworkElement target)
+    {
+        if (ExpandAncestorExpanders(target))
+            target.UpdateLayout();
+        target.BringIntoView();
+        SettingsSearchHighlight.Show(target);
     }
 
     internal static FrameworkElement? ResolveNamedElement(FrameworkElement? root, string path)
@@ -106,18 +129,16 @@ internal static class SettingsWindowSearchActivationHelper
 
     internal static FrameworkElement? GetSectionPage(this SettingsWindow window, string section) => section switch
     {
-        "Service" => window.PageService,
+        "Home" => window.PageHome,
+        "Search" => window.PageSearch,
+        "Windows" => window.PageWindows,
         "Index" => window.PageIndex,
-        "General" => window.PageGeneral,
-        "Appearance" => window.PageAppearance,
         "Hotkeys" => window.PageHotkeys,
-        "Plugins" => window.PagePlugins,
-        "History" => window.PageHistory,
-        "Favorites" => window.PageFavorites,
-        "QuickLaunch" => window.PageQuickLaunch,
-        "QuickPanel" => window.PageQuickPanel,
+        "Library" => window.PageLibrary,
         "LocalSend" => window.PageLocalSend,
-        "About" => window.PageAbout,
+        "Plugins" => window.PagePlugins,
+        "Appearance" => window.PageAppearance,
+        "System" => window.PageSystem,
         _ => null,
     };
 }

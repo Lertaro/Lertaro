@@ -73,8 +73,8 @@ public sealed class ExplorerSelectionQueryTests
         var itemPoint = list.PointToScreen(new System.Drawing.Point(bounds.Left + 5, bounds.Top + bounds.Height / 2));
         var emptyPoint = list.PointToScreen(new System.Drawing.Point(250, 180));
 
-        Assert.AreEqual<bool?>(true, DesktopIconHitTester.IsPointOnDesktopIcon(handle, itemPoint.X, itemPoint.Y));
-        Assert.AreEqual<bool?>(false, DesktopIconHitTester.IsPointOnDesktopIcon(handle, emptyPoint.X, emptyPoint.Y));
+        Assert.AreEqual(true, DesktopIconHitTester.IsPointOnDesktopIcon(handle, itemPoint.X, itemPoint.Y));
+        Assert.AreEqual(false, DesktopIconHitTester.IsPointOnDesktopIcon(handle, emptyPoint.X, emptyPoint.Y));
         Assert.IsNull(DesktopIconHitTester.IsPointOnDesktopIcon(IntPtr.Zero, 0, 0));
     }
 }

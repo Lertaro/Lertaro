@@ -235,6 +235,7 @@
   "Command_Config_CurrentDirectory": "Ejecutar en el directorio actual",
   "Command_Config_CurrentDirectoryDesc": "Usa el directorio de búsqueda integrada o la última carpeta visitada en búsqueda rápida. Si no se ha obtenido un directorio, usa la carpeta de perfil del usuario; se detiene si el directorio elegido no está disponible.",
   "Command_Config_ShowInQuickNav": "Mostrar en Navegación Rápida",
+  "Command_Config_ShowInQuickNavDesc": "Añade \"Ejecutar un comando aquí\" al menú emergente de Navegación rápida (doble clic/clic central en un espacio vacío del Explorador o escritorio, o con su atajo) y al menú de acciones de carpetas.",
   "Command_RunHere": "Ejecutar un comando aquí",
   "Command_Input": "Comando",
   "Command_InputDesc": "Vacío abre el intérprete seleccionado. El prefijo # usa permisos de administrador y $ permisos normales.",
@@ -242,5 +243,12 @@
   "Plugin_Comp_Desc_CommandQuickNavigationProvider": "Ejecuta comandos en la carpeta de origen del menú de Navegación Rápida con el intérprete seleccionado.",
   "Command_Shell_Cmd": "CMD",
   "Command_Shell_WindowsPowerShell": "Windows PowerShell",
-  "Command_Shell_Pwsh": "PowerShell (pwsh)"
+  "Command_Shell_Pwsh": "PowerShell (pwsh)",
+  "CoreExtensions_Alias_ThumbnailExtensions": "miniatura vista previa imagen video extensiones",
+  "CoreExtensions_Alias_CustomFolders": "portable aplicacion programa no aparece exe acceso directo menu inicio",
+  "CoreExtensions_Alias_RecentFiles": "archivos recientes panel rapido descargas",
+  "CoreExtensions_Alias_SearchSettingsTrigger": "set buscar ajustes disparador",
+  "CoreExtensions_Alias_InlineSearchAlwaysOpen": "busqueda integrada enter abrir directamente carpeta",
+  "CoreExtensions_Alias_InlineSearchActions": "busqueda integrada comandos acciones",
+  "CoreExtensions_Alias_CustomFilters": "filtro categoria :@doc documento imagen video extension"
 }

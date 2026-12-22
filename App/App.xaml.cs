@@ -183,7 +183,7 @@ public partial class App : Application
         HookClient.Start();
         // Subscribed here rather than at first use: a hook dropped during a sleep has to be noticed by the
         // very next resume, and the launcher spends its life hidden.
-        Services.HookResumeWatcher.EnsureWatching();
+        HookResumeWatcher.EnsureWatching();
         // Set up the quick panel. Built here rather than lazily on the first hotkey so the handler above always
         // has something to call; it creates no window of its own until it is first opened.
         _quickPanelManager = new Services.QuickPanel.QuickPanelManager();
@@ -268,10 +268,17 @@ public partial class App : Application
                 var entries = SettingsWindowSearchExtensions.BuildAllEntries(vm: null);
                 var list = new List<PluginSdk.Services.SettingsSearchEntryInfo>(entries.Count);
                 for (var i = 0; i < entries.Count; i++)
-                    list.Add(new PluginSdk.Services.SettingsSearchEntryInfo(entries[i].Label, entries[i].SectionLabel, i));
+                    list.Add(new PluginSdk.Services.SettingsSearchEntryInfo(
+                        entries[i].Label,
+                        entries[i].SectionLabel,
+                        i,
+                        entries[i].Description,
+                        entries[i].Aliases));
                 cachedSettingsSearchEntries = list;
                 return cachedSettingsSearchEntries;
             };
+            PluginSdk.Services.SettingsSearchService.SearchFunc = query =>
+                Helpers.SettingsSearchRanker.RankSdkEntries(query, PluginSdk.Services.SettingsSearchService.GetEntries());
             PluginSdk.Logger.LogAction = (msg, lvl) => Logger.Log(msg, (LogLevel)(int)lvl);
             if (TranslationManager.Instance.CurrentCulture != settings.PreferredLanguage)
                 TranslationManager.Instance.CurrentCulture = settings.PreferredLanguage;
@@ -350,7 +357,7 @@ public partial class App : Application
         Services.Notifications.NotificationService.Shutdown();
         _favoriteHotkeys?.Dispose(); _favoriteHotkeys = null;
         foreach (var provider in PluginManager.Instance.AllSearchScopeProviders.OfType<IDisposable>()) provider.Dispose();
-        Services.HookResumeWatcher.StopWatching();
+        HookResumeWatcher.StopWatching();
         HookClient?.Stop(); HookClient?.Dispose(); HookClient = null;
         AppPipeService.StopServer(); AppSearchPipeService.StopServer(); Services.Everything.EverythingServiceBootstrapper.Stop(); InlineSearchManager.Instance.Dispose(); CloseAllManagedWindows();
         if (_appMutex != null) { try { _appMutex.ReleaseMutex(); } catch { } _appMutex.Dispose(); }

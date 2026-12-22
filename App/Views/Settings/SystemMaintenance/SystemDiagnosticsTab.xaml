@@ -1,0 +1,70 @@
+<UserControl x:Class="Lertaro.App.Views.Settings.SystemMaintenance.SystemDiagnosticsTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:Lertaro.App.Services"
+             xmlns:settings="clr-namespace:Lertaro.App.Views.Settings"
+             mc:Ignorable="d"
+             d:DesignHeight="520" d:DesignWidth="720">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SearchWindow.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Single outer ScrollViewer so top cards and expanded diagnostics never squeeze the embedded
+         service log panel into zero height at normal window sizes. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,16">
+            <!-- Card 1: Performance & External Compatibility -->
+            <Border Style="{StaticResource SettingsCard}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardCompatTitle]}"
+                               FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+
+                    <CheckBox x:Name="RowEnableEverythingIpc"
+                              Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_EnableEverythingIpc]}"
+                              IsChecked="{Binding General.EnableEverythingIpc, Mode=TwoWay}" Margin="0,4"/>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_EnableEverythingIpcDesc]}"
+                               Style="{StaticResource SettingsHintText}" Margin="24,0,0,6"/>
+
+                    <CheckBox x:Name="RowHardwareAcceleration"
+                              Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_HardwareAcceleration]}"
+                              IsChecked="{Binding General.EnableHardwareAcceleration, Mode=TwoWay}" Margin="0,4"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Collapsible Diagnostic Options -->
+            <Expander Style="{StaticResource SettingsAdvancedExpander}"
+                      Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardDiagnosticsTitle]}">
+                <StackPanel>
+                    <Grid x:Name="RowLogLevel">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto" MinWidth="150"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LogLevel]}"
+                                   Margin="0,0,16,0" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" Style="{StaticResource SettingsComboBox}"
+                                  ItemsSource="{Binding General.LogLevelOptions}"
+                                  DisplayMemberPath="Label"
+                                  SelectedItem="{Binding General.SelectedLogLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+                    <CheckBox x:Name="RowEnableRankingDetailsExport"
+                              Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_EnableRankingDetailsExport]}"
+                              IsChecked="{Binding General.EnableRankingDetailsExport, Mode=TwoWay}" Margin="0,12,0,0"/>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_EnableRankingDetailsExportDesc]}"
+                               Style="{StaticResource SettingsHintText}" Margin="24,2,0,0"/>
+                </StackPanel>
+            </Expander>
+
+            <!-- Embedded Service Status & Log Viewer with dedicated height so logs stay comfortably readable -->
+            <settings:ServiceSettingsPage x:Name="SubPageService" Height="460" Margin="0,16,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

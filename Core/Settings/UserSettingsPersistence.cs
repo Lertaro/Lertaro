@@ -58,7 +58,10 @@ internal static class UserSettingsPersistence
         var hasPersistedData = json != null;
         persistedJson = json;
         if (settings != null)
+        {
+            MarkExistingProfileOnboarded(settings);
             return settings;
+        }
         for (var index = 1; index <= BackupCount; index++)
         {
             var backup = SettingsFileReader.ReadIfPresent($"{path}.bak.{index}");
@@ -68,10 +71,17 @@ internal static class UserSettingsPersistence
             if (settings == null) continue;
             // The primary still needs restoring, even when the next save changes no preferences.
             persistedJson = null;
+            MarkExistingProfileOnboarded(settings);
             return settings;
         }
         return !hasPersistedData ? new UserSettings()
             : throw new InvalidDataException($"No valid user settings remain at '{path}'. Restore a backup before saving.");
+    }
+
+    private static void MarkExistingProfileOnboarded(UserSettings settings)
+    {
+        if (settings.OnboardingVersion < UserSettings.CurrentOnboardingVersion)
+            settings.OnboardingVersion = UserSettings.CurrentOnboardingVersion;
     }
 
     internal static void ProtectStoredUpdateTokens(string settingsPath)

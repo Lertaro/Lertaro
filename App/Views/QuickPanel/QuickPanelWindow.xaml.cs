@@ -26,6 +26,12 @@ public partial class QuickPanelWindow : Window,
     public void OpenFileOrFolderAsAdminExternal(string path) => FileExecutor.OpenFileOrFolderAsAdmin(path);
     public void HideWindow() => Services.QuickPanel.QuickPanelManager.Instance?.Hide();
 
+    private void BtnQuickPanelSettings_Click(object sender, RoutedEventArgs e)
+    {
+        HideWindow();
+        Services.AppWindow.AppWindowManager.ShowSettingsWindow("Windows/QuickPanel");
+    }
+
     public QuickPanelWindow(QuickPanelViewModel viewModel)
     {
         InitializeComponent();

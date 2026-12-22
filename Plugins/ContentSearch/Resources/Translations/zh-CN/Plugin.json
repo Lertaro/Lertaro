@@ -32,5 +32,10 @@
   "ContentSearch_NotificationIndexStoppedTitle": "内容索引已中断",
   "ContentSearch_NotificationIndexStoppedMessage": "索引已中断，当前可检索 {0} 个文件。",
   "ContentSearch_NotificationIndexPausedTitle": "内容索引已暂停",
-  "ContentSearch_NotificationIndexPausedMessage": "索引因达到体积上限而停止，当前可检索 {0} 个文件；提高上限或清空索引后可继续。"
+  "ContentSearch_NotificationIndexPausedMessage": "索引因达到体积上限而停止，当前可检索 {0} 个文件；提高上限或清空索引后可继续。",
+  "ContentSearch_Alias_Trigger": "搜正文 全文搜索 文档内容 cs PDF Word 内容搜索",
+  "ContentSearch_Alias_Folders": "搜正文 全文搜索 文档目录 索引文件夹 白名单 PDF Word",
+  "ContentSearch_Alias_Limits": "正文索引 大小限制 体积上限 占用空间 数据库",
+  "ContentSearch_Alias_Extensions": "正文后缀 文件类型 PDF Word Excel PPT txt md",
+  "ContentSearch_Alias_Exclusions": "正文排除 忽略目录 正则 黑名单"
 }

@@ -65,7 +65,7 @@ internal sealed class ActionsMenuExecutor
             // The modal dialog deactivates the quick window, and its normal focus-loss path would hide
             // the window behind the dialog. Flag the modal span so that path stays out of the way; a
             // hidden owner cannot be reactivated, which is what left the IME stranded before.
-            var quick = _view as Lertaro.App.QuickSearchWindow;
+            var quick = _view as QuickSearchWindow;
             quick?.BeginModalAction();
             try
             {

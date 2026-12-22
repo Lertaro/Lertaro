@@ -2,7 +2,6 @@ using System.Windows;
 using Lertaro.Core;
 
 using Lertaro.App.Services.Plugin;
-using Lertaro.App.Helpers.Visuals;
 namespace Lertaro.App.Services.Theme;
 
 public class ThemeManager

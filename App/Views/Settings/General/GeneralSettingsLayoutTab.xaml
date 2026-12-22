@@ -189,22 +189,5 @@
                 </Grid>
             </StackPanel>
         </Border>
-
-        <Border Style="{StaticResource SettingsCard}" Margin="0,12,0,0">
-            <StackPanel>
-                <TextBlock x:Name="RowResultTypeOrderList" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeOrderTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
-                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeOrderHint]}"
-                           Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-
-                <ItemsControl x:Name="ResultTypes" ItemsSource="{Binding General.ResultTypeOrder.Items}" ItemTemplate="{StaticResource ResultTypeOrderItemTemplate}" helpers:DragReorder.IsEnabled="True">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <VirtualizingStackPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </StackPanel>
-        </Border>
     </StackPanel>
 </UserControl>

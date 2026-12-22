@@ -21,7 +21,7 @@ public sealed class ShellIconHelperTests
         var semaphore = (SemaphoreSlim)typeof(AppSearchResultDisplaySupport)
             .GetField("IconSemaphore", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
         var permits = 0;
-        var refreshed = new TaskCompletionSource(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+        var refreshed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var previous = new BitmapImage();
         previous.Freeze();
         var row = new AppSearchResult { FullPath = @"C:\missing-issue504\test.exe" };

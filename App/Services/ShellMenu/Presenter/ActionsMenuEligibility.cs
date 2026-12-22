@@ -1,4 +1,3 @@
-using Lertaro.App.Services.Plugin;
 using Lertaro.PluginSdk.Abstractions.Plugins;
 
 namespace Lertaro.App.Services.ShellMenu.Presenter;

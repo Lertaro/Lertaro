@@ -4,7 +4,7 @@ public static class SearchQueryParser
 {
     public static ParsedSearchQuery Parse(string query)
     {
-        query = Lertaro.Core.SearchIndex.SearchTextNormalizer.Normalize(query);
+        query = SearchTextNormalizer.Normalize(query);
         var normalizedQuery = NormalizePathSeparators(query.Trim()).ToLowerInvariant();
         if (ContainsPathSeparator(normalizedQuery))
         {

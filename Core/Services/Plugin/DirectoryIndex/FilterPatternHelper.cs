@@ -8,9 +8,9 @@ public static class FilterPatternHelper
 {
     // Filename scopes admit directories for navigation; category is an independent constraint.
     internal static bool MatchesSearchResult(string name, bool isDirectory, string[]? patterns,
-        Lertaro.PluginSdk.Helpers.SearchCategoryFilter category) =>
-        (category == Lertaro.PluginSdk.Helpers.SearchCategoryFilter.Folder ? isDirectory
-            : Lertaro.PluginSdk.Helpers.SearchCategoryClassifier.Matches(category, name, isDirectory))
+        PluginSdk.Helpers.SearchCategoryFilter category) =>
+        (category == PluginSdk.Helpers.SearchCategoryFilter.Folder ? isDirectory
+            : PluginSdk.Helpers.SearchCategoryClassifier.Matches(category, name, isDirectory))
         && (isDirectory || patterns == null || Matches(name, patterns));
 
     public static string[] Split(string filterPattern)

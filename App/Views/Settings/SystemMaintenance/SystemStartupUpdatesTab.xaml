@@ -1,0 +1,154 @@
+<UserControl x:Class="Lertaro.App.Views.Settings.SystemMaintenance.SystemStartupUpdatesTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:Lertaro.App.Services"
+             xmlns:ctrl="clr-namespace:Lertaro.App.Views.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="700">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SearchWindow.xaml"/>
+                <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <DataTemplate x:Key="MirrorEditorTemplate">
+                <TextBox Style="{StaticResource SettingsTextBox}"
+                         Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Card 1: Startup & Permissions -->
+        <Border Style="{StaticResource SettingsCard}" Margin="0">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardStartupTitle]}"
+                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+
+                <CheckBox x:Name="RowStartup"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_Startup]}"
+                          IsChecked="{Binding General.StartWithWindows, Mode=TwoWay}" Margin="0,4"/>
+
+                <CheckBox x:Name="RowHideTrayIcon"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_HideTrayIcon]}"
+                          IsChecked="{Binding General.HideTrayIcon, Mode=TwoWay}" Margin="0,4"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <CheckBox x:Name="RowElevatedHook"
+                              Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ElevatedHook]}"
+                              IsChecked="{Binding General.RequestElevatedHook, Mode=TwoWay}" VerticalAlignment="Center"/>
+                    <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
+                            Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
+                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_EffectHookReload]}"
+                                   FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                    </Border>
+                </StackPanel>
+                <Expander Style="{StaticResource SettingsHintExpander}" Margin="24,0,0,4"
+                          Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_ElevatedHookToggle]}">
+                    <TextBlock Style="{StaticResource SettingsHintText}"
+                               Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ElevatedHookHint]}"/>
+                </Expander>
+            </StackPanel>
+        </Border>
+
+        <!-- Card 2: Updates -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardUpdatesTitle]}"
+                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Style="{StaticResource LinkButton}" FontSize="12"
+                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CheckUpdateNow]}"
+                            Command="{Binding Navigation.NavigateCommand}" CommandParameter="System/BackupAbout"/>
+                </Grid>
+
+                <CheckBox x:Name="RowAutoCheckUpdates"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_AutoCheckUpdates]}"
+                          IsChecked="{Binding General.AutoCheckUpdates, Mode=TwoWay}" Margin="0,4"/>
+
+                <CheckBox x:Name="RowAutoSilentUpdate"
+                          Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_AutoSilentUpdate]}"
+                          IsChecked="{Binding General.AutoSilentUpdate, Mode=TwoWay}"
+                          IsEnabled="{Binding General.IsAutoSilentUpdateEnabled}" Margin="0,4"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Collapsible Advanced Card: Download Mirrors & Tokens -->
+        <Expander Style="{StaticResource SettingsAdvancedExpander}"
+                  Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardUpdateSourcesTitle]}">
+            <StackPanel>
+                <TextBlock x:Name="RowGitHubMirrors" Margin="0,0,0,4"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubMirrors]}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="1" Margin="0,0,8,4" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary2}"/>
+                    <ctrl:InlineEditorHost Grid.Row="0" Grid.Column="1" Margin="0,0,0,4" AutoExpandEnabled="True"
+                                           EditorTemplate="{StaticResource MirrorEditorTemplate}"
+                                           DataContext="{Binding General.UpdateMirrors.Slots[0]}">
+                        <ctrl:InlineEditorHost.NormalContent>
+                            <TextBox Style="{StaticResource SettingsTextBox}" Width="260" HorizontalAlignment="Left"
+                                     Text="{Binding Value, Mode=TwoWay, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+                        </ctrl:InlineEditorHost.NormalContent>
+                    </ctrl:InlineEditorHost>
+                    <TextBlock Grid.Row="1" Text="2" Margin="0,0,8,4" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary2}"/>
+                    <ctrl:InlineEditorHost Grid.Row="1" Grid.Column="1" Margin="0,0,0,4" AutoExpandEnabled="True"
+                                           EditorTemplate="{StaticResource MirrorEditorTemplate}"
+                                           DataContext="{Binding General.UpdateMirrors.Slots[1]}">
+                        <ctrl:InlineEditorHost.NormalContent>
+                            <TextBox Style="{StaticResource SettingsTextBox}" Width="260" HorizontalAlignment="Left"
+                                     Text="{Binding Value, Mode=TwoWay, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+                        </ctrl:InlineEditorHost.NormalContent>
+                    </ctrl:InlineEditorHost>
+                    <TextBlock Grid.Row="2" Text="3" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary2}"/>
+                    <ctrl:InlineEditorHost Grid.Row="2" Grid.Column="1" AutoExpandEnabled="True"
+                                           EditorTemplate="{StaticResource MirrorEditorTemplate}"
+                                           DataContext="{Binding General.UpdateMirrors.Slots[2]}">
+                        <ctrl:InlineEditorHost.NormalContent>
+                            <TextBox Style="{StaticResource SettingsTextBox}" Width="260" HorizontalAlignment="Left"
+                                     Text="{Binding Value, Mode=TwoWay, NotifyOnValidationError=True, ValidatesOnExceptions=True}"/>
+                        </ctrl:InlineEditorHost.NormalContent>
+                    </ctrl:InlineEditorHost>
+                </Grid>
+                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubMirrorsHint]}"
+                           Style="{StaticResource SettingsHintText}" Margin="0,4,0,0"/>
+
+                <TextBlock x:Name="RowGitHubToken" Margin="0,12,0,4"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubToken]}"/>
+                <ctrl:TokenTextBox Style="{StaticResource SettingsTextBox}"
+                                   AutomationProperties.LabeledBy="{Binding ElementName=RowGitHubToken}"
+                                   Token="{Binding General.UpdateMirrors.GitHubToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,4,0,0"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitHubTokenHint]}"/>
+
+                <TextBlock x:Name="RowGitLabToken" Margin="0,12,0,4"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitLabToken]}"/>
+                <ctrl:TokenTextBox Style="{StaticResource SettingsTextBox}"
+                                   AutomationProperties.LabeledBy="{Binding ElementName=RowGitLabToken}"
+                                   Token="{Binding General.UpdateMirrors.GitLabToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Style="{StaticResource SettingsHintText}" Margin="0,4,0,0">
+                    <Run Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitLabTokenHint], Mode=OneWay}"/><Run Text=" "/>
+                    <Hyperlink NavigateUri="https://docs.gitlab.com/user/profile/personal_access_tokens"
+                               RequestNavigate="Hyperlink_RequestNavigate">
+                        <Run Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GitLabTokenLink], Mode=OneWay}"/>
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

@@ -30,7 +30,7 @@ public sealed class RankedSearchResultComparerTests
     {
         var result = new SearchResult
         {
-            Name = name ?? System.IO.Path.GetFileName(path),
+            Name = name ?? Path.GetFileName(path),
             Path = path,
             IsDir = isDir,
             Drive = drive,
@@ -67,8 +67,7 @@ public sealed class RankedSearchResultComparerTests
                 Row(@"D:\dir\strong.txt", rank: Strong)));
 
     [TestMethod]
-    public void Compare_HighPriorityWeak_AfterNormalStrong()
-    {
+    public void Compare_HighPriorityWeak_AfterNormalStrong() =>
         // The 0.8 exchange rate again: a high bucket bought with a weak match (16) loses to a normal
         // bucket with a strong one (18).
         CollectionAssert.AreEqual(
@@ -76,7 +75,6 @@ public sealed class RankedSearchResultComparerTests
             Order(
                 Row(@"D:\dir\high.txt", rank: Weak, effect: IndexRuleEffect.High),
                 Row(@"D:\dir\normal.txt", rank: Strong)));
-    }
 
     [TestMethod]
     public void Compare_LowPriorityStrong_AfterNormalWeak() =>

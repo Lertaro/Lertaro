@@ -36,7 +36,7 @@ internal static class CommandSettings
         {
             ShellField(),
             new() { Key = "CommandUseCurrentDirectory", LabelKey = "Command_Config_CurrentDirectory", DescriptionKey = "Command_Config_CurrentDirectoryDesc", FieldType = ConfigFieldType.Boolean, DefaultValue = false },
-            new() { Key = "CommandShowInQuickNav", LabelKey = "Command_Config_ShowInQuickNav", FieldType = ConfigFieldType.Boolean, DefaultValue = false }
+            new() { Key = "CommandShowInQuickNav", LabelKey = "Command_Config_ShowInQuickNav", DescriptionKey = "Command_Config_ShowInQuickNavDesc", FieldType = ConfigFieldType.Boolean, DefaultValue = false }
         }
     };
 

@@ -19,26 +19,20 @@ public static class AppWindowManager
     private static int _settingsRequest;
     private static SearchWindow? _searchWindow;
 
-    public static void ShowSettingsWindow(string? targetSection = null)
-    {
-        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
-        {
-            var window = BeginSettingsRequest();
-            if (!string.IsNullOrEmpty(targetSection))
-                window.SelectSection(targetSection);
+    public static void ShowSettingsWindow(string? targetSection = null) => System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+                                                                                {
+                                                                                    var window = BeginSettingsRequest();
+                                                                                    if (!string.IsNullOrEmpty(targetSection))
+                                                                                        window.SelectSection(targetSection);
 
-            ShowAndActivateSettings(window);
-            window.FocusSearchBox();
-        });
-    }
+                                                                                    ShowAndActivateSettings(window);
+                                                                                    window.FocusSearchBox();
+                                                                                });
 
-    public static void ShowSettingsWindowEntry(int entryIndex)
-    {
-        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
-        {
-            _ = ShowSettingsEntryAsync(BeginSettingsRequest(), entryIndex);
-        });
-    }
+    public static void ShowSettingsWindowEntry(int entryIndex) => System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+                                                                       {
+                                                                           _ = ShowSettingsEntryAsync(BeginSettingsRequest(), entryIndex);
+                                                                       });
 
     private static SettingsWindow BeginSettingsRequest()
     {

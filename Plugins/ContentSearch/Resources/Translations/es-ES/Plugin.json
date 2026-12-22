@@ -32,5 +32,10 @@
   "ContentSearch_NotificationIndexStoppedTitle": "Indexación de contenido detenida",
   "ContentSearch_NotificationIndexStoppedMessage": "La indexación se interrumpió con {0} archivos disponibles para buscar.",
   "ContentSearch_NotificationIndexPausedTitle": "Indexación de contenido pausada",
-  "ContentSearch_NotificationIndexPausedMessage": "La indexación se detuvo al alcanzar el límite de tamaño con {0} archivos disponibles para buscar; aumente el límite o borre el índice para continuar."
+  "ContentSearch_NotificationIndexPausedMessage": "La indexación se detuvo al alcanzar el límite de tamaño con {0} archivos disponibles para buscar; aumente el límite o borre el índice para continuar.",
+  "ContentSearch_Alias_Trigger": "buscar texto contenido documento cs pdf word",
+  "ContentSearch_Alias_Folders": "carpetas contenido indice texto pdf word",
+  "ContentSearch_Alias_Limits": "limite tamano indice base datos",
+  "ContentSearch_Alias_Extensions": "extensiones contenido pdf docx xlsx txt",
+  "ContentSearch_Alias_Exclusions": "excluir contenido regex lista negra"
 }

@@ -17,7 +17,7 @@ public sealed class SearchableItemCacheStaleTests
         var id = NewProviderId();
         SearchableItemCache.Seed(id, new List<SearchableItemCache.CacheEntry>
         {
-            new(new PluginSdk.Abstractions.Plugins.SearchableItem { Title = "Notepad" }, new List<string>(), null),
+            new(new SearchableItem { Title = "Notepad" }, new List<string>(), null),
         });
 
         SearchableItemCache.Invalidate(id);

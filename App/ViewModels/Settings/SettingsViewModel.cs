@@ -24,6 +24,7 @@ public class SettingsViewModel : ViewModelBase
     private bool _isServiceReady = true;
     private bool _isApplying;
     private bool _retryAfterFailure;
+    private string? _applyErrorMessage;
 
     public SettingsViewModel()
     {
@@ -43,7 +44,10 @@ public class SettingsViewModel : ViewModelBase
         LocalSend = new LocalSend.LocalSendSettingsViewModel(_userSettings);
         RefreshCommand = new RelayCommand(Refresh);
         ApplyCommand = new RelayCommand(Apply, () => CanApply);
+        DismissApplyErrorCommand = new RelayCommand(() => ApplyErrorMessage = null);
         _deferred = new DeferredSettingsViewModels(_userSettings, _searchService);
+        ProjectedPlugins = new ProjectedPluginStore(_userSettings);
+        Navigation = new SettingsNavigationState(_userSettings, () => _userSettings.Save());
         _statusMonitor = new SettingsStatusMonitor(_searchService, ApplyUiState);
         TranslationManager.Instance.PropertyChanged += OnLanguageChanged;
         RefreshLists();
@@ -61,8 +65,10 @@ public class SettingsViewModel : ViewModelBase
     private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e)
     {
         ApplyUiState();
+        Hotkeys.NotifyLanguageChanged();
         QuickPanel.NotifyLanguageChanged();
         QuickLaunch.NotifyLanguageChanged();
+        ProjectedPlugins.NotifyLanguageChanged();
         _deferred.ExistingHistory?.NotifyLanguageChanged();
     }
 
@@ -81,7 +87,25 @@ public class SettingsViewModel : ViewModelBase
     // which forces it via the property access in SettingsWindowSearchExtensions.BuildAllEntries) never
     // pays that scan at all.
     private PluginManagementViewModel? _plugins;
-    public PluginManagementViewModel Plugins => _plugins ??= new PluginManagementViewModel(_userSettings);
+    public PluginManagementViewModel Plugins => _plugins ??= new PluginManagementViewModel(_userSettings, ProjectedPlugins);
+    internal PluginManagementViewModel? ExistingPlugins => _plugins;
+    public ProjectedPluginStore ProjectedPlugins { get; }
+    public SettingsNavigationState Navigation { get; }
+
+    public IReadOnlyList<PluginConfigFieldViewModel> ResolveProjectedPluginFields(
+        string dllFileName,
+        string? groupKey = null,
+        IReadOnlyList<string>? fieldKeys = null)
+    {
+        var plugin = ProjectedPlugins.GetOrLoad(dllFileName, _plugins?.Plugins);
+        return ProjectedPluginStore.ResolveFields(plugin, groupKey, fieldKeys);
+    }
+
+    public ProjectedPluginStatus ResolveProjectedPluginStatus(string dllFileName) =>
+        ProjectedPlugins.ResolvePluginStatus(dllFileName, _plugins?.Plugins);
+
+    public bool EnableProjectedPlugin(string dllFileName) =>
+        ProjectedPlugins.EnablePlugin(dllFileName, _plugins?.Plugins);
 
     public HotkeySettingsViewModel Hotkeys { get; }
     public BlacklistSettingsViewModel Blacklist { get; }
@@ -96,7 +120,20 @@ public class SettingsViewModel : ViewModelBase
     public QuickPanel.QuickPanelSettingsViewModel QuickPanel { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ApplyCommand { get; }
+    public ICommand DismissApplyErrorCommand { get; }
     public bool RequiresPluginRestart => PluginManager.Instance.RequiresPluginRestart;
+
+    public string? ApplyErrorMessage
+    {
+        get => _applyErrorMessage;
+        internal set
+        {
+            if (SetProperty(ref _applyErrorMessage, value))
+                OnPropertyChanged(nameof(HasApplyError));
+        }
+    }
+
+    public bool HasApplyError => !string.IsNullOrEmpty(_applyErrorMessage);
 
     private bool _pluginRestartStarted;
     public async Task RestartPluginsAfterCloseAsync()
@@ -147,6 +184,7 @@ public class SettingsViewModel : ViewModelBase
         if (!_isSaved)
         {
             UserSettings.ForceReload();
+            ProjectedPlugins.RollbackAll();
             if (_plugins != null)
             {
                 foreach (var plugin in _plugins.Plugins)
@@ -172,6 +210,7 @@ public class SettingsViewModel : ViewModelBase
     {
         if (!CanApply)
             return false;
+        ApplyErrorMessage = null;
         _isApplying = true;
         OnPropertyChanged(nameof(CanApply));
         try
@@ -207,8 +246,12 @@ public class SettingsViewModel : ViewModelBase
             General.Apply();
             // _plugins, not the Plugins property: an untouched Plugins tab was never constructed, so it has
             // nothing dirty to save -- going through the property here would force that reflection scan
-            // (see the Plugins property's own comment) just to immediately no-op.
-            _plugins?.Save();
+            // (see the Plugins property's own comment) just to immediately no-op. Projected plugins edited
+            // from primary pages commit through ProjectedPlugins directly.
+            if (_plugins != null)
+                _plugins.Save();
+            else
+                ProjectedPlugins.CommitPendingConfigs();
             Hotkeys.Apply();
             Blacklist.Save();
             // _deferred.ExistingHistory, not the History property: an untouched History tab was never
@@ -299,9 +342,7 @@ public class SettingsViewModel : ViewModelBase
         {
             _retryAfterFailure = true;
             Logger.Log($"[Settings] Apply failed: {ex}", LogLevel.Error);
-            Views.Controls.Dialogs.CustomMessageBox.Show(
-                string.Format(TranslationManager.Instance["About_ConfigActionFailed"], ex.Message),
-                TranslationManager.Instance["Service_Error"], System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            ApplyErrorMessage = string.Format(TranslationManager.Instance["About_ConfigActionFailed"], ex.Message);
             return false;
         }
         finally

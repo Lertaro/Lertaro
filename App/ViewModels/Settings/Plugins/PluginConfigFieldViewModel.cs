@@ -32,6 +32,7 @@ public class PluginConfigFieldViewModel : ViewModelBase
 
     public string Label => ResolveText(SchemaField.LabelKey);
     public string Description => ResolveText(SchemaField.DescriptionKey);
+    public string SearchAliases => ResolveText(SchemaField.SearchAliasesKey);
 
     /// <summary>
     /// Shown in amber under a trigger-word field when another feature already answers to the same word.
@@ -76,6 +77,7 @@ public class PluginConfigFieldViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(Label));
         OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(SearchAliases));
         OnPropertyChanged(nameof(GroupName));
         OnPropertyChanged(nameof(Choices));
         OnPropertyChanged(nameof(ChoiceItems));
