@@ -33,7 +33,7 @@ public sealed class QuickNavigationMenuTests
         Assert.IsTrue(result.IsDir);
         Assert.AreEqual(path, result.ContextDirectory);
         Assert.AreEqual(dialog, result.IsFileDialogContext);
-        Assert.AreEqual(!dialog, new Plugins.CoreExtensions.Actions.RunCommandHereAction().CanExecute([result]));
+        Assert.IsTrue(new Plugins.CoreExtensions.Actions.RunCommandHereAction().CanExecute([result]));
     }
 
     [TestMethod]

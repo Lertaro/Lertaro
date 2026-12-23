@@ -135,7 +135,9 @@ public sealed class CommandExecutionTests
 
     [TestMethod]
     [DataRow(true, true, false, true)]
-    [DataRow(true, true, true, false)]
+    [DataRow(true, true, true, true)]
+    [DataRow(true, false, true, false)]
+    [DataRow(false, true, true, false)]
     [DataRow(true, false, false, false)]
     [DataRow(false, true, false, false)]
     public void RunHere_QuickNavigationAndFolderActionRespectContext(bool enabled, bool isDir, bool dialog, bool expected)
@@ -148,7 +150,7 @@ public sealed class CommandExecutionTests
         Assert.AreEqual(expected, provider.CanProvide(context));
         Assert.AreEqual(expected, provider.GetMenuItems(context, IntPtr.Zero).Any());
         Assert.AreEqual(expected, action.IsVisibleInMenu([context], SearchWindowType.Main));
-        Assert.AreEqual(isDir && !dialog, action.CanExecute([context]));
+        Assert.AreEqual(isDir, action.CanExecute([context]));
         Assert.IsEmpty(provider.GetMenuItems(context, new IntPtr(1)));
     }
 

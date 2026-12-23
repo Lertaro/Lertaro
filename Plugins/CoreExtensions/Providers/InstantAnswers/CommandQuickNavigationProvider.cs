@@ -20,7 +20,7 @@ public sealed class CommandQuickNavigationProvider : IQuickNavigationProvider
     }
     public string GroupName => TranslationService.Get("Command_Name");
     internal static bool HasDirectoryContext(ISearchResult result) =>
-        !result.IsFileDialogContext && !result.IsFallbackDirectory && result.IsDir &&
+        !result.IsFallbackDirectory && result.IsDir &&
         !string.IsNullOrWhiteSpace(result.ContextDirectory) && Path.IsPathFullyQualified(result.ContextDirectory);
 
     public bool CanProvide(ISearchResult result) => CommandSettings.ShowInQuickNav && HasDirectoryContext(result);
