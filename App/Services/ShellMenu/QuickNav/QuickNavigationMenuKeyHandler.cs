@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using Lertaro.PluginSdk.Abstractions;
 using Lertaro.PluginSdk.Abstractions.Plugins;
@@ -21,7 +20,8 @@ internal static class QuickNavigationMenuKeyHandler
         string? itemPath,
         bool canNavigate,
         bool enableRightClick,
-        Action triggerAction)
+        Action triggerAction,
+        bool isFileDialogContext)
     {
         // Action hotkeys (Ctrl+C, Ctrl+Enter, ...) fire directly on the highlighted item without
         // opening its action menu — like the full window's result list. Gated to real file/folder
@@ -29,16 +29,7 @@ internal static class QuickNavigationMenuKeyHandler
         if (menuItem.IsFocused && enableRightClick && item.IsActionable && canNavigate && !string.IsNullOrEmpty(itemPath)
             && System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
         {
-            var hotkeySelection = new[]
-            {
-                new AppSearchResult
-                {
-                    FullPath = itemPath!,
-                    Name = Path.GetFileName(itemPath),
-                    IsDir = item.HasSubMenu || Directory.Exists(itemPath),
-                    ContextDirectory = Directory.Exists(itemPath) ? itemPath! : (Path.GetDirectoryName(itemPath) ?? string.Empty)
-                }
-            };
+            var hotkeySelection = new[] { QuickNavigationMenu.CreateActionTarget(itemPath, item.HasSubMenu, isFileDialogContext) };
             var shim = new QuickNavShimView(() =>
             {
                 contextMenu.IsOpen = false;

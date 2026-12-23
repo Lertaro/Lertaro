@@ -3,6 +3,8 @@ using System.Windows.Controls;
 using Lertaro.App.Converters;
 using Lertaro.App.Helpers.Visuals;
 using Lertaro.App.Services.ShellMenu.QuickNav;
+using Lertaro.PluginSdk.Abstractions.Plugins;
+using Lertaro.Plugins.CoreExtensions.Providers.InstantAnswers;
 
 namespace Lertaro.App.Tests.Services.ShellMenu.QuickNav;
 
@@ -14,6 +16,18 @@ namespace Lertaro.App.Tests.Services.ShellMenu.QuickNav;
 [TestClass]
 public sealed class QuickNavigationMenuContentExtensionsTests
 {
+    [StaTestMethod]
+    public void CreateMenuItem_PluginCommandRendersVectorIcon()
+    {
+        var item = new DynamicMenuItem { IconPathData = "M0 0H16V16H0Z", OnExecute = () => Assert.Fail() };
+        var menuItem = QuickNavigationMenuContentExtensions.CreateMenuItem(item, new AppSearchResult(),
+            new CommandQuickNavigationProvider(), new ContextMenu(), default);
+
+        var image = Assert.IsInstanceOfType<Image>(menuItem.Icon);
+        Assert.IsNotNull(image.Source);
+        Assert.IsNotNull(new Plugins.CoreExtensions.Actions.RunCommandHereAction().Icon);
+    }
+
     [StaTestMethod]
     public void CreateItemHeader_CapsWidthToMaxItemTextWidth()
     {

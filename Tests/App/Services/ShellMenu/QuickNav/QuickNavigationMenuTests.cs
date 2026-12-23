@@ -6,6 +6,47 @@ namespace Lertaro.App.Tests.Services.ShellMenu.QuickNav;
 [TestClass]
 public sealed class QuickNavigationMenuTests
 {
+    [TestMethod]
+    [DataRow(0, 0, true, false, false)]
+    [DataRow(1, 0, true, true, false)]
+    [DataRow(1, 0, false, true, false)]
+    [DataRow(1, 1, false, true, true)]
+    public void CreateMenuContext_DistinguishesFallbackFromFolderAndDialog(int hwnd, int dialog, bool desktop, bool hasFolder, bool isDialog)
+    {
+        var trigger = new QuickNavTriggerContext(dialog, hwnd, null, desktop);
+        var result = QuickNavigationMenu.CreateMenuContext(trigger, @"C:\Home", @"C:\Home");
+
+        Assert.IsTrue(result.IsDir);
+        Assert.AreEqual(!hasFolder, result.IsFallbackDirectory);
+        Assert.AreEqual(isDialog, result.IsFileDialogContext);
+        Assert.AreEqual(@"C:\Home", result.ContextDirectory);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void CreateActionTarget_SubmenuRetainsDialogContextAndFolder(bool dialog)
+    {
+        var path = System.IO.Path.GetTempPath();
+        var result = QuickNavigationMenu.CreateActionTarget(path, true, dialog);
+
+        Assert.IsTrue(result.IsDir);
+        Assert.AreEqual(path, result.ContextDirectory);
+        Assert.AreEqual(dialog, result.IsFileDialogContext);
+        Assert.AreEqual(!dialog, new Plugins.CoreExtensions.Actions.RunCommandHereAction().CanExecute([result]));
+    }
+
+    [TestMethod]
+    public void CreateMenuContext_MissingFolderDoesNotPromoteFallback()
+    {
+        var trigger = new QuickNavTriggerContext(0, 1, null, false);
+        var result = QuickNavigationMenu.CreateMenuContext(trigger, @"C:\Home", null);
+
+        Assert.IsTrue(result.IsDir);
+        Assert.IsTrue(result.IsFallbackDirectory);
+        Assert.AreEqual(string.Empty, result.ContextDirectory);
+    }
+
     [StaTestMethod]
     public void FindVisualParent_SelfIsMatchingType_ReturnsSelf()
     {

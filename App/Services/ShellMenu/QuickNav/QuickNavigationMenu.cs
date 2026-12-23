@@ -57,7 +57,7 @@ public static class QuickNavigationMenu
     {
         var point = Cursor.Position;
         var tracker = InlineSearchManager.Instance.ExplorerTracker;
-        if (!tracker.IsDesktop && (tracker.IsActiveWindowDialog || tracker.ActiveInlineAdapter?.IsFileExplorer == true))
+        if (tracker.IsDesktop || tracker.IsActiveWindowDialog || tracker.ActiveInlineAdapter?.IsFileExplorer == true)
         {
             Show(point.X, point.Y);
             return;
@@ -77,6 +77,31 @@ public static class QuickNavigationMenu
         var generation = ++_sessionGeneration;
         CloseActiveContextMenu();
         _ = ShowAsync(mouseX, mouseY, generation, trigger, path, contextDirectory, isCurrentTrigger);
+    }
+
+    internal static AppSearchResult CreateMenuContext(QuickNavTriggerContext trigger, string path, string? contextDirectory) => new()
+    {
+        FullPath = path,
+        Name = Path.GetFileName(path),
+        IsDir = true,
+        // Other providers use the fallback as a folder even without an active directory.
+        IsFallbackDirectory = trigger.ActiveHwnd == IntPtr.Zero || string.IsNullOrWhiteSpace(contextDirectory),
+        ContextDirectory = contextDirectory ?? string.Empty,
+        IsFileDialogContext = trigger.DialogHwnd != IntPtr.Zero
+    };
+
+    // Right-click actions and their hotkeys must see the same host and selected folder.
+    internal static AppSearchResult CreateActionTarget(string path, bool hasSubMenu, bool isFileDialogContext)
+    {
+        var isDir = hasSubMenu || Directory.Exists(path);
+        return new AppSearchResult
+        {
+            FullPath = path,
+            Name = Path.GetFileName(path),
+            IsDir = isDir,
+            ContextDirectory = isDir ? path : Path.GetDirectoryName(path) ?? string.Empty,
+            IsFileDialogContext = isFileDialogContext
+        };
     }
 
     private static void CloseActiveContextMenu()
@@ -113,7 +138,7 @@ public static class QuickNavigationMenu
         if (generation != _sessionGeneration || isCurrentTrigger?.Invoke() == false)
             return;
 
-        var dummyResult = new AppSearchResult { FullPath = path, Name = Path.GetFileName(path), IsDir = true, ContextDirectory = contextDirectory ?? string.Empty };
+        var dummyResult = CreateMenuContext(trigger, path, contextDirectory);
         var contextMenu = new ContextMenu();
         contextMenu.PreviewKeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Escape) { contextMenu.IsOpen = false; e.Handled = true; } };
 

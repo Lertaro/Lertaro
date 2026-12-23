@@ -97,6 +97,18 @@ public class AppSearchResult : System.ComponentModel.INotifyPropertyChanged, Plu
         set => Extras.ContextDirectory = value;
     }
 
+    public bool IsFileDialogContext
+    {
+        get => _extras?.IsFileDialogContext == true;
+        init => Extras.IsFileDialogContext = value;
+    }
+
+    public bool IsFallbackDirectory
+    {
+        get => _extras?.IsFallbackDirectory == true;
+        init => Extras.IsFallbackDirectory = value;
+    }
+
     public bool IsDir
     {
         get => _extras?.IsDir ?? _source?.IsDir ?? false;

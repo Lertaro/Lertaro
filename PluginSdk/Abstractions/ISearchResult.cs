@@ -14,6 +14,12 @@ public interface ISearchResult
     /// <summary>Directory context where the result action is invoked.</summary>
     string ContextDirectory { get; }
 
+    /// <summary>True for menu items invoked from a file or folder picker, including nested menus.</summary>
+    bool IsFileDialogContext => false;
+
+    /// <summary>True when Quick Navigation supplied a default folder without an active directory.</summary>
+    bool IsFallbackDirectory => false;
+
     /// <summary>True if this is a directory, false if a file.</summary>
     bool IsDir { get; }
 

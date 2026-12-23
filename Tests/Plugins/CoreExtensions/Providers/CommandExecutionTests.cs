@@ -1,6 +1,7 @@
 using Lertaro.PluginSdk.Abstractions;
 using Lertaro.PluginSdk.Abstractions.Plugins;
 using Lertaro.PluginSdk.Services;
+using Lertaro.Plugins.CoreExtensions.Actions;
 using Lertaro.Plugins.CoreExtensions.Providers.InstantAnswers;
 
 namespace Lertaro.Plugins.CoreExtensions.Tests.Providers;
@@ -11,6 +12,13 @@ public sealed class CommandExecutionTests
 {
     private readonly Func<string, string, object?, object?>? _oldSettings = PluginSettingsService.GetSettingFunc;
     private readonly Func<string, IReadOnlyList<PluginConfigField>, IReadOnlyDictionary<string, object?>?, IReadOnlyDictionary<string, object?>?>? _oldPrompt = PluginPromptService.PromptFunc;
+
+    [TestInitialize]
+    public void Initialize()
+    {
+        PluginSettingsService.GetSettingFunc = null;
+        PluginPromptService.PromptFunc = null;
+    }
 
     [TestCleanup]
     public void Cleanup()
@@ -95,6 +103,8 @@ public sealed class CommandExecutionTests
         var provider = new CommandQuickNavigationProvider(directory => launchedIn = directory, _ => true);
         var context = new Context { ContextDirectory = @"D:\original" };
         var item = Assert.ContainsSingle(provider.GetMenuItems(context, IntPtr.Zero));
+        Assert.IsFalse(item.IsDisabled);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(item.IconPathData));
         context.ContextDirectory = @"E:\later";
         provider.ClearSession();
         item.OnExecute!();
@@ -102,12 +112,44 @@ public sealed class CommandExecutionTests
     }
 
     [TestMethod]
-    public void QuickNavigation_UnavailableDirectory_DisablesCommand()
+    [DataRow("")]
+    [DataRow("   ")]
+    [DataRow("relative")]
+    [DataRow(@"D:\missing")]
+    public void QuickNavigation_UnavailableDirectory_HidesCommand(string directory)
     {
         PluginSettingsService.GetSettingFunc = (_, key, fallback) => key == "CommandShowInQuickNav" ? true : fallback;
         var provider = new CommandQuickNavigationProvider(_ => Assert.Fail("Must not launch"), _ => false);
-        var item = Assert.ContainsSingle(provider.GetMenuItems(new Context(), IntPtr.Zero));
-        Assert.IsTrue(item.IsDisabled);
+        Assert.IsEmpty(provider.GetMenuItems(new Context { ContextDirectory = directory }, IntPtr.Zero));
+    }
+
+    [TestMethod]
+    public void QuickNavigation_ProfileFallbackDoesNotCountAsAnActiveFolder()
+    {
+        PluginSettingsService.GetSettingFunc = (_, key, fallback) => key == "CommandShowInQuickNav" ? true : fallback;
+        var context = new Context { ContextDirectory = Path.GetTempPath(), IsFallbackDirectory = true };
+        var provider = new CommandQuickNavigationProvider();
+        Assert.IsFalse(provider.CanProvide(context));
+        Assert.IsEmpty(provider.GetMenuItems(context, IntPtr.Zero));
+    }
+
+    [TestMethod]
+    [DataRow(true, true, false, true)]
+    [DataRow(true, true, true, false)]
+    [DataRow(true, false, false, false)]
+    [DataRow(false, true, false, false)]
+    public void RunHere_QuickNavigationAndFolderActionRespectContext(bool enabled, bool isDir, bool dialog, bool expected)
+    {
+        PluginSettingsService.GetSettingFunc = (_, key, fallback) => key == "CommandShowInQuickNav" ? enabled : fallback;
+        var context = new Context { ContextDirectory = Path.GetTempPath(), IsDir = isDir, IsFileDialogContext = dialog };
+        var provider = new CommandQuickNavigationProvider();
+        var action = new RunCommandHereAction();
+
+        Assert.AreEqual(expected, provider.CanProvide(context));
+        Assert.AreEqual(expected, provider.GetMenuItems(context, IntPtr.Zero).Any());
+        Assert.AreEqual(expected, action.IsVisibleInMenu([context], SearchWindowType.Main));
+        Assert.AreEqual(isDir && !dialog, action.CanExecute([context]));
+        Assert.IsEmpty(provider.GetMenuItems(context, new IntPtr(1)));
     }
 
     private sealed class Context : ISearchResult
@@ -115,7 +157,9 @@ public sealed class CommandExecutionTests
         public string Name => "folder";
         public string FullPath => @"C:\fallback";
         public string ContextDirectory { get; set; } = "";
-        public bool IsDir => true;
+        public bool IsDir { get; init; } = true;
+        public bool IsFileDialogContext { get; init; }
+        public bool IsFallbackDirectory { get; init; }
         public bool IsApplication => false;
     }
 }

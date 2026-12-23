@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -28,7 +27,7 @@ public static class PluginContextMenuHelper
     // the shared ActionMenuBuilder pipeline (built-in actions + shell group), just rendered as a flyout.
     private const SearchWindowType MenuWindowType = SearchWindowType.Main;
 
-    public static void Show(bool canNavigate, string? itemPath, bool hasSubMenu, MenuItem menuItem, ContextMenu contextMenu)
+    public static void Show(bool canNavigate, string? itemPath, bool hasSubMenu, MenuItem menuItem, ContextMenu contextMenu, bool isFileDialogContext)
     {
         if (!canNavigate || string.IsNullOrEmpty(itemPath)) return;
 
@@ -39,18 +38,7 @@ public static class PluginContextMenuHelper
 
         var generation = ++_showGeneration;
 
-        var selection = new[]
-        {
-            new AppSearchResult
-            {
-                FullPath = itemPath,
-                Name = Path.GetFileName(itemPath),
-                IsDir = hasSubMenu || Directory.Exists(itemPath),
-                // Directory-context actions (mkdir / touch / open terminal) gate on ContextDirectory, so
-                // set it the same way the search list would, otherwise those items wouldn't appear.
-                ContextDirectory = Directory.Exists(itemPath) ? itemPath : (Path.GetDirectoryName(itemPath) ?? string.Empty)
-            }
-        };
+        var selection = new[] { QuickNavigationMenu.CreateActionTarget(itemPath, hasSubMenu, isFileDialogContext) };
 
         var cmdMap = new Dictionary<uint, IDynamicActionProvider>();
         var subMap = new Dictionary<IntPtr, IDynamicActionProvider>();

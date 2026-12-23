@@ -8,6 +8,8 @@ namespace Lertaro.Plugins.CoreExtensions.Providers.InstantAnswers;
 
 public sealed class CommandQuickNavigationProvider : IQuickNavigationProvider
 {
+    internal const string IconPath = "M3 5h18v14H3V5zm2 2v10h14V7H5zm2 2 3 3-3 3V9zm5 6h5v-2h-5v2z";
+
     private readonly Action<string> _prompt;
     private readonly Func<string, bool> _directoryExists;
     public CommandQuickNavigationProvider() : this(Prompt, Directory.Exists) { }
@@ -17,15 +19,21 @@ public sealed class CommandQuickNavigationProvider : IQuickNavigationProvider
         _directoryExists = directoryExists;
     }
     public string GroupName => TranslationService.Get("Command_Name");
-    public bool CanProvide(ISearchResult result) => CommandSettings.ShowInQuickNav;
+    internal static bool HasDirectoryContext(ISearchResult result) =>
+        !result.IsFileDialogContext && !result.IsFallbackDirectory && result.IsDir &&
+        !string.IsNullOrWhiteSpace(result.ContextDirectory) && Path.IsPathFullyQualified(result.ContextDirectory);
+
+    public bool CanProvide(ISearchResult result) => CommandSettings.ShowInQuickNav && HasDirectoryContext(result);
+
     public IEnumerable<DynamicMenuItem> GetMenuItems(ISearchResult result, IntPtr hMenu)
     {
         if (hMenu != IntPtr.Zero || !CanProvide(result)) yield break;
         var directory = result.ContextDirectory;
+        if (!_directoryExists(directory)) yield break;
         yield return new DynamicMenuItem
         {
             Text = TranslationService.Get("Command_RunHere"),
-            IsDisabled = string.IsNullOrWhiteSpace(directory) || !_directoryExists(directory),
+            IconPathData = IconPath,
             OnExecute = () => _prompt(directory)
         };
     }

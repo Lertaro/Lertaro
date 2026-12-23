@@ -172,6 +172,12 @@ internal static class QuickNavigationMenuContentExtensions
             catch { }
         }
 
+        if (menuItem.Icon == null && !string.IsNullOrWhiteSpace(item.IconPathData))
+        {
+            try { menuItem.Icon = new Image { Source = ShellIconHelper.CreateVectorIcon(item.IconPathData, "DefaultPluginIconColor") }; }
+            catch (Exception ex) { Core.Logger.Log($"[QuickNavigation] Invalid vector icon: {ex.Message}", Core.LogLevel.Warn); }
+        }
+
         string? itemPath = null;
         if (item.HasSubMenu && item.SubMenuHandle != IntPtr.Zero)
         {
@@ -191,7 +197,7 @@ internal static class QuickNavigationMenuContentExtensions
             itemPath = QuickNavigationPathResolver.TryResolveCommandPath(provider, item.CommandId);
         }
 
-        if (item.HBitmapItem == IntPtr.Zero && !string.IsNullOrEmpty(itemPath) && item.OnExecute == null)
+        if (menuItem.Icon == null && !string.IsNullOrEmpty(itemPath) && item.OnExecute == null)
         {
             if (Helpers.FavoriteUrlHelper.IsWebUrl(itemPath))
             {
@@ -251,7 +257,7 @@ internal static class QuickNavigationMenuContentExtensions
         // it unconditionally (e.Handled = true) and only actually showing the flyout when enableRightClick
         // is set keeps root items truly inert on right-click, same as they already are on left-click.
         {
-            Action triggerRightClickAction = () => PluginContextMenuHelper.Show(canNavigate, itemPath, item.HasSubMenu, menuItem, contextMenu);
+            Action triggerRightClickAction = () => PluginContextMenuHelper.Show(canNavigate, itemPath, item.HasSubMenu, menuItem, contextMenu, result.IsFileDialogContext);
 
             menuItem.AddHandler(UIElement.PreviewMouseRightButtonUpEvent, new MouseButtonEventHandler((s, e) =>
             {
@@ -280,7 +286,7 @@ internal static class QuickNavigationMenuContentExtensions
         }
 
         menuItem.PreviewKeyDown += (s, e) =>
-            QuickNavigationMenuKeyHandler.HandlePreviewKeyDown(e, menuItem, item, contextMenu, itemPath, canNavigate, enableRightClick, triggerAction);
+            QuickNavigationMenuKeyHandler.HandlePreviewKeyDown(e, menuItem, item, contextMenu, itemPath, canNavigate, enableRightClick, triggerAction, result.IsFileDialogContext);
 
         return menuItem;
     }

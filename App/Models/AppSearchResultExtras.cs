@@ -12,6 +12,8 @@ internal sealed class AppSearchResultExtras
     public string? FullPath;
     public string? ParentDir;
     public string? ContextDirectory;
+    public bool IsFileDialogContext;
+    public bool IsFallbackDirectory;
     public string? Drive;
     public bool? IsDir;
     public PluginSdk.Abstractions.FileMetadata? Metadata;
