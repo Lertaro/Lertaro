@@ -19,6 +19,7 @@
   <Project Path="Plugins/FileFilters/FileFilters.csproj" />
   <Project Path="Plugins/BrowserData/BrowserData.csproj" />
   <Project Path="Plugins/ProcessManager/ProcessManager.csproj" />
+  <Project Path="Plugins/Everything/Everything.csproj" />
   <Project Path="Plugins/WindowSwitcher/WindowSwitcher.csproj" />
   <Project Path="Plugins/DirectoryOpus/DirectoryOpus.csproj" />
   <Project Path="Plugins/TotalCommander/TotalCommander.csproj" />
