@@ -4,10 +4,14 @@ using Lertaro.PluginSdk.Services;
 
 namespace Lertaro.Plugins.Arke;
 
-public class ArkePlugin : IPlugin, IConfigurable, ITranslationProvider
+public class ArkePlugin : IPlugin, IConfigurable, ITranslationProvider, IActionProvider
 {
     public string Name => "Arke";
     public string Description => TranslationService.Get("Arke_PluginDesc");
+
+    public IEnumerable<ISearchResultAction> GetActions() => [new ArkeOpenAction(), new ArkeLocateAction()];
+
+    public IEnumerable<IDynamicActionProvider> GetDynamicActionProviders() => [];
 
     public IReadOnlyList<string> SupportedCultures => TranslationService.GetSupportedCultures(System.Reflection.Assembly.GetExecutingAssembly());
 

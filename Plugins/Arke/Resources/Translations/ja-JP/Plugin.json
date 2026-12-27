@@ -5,5 +5,12 @@
   "Plugins_Arke_EnableQuickNavDesc": "Arke のウィンドウで中クリックしてクイックナビゲーションメニューを呼び出せるようにします",
   "Arke_PluginDesc": "Arke 連携プラグイン。Arke 内のアクティブなパスを読み取り、クイックジャンプとファイル位置特定を実現します。",
   "Plugin_Comp_Desc_ArkePathCollector": "Arke からアクティブなファイルマネージャーのフォルダーパスを自動的に取得します。",
-  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Arke のウィンドウ内で、インラインの入力駆動によるピンイン/あいまい検索とナビゲーションを提供します。"
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Arke のウィンドウ内で、インラインの入力駆動によるピンイン/あいまい検索とナビゲーションを提供します。",
+  "Plugins_Arke_Favorites_Root": "お気に入り",
+  "Plugins_Arke_Commands_Root": "コマンド",
+  "Plugins_Arke_Action_Open": "Arke で開く",
+  "Plugins_Arke_Action_Locate": "Arke で表示",
+  "Plugin_Comp_Desc_ArkeQuickNavProvider": "クイックナビゲーションメニューに Arke のお気に入りとコマンドを追加します。",
+  "Plugin_Comp_Desc_ArkeOpenAction": "検索結果のフォルダーを Arke で開きます。",
+  "Plugin_Comp_Desc_ArkeLocateAction": "検索結果を Arke で開き、その項目を選択状態にします。"
 }

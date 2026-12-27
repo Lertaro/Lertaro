@@ -5,5 +5,12 @@
   "Plugins_Arke_EnableQuickNavDesc": "允许在 Arke 窗口中中键点击弹出快速导航菜单",
   "Arke_PluginDesc": "Arke 集成插件。读取 Arke 的活动路径以实现快速跳转和文件定位。",
   "Plugin_Comp_Desc_ArkePathCollector": "自动捕获并收集 Arke 中当前处于前台活跃状态的文件夹路径。",
-  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "为 Arke 文件管理器的主界面提供内嵌式的拼音首字母过滤和键盘快捷检索定位。"
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "为 Arke 文件管理器的主界面提供内嵌式的拼音首字母过滤和键盘快捷检索定位。",
+  "Plugins_Arke_Favorites_Root": "收藏",
+  "Plugins_Arke_Commands_Root": "命令",
+  "Plugins_Arke_Action_Open": "在 Arke 中打开",
+  "Plugins_Arke_Action_Locate": "在 Arke 中定位",
+  "Plugin_Comp_Desc_ArkeQuickNavProvider": "在快速导航菜单中提供 Arke 的收藏夹和常用命令。",
+  "Plugin_Comp_Desc_ArkeOpenAction": "在搜索结果菜单中把文件夹交给 Arke 打开。",
+  "Plugin_Comp_Desc_ArkeLocateAction": "在搜索结果菜单中让 Arke 打开所在文件夹并选中该项目。"
 }

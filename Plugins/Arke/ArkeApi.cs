@@ -69,13 +69,20 @@ internal sealed class ArkeApi(nint target) : NativeWindow
     }
 
     internal sealed record Location(string? Kind, string? Path);
-    internal sealed record Pane(bool Active, Location? Location);
+    internal sealed record Pane(bool Active, Location? Location, string[]? Selection = null);
     internal sealed record Tab(bool Active, Pane[]? Panes);
     internal sealed record Window(string? Hwnd, Tab[]? Tabs);
     internal sealed record State(int V, Window[]? Windows);
+    internal sealed record Command(string Id, string Name);
+    private sealed record CommandList(int V, Command[]? Commands);
     private sealed record Ack(int V, bool Ok);
 
-    internal static State? Read(nint hwnd) => Ask<State>(hwnd, new { v = 1, cmd = "state", selection = false });
+    internal static State? Read(nint hwnd, bool selection = false) =>
+        Ask<State>(hwnd, new { v = 1, cmd = "state", selection });
     internal static bool Open(nint hwnd, string path, string[]? select = null) =>
         Ask<Ack>(hwnd, new { v = 1, cmd = "open", path, select = select ?? [] }) is { V: 1, Ok: true };
+    internal static Command[] Commands(nint hwnd) =>
+        Ask<CommandList>(hwnd, new { v = 1, cmd = "commands" })?.Commands ?? [];
+    internal static bool Run(nint hwnd, string id) =>
+        Ask<Ack>(hwnd, new { v = 1, cmd = "run", id }) is { V: 1, Ok: true };
 }

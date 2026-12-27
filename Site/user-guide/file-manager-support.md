@@ -48,6 +48,12 @@ For advanced users relying on third-party file managers, Lertaro offers dedicate
 - **Recursive Folder Size Column (Lertaro Size)**: When "Enable Lertaro Size Column" is enabled, Lertaro installs a custom script column into Directory Opus. This column reads recursive folder sizes directly from Lertaro's in-memory index without rescanning the disk.
 - **Persistent Format**: Add the "Lertaro Size" column in Directory Opus, then click **Folder → Folder Formats → Save → Save Format to All Folders** to make it permanent globally.
 
+### Arke Exclusive Integration
+
+- **Quick Navigation Groups**: Middle-click in Arke and the menu carries two extra groups — Arke's favorites (custom names included, read from Arke's own settings) and Arke's command list, which runs against the active window through the same API.
+- **Actions Menu**: Right-click a search result and choose **Open in Arke** for folders or **Locate in Arke** to open the containing folder with the item selected.
+- **Selection Mirroring**: Moving through inline results highlights the same item in Arke's file list. Arke's API has no select-only request, so mirroring only applies to items the active folder already shows, and the keyboard returns to the inline box after each step.
+
 ### Everything Compatibility Service (IPC)
 
 Under [**Settings → General → System**](./settings/general#_1-system), enable **Enable Everything Compatibility Service (IPC)** to emulate the standard Everything Win32 IPC interface. Tools like Directory Opus, Total Commander, and Flow Launcher can query Lertaro's in-memory index directly via their existing Everything plugins.

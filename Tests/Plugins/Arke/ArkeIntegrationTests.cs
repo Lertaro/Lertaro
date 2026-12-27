@@ -11,10 +11,22 @@ public sealed class ArkeIntegrationTests
 {
     private nint _window;
 
+    // Arke stays resident without windows, so the tests ask it for one on the test output folder.
     [TestInitialize]
     public void RequireArke()
     {
         _window = ArkeApi.FindWindow("ArkeWindow", null);
+        if (_window != 0) return;
+
+        if (ArkeLauncher.Navigate(AppContext.BaseDirectory))
+        {
+            for (var attempt = 0; attempt < 30 && _window == 0; attempt++)
+            {
+                Thread.Sleep(100);
+                _window = ArkeApi.FindWindow("ArkeWindow", null);
+            }
+        }
+
         if (_window == 0) Assert.Inconclusive("Requires a running Arke window.");
     }
 
@@ -85,6 +97,60 @@ public sealed class ArkeIntegrationTests
         Assert.IsEmpty(ArkePathCollector.Folders(state, 0x12));
         Assert.AreEqual(@"C:\Docs", Assert.ContainsSingle(ArkePathCollector.Folders(state, 0x34)).Path);
         Assert.HasCount(2, ArkePathCollector.Folders(state, 0).ToList());
+    }
+
+    [TestMethod]
+    public void Commands_AreListedByTheApiAndReadable()
+    {
+        var commands = ArkeApi.Commands(_window);
+        Assert.IsTrue(commands.Any(command => command.Id == "new_tab"));
+        Assert.IsTrue(commands.All(command => command.Id.Length > 0 && command.Name.Length > 0));
+    }
+
+    [TestMethod]
+    public void Favorites_AreReadFromArkeSettings()
+    {
+        if (!File.Exists(ArkeFavorites.SettingsPath)) Assert.Inconclusive("Requires Arke settings.");
+
+        var favorites = ArkeFavorites.Load();
+        Assert.IsTrue(favorites.All(favorite => Path.IsPathFullyQualified(favorite.Path)));
+        Assert.IsTrue(favorites.All(favorite => favorite.Name.Length > 0));
+    }
+
+    [TestMethod]
+    public void Mirroring_SelectsTheItemTheInlineListHighlights()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "lertaro-arke-mirror");
+        Directory.CreateDirectory(folder);
+        var file = Path.Combine(folder, "mirror.txt");
+        File.WriteAllText(file, "x");
+        try
+        {
+            Assert.IsTrue(ArkeLauncher.Navigate(folder));
+            var window = ArkeApi.FindWindow("ArkeWindow", null);
+            Assert.AreNotEqual(0, window);
+
+            new ArkeInlineSearchAdapter().OnSelectionChanged(window, file);
+
+            Assert.IsTrue(Selected(window, file), "Arke should end up with the highlighted item selected.");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    private static bool Selected(nint window, string file)
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            if (ArkeApi.Read(window, selection: true)?.Windows is not { } windows) return false;
+            var panes = windows.SelectMany(item => item.Tabs ?? []).SelectMany(tab => tab.Panes ?? []);
+            if (panes.Any(pane => pane.Selection?.Contains(file, StringComparer.OrdinalIgnoreCase) == true)) return true;
+            Thread.Sleep(100);
+        }
+
+        return false;
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
