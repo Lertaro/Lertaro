@@ -294,6 +294,15 @@ public class InlineSearchManager : IDisposable
     // keeps looking "active").
     private void CloseInlineSearch(string reason, DateTime? deferUntil)
     {
+        // Closing dismisses the host window, so neither automatic summon path (ExplorerActivated and
+        // PathCaptured) may bring the card straight back for it. Without this the close and the summon chase
+        // each other: handing the host its foreground back below re-reports the host as activated, and the
+        // summon hands it back again for a dialog, so a card that is briefly not yet visible (the reveal lands
+        // a render pass after the summon) is closed and re-summoned until the user sees it blink. The hotkey
+        // and typing summon unguarded, so dismissing here only stops the card from coming back on its own;
+        // ObserveHost clears it as soon as the tracker moves to another window.
+        _windowSummon.DismissForHost(CurrentHost.Hwnd);
+
         if (_window == null)
         {
             // Win32 destroys the card together with the dialog that owned it (see
