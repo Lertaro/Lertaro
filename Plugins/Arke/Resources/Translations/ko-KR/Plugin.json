@@ -5,5 +5,12 @@
   "Plugins_Arke_EnableQuickNavDesc": "Arke 창에서 가운데 버튼을 클릭하여 빠른 탐색 메뉴를 호출할 수 있게 합니다",
   "Arke_PluginDesc": "Arke 통합 플러그인입니다. Arke의 활성 경로를 읽어 빠른 이동과 파일 위치 찾기를 지원합니다.",
   "Plugin_Comp_Desc_ArkePathCollector": "Arke에서 활성 파일 관리자 폴더 경로를 자동으로 캡처합니다.",
-  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Arke 창 내에서 인라인 입력 기반 병음/퍼지 검색과 탐색을 제공합니다."
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Arke 창 내에서 인라인 입력 기반 병음/퍼지 검색과 탐색을 제공합니다.",
+  "Plugins_Arke_Favorites_Root": "즐겨찾기",
+  "Plugins_Arke_Commands_Root": "명령",
+  "Plugins_Arke_Action_Open": "Arke에서 열기",
+  "Plugins_Arke_Action_Locate": "Arke에서 위치 표시",
+  "Plugin_Comp_Desc_ArkeQuickNavProvider": "빠른 탐색 메뉴에 Arke의 즐겨찾기와 명령을 추가합니다.",
+  "Plugin_Comp_Desc_ArkeOpenAction": "검색 결과의 폴더를 Arke에서 엽니다.",
+  "Plugin_Comp_Desc_ArkeLocateAction": "검색 결과를 Arke에서 열고 해당 항목을 선택합니다."
 }

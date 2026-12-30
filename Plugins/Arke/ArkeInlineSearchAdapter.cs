@@ -41,6 +41,35 @@ public sealed class ArkeInlineSearchAdapter : IInlineSearchAdapter, IInlineSearc
         return Path.GetDirectoryName(item) is { } parent && ArkeApi.Open(hwnd, parent, [Path.GetFileName(item)]);
     }
 
+    // Arke has no select-only request: "open" navigates, selects and raises the window. So mirroring only
+    // pays off for items the active folder already shows, and the host takes the keyboard focus back.
+    // ponytail: each step re-lists the folder and raises Arke; upgrade when Arke adds a selection-only call.
+    public int SelectionSyncFocusReclaimDelayMs => 200;
+
+    public void OnSelectionChanged(nint hwnd, string path)
+    {
+        if (hwnd == 0 || string.IsNullOrEmpty(path)) return;
+
+        var item = ArkePathCollector.NormalizePath(path);
+        if (Path.GetFileName(item) is not { Length: > 0 } name) return;
+        if (ArkePathCollector.ActiveFolder(hwnd) is not { } scope || !IsInFolder(scope, item)) return;
+        if (hwnd == _lastHwnd && item == _lastItem) return;
+
+        // Only a selection that reached Arke counts: a timed-out call is retried on the next move.
+        if (ArkeApi.Open(hwnd, scope, [name]))
+        {
+            _lastHwnd = hwnd;
+            _lastItem = item;
+        }
+    }
+
+    internal static bool IsInFolder(string scope, string item) =>
+        string.Equals(ArkePathCollector.NormalizePath(Path.GetDirectoryName(item) ?? string.Empty),
+            ArkePathCollector.NormalizePath(scope), StringComparison.OrdinalIgnoreCase);
+
+    private nint _lastHwnd;
+    private string? _lastItem;
+
     public Point? GetDockTopRight(nint hwnd)
     {
         if (hwnd == 0) return null;

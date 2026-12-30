@@ -48,6 +48,12 @@ Lertaro 既是一款独立的桌面启动器，也支持嵌入各类文件资源
 - **递归文件夹大小列（Lertaro 大小）**：启用 Directory Opus 插件中的“启用 Lertaro 大小列”后，Lertaro 会自动向 Directory Opus 注入自定义脚本列。该列直接从 Lertaro 的内存索引读取文件夹递归总容量，无需重新扫描磁盘。
 - **持久化配置**：在 Directory Opus 的列选择器中添加“Lertaro 大小”列后，依次点击**文件夹 → 文件夹格式 → 保存 → 将格式保存给所有文件夹**即可全局生效。
 
+### Arke 专属集成
+
+- **快速导航分组**：在 Arke 中弹出快速导航菜单会多出两组内容——Arke 的收藏（含自定义名称，直接读取 Arke 自身的设置）和 Arke 的命令列表，命令通过同一接口在当前窗口执行。
+- **动作菜单**：右键搜索结果可选择**在 Arke 中打开**（文件夹）或**在 Arke 中定位**（打开所在文件夹并选中该项目）。
+- **选中镜像**：在内嵌搜索中上下移动时，Arke 文件列表会同步高亮同一项。Arke 的接口没有“仅选中”的请求，因此只对当前文件夹中已显示的项生效，每步之后键盘焦点会回到内嵌搜索框。
+
 ### Everything 兼容服务 (IPC)
 
 在[**设置 → 通用 → 系统**](./settings/general#_1-系统-system)中勾选**启用 Everything 兼容服务 (IPC)**后，Lertaro 会在后台模拟标准的 Everything Win32 IPC 接口。Directory Opus、Total Commander、Flow Launcher 等第三方软件无需额外安装或运行 Everything，即可直接通过原有的 Everything 插件调用 Lertaro 的内存索引。

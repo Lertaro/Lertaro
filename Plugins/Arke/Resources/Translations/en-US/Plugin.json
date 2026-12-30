@@ -5,5 +5,12 @@
   "Plugins_Arke_EnableQuickNavDesc": "Allow middle-clicking in Arke's window to summon the Quick Navigation menu",
   "Arke_PluginDesc": "Arke integration plugin. Reads active paths in Arke for quick jumping and file location.",
   "Plugin_Comp_Desc_ArkePathCollector": "Automatically captures active file manager folder paths from Arke.",
-  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Provides inline typing-driven pinyin/fuzzy search and navigation inside Arke windows."
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Provides inline typing-driven pinyin/fuzzy search and navigation inside Arke windows.",
+  "Plugins_Arke_Favorites_Root": "Favorites",
+  "Plugins_Arke_Commands_Root": "Commands",
+  "Plugins_Arke_Action_Open": "Open in Arke",
+  "Plugins_Arke_Action_Locate": "Locate in Arke",
+  "Plugin_Comp_Desc_ArkeQuickNavProvider": "Adds Arke's favorites and commands to the Quick Navigation menu.",
+  "Plugin_Comp_Desc_ArkeOpenAction": "Opens a folder from the search results in Arke.",
+  "Plugin_Comp_Desc_ArkeLocateAction": "Shows a search result in Arke with the item selected."
 }

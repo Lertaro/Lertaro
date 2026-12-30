@@ -36,8 +36,24 @@ public sealed class ArkePathCollector : IActivePathCollector
                 foreach (var pane in tab.Panes ?? [])
                     if ((activePaneOf == 0 || pane.Active) && pane.Location is { Kind: "folder", Path: { } path }
                         && Path.IsPathFullyQualified(path))
-                        yield return new OpenedFolder(path, hwnd);
+                        yield return new OpenedFolder(NormalizePath(path), hwnd);
             }
+        }
+    }
+
+    // Arke reports a folder as it was opened: "C:/x" for a folder opened through the API, "C:\x"
+    // from its own UI. Everything on Lertaro's side compares paths in Windows form.
+    internal static string NormalizePath(string path)
+    {
+        var trimmed = Path.TrimEndingDirectorySeparator(path.Trim());
+        if (!Path.IsPathFullyQualified(trimmed)) return trimmed;
+        try
+        {
+            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(trimmed));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
+        {
+            return trimmed;
         }
     }
 }

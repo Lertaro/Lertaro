@@ -48,6 +48,12 @@ Para usuarios avanzados que utilicen exploradores de terceros, Lertaro ofrece pl
 - **Columna de tamaño recursivo (Lertaro Tamaño)**: Al activar "Habilitar columna de tamaño Lertaro", se instala una columna de script personalizada en Directory Opus. Lee los tamaños recursivos directamente del índice en memoria de Lertaro sin volver a escanear el disco.
 - **Guardado permanente**: Tras añadir la columna "Lertaro Tamaño", haz clic en **Carpeta → Formato de carpetas → Guardar → Guardar formato para todas las carpetas**.
 
+### Integración exclusiva de Arke
+
+- **Grupos de Navegación Rápida**: al hacer clic central en Arke, el menú añade dos grupos: los favoritos de Arke (con los nombres personalizados, leídos de la propia configuración de Arke) y su lista de comandos, que se ejecutan en la ventana activa con la misma API.
+- **Menú de acciones**: haz clic derecho en un resultado y elige **Abrir en Arke** para carpetas o **Ubicar en Arke** para abrir la carpeta contenedora con el elemento seleccionado.
+- **Sincronización de selección**: al moverte por los resultados en línea, se resalta el mismo elemento en la lista de Arke. La API de Arke no tiene una petición de solo selección, así que solo se aplica a elementos que la carpeta activa ya muestra, y el teclado vuelve al cuadro en línea tras cada paso.
+
 ### Servicio de compatibilidad con Everything (IPC)
 
 En [**Configuración → General → Sistema**](./settings/general#_1-sistema), activa **Habilitar servicio de compatibilidad Everything (IPC)** para emular la interfaz Win32 IPC de Everything. Herramientas como Directory Opus, Total Commander y Flow Launcher pueden consultar el índice en memoria de Lertaro mediante sus plugins existentes de Everything.

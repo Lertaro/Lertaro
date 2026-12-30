@@ -5,5 +5,12 @@
   "Plugins_Arke_EnableQuickNavDesc": "Permite hacer clic central en la ventana de Arke para invocar el menú de Navegación Rápida",
   "Arke_PluginDesc": "Complemento de integración con Arke. Lee las rutas activas en Arke para el salto rápido y la localización de archivos.",
   "Plugin_Comp_Desc_ArkePathCollector": "Captura automáticamente las rutas de carpetas activas del administrador de archivos Arke.",
-  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Ofrece búsqueda difusa/por pinyin en línea impulsada por la escritura y navegación dentro de las ventanas de Arke."
+  "Plugin_Comp_Desc_ArkeInlineSearchAdapter": "Ofrece búsqueda difusa/por pinyin en línea impulsada por la escritura y navegación dentro de las ventanas de Arke.",
+  "Plugins_Arke_Favorites_Root": "Favoritos",
+  "Plugins_Arke_Commands_Root": "Comandos",
+  "Plugins_Arke_Action_Open": "Abrir en Arke",
+  "Plugins_Arke_Action_Locate": "Ubicar en Arke",
+  "Plugin_Comp_Desc_ArkeQuickNavProvider": "Añade los favoritos y comandos de Arke al menú de Navegación Rápida.",
+  "Plugin_Comp_Desc_ArkeOpenAction": "Abre una carpeta de los resultados de búsqueda en Arke.",
+  "Plugin_Comp_Desc_ArkeLocateAction": "Muestra un resultado de búsqueda en Arke con el elemento seleccionado."
 }

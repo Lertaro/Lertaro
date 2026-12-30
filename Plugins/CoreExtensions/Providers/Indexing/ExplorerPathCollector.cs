@@ -95,11 +95,18 @@ public class ExplorerPathCollector : IActivePathCollector
                         if (window == null) continue;
 
                         dynamic explorer = window;
-                        var path = explorer.Document.Folder.Self.Path as string;
+                        // The tab's own URL first, Document second: a tab that is open but not the visible one
+                        // of its window has no Document to read (the call throws), which is how an open tab used
+                        // to go missing from this list while its window contributed nothing but the active tab.
+                        var path = PathFromLocationUrl(explorer.LocationURL as string)
+                                   ?? explorer.Document.Folder.Self.Path as string;
                         if (IsReportedFilesystemPath(path))
                             folders.Add(new OpenedFolder(path!, (IntPtr)explorer.HWND));
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        PluginSdk.Logger.Log($"[ExplorerPathCollector] Skipped a Shell window entry: {ex.Message}", PluginSdk.LogLevel.Debug);
+                    }
                     finally
                     {
                         if (window != null && Marshal.IsComObject(window))
@@ -167,6 +174,19 @@ public class ExplorerPathCollector : IActivePathCollector
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// The local path behind a Shell window's LocationURL ("file:///E:/x/"), or null when the URL is not a
+    /// filesystem location -- a virtual shell folder reports a "::{GUID}" URL instead.
+    /// </summary>
+    internal static string? PathFromLocationUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url) || !url.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return null;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !uri.IsFile) return null;
+
+        var path = Path.TrimEndingDirectorySeparator(uri.LocalPath);
+        return IsReportedFilesystemPath(path) ? path : null;
     }
 
     private static bool IsReportedFilesystemPath(string? path) =>
