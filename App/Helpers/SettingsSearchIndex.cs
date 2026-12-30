@@ -21,6 +21,12 @@ public sealed record SettingsSearchEntry(
 
 public static class SettingsSearchIndex
 {
+    private static void SelectDialogFolders(SettingsViewModel vm)
+    {
+        vm.Navigation.LibraryTab = "History";
+        vm.History.SelectedTab = "DialogFolders";
+    }
+
     public static IReadOnlyList<SettingsSearchEntry> Entries { get; } = new List<SettingsSearchEntry>
     {
         // Home
@@ -298,6 +304,10 @@ public static class SettingsSearchIndex
         new("Settings_History_Tab_Associations", "Library", vm => { vm.Navigation.LibraryTab = "History"; vm.History.SelectedTab = "Associations"; }, "TabHistory/TabQueryAssociations", "Settings_History"),
         new("Settings_History_Enable", "Library", vm => { vm.Navigation.LibraryTab = "History"; vm.History.SelectedTab = "Associations"; }, "TabHistory/TabQueryAssociations/ChkEnable", "Settings_History", "Settings_History_Tab_Associations"),
         new("Settings_History_Clear_All", "Library", vm => { vm.Navigation.LibraryTab = "History"; vm.History.SelectedTab = "Associations"; }, "TabHistory/TabQueryAssociations/BtnClearAll", "Settings_History", "Settings_History_Tab_Associations"),
+        new("Settings_History_Tab_DialogFolders", "Library", SelectDialogFolders, "TabHistory/TabDialogFolders", "Settings_History", DescriptionKey: "Settings_History_DialogFoldersHint"),
+        new("Settings_History_Enable", "Library", SelectDialogFolders, "TabHistory/TabDialogFolders/ChkEnable", "Settings_History", "Settings_History_Tab_DialogFolders"),
+        new("Settings_History_DialogFolderLimit", "Library", SelectDialogFolders, "TabHistory/TabDialogFolders/FolderLimit", "Settings_History", "Settings_History_Tab_DialogFolders"),
+        new("Settings_History_Clear_All", "Library", SelectDialogFolders, "TabHistory/TabDialogFolders/BtnClearAll", "Settings_History", "Settings_History_Tab_DialogFolders"),
 
         // LocalSend
         new("Settings_LocalSend_Title", "LocalSend", DescriptionKey: "Settings_LocalSend_Description", AliasKey: "SettingsAlias_LocalSend"),

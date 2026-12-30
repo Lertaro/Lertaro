@@ -55,6 +55,14 @@ public class UserSettings
     /// </summary>
     public bool EnableRankingDetailsExport { get; set; } = true;
     public bool EnableKeywordHistory { get; set; } = true;
+    public bool EnableDialogFolderHistory { get; set; } = true;
+    public const int MaxDialogFolderHistory = 10;
+    private int _dialogFolderHistoryLimit = 5;
+    public int DialogFolderHistoryLimit
+    {
+        get => _dialogFolderHistoryLimit;
+        set => _dialogFolderHistoryLimit = Math.Clamp(value, 1, MaxDialogFolderHistory);
+    }
     public bool StartWithWindows { get; set; } = true;
 
     /// <summary>

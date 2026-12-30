@@ -10,7 +10,10 @@ internal static class InlineEmptyStateResultHelper
         AppSearchResult? recentSuggestion,
         IEnumerable<string> openedFolderPaths,
         string recentFoldersHeader,
-        string openedFoldersHeader)
+        string openedFoldersHeader,
+        IEnumerable<string>? history = null,
+        string historyHeader = "",
+        string? currentFolder = null)
     {
         var results = new List<AppSearchResult>();
         if (recentSuggestion != null)
@@ -26,42 +29,37 @@ internal static class InlineEmptyStateResultHelper
         // already in" removed exactly the entry this list gets scanned for. It can be the same folder the
         // recent-directory row above points at; the two sections answer different questions (where you were
         // vs. what is open), so both rows stay.
-        var openedRows = new List<AppSearchResult>();
         var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var rawPath in openedFolderPaths)
+        AddFolders(openedFolderPaths, openedFoldersHeader);
+        if (history != null)
         {
-            var path = rawPath.Trim();
-            if (path.Length == 0)
-                continue;
-
-            // Two tabs on one folder are one folder to offer, so the same folder reached by two spellings
-            // (a drive root with and without its separator, say) is still one row; the row itself keeps the
-            // path as reported.
-            var normalizedPath = FavoritePathResolver.NormalizeForComparison(path);
-            if (!seenPaths.Add(normalizedPath))
-                continue;
-
-            openedRows.Add(new AppSearchResult
-            {
-                Name = path,
-                FullPath = path,
-                ParentDir = string.Empty,
-                IsDir = true,
-                Drive = string.Empty,
-                ResultKind = "OpenedFolder",
-                SearchQuery = string.Empty
-            });
-        }
-
-        if (openedRows.Count > 0)
-        {
-            SearchResultHelper.AddSectionHeader(results, openedFoldersHeader, string.Empty);
-            results.AddRange(openedRows);
+            if (recentSuggestion != null) seenPaths.Add(FavoritePathResolver.NormalizeForComparison(recentSuggestion.FullPath));
+            if (!string.IsNullOrWhiteSpace(currentFolder)) seenPaths.Add(FavoritePathResolver.NormalizeForComparison(currentFolder));
+            AddFolders(history, historyHeader);
         }
 
         for (var index = 0; index < results.Count; index++)
             results[index].Index = index;
-
         return results;
+
+        void AddFolders(IEnumerable<string> paths, string header)
+        {
+            var first = true;
+            foreach (var rawPath in paths)
+            {
+                var path = rawPath.Trim();
+                if (path.Length == 0 || !seenPaths.Add(FavoritePathResolver.NormalizeForComparison(path))) continue;
+
+                if (first) SearchResultHelper.AddSectionHeader(results, header, string.Empty);
+                first = false;
+                results.Add(new AppSearchResult
+                {
+                    Name = path,
+                    FullPath = path,
+                    IsDir = true,
+                    ResultKind = "OpenedFolder"
+                });
+            }
+        }
     }
 }

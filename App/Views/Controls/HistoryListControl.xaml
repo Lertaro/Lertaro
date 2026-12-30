@@ -14,6 +14,7 @@
                 <ResourceDictionary Source="../../Resources/Styles/Windows/SettingsWindow.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
+            <BooleanToVisibilityConverter x:Key="ShowWhenCounted"/>
             <Style x:Key="HistorySearchTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                 <Setter Property="Height" Value="34"/>
                 <Setter Property="Padding" Value="10,0"/>
@@ -70,7 +71,7 @@
                                    Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
 
                         <StackPanel Grid.Column="1" Orientation="Vertical" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Primary}" FontSize="13" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding Primary}" ToolTip="{Binding PrimaryToolTip}" FontSize="13" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary2}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding Secondary}" FontSize="11"
                                        Foreground="{DynamicResource TextSecondary2}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
@@ -89,6 +90,7 @@
 
                         <!-- Usage count, right-aligned, immediately left of the delete button. -->
                         <TextBlock Grid.Column="2" Text="{Binding UsageCount}" FontSize="12"
+                                   Visibility="{Binding DataContext.HasUsageCounts, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowWhenCounted}}"
                                    Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
                                    Margin="12,0,6,0" HorizontalAlignment="Right"/>
 
@@ -180,13 +182,30 @@
                   IsChecked="{Binding IsHistoryEnabled, Mode=TwoWay}"
                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,12,0,0"/>
 
-        <!-- Clear-below-N: a small numeric box (coerced to 1..99) and button, left of Clear All. -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <ComboBox Height="30" MinWidth="52" Margin="0,0,4,0" Style="{StaticResource SettingsComboBox}"
-                      ItemsSource="{Binding UsageThresholds}" SelectedItem="{Binding UsageThreshold}"/>
-            <Button Content="{Binding ClearBelowButtonLabel}"
-                    Style="{StaticResource SettingsButton}"
-                    Command="{Binding ClearBelowCommand}" Margin="0,0,8,0"/>
+            <StackPanel Orientation="Horizontal" Visibility="{Binding HasUsageCounts, Converter={StaticResource ShowWhenCounted}}">
+                <ComboBox Height="30" MinWidth="52" Margin="0,0,4,0" Style="{StaticResource SettingsComboBox}"
+                          ItemsSource="{Binding UsageThresholds}" SelectedItem="{Binding UsageThreshold}"/>
+                <Button Content="{Binding ClearBelowButtonLabel}"
+                        Style="{StaticResource SettingsButton}"
+                        Command="{Binding ClearBelowCommand}" Margin="0,0,8,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasUsageCounts}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock x:Name="LimitLabel" VerticalAlignment="Center" Margin="0,0,8,0"
+                           Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History_DialogFolderLimit]}"/>
+                <ComboBox x:Name="FolderLimit" Height="30" MinWidth="64" Margin="0,0,8,0" Style="{StaticResource SettingsComboBox}"
+                          AutomationProperties.LabeledBy="{Binding ElementName=LimitLabel}"
+                          ItemsSource="{Binding FolderLimits}" SelectedItem="{Binding PerProgramLimit, Mode=TwoWay}"/>
+            </StackPanel>
             <Button x:Name="BtnClearAll" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History_Clear_All]}"
                     Style="{StaticResource SettingsButton}"
                     Command="{Binding ClearAllCommand}"/>

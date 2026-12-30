@@ -1,6 +1,7 @@
 using System.Windows;
 using Lertaro.Core;
 using Lertaro.App.Services;
+using Lertaro.App.Services.InlineSearch;
 using Lertaro.PluginSdk.Services;
 using Lertaro.PluginSdk.Helpers;
 using Lertaro.Core.SearchIndex;
@@ -261,14 +262,20 @@ internal sealed class SearchDispatchController
             _engine.CancelPendingSearch();
             _setIsSearching(false);
             var suggestion = ExplorerJumpSuggestionHelper.TryBuildSuggestion(_getIsInlineSearchContext(), _getSearchScope());
-            var openedFolderPaths = _getIsInlineSearchContext() && UserSettings.Load().ShowOpenedFoldersInInlineSearch && InlineSearchManager.Instance.ExplorerTracker.IsActiveWindowDialog
+            var tracker = _getIsInlineSearchContext() ? InlineSearchManager.Instance.ExplorerTracker : null;
+            var settings = UserSettings.Load();
+            var openedFolderPaths = tracker?.IsActiveWindowDialog == true && settings.ShowOpenedFoldersInInlineSearch
                 ? ExplorerPathService.GetOpenedFolderPaths()
                 : Array.Empty<string>();
+            var history = tracker?.IsActiveWindowDialog == true && settings.EnableDialogFolderHistory
+                ? DialogFolderHistory.Current.Folders(DialogFolderHistory.ProgramFor(tracker.ActiveHwnd), settings)
+                : [];
             var emptyStateResults = InlineEmptyStateResultHelper.Build(
                 suggestion,
                 openedFolderPaths,
                 TranslationManager.Instance["Search_LastDirectoryHeader"],
-                TranslationManager.Instance["Search_OpenedFoldersHeader"]);
+                TranslationManager.Instance["Search_OpenedFoldersHeader"],
+                history, TranslationManager.Instance["Search_DialogFolderHistory"], tracker?.ActivePath);
             if (emptyStateResults.Count > 0)
             {
                 _replaceResults(emptyStateResults);

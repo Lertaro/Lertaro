@@ -8,6 +8,18 @@ namespace Lertaro.Core.Tests.Settings;
 public sealed class UserSettingsParseTests
 {
     [TestMethod]
+    public void TryParse_DialogFolderHistoryDefaultsAndBounds()
+    {
+        var defaults = UserSettings.TryParse("{}")!;
+        Assert.IsTrue(defaults.EnableDialogFolderHistory);
+        Assert.AreEqual(5, defaults.DialogFolderHistoryLimit);
+        var settings = UserSettings.TryParse("""{"EnableDialogFolderHistory":false,"DialogFolderHistoryLimit":0}""")!;
+        Assert.IsFalse(settings.EnableDialogFolderHistory);
+        Assert.AreEqual(1, settings.DialogFolderHistoryLimit);
+        Assert.AreEqual(UserSettings.MaxDialogFolderHistory, UserSettings.TryParse("""{"DialogFolderHistoryLimit":999}""")!.DialogFolderHistoryLimit);
+    }
+
+    [TestMethod]
     public void TryParse_NullPluginDisableList_RejectsCorruptStateInsteadOfLoadingPlugins()
         => Assert.IsNull(UserSettings.TryParse("""{"DisabledPluginAssemblies":null}"""));
 

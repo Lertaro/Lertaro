@@ -1,6 +1,7 @@
 using System.Windows.Threading;
 using Lertaro.Core;
 using Lertaro.Core.Hook;
+using Lertaro.App.Services.InlineSearch;
 using Application = System.Windows.Application;
 using Lertaro.App.Views.InlineSearchWindow.Helpers;
 using Lertaro.App.Helpers.Visuals;
@@ -101,6 +102,13 @@ public class InlineSearchManager : IDisposable
         _explorerTracker.OnExplorerDeactivated += () => Application.Current.Dispatcher.BeginInvoke(new Action(ScheduleCloseOnExplorerDeactivated));
 
         _explorerTracker.OnError += (msg) => Logger.Log($"[InlineSearchManager] ExplorerTracker error: {msg}", LogLevel.Error);
+
+        _explorerTracker.OnPathCaptured += (path, isDesktop, isDialog) =>
+        {
+            if (isDialog && !isDesktop && UserSettings.Load() is { EnableDialogFolderHistory: true } settings
+                && DialogFolderHistory.ProgramFor(_explorerTracker.ActiveHwnd) is { } program)
+                _ = DialogFolderHistory.Current.ObserveAsync(program, path, settings);
+        };
 
         _explorerTracker.OnPathCaptured += (path, _, _) => Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {

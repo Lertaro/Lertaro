@@ -59,6 +59,10 @@ public class HistoryListViewModel<T> : ViewModelBase
     public ICommand RemoveItemCommand { get; }
     public ICommand ClearAllCommand { get; }
     public ICommand ClearBelowCommand { get; }
+    public int? PerProgramLimit { get; set; }
+    public bool HasUsageCounts => PerProgramLimit == null;
+    public IReadOnlyList<int> FolderLimits => HasUsageCounts ? [] : Enumerable.Range(1, Core.UserSettings.MaxDialogFolderHistory).ToArray();
+    internal bool WasCleared { get; private set; }
 
     // Threshold for "clear records used at most N times". Fixed to a 1..20 dropdown so the user can
     // never type an out-of-range or non-numeric value; the clear rule is "at most" (<=), not "fewer than".
@@ -100,6 +104,7 @@ public class HistoryListViewModel<T> : ViewModelBase
 
     private void ClearAll()
     {
+        WasCleared = true;
         _allItems.Clear();
         FilteredItems.Clear();
     }
@@ -116,6 +121,7 @@ public class HistoryListViewModel<T> : ViewModelBase
     /// <summary>Re-reads the backing store and rebuilds the rows, keeping the current filter/search.</summary>
     public void RefreshFromStore()
     {
+        WasCleared = false;
         _allItems.Clear();
         foreach (var raw in _loadEntries())
             _allItems.Add(_mapEntry(raw));
@@ -148,6 +154,7 @@ public class HistoryEntryViewModel<T> : ViewModelBase
 {
     public required T RawValue { get; init; }
     public string Primary { get; init; } = string.Empty;
+    public string? PrimaryToolTip { get; init; }
     public string Secondary { get; init; } = string.Empty;
     public string IconGlyph { get; init; } = "";
     public int UsageCount { get; init; } = 1;

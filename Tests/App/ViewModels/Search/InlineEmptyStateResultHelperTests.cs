@@ -46,6 +46,33 @@ public sealed class InlineEmptyStateResultHelperTests
     }
 
     [TestMethod]
+    public void Build_HistoryFollowsExistingGroupsAndSkipsCurrentAndOfferedPaths()
+    {
+        var recent = new AppSearchResult { FullPath = @"C:\recent\", ResultKind = "JumpToExplorerPath" };
+        var rows = InlineEmptyStateResultHelper.Build(recent, [@"C:\open"], "Last", "Open",
+            [@"C:\Recent", @"c:\open\", @"C:\current", @"D:\new", @"D:\old", @"D:\NEW\"], "History", @"C:\Current\");
+
+        Assert.HasCount(7, rows);
+        Assert.AreEqual("History", rows[4].Name);
+        Assert.IsTrue(rows[4].IsSearchSectionHeader);
+        Assert.AreEqual(@"D:\new", rows[5].FullPath);
+        Assert.AreEqual(@"D:\old", rows[6].FullPath);
+        Assert.AreEqual(6, rows[6].Index);
+        Assert.IsTrue(rows[6].IsDir);
+        Assert.AreEqual("OpenedFolder", rows[6].ResultKind);
+    }
+
+    [TestMethod]
+    public void Build_HistoryIsIndependentOfOpenFoldersAndNeverShowsAnEmptyHeader()
+    {
+        var result = InlineEmptyStateResultHelper.Build(null, [], "Last", "Open", [@"C:\a"], "History", @"C:\a");
+        Assert.IsEmpty(result);
+        result = InlineEmptyStateResultHelper.Build(null, [], "Last", "Open", [@"C:\a"], "History", @"C:\b");
+        Assert.HasCount(2, result);
+        Assert.AreEqual("History", result[0].Name);
+    }
+
+    [TestMethod]
     public void Build_IndexesHeadersAndRowsSequentially()
     {
         var result = InlineEmptyStateResultHelper.Build(

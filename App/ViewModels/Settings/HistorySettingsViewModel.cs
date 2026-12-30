@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows.Input;
 using Lertaro.App.Helpers;
+using Lertaro.App.Services.InlineSearch;
 using Lertaro.Core;
 using Lertaro.PluginSdk.Helpers;
 using Lertaro.PluginSdk.Services;
@@ -12,6 +13,8 @@ public class HistorySettingsViewModel : ViewModelBase
     private readonly UserSettings _userSettings;
     private string _selectedTab = "Search";
     private ICommand? _selectTabCommand;
+    private bool _dialogHistoryEnabled;
+    private IReadOnlyList<DialogFolderVisit> _dialogSnapshot = [];
 
     // Debounces the two stores' Changed events: Record can fire several times in quick succession
     // (e.g. opening a folder then a file from it in one burst), and rebuilding both lists every time
@@ -24,6 +27,23 @@ public class HistorySettingsViewModel : ViewModelBase
     public HistorySettingsViewModel(UserSettings userSettings)
     {
         _userSettings = userSettings;
+        _dialogHistoryEnabled = userSettings.EnableDialogFolderHistory;
+        DialogFolders = new HistoryListViewModel<DialogFolderVisit>(
+            () => _dialogSnapshot = DialogFolderHistory.Current.Snapshot(),
+            entry => new HistoryEntryViewModel<DialogFolderVisit>
+            {
+                RawValue = entry,
+                Primary = Path.GetFileName(entry.Program),
+                PrimaryToolTip = entry.Program,
+                Secondary = entry.Folder,
+                IconGlyph = FolderIconGlyph
+            },
+            () => _dialogHistoryEnabled,
+            enabled => _dialogHistoryEnabled = enabled)
+        {
+            PerProgramLimit = userSettings.DialogFolderHistoryLimit
+        };
+        DialogFolderHistory.Current.Changed += OnDialogFoldersChanged;
 
         SearchHistory = new HistoryListViewModel<HistoryEntry>(
             () => SearchHistoryStore.GetEntries().ToList(),
@@ -58,6 +78,13 @@ public class HistorySettingsViewModel : ViewModelBase
         KeywordHistoryStore.Changed += OnStoreChanged;
     }
 
+    private void OnDialogFoldersChanged() => System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+    {
+        // Keep staged removals until Apply. Save merges them with any subsequent visits.
+        if (!DialogFolders.WasCleared && DialogFolders.GetEntriesToSave().SequenceEqual(_dialogSnapshot))
+            DialogFolders.RefreshFromStore();
+    }));
+
     private void OnStoreChanged()
     {
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
@@ -83,6 +110,7 @@ public class HistorySettingsViewModel : ViewModelBase
     public HistoryListViewModel<HistoryEntry> SearchHistory { get; }
     public HistoryListViewModel<KeywordHistoryEntry> KeywordHistory { get; }
     public HistoryListViewModel<HistoryEntry> QueryAssociations { get; }
+    public HistoryListViewModel<DialogFolderVisit> DialogFolders { get; }
 
     // Segoe MDL2 Assets glyphs (U+E160 Page2, U+E8B7 Folder, U+E737 AppIconDefault, U+E81C). These are
     // private-use-area characters, invisible in a plain-text diff/editor view -- a hand-retyped edit
@@ -153,6 +181,10 @@ public class HistorySettingsViewModel : ViewModelBase
         SearchHistoryStore.SaveEntries(SearchHistory.GetEntriesToSave());
         KeywordHistoryStore.SaveEntries(KeywordHistory.GetEntriesToSave());
         SearchHistoryStore.SaveAssociationEntries(QueryAssociations.GetEntriesToSave());
+        DialogFolderHistory.Current.Apply(_userSettings, _dialogHistoryEnabled,
+            DialogFolders.PerProgramLimit ?? _userSettings.DialogFolderHistoryLimit,
+            _dialogSnapshot.Except(DialogFolders.GetEntriesToSave()).ToHashSet(), DialogFolders.WasCleared);
+        DialogFolders.RefreshFromStore();
     }
 
     public void NotifyLanguageChanged()
@@ -167,5 +199,6 @@ public class HistorySettingsViewModel : ViewModelBase
         _refreshDebounce.Stop();
         SearchHistoryStore.Changed -= OnStoreChanged;
         KeywordHistoryStore.Changed -= OnStoreChanged;
+        DialogFolderHistory.Current.Changed -= OnDialogFoldersChanged;
     }
 }

@@ -109,6 +109,32 @@
                         </Border.Style>
                     </Border>
                 </StackPanel>
+                <StackPanel Margin="28,0,0,0">
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History_Tab_DialogFolders]}"
+                            Command="{Binding SelectTabCommand}" CommandParameter="DialogFolders">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource TabHeaderButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedTab}" Value="DialogFolders">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource TabUnderlineStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedTab}" Value="DialogFolders">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                </StackPanel>
             </StackPanel>
             </ctrl:TabStripScrollView>
             <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" Margin="0,0,0,10"/>
@@ -123,6 +149,9 @@
                             </DataTrigger>
                             <DataTrigger Binding="{Binding SelectedTab}" Value="Associations">
                                 <Setter Property="Text" Value="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History_AssociationsHint]}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedTab}" Value="DialogFolders">
+                                <Setter Property="Text" Value="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History_DialogFoldersHint]}"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -168,6 +197,20 @@
                     <Setter Property="Visibility" Value="Collapsed"/>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding DataContext.SelectedTab, ElementName=Root}" Value="Associations">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ctrl:HistoryListControl.Style>
+        </ctrl:HistoryListControl>
+
+        <ctrl:HistoryListControl x:Name="TabDialogFolders" Grid.Row="1" DataContext="{Binding DialogFolders}"
+                                  PlaceholderText="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_History_DialogFoldersPlaceholder]}">
+            <ctrl:HistoryListControl.Style>
+                <Style TargetType="ctrl:HistoryListControl">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding DataContext.SelectedTab, ElementName=Root}" Value="DialogFolders">
                             <Setter Property="Visibility" Value="Visible"/>
                         </DataTrigger>
                     </Style.Triggers>

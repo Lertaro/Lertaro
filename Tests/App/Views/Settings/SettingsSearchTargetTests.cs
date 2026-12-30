@@ -1,4 +1,8 @@
+using System.Windows;
+using System.Windows.Controls;
 using Lertaro.App.Helpers;
+using Lertaro.App.Views.Controls;
+using Lertaro.App.Views.Settings;
 using Lertaro.App.ViewModels.Settings;
 using Lertaro.App.ViewModels.Settings.Plugins;
 using Lertaro.App.ViewModels.Settings.QuickPanel;
@@ -14,6 +18,64 @@ public sealed class SettingsSearchTargetTests
 
     [TestCleanup]
     public void Cleanup() => _vm.Cleanup();
+
+    [StaTestMethod]
+    public void DialogFolders_UsesSharedControlsAndStagesChangesUntilApply()
+    {
+        var settings = new UserSettings();
+        var history = new HistorySettingsViewModel(settings) { SelectedTab = "DialogFolders" };
+        var page = new HistorySettingsPage { DataContext = history };
+        var host = new Window
+        {
+            Content = page, Width = 900, Height = 620, Left = -10000, Top = -10000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStyle = WindowStyle.None
+        };
+        try
+        {
+            host.Show();
+            host.UpdateLayout();
+            var panel = Assert.IsInstanceOfType<HistoryListControl>(page.FindName("TabDialogFolders"));
+            var limit = Assert.IsInstanceOfType<ComboBox>(panel.FindName("FolderLimit"));
+            var toggle = Assert.IsInstanceOfType<CheckBox>(panel.FindName("ChkEnable"));
+            Assert.IsTrue(limit.IsVisible && toggle.IsVisible);
+            Assert.HasCount(10, limit.Items);
+            Assert.AreEqual(5, limit.SelectedItem);
+            limit.SelectedItem = 7;
+            toggle.IsChecked = false;
+            Assert.AreEqual(7, history.DialogFolders.PerProgramLimit);
+            Assert.IsFalse(history.DialogFolders.IsHistoryEnabled);
+            Assert.AreEqual(5, settings.DialogFolderHistoryLimit);
+            Assert.IsTrue(settings.EnableDialogFolderHistory);
+
+            foreach (var (tab, name) in new[] { ("Search", "TabSearchHistory"), ("Keyword", "TabKeywordHistory"), ("Associations", "TabQueryAssociations") })
+            {
+                history.SelectedTab = tab;
+                host.UpdateLayout();
+                var other = Assert.IsInstanceOfType<HistoryListControl>(page.FindName(name));
+                Assert.IsTrue(other.IsVisible);
+                Assert.IsFalse(Assert.IsInstanceOfType<ComboBox>(other.FindName("FolderLimit")).IsVisible);
+                Assert.IsFalse(panel.IsVisible);
+            }
+        }
+        finally
+        {
+            host.Close();
+            history.Cleanup();
+        }
+    }
+
+    [TestMethod]
+    public void DialogFolders_ActivatesHistoryAndItsOwnControls()
+    {
+        foreach (var suffix in new[] { "", "/ChkEnable", "/FolderLimit", "/BtnClearAll" })
+        {
+            _vm.History.SelectedTab = "Search";
+            var entry = SettingsSearchIndex.Entries.Single(e => e.TargetElementName == "TabHistory/TabDialogFolders" + suffix);
+            entry.Activate!(_vm);
+            Assert.AreEqual("History", _vm.Navigation.LibraryTab);
+            Assert.AreEqual("DialogFolders", _vm.History.SelectedTab);
+        }
+    }
 
     [TestMethod]
     public void QueryAssociations_ActivatesItsOwnHistoryControls()
