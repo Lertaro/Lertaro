@@ -42,6 +42,8 @@ internal sealed class FakeCommonDialog : IDisposable
 
     public void SetEnabled(bool enabled) => EnableWindow(Hwnd, enabled);
 
+    public nint AddAddressCombo() => CreateChild("ComboBox", Hwnd, 0, 2); // CBS_DROPDOWN
+
     // A classic GetOpenFileName/GetSaveFileName frame: the file-name field plus the "files of type" combo the
     // classic adapter's CanHandle insists on -- and no address bar, which is exactly how it tells a classic
     // dialog apart from the modern one.

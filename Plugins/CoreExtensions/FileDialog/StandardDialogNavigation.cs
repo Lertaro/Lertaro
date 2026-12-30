@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using Lertaro.PluginSdk;
+using Lertaro.PluginSdk.Abstractions.Plugins.WindowAdapters;
 
 namespace Lertaro.Plugins.CoreExtensions.FileDialog;
 
@@ -30,14 +31,17 @@ internal static class StandardDialogNavigation
                         return Refuse(dialog, path, "dialog is not foreground before opening the address box", foreground);
                     if (!PostKey(dialog, 0x73)) // F4 opens the address box.
                         return Refuse(dialog, path, "failed to post F4 to open the address box", foreground);
-                    if (!WaitFor(() => IsWindowVisible(AddressEdit()), Active, 500, dialog, path, foreground,
-                        "the address box to become visible")) return false;
                 }
+                // F4 shows the edit before moving focus into it and opening the address history.
+                // Return can otherwise be consumed by that list instead of navigating.
+                if (!WaitFor(() => AddressFocused(AddressEdit()), Active, 500, dialog, path, foreground,
+                    "the address box to receive focus")) return false;
                 var edit = AddressEdit();
-                if (edit == 0)
-                    return Refuse(dialog, path, "address box edit was not found", foreground);
                 if (!IsChild(dialog, edit))
                     return Refuse(dialog, path, "address box edit is not a child of the dialog", foreground);
+                var combo = StandardFileDialogAdapter.FindDescendantByClass(band, "ComboBox");
+                if (!CloseAddressList(combo, edit))
+                    return Refuse(dialog, path, "could not dismiss the address history", foreground);
                 if (!Active())
                     return Refuse(dialog, path, "dialog is not foreground before filling the address box", foreground);
                 if (!NamePreserved())
@@ -46,10 +50,10 @@ internal static class StandardDialogNavigation
                 var address = Path.EndsInDirectorySeparator(path) ? path : path + '\\';
                 if (!SetText(edit, address))
                     return Refuse(dialog, path, "address box did not accept the path", foreground);
-                if (!DialogEditVerifier.CanSubmit(dialog, edit, address, foreground))
+                if (!CloseAddressList(combo, edit) || !DialogEditVerifier.CanSubmit(dialog, edit, address, foreground))
                     return Refuse(dialog, path, "address box is not ready to submit (disabled dialog, text mismatch, or focus lost)", foreground);
-                if (!IsWindowVisible(edit))
-                    return Refuse(dialog, path, "address box edit is not visible", foreground);
+                if (!AddressFocused(edit))
+                    return Refuse(dialog, path, "address box lost focus before Enter", foreground);
                 if (!PostKey(edit, 13))
                     return Refuse(dialog, path, "failed to post Enter to the address box", foreground);
                 if (!WaitFor(Arrived, Active, 2500, dialog, path, foreground, "the dialog to arrive at the target folder")) return false;
@@ -150,6 +154,34 @@ internal static class StandardDialogNavigation
         Logger.Log($"[StandardFileDialogAdapter] Timed out waiting for folder navigation: {what} (0x{dialog.ToInt64():x} -> '{path}').", LogLevel.Debug);
         return false;
     }
+
+    internal static bool CloseAddressList(nint combo, nint edit)
+    {
+        const uint getDroppedState = 0x0157, showDropdown = 0x014F;
+        if (combo == 0 || !IsChild(combo, edit)) return true;
+        if (!Send(combo, getDroppedState, 0, 0, out var dropped)) return false;
+        return dropped == 0 || Send(combo, showDropdown, 0, 0, out _)
+            && Send(combo, getDroppedState, 0, 0, out dropped) && dropped == 0;
+    }
+
+    private static bool AddressFocused(nint edit)
+    {
+        if (!IsWindowVisible(edit)) return false;
+        var thread = GetWindowThreadProcessId(edit, out _);
+        var info = new GuiThreadInfo { Size = Marshal.SizeOf<GuiThreadInfo>() };
+        return thread != 0 && GetGUIThreadInfo(thread, ref info) && info.Focus == edit;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GuiThreadInfo
+    {
+        public int Size, Flags;
+        public nint Active, Focus, Capture, Menu, Move, Caret;
+        public AdapterRect CaretRect;
+    }
+
+    [DllImport("user32.dll")] private static extern bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo info);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint hwnd, out uint process);
 
     private static bool PostKey(nint window, int key) =>
         PostMessageW(window, 0x100, key, 1) && PostMessageW(window, 0x101, key, unchecked((int)0xc0000001));
