@@ -94,7 +94,7 @@ public class InlineSearchManager : IDisposable
                 }
                 else
                 {
-                    CloseInlineSearch("ExplorerActivated (Non-Dialog)");
+                    CloseInlineSearch("ExplorerActivated (Non-Dialog)", null, dismissHost: false);
                 }
             }));
 
@@ -274,7 +274,7 @@ public class InlineSearchManager : IDisposable
                 LogLevel.Debug);
             if (!ShouldCloseAfterDeactivation(host, fg, self, _explorerTracker.IsExplorerOrDesktopActive)) return;
             _windowSummon.ObserveHost(fg);
-            CloseInlineSearch("ExplorerDeactivated");
+            CloseInlineSearch("ExplorerDeactivated", null, dismissHost: false);
         };
         timer.Start();
     }
@@ -292,16 +292,18 @@ public class InlineSearchManager : IDisposable
     // has to defer, so the recursive BeginInvoke retries below share one bounded wait instead of each
     // starting a fresh 500ms clock (which could stall the close indefinitely as long as SOMETHING
     // keeps looking "active").
-    private void CloseInlineSearch(string reason, DateTime? deferUntil)
+    private void CloseInlineSearch(string reason, DateTime? deferUntil, bool dismissHost = true)
     {
-        // Closing dismisses the host window, so neither automatic summon path (ExplorerActivated and
-        // PathCaptured) may bring the card straight back for it. Without this the close and the summon chase
-        // each other: handing the host its foreground back below re-reports the host as activated, and the
-        // summon hands it back again for a dialog, so a card that is briefly not yet visible (the reveal lands
-        // a render pass after the summon) is closed and re-summoned until the user sees it blink. The hotkey
-        // and typing summon unguarded, so dismissing here only stops the card from coming back on its own;
-        // ObserveHost clears it as soon as the tracker moves to another window.
-        _windowSummon.DismissForHost(CurrentHost.Hwnd);
+        // Dismissing the host keeps both automatic summon paths (ExplorerActivated and PathCaptured) from
+        // bringing the card straight back for it. Without this a close that hands the host its foreground
+        // back (below) re-reports the host as activated, and the dialog path summons again and hands the
+        // foreground back again, so a card that is briefly not yet visible (the reveal lands a render pass
+        // after the summon) is closed and re-summoned until the user sees it blink. The hotkey and typing
+        // summon unguarded, so this only stops the card from coming back on its own; ObserveHost clears it
+        // as soon as the tracker moves to another window. A close caused by the user moving to another
+        // window (ExplorerDeactivated, activating a non-dialog window) passes false: it neither restores
+        // the host's foreground nor dismisses it, so the host still auto-summons when the user returns.
+        if (dismissHost) _windowSummon.DismissForHost(CurrentHost.Hwnd);
 
         if (_window == null)
         {
@@ -336,7 +338,7 @@ public class InlineSearchManager : IDisposable
                 var card = _window;
                 Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (_window == card && CurrentHost == host) CloseInlineSearch(reason, deadline);
+                    if (_window == card && CurrentHost == host) CloseInlineSearch(reason, deadline, dismissHost);
                 }), DispatcherPriority.Background);
                 return;
             }
