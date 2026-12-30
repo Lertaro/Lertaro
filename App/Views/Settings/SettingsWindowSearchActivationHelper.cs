@@ -21,17 +21,7 @@ internal static class SettingsWindowSearchActivationHelper
         window.TxtSettingsSearch.Text = string.Empty;
 
         if (item.TargetElementName != null)
-        {
-            var targetName = item.TargetElementName;
-            var section = item.Section;
-            window.Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (ResolveNamedElement(window.GetSectionPage(section), targetName) is FrameworkElement target)
-                {
-                    RevealElement(target);
-                }
-            }), DispatcherPriority.ContextIdle);
-        }
+            RevealNamedElement(window, item.Section, item.TargetElementName);
         else if (item.Reveal != null)
         {
             var reveal = item.Reveal;
@@ -76,6 +66,14 @@ internal static class SettingsWindowSearchActivationHelper
         }
         return expandedAny;
     }
+
+    /// <summary>Expands collapsed ancestors, scrolls a named element into view, and flashes it.</summary>
+    internal static void RevealNamedElement(SettingsWindow window, string section, string targetName) =>
+        window.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (ResolveNamedElement(window.GetSectionPage(section), targetName) is FrameworkElement target)
+                RevealElement(target);
+        }), DispatcherPriority.ContextIdle);
 
     private static void RevealElement(FrameworkElement target)
     {

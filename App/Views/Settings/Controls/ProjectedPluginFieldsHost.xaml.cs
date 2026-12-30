@@ -133,5 +133,5 @@ public partial class ProjectedPluginFieldsHost : System.Windows.Controls.UserCon
     }
 
     private void BtnOpenPlugins_Click(object sender, RoutedEventArgs e) =>
-        ResolveViewModel()?.Navigation.NavigateCommand.Execute("Plugins");
+        ResolveViewModel()?.Navigation.NavigateCommand.Execute("Plugins/Management");
 }

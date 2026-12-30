@@ -208,6 +208,44 @@ public sealed class SettingsSearchTargetTests
         Assert.IsTrue(dynamicEntries.Contains("UnprojectedExtraOption"));
     }
 
+    [StaTestMethod]
+    public void SelectSection_WithAnchor_ExpandsAndRevealsTheNamedTarget()
+    {
+        var window = new SettingsWindow();
+        try
+        {
+            window.SelectSection("Windows/QuickPanel#RowProjectedRecentFiles");
+            window.PageWindows.Measure(new Size(900, 500));
+            window.PageWindows.Arrange(new Rect(0, 0, 900, 500));
+            window.PageWindows.UpdateLayout();
+
+            var frame = new System.Windows.Threading.DispatcherFrame();
+            window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.SystemIdle,
+                new Action(() => frame.Continue = false));
+            System.Windows.Threading.Dispatcher.PushFrame(frame);
+
+            var expander = Assert.IsInstanceOfType<Expander>(window.PageWindows.FindName("ExpRecentFiles"));
+            Assert.IsTrue(expander.IsExpanded);
+
+            // A nested anchor (tab section / row) lands on the exact hotkey row, not just the page top.
+            window.SelectSection("Hotkeys/Global#TabGlobal/RowQuickPanel");
+            Assert.AreEqual("Global", ((SettingsViewModel)window.DataContext).Hotkeys.SelectedTab);
+            window.PageHotkeys.Measure(new Size(900, 500));
+            window.PageHotkeys.Arrange(new Rect(0, 0, 900, 500));
+            window.PageHotkeys.UpdateLayout();
+            var hotkeyFrame = new System.Windows.Threading.DispatcherFrame();
+            window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.SystemIdle,
+                new Action(() => hotkeyFrame.Continue = false));
+            System.Windows.Threading.Dispatcher.PushFrame(hotkeyFrame);
+            Assert.IsNotNull(SettingsWindowSearchActivationHelper.ResolveNamedElement(window.PageHotkeys, "TabGlobal/RowQuickPanel"));
+        }
+        finally
+        {
+            (window.DataContext as SettingsViewModel)?.Cleanup();
+            window.Close();
+        }
+    }
+
     [TestMethod]
     public void ApplyErrorMessage_UpdatesHasApplyErrorAndClearsViaDismissCommand()
     {

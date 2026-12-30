@@ -38,22 +38,9 @@ internal static class PluginSettingsRouteMap
         string? componentId,
         PluginComponentType type)
     {
-        var componentName = ExtractComponentName(componentId);
-        if (!string.IsNullOrEmpty(componentName))
-        {
-            var specific = componentName switch
-            {
-                "StartMenuAppItemProvider" => ("Search/AppSources", "Search_TabAppSources"),
-                "CommandInstantProvider" or "SearchSettingsInstantProvider" => ("Search/Commands", "Search_TabCommands"),
-                "ContentSearchInstantProvider" => ("Index/ContentSearch", "Index_ContentSearchTitle"),
-                "FavoritesTabProvider" => ("Library/Favorites", "Settings_Favorites"),
-                "HistoryTabProvider" => ("Library/History", "Settings_History"),
-                "RecentFilesTabProvider" => ("Windows/QuickPanel", "Windows_TabQuickPanel"),
-                _ => default((string Route, string ScopeLabelKey)?)
-            };
-            if (specific != null)
-                return specific;
-        }
+        var specific = ResolveNamedComponentRoute(ExtractComponentName(componentId));
+        if (specific != null)
+            return specific;
 
         return type switch
         {
@@ -68,14 +55,33 @@ internal static class PluginSettingsRouteMap
                 => ("Search/Filters", "Search_TabFilters"),
             PluginComponentType.ColumnProvider or PluginComponentType.FullSearchFileResultProvider
                 => ("Windows/FullSearch", "Windows_TabFullSearch"),
-            PluginComponentType.CalendarTextProvider => ("Windows/QuickSearch", "Windows_TabQuickSearch"),
             PluginComponentType.ThemeProvider or PluginComponentType.TranslationProvider
                 => ("Appearance", "Settings_AppearanceLang"),
-            PluginComponentType.InstantProvider or PluginComponentType.SearchableItemProvider or PluginComponentType.SearchScopeProvider
-                => ("Search/Matching", "Search_TabMatching"),
             _ => null
         };
     }
+
+    /// <summary>
+    /// A plugin's own config tab sits right beside its Details tab, so a component whose settings live
+    /// in that plugin's schema should open that tab instead of a generic primary page that merely
+    /// mentions the component type (InstantProvider used to land on Search/Matching for every plugin).
+    /// Only routes that genuinely own the component's settings keep priority over the plugin config tab.
+    /// </summary>
+    internal static bool PrefersPrimaryRouteOverPluginConfig(string? componentId, PluginComponentType type) =>
+        ResolveNamedComponentRoute(ExtractComponentName(componentId)) != null
+        || type is PluginComponentType.Action or PluginComponentType.ThemeProvider or PluginComponentType.TranslationProvider;
+
+    private static (string Route, string ScopeLabelKey)? ResolveNamedComponentRoute(string componentName) =>
+        componentName switch
+        {
+            "StartMenuAppItemProvider" => ("Search/AppSources", "Search_TabAppSources"),
+            "CommandInstantProvider" or "SearchSettingsInstantProvider" => ("Search/Commands", "Search_TabCommands"),
+            "ContentSearchInstantProvider" => ("Index/ContentSearch", "Index_ContentSearchTitle"),
+            "FavoritesTabProvider" => ("Library/Favorites", "Settings_Favorites"),
+            "HistoryTabProvider" => ("Library/History", "Settings_History"),
+            "RecentFilesTabProvider" => ("Windows/QuickPanel", "Windows_TabQuickPanel"),
+            _ => null
+        };
 
     internal static (string Route, string TargetLabelKey)? ResolveProjectedFieldRoute(
         string? dllFileName,

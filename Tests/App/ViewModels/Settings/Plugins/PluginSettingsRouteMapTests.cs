@@ -72,4 +72,90 @@ public sealed class PluginSettingsRouteMapTests
         for (var i = 0; i < fields.Length; i++)
             Assert.AreEqual(fields[i].Item2, plugin.ProjectedConfigLinks[i].Route);
     }
+
+    private static PluginConfigFieldViewModel EditableField(string pluginId, string key)
+    {
+        var settings = new UserSettings();
+        return new PluginConfigFieldViewModel(
+            pluginId,
+            new PluginConfigField { Key = key, FieldType = ConfigFieldType.Text, DefaultValue = "" },
+            settings);
+    }
+
+    [TestMethod]
+    public void ConfigurablePluginComponents_OpenPluginConfigTabInsteadOfGenericPrimaryPage()
+    {
+        var webSearchComponent = new PluginComponentViewModel(
+            "Lertaro.Plugins.WebSearch.dll::InstantProvider::WebSearchInstantProvider",
+            PluginComponentType.InstantProvider, "Web Search", true);
+        var webSearch = new PluginInfoViewModel(
+            "Web Search", "1.0.0", "Lertaro.Plugins.WebSearch.dll", "1.0.0",
+            [webSearchComponent], [EditableField("Lertaro.Plugins.WebSearch", "SearchSources")]);
+
+        Assert.IsNull(webSearchComponent.SettingsRoute);
+        Assert.IsFalse(webSearchComponent.HasSettingsRoute);
+        Assert.IsTrue(webSearchComponent.OpensPluginConfigTab);
+        Assert.IsTrue(webSearchComponent.HasScopeLabel);
+        Assert.IsTrue(webSearch.HasEditableConfigFields);
+
+        // Action hotkeys belong to the Hotkeys page even when the owning plugin has its own config tab.
+        var arkeAction = new PluginComponentViewModel(
+            "Lertaro.Plugins.Arke.dll::Action::ArkeOpenAction",
+            PluginComponentType.Action, "Open in Arke", true);
+        var arke = new PluginInfoViewModel(
+            "Arke", "1.0.0", "Lertaro.Plugins.Arke.dll", "1.0.0",
+            [arkeAction], [EditableField("Lertaro.Plugins.Arke", "EnableInlineSearch")]);
+
+        Assert.AreEqual("Hotkeys/PluginActions", arkeAction.SettingsRoute);
+        Assert.IsFalse(arkeAction.OpensPluginConfigTab);
+    }
+
+    [TestMethod]
+    public void CalendarTextProvider_OpensCalendarPluginConfigInsteadOfQuickSearchPage()
+    {
+        var calendarText = new PluginComponentViewModel(
+            "Lertaro.Plugins.Calendar.dll::CalendarTextProvider::CalendarTextProvider",
+            PluginComponentType.CalendarTextProvider, "Calendar text", true);
+        var plugin = new PluginInfoViewModel(
+            "Calendar", "1.0.0", "Lertaro.Plugins.Calendar.dll", "1.0.0",
+            [calendarText], [EditableField("Lertaro.Plugins.Calendar", "LunarInClock")]);
+
+        Assert.IsNull(calendarText.SettingsRoute);
+        Assert.IsTrue(calendarText.OpensPluginConfigTab);
+    }
+
+    [TestMethod]
+    public void ComponentsWithoutAnyConfig_HaveNoConfigureLink()
+    {
+        var calculator = new PluginComponentViewModel(
+            "Lertaro.Plugins.CoreExtensions.dll::InstantProvider::CalculatorInstantProvider",
+            PluginComponentType.InstantProvider, "Calculator", true);
+        var projectedOnly = new PluginConfigFieldViewModel(
+            "Lertaro.Plugins.CoreExtensions",
+            new PluginConfigField { Key = "CommandGroup", FieldType = ConfigFieldType.Group },
+            new UserSettings());
+        var coreExtensions = new PluginInfoViewModel(
+            "Core Extensions", "1.0.0", ProjectedPluginStore.CoreExtensionsDll, "1.0.0",
+            [calculator], [projectedOnly]);
+
+        Assert.IsNull(calculator.SettingsRoute);
+        Assert.IsFalse(calculator.OpensPluginConfigTab);
+        Assert.IsFalse(coreExtensions.HasEditableConfigFields);
+        Assert.IsNull(coreExtensions.ProjectedSettingsRoute);
+
+        var systemSettings = new PluginComponentViewModel(
+            "Lertaro.Plugins.SystemSettings.dll::SearchableItemProvider::SystemSettingsItemProvider",
+            PluginComponentType.SearchableItemProvider, "Windows Settings", true);
+        var systemPlugin = new PluginInfoViewModel(
+            "System Settings", "1.0.0", "Lertaro.Plugins.SystemSettings.dll", "1.0.0",
+            [systemSettings], []);
+
+        Assert.IsNull(systemSettings.SettingsRoute);
+        Assert.IsFalse(systemSettings.OpensPluginConfigTab);
+        Assert.IsFalse(systemPlugin.HasEditableConfigFields);
+
+        var contentSearch = new PluginInfoViewModel(
+            "Content Search", "1.0.0", ProjectedPluginStore.ContentSearchDll, "1.0.0", [], []);
+        Assert.AreEqual("Index/ContentSearch", contentSearch.ProjectedSettingsRoute);
+    }
 }

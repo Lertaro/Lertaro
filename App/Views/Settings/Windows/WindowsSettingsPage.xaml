@@ -187,6 +187,7 @@
                                                        Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutTitle]}"
                                                        Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickSearchDesc]}"
                                                        HotkeyText="{Binding Hotkeys.ToggleHotkeyDisplayValue}"
+                                                       HotkeyLinkRoute="Hotkeys/Global#TabGlobal/RowToggleHotkey"
                                                        HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"
                                                        ActionLabel="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_OpenDemoBtn]}"
                                                        ActionCommand="{Binding Navigation.OpenWindowDemoCommand}"
@@ -225,6 +226,7 @@
                                                        Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabInlineSearch]}"
                                                        Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerInlineSearchDesc]}"
                                                        HotkeyText="{Binding Hotkeys.QuickSwitchComboHotkey}"
+                                                       HotkeyLinkRoute="Hotkeys/Global#TabGlobal/RowQuickSwitch"
                                                        HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
                             <local:InlineSearchSettingsTab x:Name="TabInlineSearch"/>
                         </StackPanel>
@@ -242,6 +244,7 @@
                                                        Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_TabPreview]}"
                                                        Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerPreviewDesc]}"
                                                        HotkeyText="{Binding Hotkeys.QuickLookHotkey}"
+                                                       HotkeyLinkRoute="Hotkeys/Global#TabGlobal/RowSelectQuickLook"
                                                        HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
                             <general:GeneralSettingsPreviewWindowTab x:Name="TabPreviewWindow"/>
                             <general:GeneralSettingsPreviewProvidersTab x:Name="TabPreviewProviders" Margin="0,12,0,0"/>
@@ -267,6 +270,7 @@
                                                        Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_QuickNavTitle]}"
                                                        Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickNavDesc]}"
                                                        HotkeyText="{Binding Hotkeys.QuickNavigationHotkey}"
+                                                       HotkeyLinkRoute="Hotkeys/Global#TabGlobal/RowQuickNavHotkey"
                                                        HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
                             <general:GeneralSettingsQuickNavigationTab x:Name="TabQuickNavigation"/>
                         </StackPanel>
@@ -287,10 +291,12 @@
                     </ql:QuickLaunchSettingsPage.Style>
                 </ql:QuickLaunchSettingsPage>
 
-                <!-- Quick Panel (manages its own two-pane layout + Recent Files + QuickPanel Blacklist) -->
-                <Grid>
-                    <Grid.Style>
-                        <Style TargetType="Grid">
+                <!-- Quick Panel (scrolls as one page so the workspace editor, Recent Files and the
+                     panel-only blacklist never squeeze each other; the workspace list keeps its own
+                     bounded height and scrollbar). -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Navigation.WindowsTab}" Value="QuickPanel">
@@ -298,36 +304,33 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </Grid.Style>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <sctrl:WindowPreviewBanner Grid.Row="0" DiagramKind="QuickPanel"
-                                               Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}"
-                                               Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickPanelDesc]}"
-                                               HotkeyText="{Binding Hotkeys.QuickPanelHotkey}"
-                                               HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
-                    <qp:QuickPanelSettingsPage x:Name="TabQuickPanel" Grid.Row="1" DataContext="{Binding QuickPanel}"/>
-                    <Expander Grid.Row="2" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,8,0,0"
-                              Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardRecentFilesTitle]}">
-                        <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedRecentFiles"
-                                                         PluginDllName="Lertaro.Plugins.CoreExtensions.dll"
-                                                         GroupKey="RecentFilesGroup"/>
-                    </Expander>
-                    <Expander Grid.Row="3" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,8,0,0"
-                              Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistTitle]}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistDesc]}"
-                                       Style="{StaticResource SettingsHintText}" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                            <ContentControl x:Name="RowQuickPanelBlacklist" Focusable="False"
-                                            Content="{Binding Blacklist.QuickPanel}"
-                                            ContentTemplate="{StaticResource ProcessListEditorTemplate}"/>
-                        </StackPanel>
-                    </Expander>
-                </Grid>
+                    </ScrollViewer.Style>
+                    <StackPanel Margin="0,0,0,16">
+                        <sctrl:WindowPreviewBanner DiagramKind="QuickPanel"
+                                                   Title="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}"
+                                                   Subtitle="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_BannerQuickPanelDesc]}"
+                                                   HotkeyText="{Binding Hotkeys.QuickPanelHotkey}"
+                                                   HotkeyLinkRoute="Hotkeys/Global#TabGlobal/RowQuickPanel"
+                                                   HotkeyLinkCommand="{Binding Navigation.NavigateCommand}"/>
+                        <qp:QuickPanelSettingsPage x:Name="TabQuickPanel" DataContext="{Binding QuickPanel}"/>
+                        <Expander x:Name="ExpRecentFiles" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,8,0,0"
+                                  Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardRecentFilesTitle]}">
+                            <sctrl:ProjectedPluginFieldsHost x:Name="RowProjectedRecentFiles"
+                                                             PluginDllName="Lertaro.Plugins.CoreExtensions.dll"
+                                                             GroupKey="RecentFilesGroup"/>
+                        </Expander>
+                        <Expander x:Name="ExpQuickPanelBlacklist" Style="{StaticResource SettingsAdvancedExpander}" Margin="0,8,0,0"
+                                  Header="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistTitle]}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_BlacklistDesc]}"
+                                           Style="{StaticResource SettingsHintText}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                                <ContentControl x:Name="RowQuickPanelBlacklist" Focusable="False"
+                                                Content="{Binding Blacklist.QuickPanel}"
+                                                ContentTemplate="{StaticResource ProcessListEditorTemplate}"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
         </Grid>
     </Grid>

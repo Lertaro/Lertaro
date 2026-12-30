@@ -141,7 +141,7 @@ public sealed class SettingsNavigationState : ViewModelBase
             "search" => ("Search", NormalizeSearchTab(tail)),
             "windows" => ("Windows", NormalizeWindowsTab(tail)),
             "index" => ("Index", NormalizeIndexTab(tail)),
-            "hotkeys" => ("Hotkeys", tail),
+            "hotkeys" => ("Hotkeys", NormalizeHotkeysTab(tail)),
             "library" => ("Library", NormalizeLibraryTab(tail)),
             "localsend" => ("LocalSend", null),
             "plugins" => ("Plugins", tail),
@@ -172,6 +172,17 @@ public sealed class SettingsNavigationState : ViewModelBase
                 break;
             case "Windows":
                 WindowsTab = subTab;
+                // A direct route into a multi-section page starts at its primary section instead of
+                // whatever sub-section the window happened to remember from an earlier visit.
+                if (subTab == "QuickPanel")
+                {
+                    vm.QuickPanel.SelectedSection = "Workspaces";
+                    vm.QuickPanel.SelectedSubTab = "Sources";
+                }
+                else if (subTab == "QuickLaunch")
+                {
+                    vm.QuickLaunch.SelectedSection = "Items";
+                }
                 break;
             case "Index":
                 vm.LocalDrive.SelectedTab = subTab;
@@ -220,6 +231,14 @@ public sealed class SettingsNavigationState : ViewModelBase
         "folders" => "Folders",
         "contentsearch" or "content" => "ContentSearch",
         "exclusions" or "rules" => "Exclusions",
+        _ => null
+    };
+
+    private static string? NormalizeHotkeysTab(string? tab) => tab?.ToLowerInvariant() switch
+    {
+        "global" => "Global",
+        "pluginactions" or "actions" => "PluginActions",
+        "blacklist" => "Blacklist",
         _ => null
     };
 

@@ -1044,5 +1044,6 @@
   "ProjectedPlugin_MissingTitle": "対応するプラグインが見つかりません",
   "ProjectedPlugin_MissingDesc": "Plugins フォルダーに対象のプラグインがありません。インストール状態または「プラグイン」ページをご確認ください。",
   "SettingsAlias_LocalSend": "LAN転送 ファイル共有 スマホ 送信 受信 互換 localsend",
-  "Plugins_ComponentGoToSettings": "設定 →"
+  "Plugins_ComponentGoToSettings": "設定 →",
+  "Plugins_ComponentScope_PluginConfig": "プラグイン設定"
 }

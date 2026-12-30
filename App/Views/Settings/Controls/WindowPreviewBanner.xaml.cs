@@ -26,6 +26,9 @@ public partial class WindowPreviewBanner : System.Windows.Controls.UserControl
     public static readonly DependencyProperty HotkeyLinkCommandProperty = DependencyProperty.Register(
         nameof(HotkeyLinkCommand), typeof(ICommand), typeof(WindowPreviewBanner));
 
+    public static readonly DependencyProperty HotkeyLinkRouteProperty = DependencyProperty.Register(
+        nameof(HotkeyLinkRoute), typeof(string), typeof(WindowPreviewBanner), new PropertyMetadata("Hotkeys"));
+
     public static readonly DependencyProperty ActionLabelProperty = DependencyProperty.Register(
         nameof(ActionLabel), typeof(string), typeof(WindowPreviewBanner), new PropertyMetadata(string.Empty));
 
@@ -74,6 +77,13 @@ public partial class WindowPreviewBanner : System.Windows.Controls.UserControl
     {
         get => (ICommand?)GetValue(HotkeyLinkCommandProperty);
         set => SetValue(HotkeyLinkCommandProperty, value);
+    }
+
+    /// <summary>Settings route opened by the hotkey badge; can include a "#Row..." anchor to land on the exact recorder.</summary>
+    public string HotkeyLinkRoute
+    {
+        get => (string)GetValue(HotkeyLinkRouteProperty);
+        set => SetValue(HotkeyLinkRouteProperty, value);
     }
 
     public string ActionLabel

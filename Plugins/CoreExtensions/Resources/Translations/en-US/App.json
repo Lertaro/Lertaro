@@ -1044,5 +1044,6 @@
   "ProjectedPlugin_MissingTitle": "Plugin assembly not found",
   "ProjectedPlugin_MissingDesc": "This plugin DLL was not found under the Plugins folder. Check your installation or open the Plugins page.",
   "SettingsAlias_LocalSend": "lan transfer share send file phone airdrop localsend compatible",
-  "Plugins_ComponentGoToSettings": "Configure →"
+  "Plugins_ComponentGoToSettings": "Configure →",
+  "Plugins_ComponentScope_PluginConfig": "Plugin config"
 }

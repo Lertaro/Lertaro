@@ -192,15 +192,30 @@ public partial class SettingsWindow : Window
     }
 
     // Case-insensitive: callers may provide a section name, "Section/SubTab", or a legacy section
-    // route from the host UI, SDK, or external URI links.
+    // route from the host UI, SDK, or external URI links. An optional "#Element" suffix also reveals
+    // (expands/scrolls to) a named control on the destination page.
     public void SelectSection(string tag)
     {
         if (LstSections == null || LstSectionsBottom == null)
             return;
 
+        string? anchor = null;
+        var hash = tag.IndexOf('#');
+        if (hash >= 0)
+        {
+            anchor = tag[(hash + 1)..];
+            tag = tag[..hash];
+        }
+
         var (section, subTab) = SettingsNavigationState.ResolveRoute(tag);
         if (DataContext is SettingsViewModel vm)
             vm.Navigation.ApplySubTab(vm, section, subTab);
+
+        void RevealAnchor()
+        {
+            if (!string.IsNullOrEmpty(anchor))
+                SettingsWindowSearchActivationHelper.RevealNamedElement(this, section, anchor);
+        }
 
         foreach (ListBoxItem item in LstSections.Items)
         {
@@ -208,6 +223,7 @@ public partial class SettingsWindow : Window
             {
                 LstSectionsBottom.SelectedItem = null;
                 LstSections.SelectedItem = item;
+                RevealAnchor();
                 return;
             }
         }
@@ -217,6 +233,7 @@ public partial class SettingsWindow : Window
             {
                 LstSections.SelectedItem = null;
                 LstSectionsBottom.SelectedItem = item;
+                RevealAnchor();
                 return;
             }
         }

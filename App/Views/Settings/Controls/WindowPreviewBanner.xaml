@@ -34,7 +34,7 @@
                                FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                VerticalAlignment="Center"/>
                     <Button Command="{Binding HotkeyLinkCommand, ElementName=RootBanner}"
-                            CommandParameter="Hotkeys"
+                            CommandParameter="{Binding HotkeyLinkRoute, ElementName=RootBanner}"
                             Margin="8,0,0,0" Cursor="Hand" VerticalAlignment="Center"
                             Visibility="{Binding HotkeyText, ElementName=RootBanner, Converter={StaticResource StringToVis}}">
                         <Button.Template>

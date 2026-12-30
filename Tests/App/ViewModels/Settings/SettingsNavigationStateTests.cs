@@ -28,6 +28,10 @@ public sealed class SettingsNavigationStateTests
         Assert.AreEqual(("System", "StartupUpdates"), SettingsNavigationState.ResolveRoute("system/updates"));
         Assert.AreEqual(("Search", "AppSources"), SettingsNavigationState.ResolveRoute("search/portable"));
         Assert.AreEqual(("Search", "Filters"), SettingsNavigationState.ResolveRoute("search/filters"));
+        Assert.AreEqual(("Hotkeys", "Global"), SettingsNavigationState.ResolveRoute("Hotkeys/global"));
+        Assert.AreEqual(("Hotkeys", "PluginActions"), SettingsNavigationState.ResolveRoute("hotkeys/pluginactions"));
+        Assert.AreEqual(("Hotkeys", "Blacklist"), SettingsNavigationState.ResolveRoute("Hotkeys/blacklist"));
+        Assert.AreEqual(("Hotkeys", null), SettingsNavigationState.ResolveRoute("Hotkeys/unknown"));
     }
 
     [TestMethod]
@@ -41,6 +45,20 @@ public sealed class SettingsNavigationStateTests
 
             vm.Navigation.ApplySubTab(vm, "Windows", "Preview");
             Assert.AreEqual("Preview", vm.Navigation.WindowsTab);
+
+            vm.QuickPanel.SelectedSection = "PluginTabs";
+            vm.QuickPanel.SelectedSubTab = "Processes";
+            vm.Navigation.ApplySubTab(vm, "Windows", "QuickPanel");
+            Assert.AreEqual("Workspaces", vm.QuickPanel.SelectedSection);
+            Assert.AreEqual("Sources", vm.QuickPanel.SelectedSubTab);
+
+            vm.QuickLaunch.SelectedSection = "Sources";
+            vm.Navigation.ApplySubTab(vm, "Windows", "QuickLaunch");
+            Assert.AreEqual("Items", vm.QuickLaunch.SelectedSection);
+
+            vm.Plugins.IsRuntimeStatusTab = true;
+            vm.Navigation.ApplySubTab(vm, "Plugins", "Management");
+            Assert.IsFalse(vm.Plugins.IsRuntimeStatusTab);
 
             vm.Navigation.ApplySubTab(vm, "Index", "ContentSearch");
             Assert.AreEqual("ContentSearch", vm.LocalDrive.SelectedTab);

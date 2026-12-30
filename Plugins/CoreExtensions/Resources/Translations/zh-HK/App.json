@@ -1044,5 +1044,6 @@
   "ProjectedPlugin_MissingTitle": "未偵測到對應外掛",
   "ProjectedPlugin_MissingDesc": "在 Plugins 目錄中找不到此外掛組件。請確認安裝完整或前往「擴充外掛」頁檢查狀態。",
   "SettingsAlias_LocalSend": "局域網傳輸 局域網 傳檔案 手機互傳 快傳 模擬 相容 localsend lan",
-  "Plugins_ComponentGoToSettings": "設定 →"
+  "Plugins_ComponentGoToSettings": "設定 →",
+  "Plugins_ComponentScope_PluginConfig": "外掛設定"
 }

@@ -60,14 +60,11 @@
     <Grid Margin="0,0,10,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Style="{StaticResource SettingsSectionTitle}"
-                       Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickPanel]}"/>
-
-            <CheckBox x:Name="RowQuickPanelEnabled" Margin="0,12,0,8"
+            <CheckBox x:Name="RowQuickPanelEnabled" Margin="0,0,0,8"
                       IsChecked="{Binding Enabled, Mode=TwoWay}"
                       Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_Enabled]}"/>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_HotkeyHint]}"
@@ -172,8 +169,8 @@
                          MinWidth keeps a row's buttons reachable when the window is small; MaxWidth
                          stops a wide window handing a list of short names half the card. -->
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="190" MaxWidth="340"/>
-                        <ColumnDefinition Width="2.5*"/>
+                        <ColumnDefinition Width="*" MinWidth="200" MaxWidth="360"/>
+                        <ColumnDefinition Width="2*"/>
                     </Grid.ColumnDefinitions>
 
                     <DockPanel Grid.Column="0" Margin="0,0,16,0">
@@ -205,7 +202,7 @@
                         <ListBox x:Name="ListQuickPanelWorkspaces" ItemsSource="{Binding Tabs}"
                                  SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
                                  ItemContainerStyle="{StaticResource WorkspaceItemStyle}"
-                                 VerticalAlignment="Top"
+                                 VerticalAlignment="Top" MaxHeight="340"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.CanContentScroll="False"

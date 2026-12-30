@@ -106,6 +106,8 @@ public class PluginInfoViewModel : ViewModelBase
         SdkVersion = sdkVersion;
         RawComponents = components;
         ConfigFields = new ObservableCollection<PluginConfigFieldViewModel>(configFields);
+        foreach (var component in components)
+            component.AttachOwner(this);
         _configTabState = new PluginConfigTabState(this);
         Description = description;
         OnSave = onSave;
@@ -160,11 +162,11 @@ public class PluginInfoViewModel : ViewModelBase
     public string? WebsiteUrl { get; }
     public string? WebsiteLabel { get; }
     public bool HasWebsite => !string.IsNullOrWhiteSpace(WebsiteUrl);
-    public string? ProjectedSettingsRoute => DllFileName.Equals(ProjectedPluginStore.CoreExtensionsDll, StringComparison.OrdinalIgnoreCase)
-        ? "Search/Matching"
-        : DllFileName.Equals(ProjectedPluginStore.ContentSearchDll, StringComparison.OrdinalIgnoreCase)
-            ? "Index/ContentSearch"
-            : null;
+    // CoreExtensions spreads its projected groups across several primary pages, so there is no single
+    // "main settings page" to jump to -- its config tab lists one exact chip per group instead.
+    public string? ProjectedSettingsRoute => DllFileName.Equals(ProjectedPluginStore.ContentSearchDll, StringComparison.OrdinalIgnoreCase)
+        ? "Index/ContentSearch"
+        : null;
     public bool HasProjectedSettingsRoute => !string.IsNullOrEmpty(ProjectedSettingsRoute);
     public string DisplayWebsiteLabel => !string.IsNullOrWhiteSpace(WebsiteLabel)
         ? WebsiteLabel

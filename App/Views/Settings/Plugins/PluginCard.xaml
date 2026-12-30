@@ -82,7 +82,7 @@
                     </Button>
                     <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="6"
                             Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
-                            Visibility="{Binding HasProjectedSettingsRoute, Converter={StaticResource BoolToVis}}">
+                            Visibility="{Binding HasProjectedConfigFields, Converter={StaticResource BoolToVis}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -92,6 +92,7 @@
                                        FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                             <Button Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="11"
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_GoToMainSettings]}"
+                                    Visibility="{Binding HasProjectedSettingsRoute, Converter={StaticResource BoolToVis}}"
                                     Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     CommandParameter="{Binding ProjectedSettingsRoute}"/>
                         </Grid>
@@ -312,6 +313,11 @@
                                                 Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 CommandParameter="{Binding SettingsRoute}"
                                                 Visibility="{Binding HasSettingsRoute, Converter={StaticResource BoolToVis}}"/>
+                                        <Button Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                Style="{StaticResource LinkButton}" FontSize="11"
+                                                Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ComponentGoToSettings]}"
+                                                Command="{Binding DataContext.ShowConfigCommand, RelativeSource={RelativeSource AncestorType=local:PluginCard}}"
+                                                Visibility="{Binding OpensPluginConfigTab, Converter={StaticResource BoolToVis}}"/>
 
                                         <!-- CheckBox shown for toggleable components -->
                                         <CheckBox Grid.Column="2" IsChecked="{Binding IsEnabled}"

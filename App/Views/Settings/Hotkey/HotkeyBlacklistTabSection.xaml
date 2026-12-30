@@ -50,7 +50,7 @@
                 <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="12"
                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_GoToQuickPanelBlacklist]}"
                         Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                        CommandParameter="Windows/QuickPanel"/>
+                        CommandParameter="Windows/QuickPanel#RowQuickPanelBlacklist"/>
             </Grid>
         </Border>
     </StackPanel>
