@@ -18,6 +18,7 @@
   "Filter_SizeMedium": "中等檔案 (1MB - 100MB)",
   "Filter_SizeSmall": "小型檔案 (< 1MB)",
   "Column_HeaderSize": "大小",
+  "Column_HeaderSizeOnDisk": "磁碟用量",
   "Column_HeaderType": "類型",
   "Column_TypeFolder": "資料夾",
   "Column_TypeFile": "檔案",

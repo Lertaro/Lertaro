@@ -13,6 +13,7 @@ internal enum SnapshotSection
     // hot path can match them with zero decode (FzfBytePattern). Baked at write time instead of
     // re-probing per candidate per query.
     UniqueAsciiBits,
+    AllocatedSizes,
 }
 
 // Single source of truth for the V2 snapshot layout: one memory-mappable file whose columnar
@@ -29,12 +30,14 @@ internal static class SnapshotFormat
     // 13: live provider matching replaces stored grids; remove AliasEntryKinds, AliasReadings,
     //     and AliasReadingsLength.
     // 14: UniqueMasks include width-folded, NFC-normalized names so the prefilter admits equivalent queries.
-    // Older formats are rejected at open and rebuilt through UsnIndexerCacheExtensions.
-    public const int Version = 14;
+    // 15: append file allocation and recursive directory allocation in one column.
+    // The entire v14 layout is a prefix. Preserve logical search until the next regular rebuild.
+    public const int Version = 15;
     public const int SectionAlignment = 16;
 
     internal sealed class Meta
     {
+        public int FormatVersion = Version;
         public string SourceKey = string.Empty;
         // Fully-formed root prefix ("C:\", "\\server\share\", ...) -- stored, not derived, so UNC and
         // WSL sources round-trip without the reader guessing.
@@ -115,11 +118,13 @@ internal static class SnapshotFormat
     {
         if (reader.ReadUInt64() != Magic)
             throw new InvalidDataException("IndexV2 snapshot magic mismatch");
-        if (reader.ReadInt32() != Version)
+        var version = reader.ReadInt32();
+        if (version is not (14 or Version))
             throw new InvalidDataException("IndexV2 snapshot version mismatch");
 
         var meta = new Meta
         {
+            FormatVersion = version,
             RowCount = reader.ReadInt32(),
             UniqueCount = reader.ReadInt32(),
             NameBlobLength = reader.ReadInt32(),
@@ -180,6 +185,7 @@ internal static class SnapshotFormat
             4L * meta.OrphanCount,         // OrphanRows
             16L * meta.OrphanCount,        // OrphanFrns
             8L * (((long)meta.UniqueCount + 63) / 64), // UniqueAsciiBits
+            meta.FormatVersion >= 15 ? 8L * meta.RowCount : 0L, // AllocatedSizes
         };
 
         var offsets = new long[sizes.Length];

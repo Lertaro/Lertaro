@@ -16,6 +16,7 @@
   "Filter_SizeMedium": "중간 (1MB - 100MB)",
   "Filter_SizeSmall": "작음 (< 1MB)",
   "Column_HeaderSize": "크기",
+  "Column_HeaderSizeOnDisk": "디스크 할당 크기",
   "Column_HeaderType": "유형",
   "Column_TypeFolder": "폴더",
   "Column_TypeFile": "파일",

@@ -128,10 +128,11 @@ internal static class UsnServicePipeRequestProcessor
                             token.ThrowIfCancellationRequested();
                             return visibility.IsVisible(path);
                         };
+                    var incomplete = false;
                     var spaceEntries = visibility.IsVisible(msg.Drive)
-                        ? engine?.GetSpaceEntries(string.IsNullOrEmpty(msg.Drive) ? null : Path.GetFullPath(msg.Drive),
+                        ? engine?.GetSpaceEntries(out incomplete, string.IsNullOrEmpty(msg.Drive) ? null : Path.GetFullPath(msg.Drive),
                             rowIsVisible, msg.SpaceOptions) ?? [] : [];
-                    return new PipeResponse { Kind = PipeResponseKind.SpaceEntries, SpaceEntries = spaceEntries };
+                    return new PipeResponse { Kind = PipeResponseKind.SpaceEntries, SpaceEntries = spaceEntries, SpaceIsPartial = incomplete };
 
                 case SearchRequestId.ClearServiceLog:
                     // Reported, not assumed: the App's log page says "cleared" only when this did it.

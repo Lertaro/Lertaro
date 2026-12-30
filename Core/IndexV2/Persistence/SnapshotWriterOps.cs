@@ -5,7 +5,8 @@ namespace Lertaro.Core.IndexV2.Persistence;
 /// </summary>
 internal static class SnapshotWriterOps
 {
-    internal static long[] BuildRecursiveSizes(UInt128[] ids, ushort[] flags, long[] sizes, int[] parentIndexes, UInt128 rootId)
+    internal static long[] BuildRecursiveSizes(UInt128[] ids, ushort[] flags, long[] sizes, int[] parentIndexes, UInt128 rootId,
+        long[]? allocatedSizes = null)
     {
         var totals = new long[ids.Length];
         var remainingChildren = new int[ids.Length];
@@ -36,11 +37,24 @@ internal static class SnapshotWriterOps
             if (parent < 0)
                 continue;
             totals[parent] = SaturatingAdd(totals[parent], totals[row]);
+            // Files retain raw allocation on every link for search. Only the canonical row
+            // contributes to ancestors, using the same ownership as logical size.
+            if (allocatedSizes != null && (row == 0 || ids[row - 1] != ids[row]))
+                allocatedSizes[parent] = AddAllocation(allocatedSizes[parent], allocatedSizes[row]);
             if (--remainingChildren[parent] == 0)
                 queue.Enqueue(parent);
         }
 
         return totals;
+    }
+
+    // A negative aggregate encodes the complement of the known subtotal. This preserves
+    // partial totals (including unknown vs known zero) without a second per-row column.
+    internal static long AddAllocation(long left, long right)
+    {
+        if (left >= 0 && right >= 0)
+            return SaturatingAdd(left, right);
+        return ~SaturatingAdd(left < 0 ? ~left : left, right < 0 ? ~right : right);
     }
 
     private static int EffectiveParent(int row, int[] parentIndexes, int root)

@@ -16,7 +16,7 @@ public static class DeltaLinkOps
     // already recorded.
     public static bool AddLink(DeltaOverlay delta, UInt128 frn, UInt128 parentFrn, string name, FileRecordFlags flags)
     {
-        if (FindMatchingBaseRow(delta, frn, parentFrn, name) >= 0 || FindMatchingAdded(delta, frn, parentFrn, name) != null)
+        if (ContainsLink(delta, frn, parentFrn, name))
             return false; // this exact link is already present
 
         var record = new DeltaOverlay.DeltaRecord
@@ -113,7 +113,7 @@ public static class DeltaLinkOps
     // Per-FRN metadata refresh, used by UsnMetadataReader.Refresh: hard links share file metadata,
     // so a single handle query is authoritative for EVERY row of the FRN -- live base
     // rows get a metadata overlay, override/added records are patched in place.
-    public static void UpdateMetadata(DeltaOverlay delta, UInt128 frn, long size, uint creation, uint lastWrite, uint lastAccess)
+    public static void UpdateMetadata(DeltaOverlay delta, UInt128 frn, long size, uint creation, uint lastWrite, uint lastAccess, long allocatedSize = -1)
     {
         var snapshot = delta.Snapshot;
         if (delta.TryFindBaseRow(frn, out var anyRow))
@@ -129,13 +129,14 @@ public static class DeltaLinkOps
                 if (delta.BaseOverrides.TryGetValue(row, out var overrideRecord))
                 {
                     overrideRecord.Size = size;
+                    overrideRecord.AllocatedSize = allocatedSize;
                     overrideRecord.Creation = creation;
                     overrideRecord.LastWrite = lastWrite;
                     overrideRecord.LastAccess = lastAccess;
                 }
                 else
                 {
-                    delta.MetadataOverrides[row] = (size, creation, lastWrite, lastAccess);
+                    delta.MetadataOverrides[row] = (size, creation, lastWrite, lastAccess, allocatedSize);
                 }
             }
         }
@@ -145,11 +146,32 @@ public static class DeltaLinkOps
             if (!record.Removed && record.Id == frn)
             {
                 record.Size = size;
+                record.AllocatedSize = allocatedSize;
                 record.Creation = creation;
                 record.LastWrite = lastWrite;
                 record.LastAccess = lastAccess;
             }
         }
+    }
+
+    internal static void InvalidateAllocation(DeltaOverlay delta, UInt128 id)
+    {
+        var snapshot = delta.Snapshot;
+        var first = snapshot.FirstRowForId(id);
+        for (var row = first; row >= 0 && row < snapshot.Count && snapshot.Ids[row] == id; row++)
+        {
+            if (delta.IsVisiblyDeleted(row)) continue;
+            if (delta.BaseOverrides.TryGetValue(row, out var record))
+                record.AllocatedSize = -1;
+            else
+            {
+                var m = delta.MetadataOf(row);
+                delta.MetadataOverrides[row] = (m.Size, m.Creation, m.LastWrite, m.LastAccess, -1);
+            }
+        }
+        foreach (var record in delta.Added)
+            if (record.Id == id && !record.Removed)
+                record.AllocatedSize = -1;
     }
 
     // USN basic-information records carry current file attributes but no sizes or timestamps. Keep
@@ -184,6 +206,7 @@ public static class DeltaLinkOps
                     Name = name,
                     Flags = MergeFlags(snapshot.Flags[row], observedFlags),
                     Size = size,
+                    AllocatedSize = delta.AllocatedSizeOf(row),
                     Creation = creation,
                     LastWrite = lastWrite,
                     LastAccess = lastAccess,
@@ -207,6 +230,9 @@ public static class DeltaLinkOps
 
     // Base rows for an FRN sit adjacent (ids are sorted); match the exact link by parent FRN + name,
     // same comparison HardLinkDelta.Matches uses.
+    internal static bool ContainsLink(DeltaOverlay delta, UInt128 frn, UInt128 parentFrn, string name)
+        => FindMatchingBaseRow(delta, frn, parentFrn, name) >= 0 || FindMatchingAdded(delta, frn, parentFrn, name) != null;
+
     private static int FindMatchingBaseRow(DeltaOverlay delta, UInt128 frn, UInt128 parentFrn, string name)
     {
         var snapshot = delta.Snapshot;

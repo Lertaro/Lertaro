@@ -14,6 +14,7 @@ public sealed class FileSizeColumnProviderTests
         public bool IsDir { get; init; }
         public bool IsApplication { get; init; }
         public FileMetadata Metadata { get; init; }
+        public long? AllocatedSize { get; init; }
     }
 
     private static readonly FileSizeColumnProvider Provider = new();
@@ -23,7 +24,21 @@ public sealed class FileSizeColumnProviderTests
     {
         var ids = Provider.GetColumns().Select(c => c.ColumnId).ToList();
 
-        CollectionAssert.AreEquivalent(new[] { "FileSize", "Extension" }, ids);
+        CollectionAssert.AreEquivalent(new[] { "FileSize", "SizeOnDisk", "Extension" }, ids);
+    }
+
+    [TestMethod]
+    public void SizeOnDisk_DistinguishesUnknownFromResidentAndSortsNumerically()
+    {
+        var unknown = new FakeResult();
+        var resident = new FakeResult { AllocatedSize = 0 };
+        var small = new FakeResult { AllocatedSize = 900 };
+        var large = new FakeResult { AllocatedSize = 4096 };
+        Assert.AreEqual("—", Provider.GetCellValue(unknown, "SizeOnDisk"));
+        Assert.AreEqual("0 B", Provider.GetCellValue(resident, "SizeOnDisk"));
+        Assert.AreEqual("4 KB", Provider.GetCellValue(large, "SizeOnDisk"));
+        var column = Provider.GetColumns().Single(c => c.ColumnId == "SizeOnDisk");
+        Assert.IsLessThan(0, column.SortComparer!(small, large));
     }
 
     [TestMethod]

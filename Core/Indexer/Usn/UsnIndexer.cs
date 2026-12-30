@@ -94,6 +94,8 @@ public partial class UsnIndexer : IDisposable
         // keyed by drive letter, so the next rebuild or cold-start catch-up (which installs a fresh
         // metadata) starts unpinned again on its own consistent index/watermark pair.
         public bool JournalWatermarkPinned { get; set; }
+        public bool HasUnresolvedLinks { get; set; }
+        public bool InitialReplayPending { get; set; }
         // False for a mid-walk checkpoint or a scan interrupted before finishing -- see
         // UsnIndexerCacheExtensions.IsDriveIndexComplete, the local-drive counterpart of
         // NetworkIndexer.Configure's own IsComplete-gated cold-start resume.

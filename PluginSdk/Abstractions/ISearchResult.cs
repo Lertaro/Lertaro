@@ -5,6 +5,9 @@ namespace Lertaro.PluginSdk.Abstractions;
 /// </summary>
 public interface ISearchResult
 {
+    /// <summary>Indexed allocation of the unnamed file stream, or null when unavailable.</summary>
+    long? AllocatedSize => null;
+
     /// <summary>Name of the file or folder.</summary>
     string Name { get; }
 

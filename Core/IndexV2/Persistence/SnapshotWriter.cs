@@ -48,6 +48,7 @@ public static class SnapshotWriter
         var parentIndexes = new int[count];
         var ids = new UInt128[count];
         var sizes = new long[count];
+        var allocatedSizes = new long[count];
         var creation = new uint[count];
         var lastWrite = new uint[count];
         var lastAccess = new uint[count];
@@ -80,6 +81,7 @@ public static class SnapshotWriter
             flags[n] = (ushort)record.Flags;
             ids[n] = record.Id;
             sizes[n] = record.Size;
+            allocatedSizes[n] = record.IsDirectory ? 0 : record.AllocatedSize;
             creation[n] = record.CreationTimeUnixSeconds;
             lastWrite[n] = record.LastWriteTimeUnixSeconds;
             lastAccess[n] = record.LastAccessTimeUnixSeconds;
@@ -165,7 +167,7 @@ public static class SnapshotWriter
             if (parentIndexes[n] >= 0)
                 children[childCursor[parentIndexes[n]]++] = n;
 
-        var recursiveSizes = SnapshotWriterOps.BuildRecursiveSizes(ids, flags, sizes, parentIndexes, store.RootId);
+        var recursiveSizes = SnapshotWriterOps.BuildRecursiveSizes(ids, flags, sizes, parentIndexes, store.RootId, allocatedSizes);
 
         var asciiBits = new ulong[(uidByName.Count + 63) / 64];
         {
@@ -266,6 +268,7 @@ public static class SnapshotWriter
                     SnapshotWriterOps.WriteSection(stream, offsets, SnapshotSection.OrphanRows, MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(orphanRows)));
                     SnapshotWriterOps.WriteSection(stream, offsets, SnapshotSection.OrphanFrns, MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(orphanFrns)));
                     SnapshotWriterOps.WriteSection(stream, offsets, SnapshotSection.UniqueAsciiBits, MemoryMarshal.AsBytes(asciiBits));
+                    SnapshotWriterOps.WriteSection(stream, offsets, SnapshotSection.AllocatedSizes, MemoryMarshal.AsBytes(allocatedSizes));
                     stream.SetLength(totalLength);
                     // Disposing the stream flushes to the OS cache, not to the platter, and the File.Replace
                     // that follows is a namespace operation that can reach the disk first -- a power loss

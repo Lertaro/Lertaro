@@ -18,6 +18,7 @@ public sealed class DeltaOverlay
         public string Name = string.Empty;
         public ushort Flags;
         public long Size;
+        public long AllocatedSize = -1;
         public uint Creation, LastWrite, LastAccess;
         // Resolved base-row parent when known at insert time; -1 with ParentFrn kept for lazy
         // resolution (out-of-order arrivals: the parent may be a later delta row, or never come).
@@ -38,7 +39,7 @@ public sealed class DeltaOverlay
     internal readonly Dictionary<int, UInt128> RenamedAway = new();
     // Size/timestamp refreshes (USN DATA_*/BASIC_INFO_CHANGE -> re-stat) for otherwise-untouched base
     // rows; rows with a full override record carry the refresh inside that record instead.
-    internal readonly Dictionary<int, (long Size, uint Creation, uint LastWrite, uint LastAccess)> MetadataOverrides = new();
+    internal readonly Dictionary<int, (long Size, uint Creation, uint LastWrite, uint LastAccess, long Allocated)> MetadataOverrides = new();
     private readonly Dictionary<UInt128, int> _addedById = new();
 
     public DeltaOverlay(Snapshot snapshot) => Snapshot = snapshot;
@@ -158,12 +159,19 @@ public sealed class DeltaOverlay
 
     internal int ParentOf(int baseRow) => BaseOverrides.TryGetValue(baseRow, out var o) ? o.ParentBaseRow : Snapshot.ParentIndexes[baseRow];
 
+    internal long AllocatedSizeOf(int row)
+    {
+        if (BaseOverrides.TryGetValue(row, out var record))
+            return record.AllocatedSize;
+        return MetadataOverrides.TryGetValue(row, out var metadata) ? metadata.Allocated : Snapshot.AllocatedSizeAt(row);
+    }
+
     public (long Size, uint Creation, uint LastWrite, uint LastAccess) MetadataOf(int baseRow)
     {
         if (BaseOverrides.TryGetValue(baseRow, out var o))
             return (o.Size, o.Creation, o.LastWrite, o.LastAccess);
         if (MetadataOverrides.TryGetValue(baseRow, out var m))
-            return m;
+            return (m.Size, m.Creation, m.LastWrite, m.LastAccess);
         return (Snapshot.Sizes[baseRow], Snapshot.CreationTimes[baseRow], Snapshot.LastWriteTimes[baseRow], Snapshot.LastAccessTimes[baseRow]);
     }
 
@@ -180,10 +188,8 @@ public sealed class DeltaOverlay
         return null;
     }
 
-    // Any one live row's path for a given FRN (base or delta-added; hard links share one
-    // $STANDARD_INFORMATION, so any single link's path is authoritative for a stat). Used by USN
-    // metadata-refresh, which only needs ONE path to re-stat before writing the result to every row.
-    internal bool TryGetPathForFrn(UInt128 frn, out string path)
+    // Metadata belongs to the identity. Exclude stale paths when trying a surviving link.
+    internal bool TryGetPathForFrn(UInt128 frn, out string path, IReadOnlySet<string>? excluded = null)
     {
         if (TryFindBaseRow(frn, out var anyRow))
         {
@@ -193,10 +199,10 @@ public sealed class DeltaOverlay
                 first--;
             for (var row = first; row < Snapshot.Count && ids[row] == frn; row++)
             {
-                if (!IsSuperseded(row))
+                if (!IsVisiblyDeleted(row))
                 {
                     path = GetFullPath(row);
-                    return true;
+                    if (excluded?.Contains(path) != true) return true;
                 }
             }
         }
@@ -205,7 +211,7 @@ public sealed class DeltaOverlay
             if (!record.Removed && record.Id == frn)
             {
                 path = GetFullPath(record);
-                return true;
+                if (excluded?.Contains(path) != true) return true;
             }
         }
         path = string.Empty;

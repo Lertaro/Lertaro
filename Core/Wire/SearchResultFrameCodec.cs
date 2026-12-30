@@ -4,8 +4,8 @@ using System.Text;
 using Lertaro.PluginSdk.Abstractions;
 namespace Lertaro.Core.Wire;
 
-// Encodes one SearchResult payload; SearchResponseBinarySerializer owns framing. Field order and sizes
-// are part of the wire contract and require a serializer version bump when changed.
+// The fixed prefix is versioned by SearchResponseBinarySerializer. Optional allocation
+// follows the prefix inside its length-delimited frame so old readers can skip it.
 internal static class SearchResultFrameCodec
 {
     // Upper bound for renting a buffer: the three strings plus fixed-width fields and their length
@@ -14,7 +14,7 @@ internal static class SearchResultFrameCodec
         => Encoding.UTF8.GetByteCount(result.Name ?? string.Empty)
            + Encoding.UTF8.GetByteCount(result.Path ?? string.Empty)
            + Encoding.UTF8.GetByteCount(result.Drive ?? string.Empty)
-           + 48;
+           + 56;
 
     public static int WritePayload(Span<byte> destination, SearchResult result)
     {
@@ -43,6 +43,12 @@ internal static class SearchResultFrameCodec
         // enum value anyway since it's a single int and keeps this a faithful round-trip.
         BinaryPrimitives.WriteInt32LittleEndian(destination.Slice(offset), (int)result.Attributes);
         offset += 4;
+        // Framed optional tail: legacy readers stop after attributes and older writers omit it.
+        if (result.AllocatedSize is long allocated)
+        {
+            BinaryPrimitives.WriteInt64LittleEndian(destination[offset..], allocated);
+            offset += sizeof(long);
+        }
         return offset;
     }
 
@@ -64,8 +70,10 @@ internal static class SearchResultFrameCodec
         var accessed = BinaryPrimitives.ReadUInt32LittleEndian(payload.AsSpan(offset));
         offset += 4;
         var attributes = (FileAttributes)BinaryPrimitives.ReadInt32LittleEndian(payload.AsSpan(offset));
+        offset += sizeof(int);
         return new SearchResult
         {
+            AllocatedSize = ReadAllocation(payload.AsSpan(offset)),
             Name = name,
             Path = path,
             IsDir = isDir,
@@ -78,6 +86,14 @@ internal static class SearchResultFrameCodec
                 FileTimeHelper.FromUnixSeconds(modified).ToLocalTime(),
                 FileTimeHelper.FromUnixSeconds(accessed).ToLocalTime()),
         };
+    }
+
+    internal static long? ReadAllocation(ReadOnlySpan<byte> tail)
+    {
+        if (tail.IsEmpty) return null;
+        if (tail.Length != sizeof(long)) throw new InvalidDataException("Invalid allocation length.");
+        var bytes = BinaryPrimitives.ReadInt64LittleEndian(tail);
+        return bytes >= 0 ? bytes : throw new InvalidDataException("Negative allocation.");
     }
 
     private static void WriteString(Span<byte> destination, ref int offset, string? value)

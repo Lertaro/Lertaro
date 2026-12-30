@@ -9,6 +9,7 @@ using Lertaro.App.Services.ShellMenu.ActionFlyout;
 using Lertaro.App.Services.ShellIcons;
 using Lertaro.App.Services.Theme;
 using Lertaro.App.ViewModels.SpaceAnalyzer;
+using Lertaro.Core.IndexV2.Space;
 using Lertaro.Core.Services.Search;
 using Lertaro.PluginSdk.Abstractions;
 using Button = System.Windows.Controls.Button;
@@ -25,6 +26,7 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
     private CancellationTokenSource? _loadCts;
     private bool _isLoading;
     private bool _loadFailed;
+    private bool _incompleteListing;
     private bool _initialized;
     private bool _disposed;
     public SpaceAnalyzerView()
@@ -65,10 +67,13 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
         _previewSupport.SetVisible(true);
         await ReloadAsync();
     }
+    private async void OnDisk_Click(object sender, RoutedEventArgs e) => await ReloadAsync();
+
     private Task ReloadFromEventAsync() => _isLoading || !IsVisible ? Task.CompletedTask : ReloadAsync(background: true);
     private Task ValidateLocationFromEventAsync() => _isLoading || !IsVisible ? Task.CompletedTask : ReloadAsync(true, true);
     private async Task ReloadAsync(bool background = false, bool onlyIfLocationUnavailable = false)
     {
+        var filters = OnDisk.IsChecked == true ? SpaceEntryFilters.SizeOnDisk : SpaceEntryFilters.None;
         var selectedPath = background ? (ItemsList.SelectedItem as SpaceDisplayItem)?.Path : null;
         _loadCts?.Cancel();
         _loadCts?.Dispose();
@@ -82,11 +87,12 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
         try
         {
             var locationChanged = background && await SpaceAnalyzerLocationResolver.TrimUnavailableAsync(
-                _history, (path, tok) => _searchService.GetSpaceEntriesAsync(path, tok), token);
+                _history, (path, tok) => _searchService.GetSpaceEntriesAsync(path, tok, filters), token);
             if (onlyIfLocationUnavailable && !locationChanged)
                 return;
-            var entries = await _searchService.GetSpaceEntriesAsync(_history[^1].Path, token);
+            var (entries, incomplete) = await _searchService.GetSpaceListingAsync(_history[^1].Path, token, filters);
             token.ThrowIfCancellationRequested();
+            _incompleteListing = incomplete;
             var totalSize = entries.Aggregate(0L, static (sum, entry) => sum > long.MaxValue - entry.Size ? long.MaxValue : sum + entry.Size);
             _items = entries.Select(entry => new SpaceDisplayItem
             {
@@ -103,9 +109,10 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
             Core.Logger.Log($"[SpaceAnalyzer] Failed to query live indexes: {ex.Message}", Core.LogLevel.Error);
             if (background)
                 return;
+            _incompleteListing = false;
             _loadFailed = true;
             _items = Array.Empty<SpaceDisplayItem>();
-            ItemsList.ItemsSource = _items;
+            ShowCurrentLocation();
         }
         finally
         {
@@ -222,12 +229,16 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
     private void UpdateSummary()
     {
         var total = _items.Aggregate(0L, static (sum, item) => sum > long.MaxValue - item.Size ? long.MaxValue : sum + item.Size);
-        SummaryText.Text = string.Format(TranslationManager.Instance["Space_Summary"], _items.Count, SpaceSizeFormatter.Format(total));
+        var partial = _incompleteListing || _items.Any(item => item.Entry.IsPartial);
+        PartialLabel.Visibility = partial ? Visibility.Visible : Visibility.Collapsed;
+        SizeHeader.Text = TranslationManager.Instance[OnDisk.IsChecked == true ? "Space_OnDisk" : "Space_Size"];
+        SummaryText.Text = string.Format(TranslationManager.Instance["Space_Summary"], _items.Count, SpaceSizeFormatter.Format(total, partial));
     }
 
     private void SetLoading(bool loading)
     {
         _isLoading = loading;
+        OnDisk.IsEnabled = !loading;
         BackButton.IsEnabled = !loading && _history.Count > 1;
         ParentListButton.IsEnabled = !loading && _history.Count > 1;
         ItemsList.IsEnabled = !loading;

@@ -6,6 +6,22 @@ namespace Lertaro.Core.Tests.Indexer.Mft;
 public sealed class MftIndexScannerTests
 {
     [TestMethod]
+    public void ApplyStreamAllocation_NameOnlyRowsReceiveAllocationFromSeparateExtent()
+    {
+        List<FileRecord> links = [
+            new FileRecord(12, 1, "original", FileRecordFlags.None, 4000),
+            new FileRecord(12, 4, "peer", FileRecordFlags.None, 4000),
+            new FileRecord(15, 4, "unrelated", FileRecordFlags.None, 100),
+        ];
+
+        MftIndexScanner.ApplyStreamAllocation(links, [0, 1], 4096);
+
+        Assert.AreEqual(4096L, links[0].AllocatedSize);
+        Assert.AreEqual(4096L, links[1].AllocatedSize);
+        Assert.AreEqual(-1L, links[2].AllocatedSize);
+    }
+
+    [TestMethod]
     public void ResolveRecordOwner_BaseRecord_UsesSequenceAndRecordIndex()
     {
         var owner = MftIndexScanner.ResolveRecordOwner(0, 7, 123);

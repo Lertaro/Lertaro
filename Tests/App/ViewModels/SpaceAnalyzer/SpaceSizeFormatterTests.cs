@@ -6,6 +6,13 @@ namespace Lertaro.App.Tests.ViewModels.SpaceAnalyzer;
 public sealed class SpaceSizeFormatterTests
 {
     [TestMethod]
+    [DataRow(0L, true, "—")]
+    [DataRow(0L, false, "0 B")]
+    [DataRow(4096L, true, "≥ 4 KB")]
+    public void Format_IncompleteAllocationShowsOnlyKnownBytes(long size, bool partial, string expected)
+        => Assert.AreEqual(expected, SpaceSizeFormatter.Format(size, partial));
+
+    [TestMethod]
     [DataRow(0L, "0 B")]
     [DataRow(1024L, "1 KB")]
     [DataRow(1572864L, "1.5 MB")]

@@ -13,6 +13,7 @@ public sealed class SearchResponseBinarySerializerTests
         IsDir = isDir,
         Drive = drive,
         Attributes = attributes,
+        AllocatedSize = 0,
         Metadata = new FileMetadata(
             1024,
             new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc).ToLocalTime(),
@@ -250,6 +251,7 @@ public sealed class SearchResponseBinarySerializerTests
         {
             Assert.AreEqual(written[i].Name, read[i].Name, $"name at {i}");
             Assert.AreEqual(written[i].Path, read[i].Path, $"path at {i}");
+            Assert.AreEqual(written[i].AllocatedSize, read[i].AllocatedSize);
             Assert.AreEqual(written[i].Metadata.Size, read[i].Metadata.Size, $"size at {i}");
             Assert.AreEqual(written[i].Attributes, read[i].Attributes, $"attributes at {i}");
         }

@@ -202,6 +202,9 @@ public static class UsnIndexerCacheExtensions
         }
 
         var metadata = MetadataOf(snapshot);
+        // A saved checkpoint can precede unresolved names absent from the cached rows.
+        metadata.InitialReplayPending = metadata.SourceKind == FileRecordSourceKind.LocalMft
+            && metadata.JournalId != 0 && metadata.FileSystemType.Equals("NTFS", StringComparison.OrdinalIgnoreCase);
         if (!IsCurrentVolumeCache(drive, metadata))
         {
             snapshot.Dispose();
