@@ -156,9 +156,9 @@ public sealed class SettingsSearchTargetTests
     [StaTestMethod]
     public void ExpandAncestorExpanders_OpensNestedCollapsedExpanders()
     {
-        var leaf = new System.Windows.Controls.TextBlock { Text = "Leaf" };
-        var inner = new System.Windows.Controls.Expander { IsExpanded = false, Content = leaf };
-        var outer = new System.Windows.Controls.Expander { IsExpanded = false, Content = inner };
+        var leaf = new TextBlock { Text = "Leaf" };
+        var inner = new Expander { IsExpanded = false, Content = leaf };
+        var outer = new Expander { IsExpanded = false, Content = inner };
 
         var expanded = SettingsWindowSearchActivationHelper.ExpandAncestorExpanders(leaf);
 
@@ -241,15 +241,15 @@ public sealed class SettingsSearchTargetTests
             // Backup & About embeds AboutSettingsPage (which sets DataContext = this); verify the
             // host container reveals it when selected without inheriting the wrong DataContext.
             window.SelectSection("System/BackupAbout");
-            window.PageSystem.Measure(new System.Windows.Size(800, 600));
-            window.PageSystem.Arrange(new System.Windows.Rect(0, 0, 800, 600));
+            window.PageSystem.Measure(new Size(800, 600));
+            window.PageSystem.Arrange(new Rect(0, 0, 800, 600));
             window.PageSystem.UpdateLayout();
-            var aboutHost = window.PageSystem.FindName("TabBackupAboutHost") as System.Windows.FrameworkElement;
-            var aboutTab = window.PageSystem.FindName("TabBackupAbout") as System.Windows.FrameworkElement;
+            var aboutHost = window.PageSystem.FindName("TabBackupAboutHost") as FrameworkElement;
+            var aboutTab = window.PageSystem.FindName("TabBackupAbout") as FrameworkElement;
             Assert.IsNotNull(aboutHost);
             Assert.IsNotNull(aboutTab);
-            Assert.AreEqual(System.Windows.Visibility.Visible, aboutHost!.Visibility);
-            Assert.AreEqual(System.Windows.Visibility.Visible, aboutTab!.Visibility);
+            Assert.AreEqual(Visibility.Visible, aboutHost!.Visibility);
+            Assert.AreEqual(Visibility.Visible, aboutTab!.Visibility);
         }
         finally
         {
