@@ -62,12 +62,9 @@ internal sealed record CandidateSnapshot(
         RankPolicy.DriveRank(Path.GetPathRoot(SyntheticPath)),
         EngineTie);
 
-    // The case's type order decides the file cap the same way the quick window does
-    // (SearchResultTypePriority.FilesRankBehindAnotherType): a file row still on the Files rank, with
-    // another type ahead of Files, has its exact name capped.
     public RankSignals ToV3Signals(RankingCase rankingCase)
     {
-        var filesRank = rankingCase.TypeOrder.ToList().IndexOf("Files");
+        var order = rankingCase.TypeOrder.ToList();
         return new(
             IsHistoryOnly ? MatchRank.NoMatch : Match,
             IsHistoryOnly,
@@ -81,7 +78,7 @@ internal sealed record CandidateSnapshot(
             SyntheticPath.TrimEnd('\\'),
             RankPolicy.DriveRank(Path.GetPathRoot(SyntheticPath)),
             EngineTie,
-            DemoteFileIdentity: !IsDirectory && filesRank > 0 && TypeRank == filesRank);
+            QuickRanks: rankingCase.Window.Equals("quick", StringComparison.OrdinalIgnoreCase) ? (order.IndexOf("Files"), order.IndexOf("Folders")) : null);
     }
 
     public MatchEvidence ToEvidence(string rawQuery)

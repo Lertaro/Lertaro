@@ -519,7 +519,7 @@
   "General_KeepSearchTextHint": "關閉快速搜尋視窗、或在完整搜尋視窗中按 Esc，都不會再清空搜尋框內的內容。僅在本次執行期間有效，搜尋內容不會被儲存。",
   "General_LayoutReset": "重設版面配置設定",
   "General_ResultTypeOrderTitle": "結果類型優先順序",
-  "General_ResultTypeOrderHint": "調整快速搜尋中應用程式、系統設定、檔案和資料夾的順序。匹配等級、優先級、使用頻率和命中位置相同時，按類型排序，再比較名稱覆蓋率。將應用程式或系統設定排在檔案、資料夾之前時，後者的完整名稱匹配按一般強匹配參與排序。收藏與置頂仍優先。輸入類型觸發符作為首字元，可只搜尋該類型。",
+  "General_ResultTypeOrderHint": "快速搜尋時，完整名稱匹配的結果排在第一組。應用程式或系統設定排在檔案或資料夾之前時，標題開頭整詞匹配的結果也會進入該組。組內依次比較手動優先級、類型次序、匹配等級和使用頻率。其他結果在匹配等級、優先級、使用頻率和命中位置相同時按類型排序。置頂和收藏仍優先。首字元輸入類型觸發符可只搜尋該類型。",
   "General_ResultTypeFiles": "檔案",
   "General_ResultTypeFolders": "資料夾",
   "General_ResultTypeTrigger": "結果類型觸發字元",

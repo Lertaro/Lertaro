@@ -40,13 +40,8 @@ public readonly record struct RankSignals(
     int Drive,
     ulong EngineTie = 0,
     bool TypeRankApplies = true,
-    // False when the caller knows nothing outranks the file bucket in the user's result-type order: an
-    // exact-named directory then keeps its ExactIdentity (see RankPolicy.GradeForRanking).
-    bool DemoteDirectoryIdentity = true,
-    // True for a file row (not a directory) that sits in the file bucket while another type outranks Files:
-    // its exact name is then capped like a directory's (see RankPolicy.GradeForRanking). Off by default, so
-    // only the quick window, which owns a type order, ever sets it.
-    bool DemoteFileIdentity = false);
+    // Null outside Quick Search. Unlisted file buckets have no preference.
+    (int Files, int Folders)? QuickRanks = null);
 
 public readonly record struct RankKey(
     byte AlwaysTop,
@@ -65,13 +60,11 @@ public readonly record struct RankKey(
     bool IsFavorite = false,
     IndexRuleEffect Priority = IndexRuleEffect.Normal,
     HistoryTier Tier = HistoryTier.None,
-    bool TypeRankApplies = true)
+    bool TypeRankApplies = true,
+    bool InFirstGroup = false)
 {
     public RankTail Tail => new(IsDir, Name, NormalizedPath, Drive, EngineTie);
-    // The configured result-type order is a late tie-break, not a group: section, grade, priority,
-    // history band and the match placement (contiguity, shape, start) all run first; only coverage and
-    // match tier come after it. It only compares the four built-in buckets
-    // (Applications, System settings, Files, Folders); every other row shares one rank behind them.
+    // Quick Search compares type before grade in the first group and after placement elsewhere.
     public int EffectiveTypeRank => TypeRank;
 }
 
@@ -190,19 +183,33 @@ public static class RankPolicy
             s.IsFavorite,
             s.Priority,
             effectiveTier,
-            s.TypeRankApplies);
+            s.TypeRankApplies,
+            InFirstGroup(s, evidence, grade));
     }
 
-    // Quick Search caps exact file/folder names at DirectStrong when another non-file type leads
-    // that bucket. This lets the configured type order resolve equal placements (NVIDIA app versus
-    // nvidia.ico). A later match still loses on placement unless priority or history decides first.
-    // Callers control the two caps independently; shortcuts using the application rank keep identity.
+    // Membership depends only on this row and the query's type order. Looking at the opponent or
+    // the providers that have arrived so far would allow cycles or reorder earlier streaming results.
+    private static bool InFirstGroup(in RankSignals s, in MatchEvidence evidence, MatchEvidenceGrade grade)
+    {
+        if (s.QuickRanks is not { } ranks)
+            return false;
+        if (grade == MatchEvidenceGrade.ExactIdentity)
+            return true;
+
+        // Only preferred application/settings titles and shortcuts using their rank qualify.
+        return s.TypeRankApplies && s.TypeRank != ranks.Files && s.TypeRank != ranks.Folders
+            && (s.TypeRank < ranks.Files || s.TypeRank < ranks.Folders)
+            && grade == MatchEvidenceGrade.DirectStrong
+            && evidence.Field is MatchEvidenceField.DisplayTitle or MatchEvidenceField.FileName
+            && s.Match.IsLeftContiguous && s.Match.Shape == MatchRank.ShapeWholeWord;
+    }
+
     private static MatchEvidenceGrade GradeForRanking(in RankSignals s, in MatchEvidence evidence)
     {
         var strong = !s.IsHistoryOnly && s.Match.IsStrong;
         var grade = MatchEvidence.ResolveGrade(evidence, s.Match, s.IsHistoryOnly, strong);
-        var capped = s.IsDir ? s.DemoteDirectoryIdentity : s.DemoteFileIdentity;
-        return capped && grade == MatchEvidenceGrade.ExactIdentity
+        // Preserve the full and inline windows' existing directory grade.
+        return s.QuickRanks is null && s.IsDir && grade == MatchEvidenceGrade.ExactIdentity
             ? MatchEvidenceGrade.DirectStrong
             : grade;
     }
@@ -391,74 +398,55 @@ public sealed class RankKeyComparer : IComparer<RankKey>
         if (c != 0)
             return c;
 
-        switch ((RankSection)x.Section)
+        var section = (RankSection)x.Section;
+        if (section == RankSection.Pinned)
         {
-            case RankSection.Pinned:
-                c = y.AlwaysTop.CompareTo(x.AlwaysTop);
-                if (c != 0)
-                    return c;
-                c = y.FavoritePin.CompareTo(x.FavoritePin);
-                if (c != 0)
-                    return c;
-                c = x.Grade.CompareTo(y.Grade);
-                if (c != 0)
-                    return c;
+            c = y.AlwaysTop.CompareTo(x.AlwaysTop);
+            if (c != 0)
+                return c;
+            c = y.FavoritePin.CompareTo(x.FavoritePin);
+            if (c != 0)
+                return c;
+        }
+
+        if (section != RankSection.HistoryTail)
+        {
+            if (x.InFirstGroup != y.InFirstGroup)
+                return x.InFirstGroup ? -1 : 1;
+            if (x.InFirstGroup)
+            {
                 c = RankPolicy.PriorityOrder(x.Priority).CompareTo(RankPolicy.PriorityOrder(y.Priority));
-                if (c != 0)
-                    return c;
-                c = y.Tier.CompareTo(x.Tier);
-                if (c != 0)
-                    return c;
-                c = y.HistoryTie.CompareTo(x.HistoryTie);
-                if (c != 0)
-                    return c;
-                c = CompareQualityThenType(x, y);
-                return c != 0 ? c : RankPolicy.CompareCommonTail(x.Tail, y.Tail);
-
-            case RankSection.Low:
-                c = x.Grade.CompareTo(y.Grade);
-                if (c != 0)
-                    return c;
-                c = y.Tier.CompareTo(x.Tier);
-                if (c != 0)
-                    return c;
-                c = y.HistoryTie.CompareTo(x.HistoryTie);
-                if (c != 0)
-                    return c;
-                c = CompareQualityThenType(x, y);
-                return c != 0 ? c : RankPolicy.CompareCommonTail(x.Tail, y.Tail);
-
-            case RankSection.HistoryTail:
-                c = y.Tier.CompareTo(x.Tier);
-                if (c != 0)
-                    return c;
-                c = y.HistoryTie.CompareTo(x.HistoryTie);
                 if (c != 0)
                     return c;
                 c = CompareTypeRank(x, y);
-                return c != 0 ? c : RankPolicy.CompareCommonTail(x.Tail, y.Tail);
-
-            default:
-                c = x.Grade.CompareTo(y.Grade);
                 if (c != 0)
                     return c;
-                if (x.IsFavorite != y.IsFavorite)
-                    return x.IsFavorite ? -1 : 1;
+            }
+
+            c = x.Grade.CompareTo(y.Grade);
+            if (c != 0)
+                return c;
+            if (section == RankSection.Boosted && x.IsFavorite != y.IsFavorite)
+                return x.IsFavorite ? -1 : 1;
+            if (!x.InFirstGroup && section != RankSection.Low)
+            {
                 c = RankPolicy.PriorityOrder(x.Priority).CompareTo(RankPolicy.PriorityOrder(y.Priority));
                 if (c != 0)
                     return c;
-                c = y.Tier.CompareTo(x.Tier);
-                if (c != 0)
-                    return c;
-                c = y.HistoryTie.CompareTo(x.HistoryTie);
-                if (c != 0)
-                    return c;
-                c = CompareQualityThenType(x, y);
-                return c != 0 ? c : RankPolicy.CompareCommonTail(x.Tail, y.Tail);
+            }
         }
+
+        c = y.Tier.CompareTo(x.Tier);
+        if (c != 0)
+            return c;
+        c = y.HistoryTie.CompareTo(x.HistoryTie);
+        if (c != 0)
+            return c;
+        c = section == RankSection.HistoryTail ? CompareTypeRank(x, y) : CompareQualityThenType(x, y);
+        return c != 0 ? c : RankPolicy.CompareCommonTail(x.Tail, y.Tail);
     }
 
-    // The type order sits inside the quality ladder: after where the query sits in the name, before how much
+    // Outside the first group, the type order sits inside the quality ladder: after where the query sits in the name, before how much
     // of the name it covers (see MatchRank.CompareQualityPlacement). A shorter file name must not outvote the
     // user's "Applications first" just because the same prefix explains more of it.
     private static int CompareQualityThenType(in RankKey x, in RankKey y)

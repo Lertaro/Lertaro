@@ -87,7 +87,7 @@ public sealed class ShadowV3EvaluationTests
             var evidence = row.Candidate.ToEvidence(rankingCase.RawQuery);
             return (
                 Row: row.Candidate,
-                Key: RankPolicyV3.BuildKey(signals, HistoryTier.None, evidence));
+                Key: RankPolicy.BuildKey(signals, HistoryTier.None, evidence));
         }).ToArray();
 
         for (var i = 0; i < grades.Length; i++)
@@ -97,11 +97,20 @@ public sealed class ShadowV3EvaluationTests
                 var earlier = grades[i];
                 var later = grades[j];
                 // Explicit AlwaysTop pins, strong Favorite pins, and explicit Low demotions are deliberate
-                // section boundaries; within ordinary High/Normal items, weaker evidence may never lead stronger.
+                // section boundaries. Verify grade order after the first group’s priority and type keys.
                 if (earlier.Key.Section != (byte)RankSection.Boosted
                     || later.Key.Section != (byte)RankSection.Boosted)
                 {
                     continue;
+                }
+
+                if (earlier.Key.InFirstGroup && later.Key.InFirstGroup)
+                {
+                    var first = (RankPolicy.PriorityOrder(earlier.Key.Priority), earlier.Key.TypeRank);
+                    var second = (RankPolicy.PriorityOrder(later.Key.Priority), later.Key.TypeRank);
+                    Assert.IsLessThanOrEqualTo(0, first.CompareTo(second), rankingCase.Id);
+                    if (first != second)
+                        continue;
                 }
 
                 Assert.IsLessThanOrEqualTo(

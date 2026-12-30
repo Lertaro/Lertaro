@@ -15,8 +15,8 @@ namespace Lertaro.Core.SearchIndex;
 // shape tie.
 //
 // The full window packs these quality fields into SearchResultRelevance.HighKey. The quick window
-// inserts type order between placement and coverage. Both rankers compare section, grade, priority,
-// and eligible history before these quality fields.
+// uses type order before grade in the first group and between placement and coverage elsewhere.
+// Both rankers compare section, grade, priority, and eligible history before these quality fields.
 public readonly record struct MatchRank(
     int Tier,
     int Start,

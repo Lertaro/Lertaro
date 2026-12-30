@@ -1,4 +1,7 @@
+using Lertaro.App.Helpers;
 using Lertaro.App.ViewModels.Search;
+using Lertaro.App.ViewModels.Search.Mapping;
+using Lertaro.Core.SearchIndex;
 using Lertaro.PluginSdk.Abstractions.Plugins;
 
 namespace Lertaro.App.Tests.ViewModels.Search;
@@ -13,18 +16,48 @@ public sealed class SearchResultTypePriorityTests
     private const string Folders = SearchResultTypePriority.FoldersTypeId;
 
     [TestMethod]
-    public void FoldersBehindAnotherType_CountsEveryTypeAboveFoldersExceptFiles()
+    public void QuickSearch_LateProviderDoesNotReverseExistingRowsOrCreateACycle()
     {
-        Assert.IsFalse(SearchResultTypePriority.FoldersBehindAnotherType([Folders, "apps", Files]));
-        // The reported VPN case: Files first must keep an exact folder's identity, with Folders listed or not.
-        Assert.IsFalse(SearchResultTypePriority.FoldersBehindAnotherType([Files, Folders, "apps"]));
-        Assert.IsFalse(SearchResultTypePriority.FoldersBehindAnotherType([Files, "apps", "settings"]),
-            "a pre-Folders order gets Folders right after Files");
-        Assert.IsTrue(SearchResultTypePriority.FoldersBehindAnotherType(["apps", Files, Folders]));
-        Assert.IsTrue(SearchResultTypePriority.FoldersBehindAnotherType([Files, "apps", Folders]));
-        // No saved order at all: unlisted types stay neutral and the cap keeps applying, as before.
-        Assert.IsTrue(SearchResultTypePriority.FoldersBehindAnotherType([]));
-        Assert.IsTrue(SearchResultTypePriority.FoldersBehindAnotherType(["apps", "settings"]));
+        const string folder = "梦回三国";
+        const string image = "_2MHSG@@_tmb.jpg";
+        const string app = "mhsgtools";
+        static SearchResultMapper.RankedCandidate Row(string name)
+        {
+            var dir = name == folder;
+            var match = dir
+                ? new MatchRank(MatchRank.TierInitials, 0, 1, 1, MatchRank.ShapeWordStart)
+                : FuzzyMatcher.ComputeMatchRank(name, "mhsg");
+            var field = name == app ? MatchEvidenceField.DisplayTitle : MatchEvidenceField.FileName;
+            var result = new AppSearchResult { Name = name, FullPath = @"D:\" + name, IsDir = dir };
+            return new(result, false, 0, name == app ? 0 : dir ? 2 : 3, match, result.FullPath,
+                Evidence: MatchEvidence.Accepted("mhsg", name, field, match, isDirectory: dir));
+        }
+
+        static List<AppSearchResult> Sort(params string[] names) =>
+            RankedCandidateOrdering.Order(names.Select(Row).ToList(), quickRanks: (3, 2))
+                .Select(row => row.Result).ToList();
+
+        string[] expected = [folder, image, app];
+        foreach (var late in expected)
+        {
+            var pair = expected.Where(name => name != late).ToArray();
+            CollectionAssert.AreEqual(pair, Sort(pair[1], pair[0]).Select(r => r.Name).ToArray());
+            foreach (var first in pair)
+            {
+                var second = pair.Single(name => name != first);
+                CollectionAssert.AreEqual(expected, Sort(first, second, late).Select(r => r.Name).ToArray());
+            }
+        }
+
+        var live = new ObservableRangeCollection<AppSearchResult>();
+        AppSearchResult? selected = null;
+        string[] initial = [image, folder, .. Enumerable.Range(0, 7).Select(i => $"xmhsgx{i}.txt")];
+        SearchResultsReconciler.Replace(live, Sort(initial), null, row => selected = row);
+        var top = live[0];
+        Assert.AreEqual(folder, top.Name);
+        SearchResultsReconciler.Replace(live, Sort([.. initial, app]), selected, row => selected = row);
+        Assert.AreSame(top, live[0]);
+        Assert.AreSame(top, selected);
     }
 
     [TestMethod]
@@ -43,22 +76,6 @@ public sealed class SearchResultTypePriorityTests
         var ranks = SearchResultTypePriority.BuildRanks(["apps", Files, "settings"]);
         Assert.AreEqual(2, SearchResultTypePriority.Rank(Folders, ranks));
         Assert.AreEqual(3, SearchResultTypePriority.Rank("settings", ranks));
-    }
-
-    [TestMethod]
-    public void FilesRankBehindAnotherType_NamesTheFilesRankOnlyWhenSomethingOutranksIt()
-    {
-        const string files = SearchResultTypePriority.FilesTypeId;
-        Assert.AreEqual(1, SearchResultTypePriority.FilesRankBehindAnotherType(["apps", files, "settings"]));
-        Assert.AreEqual(2, SearchResultTypePriority.FilesRankBehindAnotherType(["apps", "settings", files]));
-        Assert.IsNull(SearchResultTypePriority.FilesRankBehindAnotherType([files, "apps", "settings"]));
-        // Only Folders above Files: the type order already settles that pair, and capping the exact file
-        // would let the apps row the user ranked below Files take the top slot.
-        Assert.IsNull(SearchResultTypePriority.FilesRankBehindAnotherType([Folders, files, "apps"]));
-        Assert.AreEqual(2, SearchResultTypePriority.FilesRankBehindAnotherType([Folders, "apps", files]));
-        // Unlisted, Files shares int.MaxValue with every other unlisted row, so its rank picks out nothing.
-        Assert.IsNull(SearchResultTypePriority.FilesRankBehindAnotherType(["apps", "settings"]));
-        Assert.IsNull(SearchResultTypePriority.FilesRankBehindAnotherType([]));
     }
 
     [TestMethod]

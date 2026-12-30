@@ -74,44 +74,6 @@ public static class SearchResultTypePriority
         return withFolders;
     }
 
-    // Whether the quick window caps an exact-named directory at DirectStrong (RankPolicy.GradeForRanking),
-    // so that a type ranked above Folders -- an application, a setting -- can win against a folder with the
-    // same leading word. Only Files above Folders does not count: the cap exists to make room for another
-    // kind of thing, and files beat folders by the type order already. With nothing but file buckets on top,
-    // the cap would only let a keyword-only ExactIdentity on a settings row outrank every exact folder.
-    public static bool FoldersBehindAnotherType(List<string> order)
-    {
-        order = WithFolders(order);
-        var folders = order.IndexOf(FoldersTypeId);
-        if (folders < 0)
-            return true;
-        for (var i = 0; i < folders; i++)
-        {
-            if (order[i] != FilesTypeId)
-                return true;
-        }
-        return false;
-    }
-
-    // The file bucket's rank when another built-in type sits above it, i.e. when the quick window caps an
-    // exact file name so that type can win (RankPolicy.GradeForRanking). Null when Files leads the order or
-    // is not one of the ordered built-in buckets at all: no type to make room for, or no rank to tell file
-    // rows apart from unlisted ones. Folders above Files does not count, the mirror of FoldersBehindAnotherType:
-    // folders already beat files by the type order, and the cap would only hand the win to a type ranked below.
-    public static int? FilesRankBehindAnotherType(List<string> order)
-    {
-        order = WithFolders(order);
-        var files = order.IndexOf(FilesTypeId);
-        if (!IsCoreTypeRank(files))
-            return null;
-        for (var i = 0; i < files; i++)
-        {
-            if (order[i] != FoldersTypeId)
-                return files;
-        }
-        return null;
-    }
-
     // What a type trigger asks the index walk for. The mapper keeps only the triggered kind of file row
     // (SearchResultMapper.InTriggeredFileBucket); asking the walk for the same kind is what lets a "Files"
     // search find the files behind a page of folders, instead of cutting the mixed list first and finding none.

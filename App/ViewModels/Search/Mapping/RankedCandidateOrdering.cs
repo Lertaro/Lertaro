@@ -12,21 +12,24 @@ internal static class RankedCandidateOrdering
 
     public static List<SearchResultMapper.RankedCandidate> Order(
         List<SearchResultMapper.RankedCandidate> candidates,
-        RankContext? context = null) =>
-        OrderCore(candidates, context, captureTrace: false, out _);
+        RankContext? context = null,
+        (int Files, int Folders)? quickRanks = null) =>
+        OrderCore(candidates, context, captureTrace: false, out _, quickRanks);
 
     /// <summary>Orders normally and retains the computed keys for final-page diagnostics.</summary>
     internal static List<SearchResultMapper.RankedCandidate> OrderWithTrace(
         List<SearchResultMapper.RankedCandidate> candidates,
         RankContext? context,
-        out RankingPassTrace trace) =>
-        OrderCore(candidates, context, captureTrace: true, out trace);
+        out RankingPassTrace trace,
+        (int Files, int Folders)? quickRanks = null) =>
+        OrderCore(candidates, context, captureTrace: true, out trace, quickRanks);
 
     private static List<SearchResultMapper.RankedCandidate> OrderCore(
         List<SearchResultMapper.RankedCandidate> candidates,
         RankContext? context,
         bool captureTrace,
-        out RankingPassTrace trace)
+        out RankingPassTrace trace,
+        (int Files, int Folders)? quickRanks)
     {
         if (candidates.Count == 0)
         {
@@ -45,7 +48,7 @@ internal static class RankedCandidateOrdering
         var rows = MergeByPath(candidates, mergedAway);
         var signals = new RankSignals[rows.Length];
         for (var i = 0; i < rows.Length; i++)
-            signals[i] = ToSignals(rows[i], context);
+            signals[i] = ToSignals(rows[i], context, quickRanks);
 
         var tierEligiblePaths = BuildTierEligiblePaths(rows, signals);
         var budget = RankPolicy.BuildHistoryBudget(
@@ -329,7 +332,7 @@ internal static class RankedCandidateOrdering
     private static string PathKey(SearchResultMapper.RankedCandidate candidate) =>
         candidate.NormalizedPath.TrimEnd('\\');
 
-    private static RankSignals ToSignals(SearchResultMapper.RankedCandidate c, RankContext? context)
+    private static RankSignals ToSignals(SearchResultMapper.RankedCandidate c, RankContext? context, (int Files, int Folders)? quickRanks = null)
     {
         var path = PathKey(c);
         var verdict = context?.PriorityResolver?.Invoke(path, c.Result.IsDir)
@@ -355,8 +358,6 @@ internal static class RankedCandidateOrdering
             NormalizedPath: path,
             Drive: RankPolicy.DriveRank(c.Result.Drive),
             TypeRankApplies: c.TypeRankApplies,
-            DemoteDirectoryIdentity: context?.DemoteDirectoryIdentity ?? true,
-            // A shortcut that borrowed the application rank has left the file bucket and keeps its identity.
-            DemoteFileIdentity: !c.Result.IsDir && c.TypeRank == context?.DemotedFilesTypeRank);
+            QuickRanks: quickRanks);
     }
 }

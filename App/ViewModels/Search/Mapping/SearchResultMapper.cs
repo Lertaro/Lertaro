@@ -135,7 +135,7 @@ public static class SearchResultMapper
     private static readonly IReadOnlyDictionary<string, int> EmptyUsage =
         new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
-    internal static List<AppSearchResult> BuildQuickResults(List<SearchResult>? fileResults, string query, string? scope, string? contextDirectory, bool isInlineWindow, string? rawQuery = null, bool skipDisplayCap = false, FileFilterScopeDirective? fileFilterScope = null, bool folderScope = false, InstantPassCache? instantPass = null, RankContext? rankContext = null, QuickSearchRankingTrace? rankingTrace = null, Func<PluginSdk.Abstractions.ISearchResult, bool>? categoryFilter = null, CancellationToken cancellationToken = default, QuickFileMatchCache? fileMatchCache = null)
+    internal static List<AppSearchResult> BuildQuickResults(List<SearchResult>? fileResults, string query, string? scope, string? contextDirectory, bool isInlineWindow, string? rawQuery = null, bool skipDisplayCap = false, FileFilterScopeDirective? fileFilterScope = null, bool folderScope = false, InstantPassCache? instantPass = null, RankContext? rankContext = null, QuickSearchRankingTrace? rankingTrace = null, Func<PluginSdk.Abstractions.ISearchResult, bool>? categoryFilter = null, CancellationToken cancellationToken = default, QuickFileMatchCache? fileMatchCache = null, List<string>? typeOrder = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var uiResults = new List<AppSearchResult>();
@@ -220,10 +220,10 @@ public static class SearchResultMapper
 
         var historyUsage = RecentUsage();
 
-        // Quick Search uses type order after match placement and before coverage. Files, favorites,
+        // Quick Search uses one type order across all sources. Files, favorites,
         // history, and Windows Recent share this mapping; directories use Folders and shortcuts
         // borrow the better of Files and Applications. Inline Search has no configured type order.
-        var typeOrder = isInlineWindow ? new List<string>() : UserSettings.Load().ResultTypeOrder;
+        typeOrder ??= isInlineWindow ? [] : UserSettings.Load().ResultTypeOrder;
         var typeRanks = SearchResultTypePriority.BuildRanks(typeOrder);
         var filesTypeRank = SearchResultTypePriority.Rank(SearchResultTypePriority.FilesTypeId, typeRanks);
         var foldersTypeRank = SearchResultTypePriority.Rank(SearchResultTypePriority.FoldersTypeId, typeRanks);
@@ -267,7 +267,6 @@ public static class SearchResultMapper
         }
 
         // Merge all file-backed sources before ranking by section and effective evidence grade.
-        // History affects order within a grade; GradeForRanking applies the file/directory caps.
         var candidates = new List<RankedCandidate>();
         var shadowAliasCandidates = rankingTrace != null
             ? new List<RankedCandidate>()
@@ -515,9 +514,13 @@ public static class SearchResultMapper
         // Inline ordering is not traced because it uses a different history budget.
         var rankingPass = RankingPassTrace.Empty;
         cancellationToken.ThrowIfCancellationRequested();
+        // Unlisted buckets cannot qualify another type for the leading-word group.
+        (int Files, int Folders)? quickRanks = isInlineWindow ? null : (
+            SearchResultTypePriority.IsCoreTypeRank(filesTypeRank) ? filesTypeRank : -1,
+            SearchResultTypePriority.IsCoreTypeRank(foldersTypeRank) ? foldersTypeRank : -1);
         var ordered = rankingTrace != null
-            ? RankedCandidateOrdering.OrderWithTrace(candidates, rankContext, out rankingPass)
-            : RankedCandidateOrdering.Order(candidates, rankContext);
+            ? RankedCandidateOrdering.OrderWithTrace(candidates, rankContext, out rankingPass, quickRanks)
+            : RankedCandidateOrdering.Order(candidates, rankContext, quickRanks);
         cancellationToken.ThrowIfCancellationRequested();
 
         // The filter runs HERE, before any cap. Filtering afterwards meant the cap had already thrown those

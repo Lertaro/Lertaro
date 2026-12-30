@@ -519,7 +519,7 @@
   "General_KeepSearchTextHint": "Neither closing the quick search window nor pressing Escape in the full window empties the search box. This lasts for the current session only: the text itself is never saved.",
   "General_LayoutReset": "Reset Layout Settings",
   "General_ResultTypeOrderTitle": "Result Type Priority",
-  "General_ResultTypeOrderHint": "Reorder Applications, System Settings, Files, and Folders for Quick Search. Type order breaks ties after match grade, priority, usage, and match position; it precedes name coverage. Placing applications or settings above files/folders lets their exact names compete as strong matches. Favorites and pinned rules remain first. A type trigger filters results when entered as the first character.",
+  "General_ResultTypeOrderHint": "Quick Search groups exact name matches first. Apps or system settings ranked above files or folders also join this group when the query matches a whole word at the start of the title. Within this group, manual priority comes first, followed by type, match grade, and usage. Elsewhere, type breaks ties after grade, priority, usage, and match position. Pins and favorites still take precedence. Start with a type trigger to search only that type.",
   "General_ResultTypeFiles": "Files",
   "General_ResultTypeFolders": "Folders",
   "General_ResultTypeTrigger": "Result type trigger character",

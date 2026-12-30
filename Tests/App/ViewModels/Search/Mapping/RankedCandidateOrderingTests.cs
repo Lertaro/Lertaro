@@ -338,11 +338,8 @@ public sealed class RankedCandidateOrderingTests
     }
 
     [TestMethod]
-    public void ContextDecidesWhetherAnExactDirectoryKeepsItsIdentity()
+    public void FilesFirstPreservesExactFolderAheadOfSettingsKeyword()
     {
-        // Reported case: order "Files, Applications, System settings" and a query whose only settings hit
-        // matched a keyword. With the cap on, the folder name is demoted to DirectStrong and that keyword
-        // ExactIdentity wins; with the cap off (Files first) the folder's stronger match orders first.
         var folderMatch = new MatchRank(MatchRank.TierName, 0, 1, 1, MatchRank.ShapeWholeWord);
         var folder = Candidate(@"D:\VPN") with
         {
@@ -364,17 +361,17 @@ public sealed class RankedCandidateOrderingTests
                 false),
         };
 
-        var capped = RankedCandidateOrdering.Order([folder, settings], new RankContext(Priorities()));
+        var inline = RankedCandidateOrdering.Order([folder, settings], new RankContext(Priorities()));
         var filesFirst = RankedCandidateOrdering.Order(
             [folder, settings],
-            new RankContext(Priorities(), demoteDirectoryIdentity: false));
+            new RankContext(Priorities()), quickRanks: (1, 0));
 
-        Assert.AreEqual("查看网络连接", capped[0].Result.Name);
+        Assert.AreEqual("查看网络连接", inline[0].Result.Name);
         Assert.AreEqual("VPN", filesFirst[0].Result.Name);
     }
 
     [TestMethod]
-    public void ContextDecidesWhetherAnExactFileNameOutranksThePreferredType()
+    public void QuickSearchHonorsApplicationRankForLeadingTitlesAndShortcuts()
     {
         // Reported: "nvidia" with Applications before Files listed every nvidia.ico/nvidia.bik on the
         // machine, and the NVIDIA app after them. Real matcher and evidence, so the grades are the live ones.
@@ -391,21 +388,21 @@ public sealed class RankedCandidateOrderingTests
 
         var app = Row(@"C:\Start Menu\NVIDIA app.lnk", "NVIDIA app", 0, "Application");
         var icon = Row(@"D:\Games\nvidia.ico", "nvidia.ico", 1);
-        // A desktop shortcut the file index found: it borrowed the application rank, so it is no file to cap.
+        // A desktop shortcut the file index found: it borrowed the application rank, so its exact name wins within that type.
         var shortcut = Row(@"C:\Desktop\nvidia.lnk", "nvidia.lnk", 0);
 
-        var uncapped = RankedCandidateOrdering.Order([app, icon, shortcut], new RankContext(Priorities()));
-        var capped = RankedCandidateOrdering.Order(
+        var inline = RankedCandidateOrdering.Order([app, icon, shortcut], new RankContext(Priorities()));
+        var quick = RankedCandidateOrdering.Order(
             [app, icon, shortcut],
-            new RankContext(Priorities(), demotedFilesTypeRank: 1));
+            new RankContext(Priorities()), quickRanks: (1, 2));
 
         CollectionAssert.AreEqual(
             new[] { "nvidia.lnk", "nvidia.ico", "NVIDIA app" },
-            uncapped.Select(row => row.Result.Name).ToArray(),
-            "precondition: without the cap the exact file name wins on grade");
+            inline.Select(row => row.Result.Name).ToArray(),
+            "inline keeps the existing evidence order");
         CollectionAssert.AreEqual(
             new[] { "nvidia.lnk", "NVIDIA app", "nvidia.ico" },
-            capped.Select(row => row.Result.Name).ToArray());
+            quick.Select(row => row.Result.Name).ToArray());
     }
 
     [TestMethod]

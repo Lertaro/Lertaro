@@ -31,8 +31,7 @@ public sealed class RankPolicyTests
         ulong engineTie = 0,
         MatchRank? match = null,
         bool typeRankApplies = true,
-        bool demoteDirectoryIdentity = true,
-        bool demoteFileIdentity = false) =>
+        (int Files, int Folders)? quickRanks = null) =>
         new(
             match ?? (strong ? Strong() : Weak()),
             isHistoryOnly,
@@ -47,8 +46,7 @@ public sealed class RankPolicyTests
             drive,
             engineTie,
             typeRankApplies,
-            demoteDirectoryIdentity,
-            demoteFileIdentity);
+            quickRanks);
 
     private static RankKey KeyOf(
         RankSignals s,
@@ -153,74 +151,54 @@ public sealed class RankPolicyTests
     }
 
     [TestMethod]
-    public void Compare_ExactDirectoryLosesToStrongApplicationOnConfiguredTypeOrder()
+    public void QuickSearch_ExactFolderKeepsIdentityRegardlessOfTypeOrder()
     {
-        var folder = KeyOf(
-            Signals(typeRank: 2, isDir: true, name: "PowerShell", path: @"F:\Documents\PowerShell"),
-            HistoryTier.None,
-            EvidenceOf(MatchEvidenceGrade.ExactIdentity));
-        var app = KeyOf(
-            Signals(typeRank: 0, name: "PowerShell 7 (x64)", path: @"C:\Start\PowerShell 7 (x64).lnk"),
-            HistoryTier.None,
-            EvidenceOf(MatchEvidenceGrade.DirectStrong));
-
-        Assert.AreEqual(MatchEvidenceGrade.DirectStrong, folder.Grade);
-        Assert.IsLessThan(0, RankKeyComparer.Instance.Compare(app, folder));
+        var folder = Signals(typeRank: 2, isDir: true, name: "VPN");
+        var exact = EvidenceOf(MatchEvidenceGrade.ExactIdentity);
+        Assert.AreEqual(MatchEvidenceGrade.DirectStrong, KeyOf(folder, evidence: exact).Grade);
+        foreach (var files in new[] { 0, 3, -1 })
+        {
+            var key = KeyOf(folder with { QuickRanks = (files, 2) }, evidence: exact);
+            Assert.AreEqual(MatchEvidenceGrade.ExactIdentity, key.Grade);
+            Assert.IsTrue(key.InFirstGroup);
+        }
     }
 
     [TestMethod]
-    public void Compare_ExactDirectoryKeepsItsIdentityWhenTheCapIsOff()
+    public void QuickSearch_FirstGroupComparesPriorityThenTypeThenGradeBeforeUsage()
     {
-        // The cap exists only to protect a type the user ranked ABOVE Files. With Files first there is
-        // nothing to protect, so the exact folder name must stand as ExactIdentity -- keeping it at
-        // DirectStrong let a settings row that only matched a keyword outrank the very bucket ranked first.
-        var evidence = EvidenceOf(MatchEvidenceGrade.ExactIdentity);
-        var capped = KeyOf(
-            Signals(typeRank: 0, isDir: true, name: "VPN", path: @"D:\VPN"),
-            HistoryTier.None,
-            evidence);
-        var uncapped = KeyOf(
-            Signals(typeRank: 0, isDir: true, name: "VPN", path: @"D:\VPN", demoteDirectoryIdentity: false),
-            HistoryTier.None,
-            evidence);
+        var file = Signals(typeRank: 2, name: "nvidia.ico", historyScoreX100: 600, quickRanks: (2, 3));
+        var app = Signals(typeRank: 0, name: "NVIDIA app", match: Strong(coverage: 0.6), quickRanks: (2, 3));
+        var exact = EvidenceOf(MatchEvidenceGrade.ExactIdentity);
+        var strong = EvidenceOf(MatchEvidenceGrade.DirectStrong) with { Field = MatchEvidenceField.DisplayTitle };
+        var icon = KeyOf(file, HistoryTier.H5, exact);
+        var title = KeyOf(app, evidence: strong);
 
-        Assert.AreEqual(MatchEvidenceGrade.DirectStrong, capped.Grade);
-        Assert.AreEqual(MatchEvidenceGrade.ExactIdentity, uncapped.Grade);
+        Assert.AreEqual(MatchEvidenceGrade.ExactIdentity, icon.Grade);
+        Assert.AreEqual(MatchEvidenceGrade.DirectStrong, title.Grade);
+        Assert.IsLessThan(0, RankKeyComparer.Instance.Compare(title, icon));
+        var high = KeyOf(file with { Priority = IndexRuleEffect.High }, evidence: exact);
+        Assert.IsLessThan(0, RankKeyComparer.Instance.Compare(high, title));
+        var sameType = KeyOf(app with { Name = "NVIDIA", Match = Strong() }, evidence: exact);
+        var frequent = KeyOf(app with { HistoryScoreX100 = 600 }, HistoryTier.H5, strong);
+        Assert.IsLessThan(0, RankKeyComparer.Instance.Compare(sameType, frequent));
     }
 
     [TestMethod]
-    public void Compare_CappedExactFileLetsThePreferredTypeWinAtTheSamePlacement()
+    public void QuickSearch_OnlyPreferredLeadingWholeWordsJoinExactMatches()
     {
-        // Reported: "nvidia" put every nvidia.ico ahead of "NVIDIA app" with Applications ranked first,
-        // because the exact file name won on grade before the type order was ever read.
-        var placement = Strong(coverage: 0.6, start: 0);
-        var app = KeyOf(Signals(typeRank: 0, name: "NVIDIA app", path: @"D:\NVIDIA app.lnk", match: placement));
-        var uncapped = KeyOf(
-            Signals(typeRank: 1, name: "nvidia.ico", path: @"D:\nvidia.ico", match: placement),
-            HistoryTier.None,
-            EvidenceOf(MatchEvidenceGrade.ExactIdentity));
-        var capped = KeyOf(
-            Signals(typeRank: 1, name: "nvidia.ico", path: @"D:\nvidia.ico", match: placement, demoteFileIdentity: true),
-            HistoryTier.None,
-            EvidenceOf(MatchEvidenceGrade.ExactIdentity));
+        var app = Signals(typeRank: 1, quickRanks: (0, 3), match: Strong(coverage: 0.5));
+        var evidence = EvidenceOf(MatchEvidenceGrade.DirectStrong);
+        bool Joins(RankSignals row) => KeyOf(row, evidence: evidence).InFirstGroup;
 
-        Assert.AreEqual(MatchEvidenceGrade.ExactIdentity, uncapped.Grade);
-        Assert.IsGreaterThan(0, RankKeyComparer.Instance.Compare(app, uncapped), "precondition: uncapped, the file wins");
-        Assert.AreEqual(MatchEvidenceGrade.DirectStrong, capped.Grade);
-        Assert.IsLessThan(0, RankKeyComparer.Instance.Compare(app, capped));
-    }
-
-    [TestMethod]
-    public void Grade_EachCapOnlyReachesItsOwnKindOfRow()
-    {
-        var evidence = EvidenceOf(MatchEvidenceGrade.ExactIdentity);
-        var folderWithFileCap = KeyOf(
-            Signals(isDir: true, demoteDirectoryIdentity: false, demoteFileIdentity: true), HistoryTier.None, evidence);
-        var fileWithFolderCap = KeyOf(
-            Signals(isDir: false, demoteDirectoryIdentity: true, demoteFileIdentity: false), HistoryTier.None, evidence);
-
-        Assert.AreEqual(MatchEvidenceGrade.ExactIdentity, folderWithFileCap.Grade);
-        Assert.AreEqual(MatchEvidenceGrade.ExactIdentity, fileWithFolderCap.Grade);
+        Assert.IsTrue(Joins(app));
+        Assert.IsFalse(Joins(app with { TypeRank = 0 }));
+        Assert.IsFalse(Joins(app with { TypeRankApplies = false }));
+        Assert.IsFalse(Joins(app with { QuickRanks = (0, -1) }));
+        Assert.IsFalse(Joins(app with { QuickRanks = (-1, -1) }));
+        Assert.IsFalse(Joins(app with { Match = Strong(start: 2) }));
+        Assert.IsFalse(Joins(app with { Match = Strong(shape: MatchRank.ShapeWordStart) }));
+        Assert.IsFalse(KeyOf(app, evidence: evidence with { Field = MatchEvidenceField.Keyword }).InFirstGroup);
     }
 
     [TestMethod]

@@ -15,9 +15,7 @@ public sealed class RankContext
         IReadOnlySet<string>? favoritePaths = null,
         int historyFiveMax = RankPolicy.HistoryFiveMax,
         int historyThreeMax = RankPolicy.HistoryThreeMax,
-        string? query = null,
-        bool demoteDirectoryIdentity = true,
-        int? demotedFilesTypeRank = null)
+        string? query = null)
     {
         PriorityResolver = priorityResolver;
         HistoryScoreX100 = historyScoreX100 ?? NoScores;
@@ -25,8 +23,6 @@ public sealed class RankContext
         HistoryFiveMax = Math.Max(0, historyFiveMax);
         HistoryThreeMax = Math.Max(0, historyThreeMax);
         Query = query;
-        DemoteDirectoryIdentity = demoteDirectoryIdentity;
-        DemotedFilesTypeRank = demotedFilesTypeRank;
     }
 
     public Func<string, bool, PriorityVerdict>? PriorityResolver { get; }
@@ -37,16 +33,4 @@ public sealed class RankContext
 
     /// <summary>Clean query string used by full-window decoration to detect ExactIdentity stem matches.</summary>
     public string? Query { get; }
-
-    /// <summary>
-    /// Whether an exact-named directory is capped at DirectStrong. True (today's behaviour) unless the
-    /// caller established that the file bucket is the user's top-ranked type; see RankPolicy.GradeForRanking.
-    /// </summary>
-    public bool DemoteDirectoryIdentity { get; }
-
-    /// <summary>
-    /// The file bucket's type rank when another type outranks it in the quick window's order, else null. A
-    /// file row still on that rank has its exact name capped at DirectStrong; see RankPolicy.GradeForRanking.
-    /// </summary>
-    public int? DemotedFilesTypeRank { get; }
 }

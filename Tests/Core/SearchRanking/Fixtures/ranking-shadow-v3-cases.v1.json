@@ -25,7 +25,7 @@
         },
         {
           "token": "cfwj-exact-dir",
-          "expectedV3Grade": "DirectStrong",
+          "expectedV3Grade": "ExactIdentity",
           "displayName": "重复文件",
           "syntheticPath": "X:\\Fixture\\Projects\\重复文件",
           "kind": ["Directory"],
@@ -152,7 +152,7 @@
         },
         {
           "token": "ssjg-txt",
-          "expectedV3Grade": "DirectStrong",
+          "expectedV3Grade": "ExactIdentity",
           "displayName": "搜索结果.txt",
           "syntheticPath": "X:\\Fixture\\Docs\\搜索结果.txt",
           "kind": ["File"],
@@ -272,7 +272,7 @@
       "candidates": [
         {
           "token": "pixpin-normal-file",
-          "expectedV3Grade": "DirectStrong",
+          "expectedV3Grade": "ExactIdentity",
           "displayName": "PixPin.exe",
           "syntheticPath": "X:\\Fixture\\Tools\\PixPin\\PixPin.exe",
           "kind": ["File"],
@@ -463,7 +463,7 @@
       "candidates": [
         {
           "token": "ocr-file",
-          "expectedV3Grade": "DirectStrong",
+          "expectedV3Grade": "ExactIdentity",
           "displayName": "ocr",
           "syntheticPath": "X:\\Fixture\\Tools\\ocr",
           "kind": ["File"],
@@ -619,7 +619,7 @@
       "candidates": [
         {
           "token": "nvidia-ico",
-          "expectedV3Grade": "DirectStrong",
+          "expectedV3Grade": "ExactIdentity",
           "displayName": "nvidia.ico",
           "syntheticPath": "X:\\Fixture\\Games\\Witcher\\nvidia.ico",
           "kind": ["File"],
@@ -633,7 +633,7 @@
         },
         {
           "token": "nvidia-bik",
-          "expectedV3Grade": "DirectStrong",
+          "expectedV3Grade": "ExactIdentity",
           "displayName": "nvidia.bik",
           "syntheticPath": "X:\\Fixture\\Games\\Witcher\\movies\\nvidia.bik",
           "kind": ["File"],
