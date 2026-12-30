@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows.Media;
 using Lertaro.PluginSdk.Abstractions;
 using Lertaro.PluginSdk.Services;
@@ -23,10 +22,7 @@ public sealed class ArkeOpenAction : ISearchResultAction
             return;
         }
 
-        if (!ArkeLauncher.Reveal(target) && Path.GetDirectoryName(target) is { } parent)
-        {
-            ExplorerService.OpenDirectory(parent, target);
-        }
+        ArkeLauncher.RevealOrOpen(target);
     }
 }
 
@@ -40,11 +36,6 @@ public sealed class ArkeLocateAction : ISearchResultAction
 
     public void Execute(IReadOnlyList<ISearchResult> results, IPluginSearchWindow view)
     {
-        if (ArkeLauncher.Target(results) is not { } target) return;
-
-        if (!ArkeLauncher.Reveal(target) && Path.GetDirectoryName(target) is { } parent)
-        {
-            ExplorerService.OpenDirectory(parent, target);
-        }
+        if (ArkeLauncher.Target(results) is { } target) ArkeLauncher.RevealOrOpen(target);
     }
 }

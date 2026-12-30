@@ -41,7 +41,9 @@ internal static class ArkeFavorites
             foreach (var entry in nameMap.EnumerateObject())
             {
                 if (entry.Value.ValueKind != JsonValueKind.String) continue;
-                if (entry.Value.GetString() is { Length: > 0 } name) names[entry.Name] = name;
+                // Favorites are stored trimmed; a name key saved with a trailing separator still belongs to it.
+                if (entry.Value.GetString() is { Length: > 0 } name)
+                    names[System.IO.Path.TrimEndingDirectorySeparator(entry.Name.Trim())] = name;
             }
         }
 

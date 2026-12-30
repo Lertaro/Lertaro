@@ -50,19 +50,22 @@ public sealed class ArkeInlineSearchAdapter : IInlineSearchAdapter, IInlineSearc
     {
         if (hwnd == 0 || string.IsNullOrEmpty(path)) return;
 
-        var item = Path.TrimEndingDirectorySeparator(path);
+        var item = ArkePathCollector.NormalizePath(path);
         if (Path.GetFileName(item) is not { Length: > 0 } name) return;
         if (ArkePathCollector.ActiveFolder(hwnd) is not { } scope || !IsInFolder(scope, item)) return;
         if (hwnd == _lastHwnd && item == _lastItem) return;
 
-        _lastHwnd = hwnd;
-        _lastItem = item;
-        ArkeApi.Open(hwnd, scope, [name]);
+        // Only a selection that reached Arke counts: a timed-out call is retried on the next move.
+        if (ArkeApi.Open(hwnd, scope, [name]))
+        {
+            _lastHwnd = hwnd;
+            _lastItem = item;
+        }
     }
 
     internal static bool IsInFolder(string scope, string item) =>
-        string.Equals(Path.GetDirectoryName(item)?.TrimEnd('\\'), scope.TrimEnd('\\'),
-            StringComparison.OrdinalIgnoreCase);
+        string.Equals(ArkePathCollector.NormalizePath(Path.GetDirectoryName(item) ?? string.Empty),
+            ArkePathCollector.NormalizePath(scope), StringComparison.OrdinalIgnoreCase);
 
     private nint _lastHwnd;
     private string? _lastItem;

@@ -79,8 +79,10 @@ internal sealed class ArkeApi(nint target) : NativeWindow
 
     internal static State? Read(nint hwnd, bool selection = false) =>
         Ask<State>(hwnd, new { v = 1, cmd = "state", selection });
+    // Arke 0.15.2's "open" stores a backslash path as "C://Users//..." -- doubled separators its own
+    // folder keys no longer match -- while the same path with forward slashes comes back as written.
     internal static bool Open(nint hwnd, string path, string[]? select = null) =>
-        Ask<Ack>(hwnd, new { v = 1, cmd = "open", path, select = select ?? [] }) is { V: 1, Ok: true };
+        Ask<Ack>(hwnd, new { v = 1, cmd = "open", path = path.Replace('\\', '/'), select = select ?? [] }) is { V: 1, Ok: true };
     internal static Command[] Commands(nint hwnd) =>
         Ask<CommandList>(hwnd, new { v = 1, cmd = "commands" })?.Commands ?? [];
     internal static bool Run(nint hwnd, string id) =>

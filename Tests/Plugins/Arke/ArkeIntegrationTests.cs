@@ -71,9 +71,9 @@ public sealed class ArkeIntegrationTests
                     var location = pane.GetProperty("location");
                     if (location.GetProperty("kind").GetString() != "folder") continue;
                     var path = location.GetProperty("path").GetString()!;
-                    expected.Add(new(path, handle));
+                    expected.Add(new(ArkePathCollector.NormalizePath(path), handle));
                     if (handle == _window && tab.GetProperty("active").GetBoolean() && pane.GetProperty("active").GetBoolean())
-                        active = path;
+                        active = ArkePathCollector.NormalizePath(path);
                 }
         }
 
@@ -129,6 +129,11 @@ public sealed class ArkeIntegrationTests
             Assert.IsTrue(ArkeLauncher.Navigate(folder));
             var window = ArkeApi.FindWindow("ArkeWindow", null);
             Assert.AreNotEqual(0, window);
+            // "open" replies before Arke's UI thread has switched the pane, and the adapter mirrors
+            // only into the folder Arke reports as active.
+            Assert.IsTrue(WaitUntil(() => string.Equals(ArkePathCollector.ActiveFolder(window), folder,
+                    StringComparison.OrdinalIgnoreCase)),
+                "Arke should switch to the folder before the inline list mirrors into it.");
 
             new ArkeInlineSearchAdapter().OnSelectionChanged(window, file);
 
@@ -136,6 +141,8 @@ public sealed class ArkeIntegrationTests
         }
         finally
         {
+            // Leave the live window somewhere that exists: the folder is about to go.
+            ArkeLauncher.Navigate(AppContext.BaseDirectory);
             Directory.Delete(folder, true);
         }
     }
@@ -146,11 +153,19 @@ public sealed class ArkeIntegrationTests
         {
             if (ArkeApi.Read(window, selection: true)?.Windows is not { } windows) return false;
             var panes = windows.SelectMany(item => item.Tabs ?? []).SelectMany(tab => tab.Panes ?? []);
-            if (panes.Any(pane => pane.Selection?.Contains(file, StringComparer.OrdinalIgnoreCase) == true)) return true;
+            if (panes.Any(pane => pane.Selection?.Any(selected => string.Equals(
+                    ArkePathCollector.NormalizePath(selected), file, StringComparison.OrdinalIgnoreCase)) == true))
+                return true;
             Thread.Sleep(100);
         }
 
         return false;
+    }
+
+    private static bool WaitUntil(Func<bool> condition)
+    {
+        for (var attempt = 0; attempt < 30 && !condition(); attempt++) Thread.Sleep(100);
+        return condition();
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

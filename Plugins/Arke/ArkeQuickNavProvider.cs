@@ -8,12 +8,17 @@ namespace Lertaro.Plugins.Arke;
 
 public sealed class ArkeQuickNavProvider : IQuickNavigationProvider
 {
-    private const int FavoritesMenu = 1;
-    private const int CommandsMenu = 2;
+    // Submenu handles are opaque keys the host passes back to GetMenuItems, never real HMENUs.
+    private static readonly IntPtr FavoritesMenu = new(1);
+    private static readonly IntPtr CommandsMenu = new(2);
 
     // QuickNavigationPathResolver finds this map by reflection and reads each entry's path for the icon.
     private readonly ConcurrentDictionary<uint, string> _commandMap = new();
-    private ArkeApi.Command[] _commands = [];
+    // Both are read once per popup (ClearSession runs when it closes): loading Arke's commands is a
+    // synchronous call into Arke's window, and its settings file would otherwise be read on every
+    // submenu expansion.
+    private ArkeApi.Command[]? _commands;
+    private IReadOnlyList<ArkeFavorites.Favorite>? _favorites;
     private int _nextCommandId;
 
     public string GroupName => "Arke";
@@ -22,58 +27,57 @@ public sealed class ArkeQuickNavProvider : IQuickNavigationProvider
 
     public IEnumerable<DynamicMenuItem> GetMenuItems(ISearchResult result, IntPtr hMenu)
     {
-        return hMenu.ToInt32() switch
-        {
-            0 => Roots(),
-            FavoritesMenu => Favorites(),
-            CommandsMenu => Commands(),
-            _ => []
-        };
+        if (hMenu == IntPtr.Zero) return Roots();
+        if (hMenu == FavoritesMenu) return Favorites();
+        if (hMenu == CommandsMenu) return Commands();
+        return [];
     }
 
     private List<DynamicMenuItem> Roots()
     {
         var roots = new List<DynamicMenuItem>(2);
-        if (ArkeFavorites.Load().Count > 0)
+        if (FavoritesList().Count > 0)
         {
             roots.Add(new DynamicMenuItem
             {
                 Text = TranslationService.Get("Plugins_Arke_Favorites_Root"),
                 HasSubMenu = true,
-                SubMenuHandle = new IntPtr(FavoritesMenu)
+                SubMenuHandle = FavoritesMenu
             });
         }
 
-        if (Commands().Count > 0)
+        if (CommandsList().Length > 0)
         {
             roots.Add(new DynamicMenuItem
             {
                 Text = TranslationService.Get("Plugins_Arke_Commands_Root"),
                 HasSubMenu = true,
-                SubMenuHandle = new IntPtr(CommandsMenu)
+                SubMenuHandle = CommandsMenu
             });
         }
 
         return roots;
     }
 
-    private List<DynamicMenuItem> Favorites()
+    private IReadOnlyList<ArkeFavorites.Favorite> FavoritesList() => _favorites ??= ArkeFavorites.Load();
+
+    private ArkeApi.Command[] CommandsList()
     {
-        return ArkeFavorites.Load().Select(favorite => new DynamicMenuItem
+        if (_commands != null) return _commands;
+
+        var hwnd = ArkeLauncher.FrontWindow;
+        return _commands = hwnd != 0 ? ArkeApi.Commands(hwnd) : [];
+    }
+
+    private List<DynamicMenuItem> Favorites() =>
+        FavoritesList().Select(favorite => new DynamicMenuItem
         {
             Text = favorite.Name,
             CommandId = Allocate(favorite.Path)
         }).ToList();
-    }
 
-    private List<DynamicMenuItem> Commands()
-    {
-        if (_commands.Length == 0 && ArkeLauncher.FrontWindow is var hwnd && hwnd != 0)
-        {
-            _commands = ArkeApi.Commands(hwnd);
-        }
-
-        return _commands.Select(command => new DynamicMenuItem
+    private List<DynamicMenuItem> Commands() =>
+        CommandsList().Select(command => new DynamicMenuItem
         {
             Text = command.Name,
             OnExecute = () =>
@@ -81,7 +85,6 @@ public sealed class ArkeQuickNavProvider : IQuickNavigationProvider
                 if (ArkeLauncher.FrontWindow is var target && target != 0) ArkeApi.Run(target, command.Id);
             }
         }).ToList();
-    }
 
     public void ExecuteCommand(ISearchResult result, uint commandId, IntPtr ownerHwnd)
     {
@@ -91,7 +94,8 @@ public sealed class ArkeQuickNavProvider : IQuickNavigationProvider
     public void ClearSession()
     {
         _commandMap.Clear();
-        _commands = [];
+        _commands = null;
+        _favorites = null;
         _nextCommandId = 0;
     }
 

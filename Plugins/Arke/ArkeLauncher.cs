@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using Lertaro.PluginSdk.Abstractions;
+using Lertaro.PluginSdk.Services;
 using Microsoft.Win32;
 
 namespace Lertaro.Plugins.Arke;
@@ -17,7 +18,7 @@ internal static class ArkeLauncher
         var result = results[0];
         if (result.IsInstantResult || !Path.IsPathFullyQualified(result.FullPath)) return null;
 
-        return Path.TrimEndingDirectorySeparator(result.FullPath);
+        return ArkePathCollector.NormalizePath(result.FullPath);
     }
 
     internal static bool Navigate(string folder)
@@ -37,6 +38,14 @@ internal static class ArkeLauncher
 
         var hwnd = FrontWindow;
         return hwnd != 0 ? ArkeApi.Open(hwnd, parent, [Path.GetFileName(item)]) : Start(parent);
+    }
+
+    // Shows the item selected in Arke; when Arke can't be reached, falls back to Lertaro's own folder
+    // route, the same one a folder result takes.
+    internal static void RevealOrOpen(string item)
+    {
+        if (!Reveal(item) && Path.GetDirectoryName(item) is { } parent)
+            ExplorerService.OpenDirectory(parent, item);
     }
 
     private static bool Start(string folder)
