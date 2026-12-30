@@ -225,7 +225,8 @@ internal static class PluginSdkBridge
         // with the tokens: left in, it would be searched for as literal text no file name can contain.
         PluginSdk.Services.SearchQueryService.StripQueryTokensFunc = query =>
             Core.SearchIndex.Query.QueryTokenScanner.Scan(
-                Core.SearchIndex.Query.QueryTokenScanner.StripExclusionBypass(query, out _),
+                Core.SearchIndex.Query.QueryTokenScanner.StripHidden(
+                    Core.SearchIndex.Query.QueryTokenScanner.StripExclusionBypass(query, out _), out _),
                 GlobalTokenPrefix.Current).Text;
 
         // Wire up the directory search delegate for plugins using CoreDirectoryIndexManager

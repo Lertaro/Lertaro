@@ -211,6 +211,75 @@ public sealed class QueryTokenScannerTests
         Assert.IsFalse(bypass);
     }
 
+    [TestMethod]
+    [DataRow(@"\hidden desktop.ini", "desktop.ini")]
+    [DataRow(@"desktop.ini \hidden", "desktop.ini")]
+    [DataRow(@"report \hidden final", "report final")]
+    [DataRow(@"report \HIDDEN final", "report final")]
+    [DataRow(@"report \hidden \hidden final", "report final")]
+    public void StripHidden_RemovesModifierAnywhereAndFlagsIt(string query, string expected)
+    {
+        var result = QueryTokenScanner.StripHidden(query, out var includeHidden);
+
+        Assert.AreEqual(expected, result);
+        Assert.IsTrue(includeHidden);
+    }
+
+    [TestMethod]
+    [DataRow(@"\\hidden")]
+    [DataRow(@"C:\hidden")]
+    [DataRow(@"abc\hidden")]
+    [DataRow(@"/\hidden/")]
+    public void StripHidden_EmbeddedOrDoubledPrefix_IsNotTheModifier(string query)
+    {
+        var result = QueryTokenScanner.StripHidden(query, out var includeHidden);
+
+        Assert.AreEqual(query, result);
+        Assert.IsFalse(includeHidden);
+    }
+
+    [TestMethod]
+    public void StripHidden_WithoutModifier_ReturnsQueryUntouched()
+    {
+        var query = @"  C:\Project  Files\report.txt  ";
+
+        var result = QueryTokenScanner.StripHidden(query, out var includeHidden);
+
+        Assert.AreEqual(query, result);
+        Assert.IsFalse(includeHidden);
+    }
+
+    [TestMethod]
+    public void StripHidden_OnlyModifier_LeavesOtherTokensScannable()
+    {
+        var stripped = QueryTokenScanner.StripHidden(@"\hidden \audio", out var includeHidden);
+        var scan = QueryTokenScanner.Scan(stripped);
+
+        Assert.IsTrue(includeHidden);
+        Assert.AreEqual(string.Empty, scan.Text);
+        CollectionAssert.AreEqual(new[] { @"\audio" }, scan.Tokens.ToArray());
+    }
+
+    [TestMethod]
+    public void StripHidden_RunsAfterExclusionBypass_SoStarHiddenCombinesBoth()
+    {
+        var withoutBypass = QueryTokenScanner.StripExclusionBypass(@"*\hidden report", out var bypass);
+        var result = QueryTokenScanner.StripHidden(withoutBypass, out var includeHidden);
+
+        Assert.IsTrue(bypass);
+        Assert.IsTrue(includeHidden);
+        Assert.AreEqual("report", result);
+    }
+
+    [TestMethod]
+    public void StripHidden_EmptyQuery_DoesNotThrow()
+    {
+        var result = QueryTokenScanner.StripHidden("", out var includeHidden);
+
+        Assert.AreEqual("", result);
+        Assert.IsFalse(includeHidden);
+    }
+
     // The composed path the documentation describes: scan, then parse what the scanner left.
     [TestMethod]
     public void Scan_EscapedSpaceInOrdinaryText_LeavesTwoAndedTerms()

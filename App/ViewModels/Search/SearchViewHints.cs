@@ -58,7 +58,8 @@ public sealed class SearchViewHints(SearchViewModel viewModel) : INotifyProperty
             // answered without re-reporting), or empty for the common case (a clause compiled in the
             // service process, whose report never came back).
             var scan = Core.SearchIndex.Query.QueryTokenScanner.Scan(
-                Core.SearchIndex.Query.QueryTokenScanner.StripExclusionBypass(viewModel.AdvancedQuery, out _),
+                Core.SearchIndex.Query.QueryTokenScanner.StripHidden(
+                    Core.SearchIndex.Query.QueryTokenScanner.StripExclusionBypass(viewModel.AdvancedQuery, out _), out _),
                 Helpers.GlobalTokenPrefix.Current);
             var tokenHint = QueryTokenDispatcher.InvalidTokenHint(scan.Tokens);
             if (tokenHint != null)

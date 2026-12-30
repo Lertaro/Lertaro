@@ -330,6 +330,8 @@ El prefijo se configura en Ajustes > General > Sistema. Actualmente solo se admi
 
 Los filtros de la barra lateral de la ventana de búsqueda completa y la barra de filtros por tipo de la ventana rápida usan las mismas filas, configuradas en el grupo **Filtros de búsqueda** del mismo plugin; no son dos ajustes aparte. Los nombres de los filtros de la barra lateral solo sirven para mostrar texto; las referencias por prefijo solo se procesan dentro de una regla de filtro lateral y apuntan a palabras clave de la lista **Filtros personalizados**, incluidos los filtros deshabilitados.
 
+El modificador integrado `\hidden` puede ir en cualquier parte de la consulta e incluye archivos ocultos y del sistema (como `desktop.ini`) solo en esta búsqueda. No es un token de plugin y es independiente de `*`: `*` no incluye archivos ocultos y `\hidden` no omite las reglas de exclusión. Un prefijo doble (`\\hidden`) o un fragmento de ruta (`C:/hidden`) se dejan como texto normal. `\hidden` solo no inicia una búsqueda.
+
 ### Tokens encadenados
 
 Los tokens transforman en orden los archivos y carpetas ya obtenidos. La búsqueda rápida con tokens obtiene como máximo 1.000 archivos; la ordenación y los umbrales se aplican a esos candidatos, no a los primeros 1.000 elementos de toda la unidad ordenada. Abre la ventana de búsqueda completa para obtener todos los resultados. Los tokens solos no inician la búsqueda de archivos: añade un término, una unidad o una cláusula regex.
@@ -348,7 +350,7 @@ Antepón `*` a una consulta para omitir temporalmente las rutas excluidas, los g
 *node_modules
 ```
 
-El `*` inicial se elimina antes de la coincidencia. Esto solo recupera archivos que ya estén indexados (las rutas excluidas de unidades de red o WSL que nunca se indexaron no aparecerán); los filtros de archivos del sistema y ocultos siguen activos. Ten en cuenta que se trata de las **reglas** de exclusión de la propia aplicación, algo distinto de un término de exclusión `:` en la consulta.
+El `*` inicial se elimina antes de la coincidencia. Esto solo recupera archivos que ya estén indexados (las rutas excluidas de unidades de red o WSL que nunca se indexaron no aparecerán); los filtros de archivos del sistema y ocultos siguen activos (usa `\hidden` para incluirlos). Ten en cuenta que se trata de las **reglas** de exclusión de la propia aplicación, algo distinto de un término de exclusión `:` en la consulta.
 
 ### Activador de tipo de resultado
 

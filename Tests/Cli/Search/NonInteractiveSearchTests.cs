@@ -83,6 +83,27 @@ public sealed class NonInteractiveSearchTests
     }
 
     [TestMethod]
+    public void PrepareTreatsAHiddenModifierQueryTheSameAsTheSameQueryWithoutIt()
+    {
+        // "\hidden" is a host modifier, not a plugin token. Left in the scan it would look like a token,
+        // skip the client-side re-sort, and hand back the server's order instead of the plain query's.
+        var source = new[]
+        {
+            new SearchResult { Name = "z.txt", Path = @"C:\Data\z.txt" },
+            new SearchResult { Name = "m.txt", Path = @"C:\Data\m.txt" },
+            new SearchResult { Name = "a.txt", Path = @"C:\Data\a.txt" },
+        };
+        var plain = new NonInteractiveSearchOptions("report", 3, false, false, false, null);
+        var hidden = new NonInteractiveSearchOptions(@"\hidden report", 3, false, false, false, null);
+
+        var plainPaths = NonInteractiveSearchResults.Prepare(source, plain.Query, plain).Select(r => r.Path).ToArray();
+        var hiddenPaths = NonInteractiveSearchResults.Prepare(source, hidden.Query, hidden).Select(r => r.Path).ToArray();
+
+        CollectionAssert.AreEqual(plainPaths, hiddenPaths);
+        CollectionAssert.AreEqual(new[] { @"C:\Data\a.txt", @"C:\Data\m.txt", @"C:\Data\z.txt" }, hiddenPaths);
+    }
+
+    [TestMethod]
     public void PrepareTreatsABypassQueryTheSameAsTheSameQueryWithoutIt()
     {
         // The '*' bypass marker is not a token trigger, so scanning the raw text sees a first word of "*>s",

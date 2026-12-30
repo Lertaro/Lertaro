@@ -50,6 +50,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         Action? onLocalServiceUnavailable = null,
         Func<bool>? shouldEmitInstantResults = null,
         bool bypassExclusions = false,
+        bool includeHidden = false,
         bool resultMapperConsumesBatches = false,
         Action<int>? onReceivedCountUpdated = null,
         FileFilterScopeDirective? scopeDirective = null,
@@ -79,7 +80,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         var delay = string.IsNullOrEmpty(query) || query.Length <= 1 ? 0 : (fileLimit > 100 ? 150 : 30);
         if (delay == 0)
         {
-            PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory, folderScope);
+            PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, includeHidden, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory, folderScope);
             return;
         }
 
@@ -87,7 +88,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         _debounceCts = cts;
         var token = cts.Token;
         _ = RunDebouncedSearchAsync(Task.Delay(delay, token), System.Windows.Application.Current.Dispatcher,
-            () => PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory, folderScope), token);
+            () => PerformSearch(query, searchScope, isInlineSearchContext, fileLimit, appLimit, resultMapper, onSearchStateChanged, onResultsUpdated, onLocalServiceUnavailable, shouldEmitInstantResults, bypassExclusions, includeHidden, resultMapperConsumesBatches, onReceivedCountUpdated, scopeDirective, instantQuery, emitInstantResults, beforeSearch, collectInstantResults, typeCategory, folderScope), token);
     }
 
     internal static async Task RunDebouncedSearchAsync(Task delay, Dispatcher dispatcher, Action search, CancellationToken token)
@@ -124,6 +125,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         Action? onLocalServiceUnavailable = null,
         Func<bool>? shouldEmitInstantResults = null,
         bool bypassExclusions = false,
+        bool includeHidden = false,
         bool resultMapperConsumesBatches = false,
         Action<int>? onReceivedCountUpdated = null,
         FileFilterScopeDirective? scopeDirective = null,
@@ -193,14 +195,14 @@ internal sealed class SearchExecutionEngine : IDisposable
                     var contextDirectory = commandDirectory;
                     if (!string.IsNullOrEmpty(contextDirectory))
                     {
-                        await RenderInlineSearchAsync(query, contextDirectory, fileLimit, appLimit, resultMapper, searchVersion, onResultsUpdated, token, onLocalServiceUnavailable, bypassExclusions, folderScope, priorityRoots, instantSearchTask).ConfigureAwait(false);
+                        await RenderInlineSearchAsync(query, contextDirectory, fileLimit, appLimit, resultMapper, searchVersion, onResultsUpdated, token, onLocalServiceUnavailable, bypassExclusions, includeHidden, folderScope, priorityRoots, instantSearchTask).ConfigureAwait(false);
                         return;
                     }
                 }
 
                 var streamingScope = tracker.IsActiveWindowExplorer ? searchScope : null;
                 var streamingContextDirectory = commandDirectory;
-                await _streamRenderer.RenderAsync(query, streamingScope, streamingContextDirectory, fileLimit, appLimit, resultMapper, searchVersion, onResultsUpdated, token, onLocalServiceUnavailable: onLocalServiceUnavailable, bypassExclusions: bypassExclusions, resultMapperConsumesBatches: resultMapperConsumesBatches, onReceivedCountUpdated: onReceivedCountUpdated, scopeDirective: scopeDirective, foldersOnly: folderScope, priorityRoots: priorityRoots, category: category, instantSearchTask: instantSearchTask).ConfigureAwait(false);
+                await _streamRenderer.RenderAsync(query, streamingScope, streamingContextDirectory, fileLimit, appLimit, resultMapper, searchVersion, onResultsUpdated, token, onLocalServiceUnavailable: onLocalServiceUnavailable, bypassExclusions: bypassExclusions, includeHidden: includeHidden, resultMapperConsumesBatches: resultMapperConsumesBatches, onReceivedCountUpdated: onReceivedCountUpdated, scopeDirective: scopeDirective, foldersOnly: folderScope, priorityRoots: priorityRoots, category: category, instantSearchTask: instantSearchTask).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -304,6 +306,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         CancellationToken token,
         Action? onLocalServiceUnavailable,
         bool bypassExclusions,
+        bool includeHidden,
         bool folderScope,
         IReadOnlyList<string> priorityRoots,
         Task? instantSearchTask)
@@ -324,7 +327,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         void OnLocalMatchesChanged() => Interlocked.Increment(ref localUpdateVersion);
 
         var localSearchTask = ExplorerSearchHelper.LoadDirectChildrenAsync(
-            query, fileLimit, contextDirectory, localMatches, token, OnLocalMatchesChanged, _directChildrenListing, folderScope);
+            query, fileLimit, contextDirectory, localMatches, token, OnLocalMatchesChanged, _directChildrenListing, folderScope, includeHidden);
 
         // Memoized: CreateLocalSnapshot copies the whole history-priority dictionary and re-ranks every
         // local match, and the renderer asks for this snapshot on EVERY paint -- of which one keystroke can
@@ -355,7 +358,7 @@ internal sealed class SearchExecutionEngine : IDisposable
         }
 
         await _streamRenderer.RenderAsync(query, null, contextDirectory, fileLimit, appLimit, resultMapper, searchVersion, onResultsUpdated, token,
-            GetLocalSnapshot, () => Volatile.Read(ref localUpdateVersion), localSearchTask, onLocalServiceUnavailable, bypassExclusions,
+            GetLocalSnapshot, () => Volatile.Read(ref localUpdateVersion), localSearchTask, onLocalServiceUnavailable, bypassExclusions, includeHidden,
             foldersOnly: folderScope, priorityRoots: priorityRoots, category: _getCategory(), instantSearchTask: instantSearchTask).ConfigureAwait(false);
     }
 

@@ -147,7 +147,8 @@ public sealed class SearchSession
         // It is not a token trigger, so scanning the raw text sees a first word like "*>s" instead of ">s",
         // answers "no tokens", and re-sorts here a result the server already put in token order -- which for
         // the non-interactive path also means truncating to a DIFFERENT set of files than the window shows.
-        var parsedTokens = QueryTokenScanner.Scan(QueryTokenScanner.StripExclusionBypass(q, out _), prefix).Tokens;
+        var parsedTokens = QueryTokenScanner.Scan(
+            QueryTokenScanner.StripHidden(QueryTokenScanner.StripExclusionBypass(q, out _), out _), prefix).Tokens;
         var hasTokens = parsedTokens.Count > 0;
 
         void ShowSnapshot(List<(SearchResult, int[])> snapshot)

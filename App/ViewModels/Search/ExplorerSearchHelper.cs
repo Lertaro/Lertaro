@@ -18,13 +18,14 @@ public static class ExplorerSearchHelper
         CancellationToken token,
         Action? onMatchesChanged = null,
         DirectChildrenListingCache? listingCache = null,
-        bool folderScope = false) => Task.Run(async () =>
+        bool folderScope = false,
+        bool includeHidden = false) => Task.Run(async () =>
     {
         try
         {
             var entries = listingCache != null
                 ? await listingCache.GetAsync(contextDirectory).ConfigureAwait(false)
-                : DirectChildrenLocator.Enumerate(contextDirectory, token);
+                : DirectChildrenLocator.Enumerate(contextDirectory, token, includeHidden);
 
             DirectChildrenLocator.MatchInto(entries, contextDirectory, query, fileLimit, result =>
             {
@@ -33,7 +34,7 @@ public static class ExplorerSearchHelper
                     localMatches.Add(SearchResultMapper.CreateUiResult(result, query, localMatches.Count, isApplication: false, contextDirectory));
                 }
                 onMatchesChanged?.Invoke();
-            }, token, separateFileLimit: folderScope ? InlineFolderResults.FileCandidateLimit : null);
+            }, token, separateFileLimit: folderScope ? InlineFolderResults.FileCandidateLimit : null, includeHidden: includeHidden);
         }
         catch (OperationCanceledException)
         {

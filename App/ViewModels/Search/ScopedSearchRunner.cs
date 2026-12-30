@@ -42,6 +42,7 @@ internal static class ScopedSearchRunner
         Action<SearchResult> onResult,
         Action onLocalSearchFailed,
         bool bypassExclusions,
+        bool includeHidden,
         CancellationToken token)
     {
         var failureReported = 0;
@@ -53,7 +54,7 @@ internal static class ScopedSearchRunner
 
         var tasks = directive.Folders.Select(folder => RunFolderAsync(
             searchService, folder, query, fileLimit, appLimit, onResult,
-            ReportLocalSearchFailedOnce, bypassExclusions, directive.FilterPattern, token, SearchCategoryFilter.All)).ToArray();
+            ReportLocalSearchFailedOnce, bypassExclusions, includeHidden, directive.FilterPattern, token, SearchCategoryFilter.All)).ToArray();
 
         try
         {
@@ -83,11 +84,12 @@ internal static class ScopedSearchRunner
         int appLimit,
         Action<SearchResult> onResult,
         CancellationToken token,
-        SearchCategoryFilter category)
+        SearchCategoryFilter category,
+        bool includeHidden = false)
     {
         var tasks = roots.Select(root => RunFolderAsync(
             searchService, root, query, perRootLimit, appLimit, onResult,
-            onLocalSearchFailed: static () => { }, bypassExclusions: false, fileNameFilter: null, token, category)).ToArray();
+            onLocalSearchFailed: static () => { }, bypassExclusions: false, includeHidden, fileNameFilter: null, token, category)).ToArray();
 
         try
         {
@@ -109,7 +111,8 @@ internal static class ScopedSearchRunner
         int shortcutLimit,
         int appLimit,
         Action<SearchResult> onResult,
-        CancellationToken token)
+        CancellationToken token,
+        bool includeHidden = false)
     {
         try
         {
@@ -122,6 +125,7 @@ internal static class ScopedSearchRunner
                 token,
                 onLocalSearchFailed: static () => { },
                 bypassExclusions: false,
+                includeHidden: includeHidden,
                 fileNameFilter: ShortcutSupplementFilter).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
@@ -143,6 +147,7 @@ internal static class ScopedSearchRunner
         Action<SearchResult> onResult,
         Action onLocalSearchFailed,
         bool bypassExclusions,
+        bool includeHidden,
         string? fileNameFilter,
         CancellationToken token,
         SearchCategoryFilter category)
@@ -151,7 +156,7 @@ internal static class ScopedSearchRunner
         {
             await searchService.SearchStreamingAsync(
                 query, fileLimit, appLimit, folder, onResult, token,
-                onLocalSearchFailed, bypassExclusions, fileNameFilter: fileNameFilter, category: category).ConfigureAwait(false);
+                onLocalSearchFailed, bypassExclusions, includeHidden, fileNameFilter: fileNameFilter, category: category).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {

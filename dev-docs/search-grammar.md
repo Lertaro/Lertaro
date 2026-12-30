@@ -16,6 +16,7 @@
 | `report \doc` | 插件分类标记，可出现在查询任意位置 |
 | `report <s>20m` | 保留大小严格大于 20 MiB 的结果，再按大小升序排列 |
 | `*node_modules` | 查询首字符的 `*` 绕过用户排除规则 |
+| `desktop.ini \hidden` | 本次搜索同时包含隐藏和系统文件；与 `*` 独立，可出现在任意位置 |
 
 普通查询中的 `!`、单/双引号、`^`、`$` 都按字面处理。普通词不支持引号合词、空格转义或括号分组；短语、锚定和复杂条件使用正则。排除词或插件标记单独成句时不启动普通文件搜索，需补充名称、盘符、路径或正则。
 
@@ -23,7 +24,7 @@
 
 ## 解析与执行顺序
 
-1. [QueryTokenScanner](../Core/SearchIndex/Query/QueryTokenScanner.cs) 先移除整句开关 `*`，再提取以 `\`、`<`、`>` 开头的标记。普通文本保留原始空白；双前缀 `\\` 保留为 UNC 文本。标记内部可用 `\ ` 表示关键词空格。
+1. [QueryTokenScanner](../Core/SearchIndex/Query/QueryTokenScanner.cs) 先移除整句开关 `*`，再移除宿主内置修饰符 `\hidden`（[StripHidden](../Core/SearchIndex/Query/QueryTokenScanner.cs)，任意位置、大小写不敏感，`\\hidden` 与 `C:\hidden` 保持文本），然后提取以 `\`、`<`、`>` 开头的标记。普通文本保留原始空白；双前缀 `\\` 保留为 UNC 文本。标记内部可用 `\ ` 表示关键词空格。
 2. [RegexQueryParser](../Core/SearchIndex/Query/RegexQueryParser.cs) 提取原文正则，随后 [SearchQueryParser](../Core/SearchIndex/Query/SearchQueryParser.cs) 才归一化普通文本并判断盘符、路径模式。
 3. [FzfPatternParser](../Core/SearchIndex/Fzf/FzfPatternParser.cs) 和 [TermTriggers](../Core/SearchIndex/Fzf/TermTriggers.cs) 构造普通词与布尔分组；[FzfPatternMatcher](../Core/SearchIndex/Fzf/FzfPatternMatcher.cs) 对候选名称求值。
 4. 索引、实时目录和别名分支生成候选。普通词可由读音或别名满足，名称条件在候选名称上验证。
@@ -47,6 +48,8 @@
 [SearchSyntaxReserved](../App/Helpers/SearchSyntaxReserved.cs) 定义保留字符。插件前缀须为 Windows 文件名非法字符且不与语法冲突，当前只接受 `\`。插件通过 [SearchSyntaxService.TokenPrefix](../PluginSdk/Services/SearchSyntaxService.cs) 读取宿主值。
 
 内置排序键为 `s/c/m/a/f`（大小、创建、修改、访问、文件夹），`<` 升序、`>` 降序。第二个箭头表示严格比较：`<s>20m` 为大于，`<s<20m` 为小于，等于阈值的不保留。大小使用 1024 进位的 k/m/g/t；日期使用年在前的固定格式，两位年份按 20xx，缺月/日补 1。文件夹阈值接受 `f`、`folder`、`dir`，`>` 留目录、`<` 留文件。
+
+`\hidden` 是宿主修饰符而非插件标记，在 `Scan` 前剥离，不会传给 provider。它只放行 `SearchService` 的隐藏/系统结果过滤（[AdmitsResult](../Core/Services/Search/SearchService.cs)），与 `*` 的排除规则绕过互不影响；内嵌窗口的 [DirectChildrenLocator](../App/ViewModels/Search/DirectChildrenLocator.cs) 在共享缓存中保留隐藏项，由 `MatchInto` 按该标志过滤。快速、完整、内嵌窗口、App 管道、插件查询文本剥离与 CLI 标记判断都在扫描前调用 `StripHidden`。
 
 空阈值 `<s>` 只排序。非空非法阈值或无人认领的标记清空文件/目录子集，并由宿主提示。多个稳定排序依次执行，最右排序为主键。分类与排序由 CoreExtensions 提供，需启用对应组件。
 

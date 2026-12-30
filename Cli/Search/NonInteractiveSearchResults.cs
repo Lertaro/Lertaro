@@ -16,7 +16,8 @@ internal static class NonInteractiveSearchResults
         // See SearchSession.RunSearchAsync: the '*' bypass marker has to come off before the scan, or a
         // bypass query that carries a token reads as token-free and gets re-sorted and truncated below
         // against the order the server produced.
-        var tokens = QueryTokenScanner.Scan(QueryTokenScanner.StripExclusionBypass(query, out _), prefix).Tokens;
+        var tokens = QueryTokenScanner.Scan(
+            QueryTokenScanner.StripHidden(QueryTokenScanner.StripExclusionBypass(query, out _), out _), prefix).Tokens;
         if (tokens.Count == 0)
             results.Sort(new SearchResultRankComparer(SearchHistoryStore.Snapshot()));
 

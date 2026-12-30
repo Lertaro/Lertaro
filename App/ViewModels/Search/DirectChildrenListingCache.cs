@@ -44,7 +44,9 @@ internal sealed class DirectChildrenListingCache
             if (_listings.TryGetValue(directory, out var existing))
                 return existing;
 
-            var started = Task.Run(() => DirectChildrenLocator.Enumerate(directory, CancellationToken.None));
+            // Walk with hidden/system entries kept: the listing is shared by every query for this folder,
+            // and only the query carrying the "\hidden" modifier may see them. MatchInto applies the filter.
+            var started = Task.Run(() => DirectChildrenLocator.Enumerate(directory, CancellationToken.None, includeHidden: true));
             _listings[directory] = started;
             _insertionOrder.Enqueue(directory);
 

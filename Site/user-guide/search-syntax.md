@@ -330,6 +330,8 @@ The plugin token prefix is configured under **Settings → General → System**.
 
 The full search window's sidebar filters and the quick window's type filter bar are the same rows, configured in the same plugin's **Search Filters** group -- there is no separate setting for either. Sidebar filter names are display-only; prefix references are parsed only inside a sidebar filter rule and refer to keywords from the **Custom Filters** list, including disabled custom filters.
 
+The built-in `\hidden` modifier may appear anywhere in the query and includes hidden and system files (such as `desktop.ini`) in this search only. It is not a plugin token, and it is independent of `*`: `*` does not include hidden files, and `\hidden` does not bypass exclusion rules. A doubled prefix (`\\hidden`) or a path fragment (`C:/hidden`) is left as ordinary text. `\hidden` alone does not start a search.
+
 ### Chained Tokens
 
 Tokens transform the fetched file and directory results in query order. Quick searches with tokens fetch at most 1,000 file results, so sorting and thresholds apply to that candidate set, not the first 1,000 items after sorting the entire drive. Open the full search window for complete results. Tokens alone do not start a file search; add a search term, drive term, or regex clause.
@@ -348,7 +350,7 @@ Prefix a query with `*` to temporarily bypass user-configured path exclusions, g
 *node_modules
 ```
 
-The leading `*` is stripped before matching. This only recalls already indexed files (excluded paths on network/WSL drives that were never indexed will not appear); system/hidden file filters remain active. Note that this is the app's own exclusion **rules**, which is a different thing from a `:` exclusion term in the query.
+The leading `*` is stripped before matching. This only recalls already indexed files (excluded paths on network/WSL drives that were never indexed will not appear); system/hidden file filters remain active (use `\hidden` to include them). Note that this is the app's own exclusion **rules**, which is a different thing from a `:` exclusion term in the query.
 
 ### Result Type Trigger
 

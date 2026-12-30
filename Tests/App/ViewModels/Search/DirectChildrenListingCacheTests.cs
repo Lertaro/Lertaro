@@ -29,6 +29,25 @@ public sealed class DirectChildrenListingCacheTests
     }
 
     [TestMethod]
+    public async Task GetAsync_KeepsHiddenEntriesSoOnlyAnIncludeHiddenMatchSeesThem()
+    {
+        using var dir = new TempDirectory("report-visible.txt");
+        var hidden = Path.Combine(dir.Path, "report-hidden.txt");
+        File.WriteAllText(hidden, string.Empty);
+        File.SetAttributes(hidden, File.GetAttributes(hidden) | FileAttributes.Hidden);
+        var cache = new DirectChildrenListingCache();
+
+        var listing = await cache.GetAsync(dir.Path);
+        var visible = new List<string>();
+        DirectChildrenLocator.MatchInto(listing, dir.Path, "report", 50, r => visible.Add(r.Name), CancellationToken.None);
+        var all = new List<string>();
+        DirectChildrenLocator.MatchInto(listing, dir.Path, "report", 50, r => all.Add(r.Name), CancellationToken.None, includeHidden: true);
+
+        CollectionAssert.AreEquivalent(new[] { "report-visible.txt" }, visible);
+        CollectionAssert.AreEquivalent(new[] { "report-visible.txt", "report-hidden.txt" }, all);
+    }
+
+    [TestMethod]
     public async Task GetAsync_SecondCallForTheSameFolder_ReusesTheListingWithoutRewalking()
     {
         using var dir = new TempDirectory("a.txt");

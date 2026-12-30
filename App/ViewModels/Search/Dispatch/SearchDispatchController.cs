@@ -27,6 +27,7 @@ internal sealed class SearchDispatchController
     private readonly ResultTypeTriggerHandler _resultTypeTrigger;
     private IReadOnlyList<string> _queryTokens = Array.Empty<string>();
     private bool _bypassExclusions;
+    private bool _includeHidden;
     private CancellationTokenSource? _tokenBatchCts;
 
     public SearchDispatchController(
@@ -68,10 +69,12 @@ internal sealed class SearchDispatchController
     public void DispatchSearch(string value)
     {
         _tokenBatchCts?.Cancel();
-        var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripExclusionBypass(value, out var bypassExclusions), GlobalTokenPrefix.Current);
+        var withoutBypass = QueryTokenScanner.StripExclusionBypass(value, out var bypassExclusions);
+        var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripHidden(withoutBypass, out var includeHidden), GlobalTokenPrefix.Current);
         _queryTokens = scan.Tokens;
         var cleanQuery = scan.Text;
         _bypassExclusions = bypassExclusions;
+        _includeHidden = includeHidden;
         var (strippedClean, triggeredTypeId) = _resultTypeTrigger.StripTrigger(value, cleanQuery);
         cleanQuery = strippedClean;
         // File-filter scope keyword ("tf report" -> search "report" only inside the tf filter's
@@ -145,6 +148,7 @@ internal sealed class SearchDispatchController
         Action? onLocalServiceUnavailable,
         Func<bool>? shouldEmitInstantResults,
         bool bypassExclusions,
+        bool includeHidden,
         bool resultMapperConsumesBatches,
         Action<int>? onReceivedCountUpdated,
         FileFilterScopeDirective? scopeDirective,
@@ -223,6 +227,7 @@ internal sealed class SearchDispatchController
             HandleLocalServiceUnavailable,
             () => _getResultsCount() == 0,
             _bypassExclusions,
+            _includeHidden,
             false,
             null,
             scopeDirective,
@@ -290,11 +295,13 @@ internal sealed class SearchDispatchController
             }
             return;
         }
-        // Same order as DispatchSearch: the bypass marker is stripped before the token scan.
-        var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripExclusionBypass(query, out var bypassExclusions), GlobalTokenPrefix.Current);
+        // Same order as DispatchSearch: the bypass marker and the hidden modifier come off before the token scan.
+        var withoutBypass = QueryTokenScanner.StripExclusionBypass(query, out var bypassExclusions);
+        var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripHidden(withoutBypass, out var includeHidden), GlobalTokenPrefix.Current);
         _queryTokens = scan.Tokens;
         var cleanQuery = scan.Text;
         _bypassExclusions = bypassExclusions;
+        _includeHidden = includeHidden;
         var (strippedClean, triggeredTypeId) = _resultTypeTrigger.StripTrigger(query, cleanQuery);
         cleanQuery = strippedClean;
         var scopedQuery = cleanQuery;

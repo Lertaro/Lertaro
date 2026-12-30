@@ -46,7 +46,11 @@ public class SearchService : IDisposable
     //
     // Category and filename scopes reach index sources before their result budget, and the live
     // fallback before matching. Its 10,000 enumerated-entry ceiling still applies to the raw cache.
-    public async Task<bool> SearchStreamingAsync(string query, int maxResults, int maxAppResults, string? directoryFilter, Action<SearchResult> onResult, CancellationToken token = default, Action? onLocalSearchFailed = null, bool bypassExclusions = false, string? fileNameFilter = null, SearchCategoryFilter category = SearchCategoryFilter.All)
+    //
+    // includeHidden: opts this one search out of the always-on Hidden/System result filter. Set only by
+    // the "\hidden" query modifier (see QueryTokenScanner.StripHidden), which the caller strips from
+    // `query` before calling here. It is independent of bypassExclusions: "*" never turns hidden entries on.
+    public async Task<bool> SearchStreamingAsync(string query, int maxResults, int maxAppResults, string? directoryFilter, Action<SearchResult> onResult, CancellationToken token = default, Action? onLocalSearchFailed = null, bool bypassExclusions = false, bool includeHidden = false, string? fileNameFilter = null, SearchCategoryFilter category = SearchCategoryFilter.All)
     {
         using var queryAbort = CancellationTokenSource.CreateLinkedTokenSource(token);
         token = queryAbort.Token;
@@ -92,10 +96,9 @@ public class SearchService : IDisposable
         var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var uniqueOnResult = new Action<SearchResult>(result =>
         {
-            // Unconditional, even in bypass mode: "*" only opts out of the user's own
-            // ExcludedPaths/Globs/Regexes configuration, not hidden/system attributes -- those are a
-            // separate, always-on filter.
-            if (FileSystemItemFilter.IsHiddenOrSystem(result))
+            // Unconditional unless the query carries the "\hidden" modifier: "*" only opts out of the
+            // user's own ExcludedPaths/Globs/Regexes configuration, not hidden/system attributes.
+            if (!AdmitsResult(result, includeHidden))
                 return;
 
             lock (seenPaths)
@@ -290,6 +293,11 @@ public class SearchService : IDisposable
     // and other callers already reach this as an instance method (`service.SendPipeCommandAsync(...)`).
     internal Task<PipeResponse> SendPipeCommandAsync(SearchRequestMessage msg, CancellationToken token)
         => _pipeClient.SendPipeCommandAsync(msg, token);
+
+    // The hidden/system admission rule shared by every result source. Hidden and System are filtered
+    // together (desktop.ini carries both), so the single "\hidden" modifier admits both.
+    internal static bool AdmitsResult(SearchResult result, bool includeHidden)
+        => includeHidden || !FileSystemItemFilter.IsHiddenOrSystem(result);
 
     public void Dispose()
     {

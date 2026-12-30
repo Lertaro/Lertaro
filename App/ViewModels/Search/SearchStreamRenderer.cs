@@ -60,6 +60,7 @@ internal sealed class SearchStreamRenderer
         Task? localSearchTask = null,
         Action? onLocalServiceUnavailable = null,
         bool bypassExclusions = false,
+        bool includeHidden = false,
         bool resultMapperConsumesBatches = false,
         Action<int>? onReceivedCountUpdated = null,
         FileFilterScopeDirective? scopeDirective = null,
@@ -249,7 +250,7 @@ internal sealed class SearchStreamRenderer
         var priorityTask = priorityRoots is { Count: > 0 }
             && ScopedSearchRunner.ShouldRunPriorityRoots(query, searchScope, scopeDirective, bypassExclusions)
             ? ScopedSearchRunner.RunPriorityRootsAsync(
-                _searchService, priorityRoots, query, PriorityRootResultLimit, appLimit, Accumulate, token, category)
+                _searchService, priorityRoots, query, PriorityRootResultLimit, appLimit, Accumulate, token, category, includeHidden)
             : null;
         Task? shortcutTask = null;
 
@@ -263,21 +264,21 @@ internal sealed class SearchStreamRenderer
             if (scopeDirective is { Folders.Count: > 0 })
             {
                 await ScopedSearchRunner.RunAsync(_searchService, scopeDirective, query, fileLimit, appLimit, Accumulate,
-                    ReportUnavailable, bypassExclusions, token).ConfigureAwait(false);
+                    ReportUnavailable, bypassExclusions, includeHidden, token).ConfigureAwait(false);
             }
             else if (foldersOnly && category == SearchCategoryFilter.All)
             {
                 // Filter inside each index walk so common filenames cannot exhaust the directory budget.
                 await Task.WhenAll(
                     _searchService.SearchStreamingAsync(query, fileLimit, 0, searchScope, Accumulate, token,
-                        ReportUnavailable, bypassExclusions, category: SearchCategoryFilter.Folder),
+                        ReportUnavailable, bypassExclusions, includeHidden, category: SearchCategoryFilter.Folder),
                     _searchService.SearchStreamingAsync(query, InlineFolderResults.FileCandidateLimit, 0, searchScope, Accumulate, token,
-                        bypassExclusions: bypassExclusions, category: SearchCategoryFilter.File)).ConfigureAwait(false);
+                        bypassExclusions: bypassExclusions, includeHidden: includeHidden, category: SearchCategoryFilter.File)).ConfigureAwait(false);
             }
             else
             {
                 await _searchService.SearchStreamingAsync(query, fileLimit, appLimit, searchScope, Accumulate, token,
-                    ReportUnavailable, bypassExclusions, category: category).ConfigureAwait(false);
+                    ReportUnavailable, bypassExclusions, includeHidden, category: category).ConfigureAwait(false);
             }
 
             token.ThrowIfCancellationRequested();
@@ -288,7 +289,7 @@ internal sealed class SearchStreamRenderer
             // exclusion-rule build and a second scan of every drive and share.
             shortcutTask = runShortcutSupplement && Volatile.Read(ref shortcutSurfaced) == 0
                 ? ScopedSearchRunner.RunShortcutSupplementAsync(
-                    _searchService, query, ShortcutSupplementLimit, appLimit, Accumulate, token)
+                    _searchService, query, ShortcutSupplementLimit, appLimit, Accumulate, token, includeHidden)
                 : null;
 
             if (priorityTask != null)

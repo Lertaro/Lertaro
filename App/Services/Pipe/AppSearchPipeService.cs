@@ -106,15 +106,16 @@ public static class AppSearchPipeService
         {
             if (!string.IsNullOrWhiteSpace(query))
             {
-                var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripExclusionBypass(query, out var bypassExclusions), GlobalTokenPrefix.Current);
+                var withoutBypass = QueryTokenScanner.StripExclusionBypass(query, out var bypassExclusions);
+                var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripHidden(withoutBypass, out var includeHidden), GlobalTokenPrefix.Current);
                 var cleanQuery = PluginTriggerQuery.Strip(scan.Text, SearchWindowType.Main);
                 var tokens = scan.Tokens;
                 if (QueryTokenDispatcher.InvalidTokenHint(tokens) is { } invalid)
                     await SearchResultWithHighlightBinarySerializer.WriteQueryErrorAsync(buffered, invalid, token);
                 else if (tokens.Count > 0)
-                    await RunTokenizedSearchAsync(cleanQuery, tokens, directoryFilter, bypassExclusions, buffered, token);
+                    await RunTokenizedSearchAsync(cleanQuery, tokens, directoryFilter, bypassExclusions, includeHidden, buffered, token);
                 else
-                    await RunStreamingSearchAsync(cleanQuery, directoryFilter, bypassExclusions, buffered, token);
+                    await RunStreamingSearchAsync(cleanQuery, directoryFilter, bypassExclusions, includeHidden, buffered, token);
             }
         }
         catch (Exception ex) when (Core.SearchIndex.SearchRegexTimeoutException.IsTimeout(ex))
@@ -142,7 +143,7 @@ public static class AppSearchPipeService
     // seconds is far past any real client's scheduling gap.
     private static readonly TimeSpan PipeWriteTimeout = TimeSpan.FromSeconds(30);
 
-    private static async Task RunStreamingSearchAsync(string query, string? directoryFilter, bool bypassExclusions, Stream pipe, CancellationToken token)
+    private static async Task RunStreamingSearchAsync(string query, string? directoryFilter, bool bypassExclusions, bool includeHidden, Stream pipe, CancellationToken token)
     {
         // Cancels the whole request once either the client goes away or a write is judged stalled -- the
         // producer below waits on it too, so abandoning the response also stops the search that is still
@@ -177,7 +178,8 @@ public static class AppSearchPipeService
                 },
                 abandoned.Token,
                 null,
-                bypassExclusions);
+                bypassExclusions,
+                includeHidden);
         }
         finally
         {
@@ -228,7 +230,7 @@ public static class AppSearchPipeService
     // RefreshAfterTokenDispatchAsync. PluginManager.QueryTokenProviders is only populated in a process
     // that's loaded plugins -- same reason AliasProviderRegistry needed this pipe in the first place --
     // so this dispatch has to run here, not on a bare CLI client.
-    private static async Task RunTokenizedSearchAsync(string query, IReadOnlyList<string> tokens, string? directoryFilter, bool bypassExclusions, Stream pipe, CancellationToken token)
+    private static async Task RunTokenizedSearchAsync(string query, IReadOnlyList<string> tokens, string? directoryFilter, bool bypassExclusions, bool includeHidden, Stream pipe, CancellationToken token)
     {
         var raw = new List<SearchResult>();
         // SearchStreamingAsync's onResult callback fires concurrently from its local/network tasks, and
@@ -247,7 +249,8 @@ public static class AppSearchPipeService
             },
             token,
             null,
-            bypassExclusions);
+            bypassExclusions,
+            includeHidden);
 
         SearchResultMapper.RemoveQueriedDirectoryItself(raw, query);
         token.ThrowIfCancellationRequested();

@@ -111,9 +111,11 @@ internal sealed class SearchQueryDispatchController : IDisposable
     public void OnAdvancedQueryChanged(string query)
     {
         _tokenBatchCts?.Cancel();
-        // The bypass marker is stripped before the scan: the scanner reads a trigger from a word's first
-        // character only, so "*\audio" would otherwise stay ordinary text (see StripExclusionBypass).
-        var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripExclusionBypass(query, out var bypassExclusions), GlobalTokenPrefix.Current);
+        // The bypass marker and the hidden modifier are stripped before the scan: the scanner reads a trigger
+        // from a word's first character only, so "*\audio" or "\hidden\audio" would otherwise stay ordinary
+        // text (see StripExclusionBypass and StripHidden).
+        var withoutBypass = QueryTokenScanner.StripExclusionBypass(query, out var bypassExclusions);
+        var scan = QueryTokenScanner.Scan(QueryTokenScanner.StripHidden(withoutBypass, out var includeHidden), GlobalTokenPrefix.Current);
         _queryTokens = scan.Tokens;
         var cleanQuery = scan.Text;
         // The quick window's per-type trigger CHARACTER comes off here too, before the scope keyword is
@@ -312,6 +314,7 @@ internal sealed class SearchQueryDispatchController : IDisposable
             // the file-shaped view they are worth here.
             emitInstantResults: false,
             bypassExclusions: bypassExclusions,
+            includeHidden: includeHidden,
             resultMapperConsumesBatches: true,
             // A resolved file-filter scope: the engine runs one query per configured folder and keeps only
             // file names matching the filter's pattern, exactly as the quick window's scoped search does.

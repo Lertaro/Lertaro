@@ -135,6 +135,51 @@ public static class QueryTokenScanner
         bypassExclusions = query.Length > 0 && query[0] == '*';
         return bypassExclusions ? query[1..] : query;
     }
+
+    // The built-in modifier that opts this one search out of the always-on hidden/system result filter
+    // (see SearchService.SearchStreamingAsync's includeHidden parameter). It uses the plugin-token prefix
+    // so it reads like the other query modifiers, but the host owns it: callers strip it before Scan so
+    // it is never handed to a provider or treated as ordinary search text. It may sit anywhere in the
+    // query; a doubled prefix ("\\hidden") stays path/UNC text, and a path fragment such as "C:\hidden"
+    // is not a standalone word and is left alone.
+    public const string HiddenToken = @"\hidden";
+
+    // Removes every standalone "\hidden" word (case-insensitive) and reports whether one was present.
+    // Returns the original query untouched when there is none, so ordinary queries keep their exact
+    // whitespace. One separator is collapsed where the word was removed so the surrounding terms stay
+    // separate. Must run after StripExclusionBypass: "*\hidden" only becomes the modifier once the
+    // leading bypass marker is gone.
+    public static string StripHidden(string query, out bool includeHidden)
+    {
+        includeHidden = false;
+        if (string.IsNullOrEmpty(query) || query.IndexOf('\\') < 0)
+            return query;
+
+        var words = SplitWords(query, '\\');
+        var kept = new System.Text.StringBuilder(query.Length);
+        var previousEnd = 0;
+        var removedBetween = false;
+        foreach (var (word, start, end) in words)
+        {
+            if (word.Equals(HiddenToken, StringComparison.OrdinalIgnoreCase))
+            {
+                includeHidden = true;
+                removedBetween = true;
+                continue;
+            }
+
+            if (kept.Length > 0)
+            {
+                if (removedBetween) kept.Append(' ');
+                else kept.Append(query.AsSpan(previousEnd, start - previousEnd));
+            }
+            kept.Append(query.AsSpan(start, end - start));
+            previousEnd = end;
+            removedBetween = false;
+        }
+
+        return includeHidden ? kept.ToString() : query;
+    }
 }
 
 // The search text that remains after the tokens were lifted out, plus the tokens in the order they

@@ -31,10 +31,10 @@ public sealed class DirectChildrenLocatorTests
         }
     }
 
-    private static List<string> Locate(string directory, string query, int max = 50)
+    private static List<string> Locate(string directory, string query, int max = 50, bool includeHidden = false)
     {
         var matched = new List<string>();
-        DirectChildrenLocator.MatchInto(directory, query, max, r => matched.Add(r.Name), CancellationToken.None);
+        DirectChildrenLocator.MatchInto(directory, query, max, r => matched.Add(r.Name), CancellationToken.None, includeHidden);
         return matched;
     }
 
@@ -77,6 +77,17 @@ public sealed class DirectChildrenLocatorTests
         var matched = Locate(dir.Path, "report");
 
         CollectionAssert.AreEquivalent(new[] { "report-visible.txt" }, matched);
+    }
+
+    [TestMethod]
+    public void MatchInto_IncludeHidden_IncludesHiddenEntries()
+    {
+        using var dir = new TempDirectory("report-visible.txt");
+        dir.AddHidden("report-hidden.txt");
+
+        var matched = Locate(dir.Path, "report", includeHidden: true);
+
+        CollectionAssert.AreEquivalent(new[] { "report-visible.txt", "report-hidden.txt" }, matched);
     }
 
     [TestMethod]
