@@ -57,22 +57,19 @@ public sealed class ProjectedPluginStore
 
     private readonly UserSettings _userSettings;
     private readonly Func<string, UserSettings, PluginInfoViewModel?> _loader;
-    private readonly Func<char>? _getTokenPrefix;
     private readonly Dictionary<string, PluginInfoViewModel> _cache = new(StringComparer.OrdinalIgnoreCase);
 
-    public ProjectedPluginStore(UserSettings userSettings, Func<char>? getTokenPrefix = null)
-        : this(userSettings, PluginLoaderHelper.BuildSinglePlugin, getTokenPrefix)
+    public ProjectedPluginStore(UserSettings userSettings)
+        : this(userSettings, PluginLoaderHelper.BuildSinglePlugin)
     {
     }
 
     internal ProjectedPluginStore(
         UserSettings userSettings,
-        Func<string, UserSettings, PluginInfoViewModel?> loader,
-        Func<char>? getTokenPrefix = null)
+        Func<string, UserSettings, PluginInfoViewModel?> loader)
     {
         _userSettings = userSettings;
         _loader = loader;
-        _getTokenPrefix = getTokenPrefix;
     }
 
     internal IEnumerable<string> ValidationErrors =>
@@ -95,7 +92,6 @@ public sealed class ProjectedPluginStore
             p.DllFileName.Equals(dllFileName, StringComparison.OrdinalIgnoreCase));
         if (existing != null)
         {
-            AttachTokenPrefix(existing);
             _cache[dllFileName] = existing;
             return existing;
         }
@@ -103,17 +99,9 @@ public sealed class ProjectedPluginStore
         var built = _loader(dllFileName, _userSettings);
         if (built != null)
         {
-            AttachTokenPrefix(built);
             _cache[dllFileName] = built;
         }
         return built;
-    }
-
-    private void AttachTokenPrefix(PluginInfoViewModel plugin)
-    {
-        if (_getTokenPrefix == null) return;
-        foreach (var field in plugin.ConfigFields)
-            field.GetTokenPrefix = _getTokenPrefix;
     }
 
     /// <summary>Replaces matching newly-scanned plugins with already-projected live instances so edits

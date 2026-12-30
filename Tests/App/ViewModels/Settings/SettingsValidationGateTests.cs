@@ -16,15 +16,14 @@ namespace Lertaro.App.Tests.ViewModels.Settings;
 public sealed class SettingsValidationGateTests
 {
     [TestMethod]
-    public void GlobalPrefix_ConflictsWithATriggerOnAStagedRow()
+    public void FixedTokenPrefix_ConflictsWithATriggerOnAStagedRow()
     {
         var settings = new UserSettings();
         var general = new GeneralSettingsViewModel(settings);
         try
         {
-            general.GlobalTokenPrefix = "\\";
             general.ResultTypeOrder.Items[0].TriggerChar = "\\";
-            Assert.IsNotNull(general.PrefixError);
+            Assert.IsTrue(general.ResultTypeOrder.Items[0].HasError);
             Assert.IsNotEmpty(general.ValidationErrors.ToList());
         }
         finally { general.Cleanup(); }
@@ -43,25 +42,24 @@ public sealed class SettingsValidationGateTests
     }
 
     [TestMethod]
-    public void DraftPrefix_IsSharedByResultTypeAndPluginKeywordValidation()
+    public void FixedPrefix_IsSharedByResultTypeAndPluginKeywordValidation()
     {
         var settings = new UserSettings();
         var general = new GeneralSettingsViewModel(settings);
         try
         {
-            general.GlobalTokenPrefix = "!";
             var row = general.ResultTypeOrder.Items[0];
-            row.TriggerChar = "!";
+            row.TriggerChar = "\\";
             Assert.IsTrue(row.HasError);
-            Assert.IsNotNull(general.PrefixError);
             var field = new PluginConfigFieldViewModel("test", new PluginConfigField
             {
                 Key = "keyword", FieldType = ConfigFieldType.Text, Validation = ConfigFieldValidation.TriggerKeyword
-            }, settings) { GetTokenPrefix = () => general.DraftTokenPrefix };
-            field.Value = "!tr";
+            }, settings);
+            field.Value = "\\tr";
             Assert.IsNotNull(field.TriggerKeywordError);
-            general.GlobalTokenPrefix = ";";
+            row.TriggerChar = "!";
             Assert.IsFalse(row.HasError);
+            field.Value = "!tr";
             Assert.IsNull(field.TriggerKeywordError);
         }
         finally { general.Cleanup(); }
@@ -71,12 +69,11 @@ public sealed class SettingsValidationGateTests
     [DataRow("#")]
     [DataRow("$")]
     [DataRow("%")]
-    public void LegacyProviderPrefix_WarnsButDoesNotBlockUnrelatedSettings(string prefix)
+    public void LegacyProviderPrefix_DoesNotBlockUnrelatedSettings(string prefix)
     {
         var general = new GeneralSettingsViewModel(new UserSettings { GlobalTokenPrefix = prefix });
         try
         {
-            Assert.IsNotNull(general.PrefixError);
             Assert.IsEmpty(general.ValidationErrors.ToList());
         }
         finally { general.Cleanup(); }
@@ -94,38 +91,13 @@ public sealed class SettingsValidationGateTests
     }
 
     [TestMethod]
-    public void GeneralPage_UnusableGlobalPrefix_IsReported()
-    {
-        var vm = new GeneralSettingsViewModel(new UserSettings());
-        vm.GlobalTokenPrefix = Reserved;
-
-        var errors = vm.ValidationErrors.ToList();
-
-        Assert.IsTrue(vm.HasPrefixError, "the page must be showing this itself, not only reporting it");
-        Assert.AreEqual(vm.PrefixError, errors[0], "the app-wide prefix error must lead");
-    }
-
-    [TestMethod]
-    public void GeneralPage_CarriedOverLegacyPrefix_WarnsWithoutRefusingToSave()
+    public void GeneralPage_CarriedOverLegacyPrefix_DoesNotRefuseToSave()
     {
         // What an upgraded install actually has on disk: the previous release's ':' default, which this
-        // release reads as the exclusion operator. The field must still report it, but the window must stay
-        // able to save every OTHER setting -- blocking there is a lockout over a value the user never typed
-        // in this session (see QueryTokenPrefixRules.BlocksSaving).
+        // release reads as the exclusion operator. The prefix is fixed now, so the carried-over value must
+        // not block saving any other setting.
         var settings = new UserSettings { GlobalTokenPrefix = Reserved };
         var vm = new GeneralSettingsViewModel(settings);
-
-        Assert.IsNotNull(vm.PrefixError, "the field must keep saying the value cannot work");
-        Assert.IsTrue(vm.HasPrefixError);
-        Assert.IsEmpty(vm.ValidationErrors.ToList());
-    }
-
-    [TestMethod]
-    public void GeneralPage_ClearedPrefix_DoesNotRefuseToSave()
-    {
-        // An emptied field is not a broken value: SettingsApplyHelpers maps blank to the default prefix.
-        var vm = new GeneralSettingsViewModel(new UserSettings());
-        vm.GlobalTokenPrefix = string.Empty;
 
         Assert.IsEmpty(vm.ValidationErrors.ToList());
     }
@@ -153,7 +125,8 @@ public sealed class SettingsValidationGateTests
         var vm = new SettingsViewModel();
         try
         {
-            vm.General.GlobalTokenPrefix = Reserved;
+            var row = vm.General.ResultTypeOrder.Items[0];
+            row.TriggerChar = Reserved;
             var field = PluginWithKeywordField();
             // Staged, i.e. what the user typed into the row: only then does an unusable value block a save
             // (a schema default or a carried-over value is warned about instead).
@@ -165,7 +138,7 @@ public sealed class SettingsValidationGateTests
 
             Assert.IsTrue(errors.Any(e => e.StartsWith("test_plugin.keyword: ", StringComparison.Ordinal)),
                 "a plugin config field's own error must reach the Settings window");
-            Assert.IsTrue(errors.Any(e => e == vm.General.PrefixError),
+            Assert.IsTrue(errors.Any(e => e.StartsWith(row.DisplayName + ": ", StringComparison.Ordinal)),
                 "so must the General page's");
         }
         finally
@@ -200,7 +173,7 @@ public sealed class SettingsValidationGateTests
         try
         {
             vm.IsServiceReady = true;
-            vm.General.GlobalTokenPrefix = Reserved;
+            vm.General.ResultTypeOrder.Items[0].TriggerChar = Reserved;
             Assert.IsNotEmpty(vm.ValidationErrors.ToList(), "the General page is reporting this, so Apply has something to refuse on");
             Assert.IsTrue(vm.CanApply, "the button stays enabled -- the walk is deliberately not on that path");
             Assert.IsFalse(await vm.ApplyAsync(), "Apply must not save a value a page is reporting as broken");
@@ -222,7 +195,7 @@ public sealed class SettingsValidationGateTests
             vm.IsServiceReady = true;
             Assert.IsFalse(vm.Validation.HasRefusal, "nothing has been refused yet");
 
-            vm.General.GlobalTokenPrefix = Reserved;
+            vm.General.ResultTypeOrder.Items[0].TriggerChar = Reserved;
             Assert.IsFalse(await vm.ApplyAsync());
 
             Assert.IsTrue(vm.Validation.HasRefusal);
@@ -240,13 +213,15 @@ public sealed class SettingsValidationGateTests
         // The gate is handed a Func precisely so an unbuilt Plugins page can stay unbuilt; a null page
         // contributes nothing rather than an error or an exception.
         var general = new GeneralSettingsViewModel(new UserSettings());
-        general.GlobalTokenPrefix = Reserved;
+        var row = general.ResultTypeOrder.Items[0];
+        row.TriggerChar = Reserved;
         var gate = new SettingsValidationGate(general, () => null);
 
         var errors = gate.Errors.ToList();
 
         Assert.HasCount(1, errors);
-        Assert.AreEqual(general.PrefixError, errors[0]);
+        Assert.AreEqual(general.ValidationErrors.First(), errors[0]);
+        StringAssert.StartsWith(errors[0], row.DisplayName + ": ");
     }
 
     [TestMethod]
@@ -298,8 +273,7 @@ public sealed class SettingsValidationGateTests
             var projectedPlugin = PluginWithKeywordField();
             var store = new ProjectedPluginStore(
                 settings,
-                (_, _) => projectedPlugin,
-                () => general.DraftTokenPrefix);
+                (_, _) => projectedPlugin);
             var loaded = store.GetOrLoad(ProjectedPluginStore.ContentSearchDll);
             Assert.AreSame(projectedPlugin, loaded);
 
@@ -313,7 +287,7 @@ public sealed class SettingsValidationGateTests
 
             // When Plugins page is later loaded and shares the same PluginInfoViewModel instance,
             // the error must not be reported twice.
-            var pluginsVm = new PluginManagementViewModel(settings, store, () => general.DraftTokenPrefix);
+            var pluginsVm = new PluginManagementViewModel(settings, store);
             pluginsVm.Plugins.Add(projectedPlugin);
             var gateWithBoth = new SettingsValidationGate(general, () => pluginsVm, store);
             Assert.HasCount(1, gateWithBoth.Errors);

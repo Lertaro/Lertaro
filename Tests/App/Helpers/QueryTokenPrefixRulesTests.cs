@@ -12,24 +12,11 @@ namespace Lertaro.App.Tests.Helpers;
 public sealed class QueryTokenPrefixRulesTests
 {
     [TestMethod]
-    public void DraftPrefix_TwoDialogsSharingSettings_RemainIndependent()
+    public void TokenPrefix_IsFixedConstant_RegardlessOfSavedSetting()
     {
-        var settings = new Core.UserSettings { GlobalTokenPrefix = "\\" };
-        var first = new Lertaro.App.ViewModels.Settings.General.GeneralSettingsViewModel(settings);
-        var second = new Lertaro.App.ViewModels.Settings.General.GeneralSettingsViewModel(settings);
-        try
-        {
-            first.GlobalTokenPrefix = "!";
-            second.GlobalTokenPrefix = ";";
-            Assert.AreEqual('!', first.DraftTokenPrefix);
-            Assert.AreEqual(';', second.DraftTokenPrefix);
-            Assert.AreEqual("\\", settings.GlobalTokenPrefix);
-            first.ResultTypeOrder.Items[0].TriggerChar = ";";
-            second.ResultTypeOrder.Items[0].TriggerChar = ";";
-            Assert.IsFalse(first.ResultTypeOrder.Items[0].HasError);
-            Assert.IsTrue(second.ResultTypeOrder.Items[0].HasError);
-        }
-        finally { first.Cleanup(); second.Cleanup(); }
+        var settings = new Core.UserSettings { GlobalTokenPrefix = "!" };
+        Assert.AreEqual('\\', GlobalTokenPrefix.Current);
+        Assert.AreEqual('\\', GlobalTokenPrefix.For(settings));
         Assert.AreEqual('\\', QueryTokenPrefixRules.PrefixFor(settings));
     }
 
@@ -93,9 +80,8 @@ public sealed class QueryTokenPrefixRulesTests
     [TestMethod]
     public void TokenPrefix_AnUnusableSavedValue_NeverReachesTheScanner()
     {
-        // The read-side half of the same refusal: honoring a saved '.' would tokenize every dotted word, so
-        // the search uses the default instead. The settings page still shows the saved value and refuses to
-        // save it until the user changes it.
+        // The prefix is hardcoded now: a legacy saved '.' or ':' must not tokenize every dotted word, so
+        // the runtime always uses the fixed '\' regardless of what an older release persisted.
         Assert.AreEqual('\\', GlobalTokenPrefix.For(new Core.UserSettings { GlobalTokenPrefix = "." }));
         Assert.AreEqual('\\', GlobalTokenPrefix.For(new Core.UserSettings { GlobalTokenPrefix = ":" }));
         Assert.AreEqual('\\', GlobalTokenPrefix.For(new Core.UserSettings { GlobalTokenPrefix = string.Empty }));

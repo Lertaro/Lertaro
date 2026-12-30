@@ -16,12 +16,10 @@ public class ResultTypeOrderViewModel : ViewModelBase
     private readonly System.ComponentModel.PropertyChangedEventHandler _translationHandler;
 
     private readonly UserSettings _userSettings;
-    private readonly Func<char> _getTokenPrefix;
 
-    public ResultTypeOrderViewModel(UserSettings userSettings, Func<char>? getTokenPrefix = null)
+    public ResultTypeOrderViewModel(UserSettings userSettings)
     {
         _userSettings = userSettings;
-        _getTokenPrefix = getTokenPrefix ?? (() => QueryTokenPrefixRules.PrefixFor(userSettings));
 
         var order = userSettings.ResultTypeOrder;
         var triggers = userSettings.ResultTypeTriggers;
@@ -181,7 +179,7 @@ public class ResultTypeOrderViewModel : ViewModelBase
         {
             item.Error = string.IsNullOrEmpty(item.TriggerChar)
                 ? null
-                : SearchSyntaxReserved.ValidateLeadingCharacter(item.TriggerChar, _getTokenPrefix())
+                : SearchSyntaxReserved.ValidateLeadingCharacter(item.TriggerChar, GlobalTokenPrefix.Default)
                     ?? (counts.GetValueOrDefault(item.TriggerChar) > 1
                         ? TranslationManager.Instance["General_ResultTypeTriggerDuplicate"]
                         : null);
@@ -206,8 +204,8 @@ public class ResultTypeOrderViewModel : ViewModelBase
     /// so a carried-over settings file can already hold a reserved character or two types on the same
     /// character; refusing to save on those showed an error on the Layout page that locked the user out of
     /// saving every other setting anywhere in the window, until they found the row and retyped it. The
-    /// row still shows its error either way, which is the same split QueryTokenPrefixRules.BlocksSaving
-    /// applies to the app-wide prefix field -- reported always, blocking only on a staged edit.
+    /// row still shows its error either way, which is the same split the app-wide prefix field used to
+    /// apply (reported always, blocking only on a staged edit).
     /// </remarks>
     internal IEnumerable<string> ValidationErrors
     {

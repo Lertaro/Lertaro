@@ -38,8 +38,6 @@ public class GeneralSettingsViewModel : ViewModelBase
     private IReadOnlyList<InlinePlacementOption>? _inlineSearchPlacementOptions;
     private bool _hideTrayIcon;
     private bool _openFoldersInNewExplorerTabs;
-    private string _globalTokenPrefix = "\\";
-    internal char DraftTokenPrefix => string.IsNullOrEmpty(_globalTokenPrefix) ? Helpers.GlobalTokenPrefix.Default : _globalTokenPrefix[0];
 
     // Tab navigation across this page's six tabs (System/Layout/SearchWindow/PreviewWindow/
     // QuickNavigation/PreviewProviders).
@@ -62,7 +60,7 @@ public class GeneralSettingsViewModel : ViewModelBase
         FileManager = new DefaultFileManagerSettingsViewModel(userSettings);
         UpdateMirrors = new UpdateMirrorSettingsViewModel(userSettings);
         QuickNavigationOrder = new QuickNavigationOrderViewModel(userSettings);
-        ResultTypeOrder = new ResultTypeOrderViewModel(userSettings, () => DraftTokenPrefix);
+        ResultTypeOrder = new ResultTypeOrderViewModel(userSettings);
         SidebarGroupOrder = new SidebarGroupOrderViewModel(userSettings);
         ColumnOrder = new ColumnOrderViewModel(userSettings);
         ActionMenuGroupOrder = new ActionMenuGroupOrderViewModel(userSettings);
@@ -88,8 +86,6 @@ public class GeneralSettingsViewModel : ViewModelBase
         _inlineSearchPlacement = InlineSearchPlacementModes.Normalize(userSettings.InlineSearchPlacement);
         _hideTrayIcon = userSettings.HideTrayIcon;
         _openFoldersInNewExplorerTabs = userSettings.DefaultFileManager.OpenFoldersInNewExplorerTabs;
-        _globalTokenPrefix = userSettings.GlobalTokenPrefix;
-        ResultTypeOrder.TriggersChanged += RefreshPrefixValidation;
         ResultTypeOrder.ValidateTriggers();
 
         _selectedLogLevel = LogLevelOptions.FirstOrDefault(o => o.Value == SettingsOptionGenerator.NormalizeLogLevel(_userSettings.LogLevel))
@@ -330,49 +326,7 @@ public class GeneralSettingsViewModel : ViewModelBase
         set => SetProperty(ref _openFoldersInNewExplorerTabs, value);
     }
 
-    public string GlobalTokenPrefix
-    {
-        get => _globalTokenPrefix;
-        set
-        {
-            var val = value ?? "\\";
-            if (val.Length > 1) val = val[..1];
-            SetProperty(ref _globalTokenPrefix, val);
-            // Re-validated on every keystroke: the conflict depends only on this one character, and the
-            // value is what the user is looking at while they type it.
-            OnPropertyChanged(nameof(PrefixError));
-            OnPropertyChanged(nameof(HasPrefixError));
-            ResultTypeOrder.ValidateTriggers();
-        }
-    }
-
-    /// <summary>
-    /// Why this prefix cannot be used, or null when it is fine. A collision is otherwise invisible --
-    /// the plugin's tokens would simply stop filtering, with nothing on screen to explain it.
-    /// </summary>
-    internal Func<IEnumerable<string>>? PendingTriggerKeywords { get; set; }
-    public string? PrefixError => QueryTokenPrefixRules.GlobalPrefixConflict(_globalTokenPrefix,
-        ViewModels.Search.Dispatch.PluginTriggerQuery.Collect()
-            .Where(entry => entry.OwnerId != ViewModels.Search.Dispatch.PluginTriggerCollisionReport.HostTriggerOwnerId)
-            .Select(entry => entry.Word)
-            .Concat(ResultTypeOrder.Items.Select(item => item.TriggerChar))
-            .Concat(_userSettings.ResultTypeTriggers.Where(entry => ResultTypeOrder.Items.All(item => item.Id != entry.Key)).Select(entry => entry.Value))
-            .Concat(PendingTriggerKeywords?.Invoke() ?? []));
-
-    internal void RefreshPrefixValidation()
-    {
-        OnPropertyChanged(nameof(PrefixError));
-        OnPropertyChanged(nameof(HasPrefixError));
-    }
-
-    public bool HasPrefixError => !string.IsNullOrEmpty(PrefixError);
-
-    /// <summary>Every error this page is showing that must block saving, for the Settings window's Apply
-    /// gate. A carried-over unusable prefix warns without blocking (QueryTokenPrefixRules.BlocksSaving).</summary>
-    internal IEnumerable<string> ValidationErrors => PrefixError is { Length: > 0 } prefix
-        && QueryTokenPrefixRules.BlocksSaving(_globalTokenPrefix, _userSettings.GlobalTokenPrefix)
-        ? ResultTypeOrder.ValidationErrors.Prepend(prefix)
-        : ResultTypeOrder.ValidationErrors;
+    internal IEnumerable<string> ValidationErrors => ResultTypeOrder.ValidationErrors;
 
     public string LogLevel => SettingsOptionGenerator.NormalizeLogLevel(_selectedLogLevel?.Value ?? _userSettings.LogLevel);
 
@@ -425,7 +379,6 @@ public class GeneralSettingsViewModel : ViewModelBase
         _inlineSearchDialogMaxRows,
         _hideTrayIcon,
         _openFoldersInNewExplorerTabs,
-        _globalTokenPrefix,
         LogLevel);
 
     public SearchBarLayoutSettingsViewModel Layout { get; }
@@ -443,7 +396,6 @@ public class GeneralSettingsViewModel : ViewModelBase
 
     public void Cleanup()
     {
-        ResultTypeOrder.TriggersChanged -= RefreshPrefixValidation;
         QuickNavigationOrder.Cleanup();
         ResultTypeOrder.Cleanup();
         SidebarGroupOrder.Cleanup();

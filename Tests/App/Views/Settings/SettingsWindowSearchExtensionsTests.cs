@@ -348,21 +348,15 @@ public sealed class SettingsWindowSearchExtensionsTests
     }
 
     [TestMethod]
-    public void JumpToEntryIndexFor_TheTokenPrefixRow_ResolvesToItsBuiltSlot()
+    public void JumpToEntryIndexFor_RowAfterConditionalEntries_ResolvesToItsBuiltSlot()
     {
-        var builtIndex = SettingsWindowSearchExtensions.JumpToEntryIndexFor("General_GlobalTokenPrefix");
-
-        Assert.IsGreaterThanOrEqualTo(0, builtIndex);
-        Assert.AreEqual("General_GlobalTokenPrefix", BuiltEntries()[builtIndex].LabelKey);
-
         // Conditional rows are omitted from the built list, so any unconditional row after the first
         // conditional entry must sit at a smaller built index than its raw SettingsSearchIndex position.
-        var firstConditionalRaw = SettingsSearchIndex.Entries.ToList().FindIndex(entry => entry.IsVisible != null);
-        Assert.IsGreaterThanOrEqualTo(0, firstConditionalRaw);
-        var laterEntry = SettingsSearchIndex.Entries.Skip(firstConditionalRaw + 1).First(entry => entry.IsVisible == null);
+        var laterEntry = SettingsSearchIndex.Entries.SkipWhile(entry => entry.IsVisible == null).First(entry => entry.IsVisible == null);
         var rawIndex = SettingsSearchIndex.Entries.ToList().FindIndex(entry => entry.LabelKey == laterEntry.LabelKey);
         var laterBuilt = SettingsWindowSearchExtensions.JumpToEntryIndexFor(laterEntry.LabelKey);
 
+        Assert.IsGreaterThanOrEqualTo(0, laterBuilt);
         Assert.IsLessThan(rawIndex, laterBuilt, "conditional entries precede this row, so the built index must be smaller");
         Assert.AreEqual(laterEntry.LabelKey, BuiltEntries()[laterBuilt].LabelKey);
     }

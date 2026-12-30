@@ -45,7 +45,7 @@
 
 ## 标记与设置
 
-[SearchSyntaxReserved](../App/Helpers/SearchSyntaxReserved.cs) 定义保留字符。插件前缀须为 Windows 文件名非法字符且不与语法冲突，当前只接受 `\`。插件通过 [SearchSyntaxService.TokenPrefix](../PluginSdk/Services/SearchSyntaxService.cs) 读取宿主值。
+[SearchSyntaxReserved](../App/Helpers/SearchSyntaxReserved.cs) 定义保留字符。插件前缀固定为 `\`（原设置项已移除）。插件通过 [SearchSyntaxService.TokenPrefix](../PluginSdk/Services/SearchSyntaxService.cs) 读取宿主值。
 
 内置排序键为 `s/c/m/a/f`（大小、创建、修改、访问、文件夹），`<` 升序、`>` 降序。第二个箭头表示严格比较：`<s>20m` 为大于，`<s<20m` 为小于，等于阈值的不保留。大小使用 1024 进位的 k/m/g/t；日期使用年在前的固定格式，两位年份按 20xx，缺月/日补 1。文件夹阈值接受 `f`、`folder`、`dir`，`>` 留目录、`<` 留文件。
 

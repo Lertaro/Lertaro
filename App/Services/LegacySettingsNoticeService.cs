@@ -1,5 +1,4 @@
 using Lertaro.App.Helpers;
-using Lertaro.App.Services.AppWindow;
 using Lertaro.App.Services.Notifications;
 using Lertaro.Core;
 using Lertaro.PluginSdk.Abstractions;
@@ -41,8 +40,8 @@ public static class LegacySettingsNoticeService
                 settings.Save();
 
             // A card is the right surface: this is a notice about a saved setting, not a question, and it
-            // must not block startup. Clicking it jumps straight to the prefix field -- the same entry the
-            // settings search box resolves that key to.
+            // must not block startup. Clicking it opens the Search/Matching settings page, where the
+            // related search-syntax controls live.
             Application.Current?.Dispatcher.BeginInvoke(new Action(
                 () => NotificationService.Show(
                     new NotificationRequest
@@ -50,7 +49,7 @@ public static class LegacySettingsNoticeService
                         Title = title,
                         Message = text!,
                         Level = NotificationLevel.Warn,
-                        OnClick = OpenTokenPrefixSetting,
+                        OnClick = OpenSearchMatchingSetting,
                     },
                     typeof(LegacySettingsNoticeService).Assembly)));
         }
@@ -115,22 +114,7 @@ public static class LegacySettingsNoticeService
         return items;
     }
 
-    // Jumps to the prefix row itself (section, tab, and highlight) rather than just the General section,
-    // so the user lands on the field the notice is about. Falls back to the plain section if the index
-    // entry is ever renamed -- opening the right page beats doing nothing.
-    //
-    // The index has to come from JumpToEntryIndexFor, not from a position in SettingsSearchIndex.Entries:
-    // JumpToEntry resolves against the list BuildAllEntries builds, which skips the conditional entries, and
-    // handing it a raw position landed the user four rows further down the page instead.
-    private static void OpenTokenPrefixSetting()
-    {
-        var index = SettingsWindowSearchExtensions.JumpToEntryIndexFor("General_GlobalTokenPrefix");
-        if (index >= 0)
-        {
-            AppWindowManager.ShowSettingsWindowEntry(index);
-            return;
-        }
-
-        App.ShowSettingsWindow("Search/Matching");
-    }
+    // The token prefix is a fixed constant now, so there is no prefix row to jump to any more; open the
+    // Search/Matching page that holds the related search settings.
+    private static void OpenSearchMatchingSetting() => App.ShowSettingsWindow("Search/Matching");
 }

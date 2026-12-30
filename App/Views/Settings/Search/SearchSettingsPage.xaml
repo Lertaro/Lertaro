@@ -42,33 +42,7 @@
                                 <Ellipse Grid.Row="2" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
                             </Grid>
 
-                            <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBox x:Name="RowResultTypeTrigger" Text="{Binding TriggerChar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         MaxLength="1" Width="32" Height="32" Padding="0"
-                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                         Style="{StaticResource SettingsTextBox}" Margin="0,0,6,0">
-                                    <TextBox.ToolTip>
-                                        <ToolTip>
-                                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeTriggerTooltip]}"
-                                                       TextWrapping="Wrap" MaxWidth="260"/>
-                                        </ToolTip>
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                                <Button Content="&#xE74A;" Style="{StaticResource QuickNavIconButton}"
-                                        ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveUpTooltip]}"
-                                        Command="{Binding DataContext.General.ResultTypeOrder.MoveUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}"/>
-                                <Button Content="&#xE74B;" Style="{StaticResource QuickNavIconButton}"
-                                        ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_MoveDownTooltip]}"
-                                        Command="{Binding DataContext.General.ResultTypeOrder.MoveDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
@@ -316,26 +290,7 @@
                                       Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_OrFirstPrecedence]}"
                                       IsChecked="{Binding General.OrFirstPrecedence, Mode=TwoWay}" Margin="0,4"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_OrFirstPrecedenceDesc]}"
-                                       Style="{StaticResource SettingsHintText}" Margin="24,0,0,12"/>
-
-                            <Grid x:Name="RowGlobalTokenPrefix">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SearchLabel"/>
-                                    <ColumnDefinition Width="Auto" MinWidth="60"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GlobalTokenPrefix]}"
-                                           Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}" Width="36" Height="{DynamicResource AppSmallControlHeight}" MaxLength="1"
-                                         TextAlignment="Center" HorizontalContentAlignment="Center"
-                                         Text="{Binding General.GlobalTokenPrefix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         VerticalAlignment="Center"/>
-                            </Grid>
-                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GlobalTokenPrefixDesc]}"
-                                       Style="{StaticResource SettingsHintText}" Margin="0,4,0,0"/>
-                            <TextBlock Text="{Binding General.PrefixError}"
-                                       Foreground="{DynamicResource ErrorBrush}"
-                                       FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Visibility="{Binding General.HasPrefixError, Converter={StaticResource BoolToVis}}"/>
+                                       Style="{StaticResource SettingsHintText}" Margin="24,0,0,0"/>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

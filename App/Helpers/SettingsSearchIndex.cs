@@ -64,8 +64,6 @@ public static class SettingsSearchIndex
             DescriptionKey: "Search_CardPortableDesc", AliasKey: "CoreExtensions_Alias_CustomFolders"),
         new("General_OrFirstPrecedence", "Search", vm => vm.Navigation.SearchTab = "Matching", "RowOrFirstPrecedence", "Search_TabMatching",
             DescriptionKey: "General_OrFirstPrecedenceDesc", AliasKey: "SettingsAlias_OrFirstPrecedence"),
-        new("General_GlobalTokenPrefix", "Search", vm => vm.Navigation.SearchTab = "Matching", "RowGlobalTokenPrefix", "Search_TabMatching",
-            DescriptionKey: "General_GlobalTokenPrefixDesc", AliasKey: "SettingsAlias_QueryTokens"),
         new("Search_TabFilters", "Search", vm => vm.Navigation.SearchTab = "Filters", "TabSearchFilters"),
         new("CoreExtensions_Config_SearchFiltersGroupLabel", "Search", vm => vm.Navigation.SearchTab = "Filters", "RowProjectedBuiltInFilters", "Search_TabFilters",
             AliasKey: "CoreExtensions_Alias_CustomFilters"),

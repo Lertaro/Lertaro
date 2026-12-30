@@ -251,7 +251,7 @@ Query tokens are recognized by the trigger at the start of a word and fall into 
 | Family | Trigger | Example | Owned by |
 | :--- | :--- | :--- | :--- |
 | Sort / filter | `<` and `>` | `<s>20m` | The `CoreExtensions` plugin |
-| Plugin tokens | Your configured **Plugin Query Token Prefix** (default `\`) | `\audio` | Whichever plugin claims the token |
+| Plugin tokens | Fixed **Plugin Query Token Prefix** (`\`) | `\audio` | Whichever plugin claims the token |
 
 ### Tokens work anywhere in the query
 
@@ -326,11 +326,11 @@ Plugin tokens are provided by plugins, and the plugin decides what each one mean
 
 Rename the categories, change which extensions each one covers, or add your own under **Settings → Plugins → CoreExtensions**. The keyword itself is matched longest-first, so a `\a` rule and an `\audio` rule can coexist and `\audio` still wins.
 
-The plugin token prefix is configured under **Settings → General → System**. Only `\` is currently supported. Newly entered invalid values block saving; unchanged legacy values show a warning. Blank or unusable saved values fall back to `\` at runtime.
+The plugin token prefix is fixed to `\`. The old prefix setting was removed; any legacy saved value is ignored at runtime.
 
 The full search window's sidebar filters and the quick window's type filter bar are the same rows, configured in the same plugin's **Search Filters** group -- there is no separate setting for either. Sidebar filter names are display-only; prefix references are parsed only inside a sidebar filter rule and refer to keywords from the **Custom Filters** list, including disabled custom filters.
 
-The built-in `\hidden` modifier may appear anywhere in the query and includes hidden and system files (such as `desktop.ini`) in this search only. It is not a plugin token, and it is independent of `*`: `*` does not include hidden files, and `\hidden` does not bypass exclusion rules. A doubled prefix (`\\hidden`) or a path fragment (`C:/hidden`) is left as ordinary text. `\hidden` alone does not start a search.
+The built-in `\hidden` modifier may appear anywhere in the query and includes hidden and system files (such as `desktop.ini`) in this search only. It is not a plugin token, and it is independent of `*`: `*` does not include hidden files, and `\hidden` does not bypass exclusion rules. A doubled prefix (`\\hidden`) or a path fragment (`C://hidden`) is left as ordinary text. `\hidden` alone does not start a search.
 
 ### Chained Tokens
 

@@ -251,7 +251,7 @@ Los tokens se reconocen por el carácter inicial de la palabra y se dividen en e
 | Familia | Desencadenante | Ejemplo | Propiedad de |
 | :--- | :--- | :--- | :--- |
 | Orden / filtro | `<` y `>` | `<s>20m` | El plugin `CoreExtensions` |
-| Tokens de plugin | Tu **Prefijo de tokens de consulta de plugins** configurado (por defecto `\`) | `\audio` | El plugin que reclame el token |
+| Tokens de plugin | **Prefijo de tokens de consulta de plugins** fijo (`\`) | `\audio` | El plugin que reclame el token |
 
 ### Los tokens funcionan en cualquier parte de la consulta
 
@@ -326,11 +326,11 @@ Los tokens de plugin los proporcionan los plugins, y cada plugin decide qué sig
 
 Puedes renombrar las categorías, cambiar las extensiones que cubre cada una o añadir las tuyas en **Configuración → Plugins → CoreExtensions**. La propia palabra clave se compara de la más larga a la más corta, así que una regla `\a` y una regla `\audio` pueden coexistir y `\audio` sigue ganando.
 
-El prefijo se configura en Ajustes > General > Sistema. Actualmente solo se admite `\`. Un valor nuevo no válido impide guardar; uno antiguo sin modificar muestra una advertencia. Los valores vacíos o inutilizables usan `\` durante la búsqueda.
+El prefijo está fijado a `\`. La antigua opción de configuración se eliminó; cualquier valor heredado guardado se ignora durante la búsqueda.
 
 Los filtros de la barra lateral de la ventana de búsqueda completa y la barra de filtros por tipo de la ventana rápida usan las mismas filas, configuradas en el grupo **Filtros de búsqueda** del mismo plugin; no son dos ajustes aparte. Los nombres de los filtros de la barra lateral solo sirven para mostrar texto; las referencias por prefijo solo se procesan dentro de una regla de filtro lateral y apuntan a palabras clave de la lista **Filtros personalizados**, incluidos los filtros deshabilitados.
 
-El modificador integrado `\hidden` puede ir en cualquier parte de la consulta e incluye archivos ocultos y del sistema (como `desktop.ini`) solo en esta búsqueda. No es un token de plugin y es independiente de `*`: `*` no incluye archivos ocultos y `\hidden` no omite las reglas de exclusión. Un prefijo doble (`\\hidden`) o un fragmento de ruta (`C:/hidden`) se dejan como texto normal. `\hidden` solo no inicia una búsqueda.
+El modificador integrado `\hidden` puede ir en cualquier parte de la consulta e incluye archivos ocultos y del sistema (como `desktop.ini`) solo en esta búsqueda. No es un token de plugin y es independiente de `*`: `*` no incluye archivos ocultos y `\hidden` no omite las reglas de exclusión. Un prefijo doble (`\\hidden`) o un fragmento de ruta (`C://hidden`) se dejan como texto normal. `\hidden` solo no inicia una búsqueda.
 
 ### Tokens encadenados
 

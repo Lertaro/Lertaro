@@ -20,17 +20,14 @@ public class PluginManagementViewModel : ViewModelBase
     private readonly UserSettings _userSettings;
     private readonly ProjectedPluginStore? _projectedStore;
 
-    private readonly Func<char>? _getTokenPrefix;
-
     /// <summary>Every trigger error in this page's config fields, for the Settings window's Apply gate.</summary>
     internal IEnumerable<string> ValidationErrors => Plugins.SelectMany(p => p.ConfigFields).SelectMany(f => f.Validation.Errors);
     internal IEnumerable<PluginConfigFieldViewModel> LoadedFields => Plugins.SelectMany(p => p.ConfigFields).SelectMany(f => f.Validation.LoadedFields());
 
-    public PluginManagementViewModel(UserSettings userSettings, ProjectedPluginStore? projectedStore = null, Func<char>? getTokenPrefix = null)
+    public PluginManagementViewModel(UserSettings userSettings, ProjectedPluginStore? projectedStore = null)
     {
         _userSettings = userSettings;
         _projectedStore = projectedStore;
-        _getTokenPrefix = getTokenPrefix;
         // Filled by LoadAsync, not here. Building the list is a reflection scan -- AppDomain.GetAssemblies plus
         // two GetTypes() passes per plugin DLL, then a component and a config-field view model for each -- and
         // doing it in the constructor put that whole cost on the UI thread the moment the page opened, which is
@@ -50,7 +47,6 @@ public class PluginManagementViewModel : ViewModelBase
             Plugins.Clear();
             foreach (var p in newList)
             {
-                AttachTokenPrefix(p);
                 Plugins.Add(p);
             }
             // Rebuild only if the runtime tab has actually been opened (see EnsureRuntimeStatusesBuilt);
@@ -81,7 +77,6 @@ public class PluginManagementViewModel : ViewModelBase
 
         foreach (var plugin in list)
         {
-            AttachTokenPrefix(plugin);
             Plugins.Add(plugin);
         }
 
@@ -94,14 +89,7 @@ public class PluginManagementViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsEmpty));
     }
 
-    private void AttachTokenPrefix(PluginInfoViewModel plugin)
-    {
-        if (_getTokenPrefix == null) return;
-        foreach (var field in plugin.ConfigFields)
-            field.GetTokenPrefix = _getTokenPrefix;
-    }
-    private readonly List<PluginRuntimeStatusItemViewModel> _allRuntimeStatuses = new();
-    public ObservableCollection<PluginRuntimeStatusItemViewModel> RuntimeStatuses { get; } = new();
+    private readonly List<PluginRuntimeStatusItemViewModel> _allRuntimeStatuses = new();    public ObservableCollection<PluginRuntimeStatusItemViewModel> RuntimeStatuses { get; } = new();
 
     private string _runtimeStatusSearchText = string.Empty;
     public string RuntimeStatusSearchText
