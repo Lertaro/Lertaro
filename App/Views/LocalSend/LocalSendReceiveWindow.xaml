@@ -54,7 +54,7 @@
                             <Image x:Name="TitleBarLogo" Width="18" Height="18" Margin="0,0,8,0"/>
                             <TextBlock x:Name="TxtWindowTitle"
                                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_UploadRequestTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -77,23 +77,23 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="TxtSender" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary2}"/>
+                                <TextBlock x:Name="TxtSender" FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary2}"/>
                                 <Ellipse x:Name="SenderSecureIndicator" Width="7" Height="7" Margin="5,0,0,0" VerticalAlignment="Center" Fill="{DynamicResource SuccessBrush}" Visibility="Collapsed"/>
                             </StackPanel>
-                            <TextBlock x:Name="TxtSummary" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="TxtSummary" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
 
                         <!-- Step 2 Progress Summary / Counter -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                            <TextBlock x:Name="TxtSpeed" FontSize="12" Foreground="{DynamicResource AccentBlue}" FontWeight="SemiBold" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="TxtCounter" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="TxtSpeed" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource AccentBlue}" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="TxtCounter" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
 
                         <Button x:Name="BtnToggleSelectAll" Grid.Column="2" VerticalAlignment="Center"
                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_ToggleSelectAll], Mode=OneWay}" Click="BtnToggleSelectAll_Click"
                                 Background="Transparent" BorderThickness="0"
                                 Foreground="{DynamicResource AccentBlue}" Cursor="Hand"
-                                FontSize="12" Padding="4,2">
+                                FontSize="{DynamicResource FontSizeBodySmall}" Padding="4,2">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <TextBlock x:Name="Txt" Text="{TemplateBinding Content}"

@@ -39,15 +39,15 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                    <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="8,0,4,0"/>
                     <Grid Grid.Column="1">
-                        <TextBox x:Name="RuntimeStatusSearchBox" Background="Transparent" BorderThickness="0" FontSize="12"
+                        <TextBox x:Name="RuntimeStatusSearchBox" Background="Transparent" BorderThickness="0" FontSize="{DynamicResource FontSizeBodySmall}"
                                  Foreground="{DynamicResource TextPrimary}"
                                  CaretBrush="{DynamicResource TextPrimary}"
                                  Padding="0,0,8,0" VerticalContentAlignment="Center"
                                  Text="{Binding RuntimeStatusSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBlock Margin="3,0,0,0" IsHitTestVisible="False" FontSize="12" VerticalAlignment="Center"
+                        <TextBlock Margin="3,0,0,0" IsHitTestVisible="False" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextSecondary}"
                                    Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_RuntimeStatusSearchPlaceholder]}">
                             <TextBlock.Style>

@@ -261,7 +261,7 @@ internal sealed class TrayMenuController : IDisposable
         {
             Text = glyph,
             FontFamily = AppTypography.IconFont,
-            FontSize = 14,
+            FontSize = AppTypography.ResolveFontSize("FontSizeBodyLarge", 14),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };

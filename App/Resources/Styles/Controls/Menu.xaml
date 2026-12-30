@@ -6,6 +6,7 @@
         <ResourceDictionary Source="../Tokens/Colors.xaml"/>
         <ResourceDictionary Source="../Tokens/Spacing.xaml"/>
         <ResourceDictionary Source="../Tokens/Motion.xaml"/>
+        <ResourceDictionary Source="../Tokens/Typography.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <!-- ═══════════ Modern ContextMenu Styles ═══════════ -->
@@ -53,7 +54,7 @@
         <Setter Property="Height" Value="{x:Static services:UiMetrics.MenuItemHeight}"/>
         <Setter Property="Foreground" Value="{DynamicResource MenuText}"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -92,7 +93,7 @@
                                            Grid.Column="2"
                                            Text="&#xE76C;"
                                            FontFamily="{DynamicResource AppIconFontFamily}"
-                                           FontSize="10"
+                                           FontSize="{DynamicResource FontSizeCaptionSmall}"
                                            Foreground="{DynamicResource TextSecondary}"
                                            Margin="8,0,8,0"
                                            VerticalAlignment="Center"
@@ -103,7 +104,7 @@
                                            Foreground="{DynamicResource TextSecondary}"
                                            Margin="16,0,12,0"
                                            VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                           FontSize="{DynamicResource FontSizeBodySmall}"/>
                             </Grid>
                         </Border>
 
@@ -223,7 +224,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type MenuItem}">
                     <TextBlock Text="{TemplateBinding Header}" Foreground="{DynamicResource AccentBlue}"
-                               FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                               FontSize="{DynamicResource FontSizeCaption}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -258,7 +259,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaptionSmall}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">

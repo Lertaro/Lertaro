@@ -80,7 +80,7 @@
                 RequireModifier="True" DefaultValue=""/>
         </Grid>
 
-        <TextBlock x:Name="RowSelectionTitle" Style="{StaticResource SettingsSubHeading}" FontSize="15"
+        <TextBlock x:Name="RowSelectionTitle" Style="{StaticResource SettingsSubHeading}" FontSize="{DynamicResource FontSizeSubtitle}"
                    Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectionTitle]}"/>
 
         <Grid x:Name="RowSelectNext" Margin="0,4,0,0">
@@ -113,7 +113,7 @@
                 <ctrl:HotkeyRecorderControl Width="90" Height="26"
                     Value="{Binding SelectJumpModifier, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     ModifierOnly="True" DefaultValue="Ctrl"/>
-                <TextBlock Text=" + 1~9" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                <TextBlock Text=" + 1~9" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center" Margin="6,0,0,0"/>
             </StackPanel>
         </Grid>
         <Grid x:Name="RowSelectActions" Margin="0,8,0,0">

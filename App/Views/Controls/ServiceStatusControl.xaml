@@ -23,14 +23,14 @@
             
             <!-- Title -->
             <TextBlock x:Name="TxtLoadingTitle" Text="{Binding LoadingTitle}"
-                       FontSize="15"  FontWeight="SemiBold"
+                       FontSize="{DynamicResource FontSizeSubtitle}"  FontWeight="SemiBold"
                        HorizontalAlignment="Center"
                        Foreground="{DynamicResource TextPrimary}"
                        TextAlignment="Center"/>
             
             <!-- Details / Stats -->
             <TextBlock x:Name="TxtLoadingStats" Text="{Binding LoadingStats}"
-                       FontSize="13" 
+                       FontSize="{DynamicResource FontSizeBody}" 
                        Foreground="{DynamicResource TextSecondary}"
                        HorizontalAlignment="Center"
                        Margin="0,8,0,0"

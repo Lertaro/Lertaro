@@ -79,7 +79,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                             <Image x:Name="TitleBarLogo" Width="16" Height="16" Margin="0,0,8,0"
                                    Stretch="Uniform"/>
-                            <TextBlock x:Name="TitleText" FontSize="13" FontWeight="SemiBold"
+                            <TextBlock x:Name="TitleText" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <Button Content="&#xE8BB;" Style="{StaticResource CloseButton}"

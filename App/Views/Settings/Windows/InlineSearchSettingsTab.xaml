@@ -27,7 +27,7 @@
         <Border Style="{StaticResource SettingsCard}" Margin="0">
             <StackPanel>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardInlineBehaviorTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
 
                 <CheckBox x:Name="RowShowOpenedFoldersInInlineSearch"
                           Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ShowOpenedFoldersInInlineSearch]}"
@@ -52,7 +52,7 @@
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardInlineSizeTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
 
                 <Grid x:Name="RowInlineSearchWidth" Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
@@ -99,7 +99,7 @@
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardInlinePlacementTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
 
                 <Grid x:Name="RowInlineSearchPlacement" Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
@@ -120,7 +120,7 @@
                         Background="{DynamicResource HoverBackground}" BorderBrush="{DynamicResource SettingsRowBorderBrush}" BorderThickness="1">
                     <StackPanel>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_GesturesTitle]}"
-                                   FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
+                                   FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBodySmall}" Margin="0,0,0,4"/>
                         <TextBlock Style="{StaticResource SettingsHintText}"
                                    Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_GesturesDesc]}"/>
                     </StackPanel>
@@ -132,7 +132,7 @@
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardFileManagerTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
 
                 <CheckBox x:Name="RowOpenFoldersInNewExplorerTabs"
                           Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_OpenFoldersInNewExplorerTabs]}"

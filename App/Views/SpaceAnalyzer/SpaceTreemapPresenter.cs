@@ -127,7 +127,9 @@ internal static class SpaceTreemapPresenter
         var name = new TextBlock
         {
             Text = tile.Name,
-            FontSize = width > 150 && height > 70 ? 13 : 11,
+            FontSize = width > 150 && height > 70
+                ? AppTypography.ResolveFontSize("FontSizeBody", 13)
+                : AppTypography.ResolveFontSize("FontSizeCaption", 11),
             FontWeight = FontWeights.SemiBold,
             Foreground = ContrastBrush(color),
             TextTrimming = TextTrimming.CharacterEllipsis
@@ -136,9 +138,10 @@ internal static class SpaceTreemapPresenter
         panel.Children.Add(new TextBlock
         {
             Text = SpaceSizeFormatter.Format(tile.Size, tile.IsPartial),
-            FontSize = 10,
-            Opacity = 0.82,
-            Foreground = name.Foreground,
+            FontSize = AppTypography.ResolveFontSize("FontSizeCaptionSmall", 10),
+            // Blend the secondary tone into an opaque brush instead of dimming with Opacity: any
+            // element opacity below 1 takes its text out of ClearType and back to gray antialiasing.
+            Foreground = new SolidColorBrush(Blend(color, IsLight(color) ? Colors.Black : Colors.White, 0.82)),
             Margin = new Thickness(0, 3, 0, 0),
             TextTrimming = TextTrimming.CharacterEllipsis,
             Visibility = width >= 92 && height >= 54 ? Visibility.Visible : Visibility.Collapsed

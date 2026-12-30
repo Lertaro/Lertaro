@@ -53,7 +53,7 @@
                             <Ellipse Grid.Row="2" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
                         </Grid>
 
-                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis"/>
 
@@ -88,7 +88,7 @@
                              the table keeps only one of them, so the collision is named here rather than
                              left as a type whose trigger silently does nothing. Warned, never enforced. -->
                         <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                                   Text="{Binding ConflictWarning}" FontSize="10"
+                                   Text="{Binding ConflictWarning}" FontSize="{DynamicResource FontSizeCaptionSmall}"
                                    Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
                                    Margin="0,4,0,0" HorizontalAlignment="Left"
                                    Visibility="{Binding ConflictWarning, Converter={StaticResource StringToVis}}"/>
@@ -105,7 +105,7 @@
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <TextBlock x:Name="RowLayoutSectionTitle" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutSectionTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,4"/>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutSectionHint]}"
                            Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
@@ -154,28 +154,28 @@
                            IsChecked="{Binding General.Layout.LockPosition, Mode=TwoWay}"
                            Margin="0,8,0,0"/>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutLockPositionHint]}"
-                           Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="24,4,0,0"/>
+                           Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" Margin="24,4,0,0"/>
 
                 <CheckBox x:Name="RowLayoutAutoFillClipboard"
                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutAutoFillClipboard]}"
                            IsChecked="{Binding General.EnableQuickSearchClipboardAutoFill, Mode=TwoWay}"
                            Margin="0,8,0,0"/>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutAutoFillClipboardHint]}"
-                           Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="24,4,0,0"/>
+                           Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" Margin="24,4,0,0"/>
 
                 <CheckBox x:Name="RowLayoutShowCategoryFilter"
                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutShowCategoryFilter]}"
                            IsChecked="{Binding General.Layout.ShowCategoryFilter, Mode=TwoWay}"
                            Margin="0,8,0,0"/>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutShowCategoryFilterHint]}"
-                           Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="24,4,0,0"/>
+                           Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" Margin="24,4,0,0"/>
 
                 <CheckBox x:Name="RowLayoutRememberFilter"
                            Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutRememberFilter]}"
                            IsChecked="{Binding General.Layout.RememberCategoryFilter, Mode=TwoWay}"
                            Margin="0,8,0,0"/>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_LayoutRememberFilterHint]}"
-                           Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="24,4,0,0"/>
+                           Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" Margin="24,4,0,0"/>
 
                 <Grid x:Name="RowLayoutReset" Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>

@@ -25,7 +25,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Network_IndexStatus]}"
-                               FontWeight="SemiBold" FontSize="13" />
+                               FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" />
                     <TextBlock Text="{Binding NetworkDrive.WslIndexSummary}"
                                Foreground="{DynamicResource TextSecondary2}" Margin="0,5,0,0"/>
                 </StackPanel>

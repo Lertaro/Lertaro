@@ -4,6 +4,7 @@
         <ResourceDictionary Source="../Tokens/Colors.xaml"/>
         <ResourceDictionary Source="../Tokens/Spacing.xaml"/>
         <ResourceDictionary Source="../Tokens/Motion.xaml"/>
+        <ResourceDictionary Source="../Tokens/Typography.xaml"/>
         <ResourceDictionary Source="TextBox.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
@@ -84,7 +85,7 @@
             </Style>
         </Style.Resources>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Padding" Value="8,0,0,0"/>
@@ -106,7 +107,7 @@
                             <TextBlock x:Name="CheckMark"
                                        Text="&#xE73E;"
                                        FontFamily="{DynamicResource AppIconFontFamily}"
-                                       FontSize="10"
+                                       FontSize="{DynamicResource FontSizeCaptionSmall}"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource PrimaryButtonText}"
                                        HorizontalAlignment="Center"
@@ -150,7 +151,7 @@
             </Style>
         </Style.Resources>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Padding" Value="8,0,0,0"/>
@@ -212,7 +213,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="HasDropShadow" Value="True"/>
         <Setter Property="Template">

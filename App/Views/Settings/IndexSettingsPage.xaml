@@ -284,11 +284,11 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Index_ContentSearchTitle]}"
-                                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                                               FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
                                     <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
                                             Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
                                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_EffectRebuildContentIndex]}"
-                                                   FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                                   FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource BadgeText}"/>
                                     </Border>
                                 </StackPanel>
                                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Index_ContentSearchDesc]}"

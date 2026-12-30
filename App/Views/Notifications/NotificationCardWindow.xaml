@@ -32,7 +32,7 @@
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-                <Setter Property="FontSize" Value="10"/>
+                <Setter Property="FontSize" Value="{DynamicResource FontSizeCaptionSmall}"/>
                 <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Template">
@@ -89,9 +89,9 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" x:Name="LevelIcon" Width="16" FontFamily="{DynamicResource AppIconFontFamily}"
-                                   FontSize="14" Text="&#xE946;" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   FontSize="{DynamicResource FontSizeBodyLarge}" Text="&#xE946;" VerticalAlignment="Center" Margin="0,0,8,0"
                                    Foreground="{DynamicResource AccentBlue}"/>
-                        <TextBlock Grid.Column="1" x:Name="TxtTitle" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="1" x:Name="TxtTitle" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button x:Name="BtnReadAll" Style="{StaticResource TitleBarButton}" Content="&#xE73E;"
@@ -107,7 +107,7 @@
                 </Border>
 
                 <!-- The name of whoever sent this, injected by the host: a plugin cannot choose it. -->
-                <TextBlock x:Name="TxtSource" Grid.Row="1" FontSize="11" Margin="12,8,12,0"
+                <TextBlock x:Name="TxtSource" Grid.Row="1" FontSize="{DynamicResource FontSizeCaption}" Margin="12,8,12,0"
                            Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
 
                 <!-- Scrolls instead of growing the card past its budget, and never sideways. Deferred
@@ -116,7 +116,7 @@
                 <ScrollViewer x:Name="BodyScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" Margin="12,6,8,12" Padding="0,0,4,0"
                               IsDeferredScrollingEnabled="False" CanContentScroll="False">
-                    <TextBlock x:Name="TxtBody" FontSize="12" TextWrapping="Wrap"
+                    <TextBlock x:Name="TxtBody" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap"
                                LineHeight="16.2" LineStackingStrategy="BlockLineHeight"
                                MouseLeftButtonUp="Body_MouseLeftButtonUp"/>
                 </ScrollViewer>

@@ -95,7 +95,7 @@
                      row for the mask, so exactly the characters the fzf match aligned to light up. -->
                 <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False"
                               conv:ScrollViewerHelper.BubbleMouseWheel="True">
-                    <TextBlock FontSize="12"
+                    <TextBlock FontSize="{DynamicResource FontSizeBodySmall}"
                                conv:TextHighlighter.HighlightText="{Binding DataContext.SearchQuery, RelativeSource={RelativeSource AncestorType=Window}}"
                                conv:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
                                Foreground="{DynamicResource TextPrimary}"
@@ -111,7 +111,7 @@
                 <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False" Margin="0,1,0,0"
                               conv:ScrollViewerHelper.BubbleMouseWheel="True">
                     <TextBlock Text="{Binding DateModified, Converter={StaticResource ModifiedTime}}"
-                               FontSize="10"
+                               FontSize="{DynamicResource FontSizeCaptionSmall}"
                                Foreground="{DynamicResource TextSecondary2}"
                                helpers:MarqueeBehavior.EnableMarquee="True"/>
                 </ScrollViewer>
@@ -132,7 +132,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
                         <TextBlock x:Name="Glyph" Text="&#xE8CB;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                   FontSize="10" Foreground="{DynamicResource TextSecondary2}"
+                                   FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary2}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -164,7 +164,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
                         <TextBlock x:Name="Glyph" Text="&#xE8FD;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                   FontSize="10" Foreground="{DynamicResource TextSecondary2}"
+                                   FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary2}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -206,7 +206,7 @@
             </Border>
             <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False" Margin="0,6,0,0"
                           conv:ScrollViewerHelper.BubbleMouseWheel="True">
-                <TextBlock FontSize="11"
+                <TextBlock FontSize="{DynamicResource FontSizeCaption}"
                            conv:TextHighlighter.Text="{Binding Name}"
                            conv:TextHighlighter.HighlightText="{Binding DataContext.SearchQuery, RelativeSource={RelativeSource AncestorType=Window}}"
                            conv:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"

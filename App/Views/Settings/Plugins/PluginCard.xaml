@@ -42,17 +42,17 @@
                 <!-- Plugin icon -->
                 <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" VerticalAlignment="Top"
                         Background="{DynamicResource HoverBackground}" Margin="0,0,12,0">
-                    <TextBlock Text="&#xEA86;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="16"
+                    <TextBlock Text="&#xEA86;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitleSmall}"
                                Foreground="{DynamicResource AccentBlue}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <!-- Name + meta -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                     <CheckBox IsChecked="{Binding IsPluginEnabled}" Margin="0,8,0,0"
                               Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_EnableAssembly]}"/>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_AssemblyRestartHint]}"
-                               TextWrapping="Wrap" FontSize="12" FontWeight="Bold" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondary2}"/>
-                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondary2}" FontSize="12">
+                               TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Bold" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondary2}"/>
+                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondary2}" FontSize="{DynamicResource FontSizeBodySmall}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Visible"/>
@@ -69,8 +69,8 @@
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <StackPanel Orientation="Horizontal" Background="Transparent">
-                                    <TextBlock x:Name="Txt" Text="{Binding DisplayWebsiteLabel}" FontSize="12" Foreground="{DynamicResource AccentBlue}"/>
-                                    <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="11" Foreground="{DynamicResource AccentBlue}" Margin="4,1,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="Txt" Text="{Binding DisplayWebsiteLabel}" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource AccentBlue}" Margin="4,1,0,0" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -89,8 +89,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ProjectedNotice]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                            <Button Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="11"
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}"
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_GoToMainSettings]}"
                                     Visibility="{Binding HasProjectedSettingsRoute, Converter={StaticResource BoolToVis}}"
                                     Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -202,17 +202,17 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0"
                                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ComponentsTitle]}"
-                                       FontSize="11" FontWeight="SemiBold"
+                                       FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"/>
                             <Button Grid.Column="1" Content="{Binding SelectAllToggleLabel}" Command="{Binding ToggleAllComponentsCommand}"
-                                    Style="{StaticResource LinkButton}" FontSize="11"
+                                    Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                     Visibility="{Binding HasToggleableComponents, Converter={StaticResource BoolToVis}}"/>
                         </Grid>
 
                         <!-- No components placeholder -->
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_NoComponents]}"
-                                   Foreground="{DynamicResource TextSecondary2}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondary2}" FontSize="{DynamicResource FontSizeBodySmall}"
                                    Visibility="{Binding HasNoComponents, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
                     <!-- Component list: virtualized ListBox over the flat ComponentRows list. -->
@@ -260,17 +260,17 @@
                                                     Background="{Binding ComponentType, Converter={StaticResource TypeToBrush}}"
                                                     Margin="0,0,6,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{Binding GroupName}"
-                                                       FontSize="11" FontWeight="Bold"
+                                                       FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
                                                        Foreground="{Binding ComponentType, Converter={StaticResource TypeToBrush}}"
                                                        VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <Button Grid.Column="1" Content="{Binding SelectAllToggleLabel}" Command="{Binding ToggleAllCommand}"
-                                                Style="{StaticResource LinkButton}" FontSize="11"
+                                                Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}"
                                                 HorizontalAlignment="Right" VerticalAlignment="Center"
                                                 Visibility="{Binding HasToggleableComponents, Converter={StaticResource BoolToVis}}"/>
                                     </Grid>
                                     <TextBlock Text="{Binding GroupDescription}"
-                                               FontSize="11" Foreground="{DynamicResource TextSecondary2}"
+                                               FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary2}"
                                                TextWrapping="Wrap" Margin="9,3,0,0"
                                                Visibility="{Binding HasGroupDescription, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
@@ -288,7 +288,7 @@
                                         <StackPanel Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
                                             <WrapPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding DisplayName}"
-                                                           FontSize="12" FontWeight="Medium"
+                                                           FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Medium"
                                                            TextWrapping="Wrap"
                                                            Foreground="{DynamicResource TextPrimary}"
                                                            VerticalAlignment="Center"/>
@@ -297,24 +297,24 @@
                                                         BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1"
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding HasScopeLabel, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{Binding ScopeLabel}" FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                                    <TextBlock Text="{Binding ScopeLabel}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource BadgeText}"/>
                                                 </Border>
                                             </WrapPanel>
                                             <TextBlock Text="{Binding Description}"
-                                                       FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}"
                                                        TextWrapping="Wrap" Margin="0,3,0,0"
                                                        ToolTip="{Binding Description}"
                                                        Visibility="{Binding HasDescription, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
 
                                         <Button Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center"
-                                                Style="{StaticResource LinkButton}" FontSize="11"
+                                                Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}"
                                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ComponentGoToSettings]}"
                                                 Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 CommandParameter="{Binding SettingsRoute}"
                                                 Visibility="{Binding HasSettingsRoute, Converter={StaticResource BoolToVis}}"/>
                                         <Button Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center"
-                                                Style="{StaticResource LinkButton}" FontSize="11"
+                                                Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}"
                                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ComponentGoToSettings]}"
                                                 Command="{Binding DataContext.ShowConfigCommand, RelativeSource={RelativeSource AncestorType=local:PluginCard}}"
                                                 Visibility="{Binding OpensPluginConfigTab, Converter={StaticResource BoolToVis}}"/>
@@ -325,7 +325,7 @@
                                                   Visibility="{Binding IsToggleable, Converter={StaticResource BoolToVis}}"/>
 
                                         <!-- Lock icon shown for read-only components (e.g. TranslationProvider) -->
-                                        <TextBlock Grid.Column="2" Text="&#xE72E;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="13"
+                                        <TextBlock Grid.Column="2" Text="&#xE72E;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBody}"
                                                    Foreground="{DynamicResource SeparatorBrush}"
                                                    ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ReadOnlyTooltip]}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"

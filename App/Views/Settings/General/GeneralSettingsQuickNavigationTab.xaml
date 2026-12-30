@@ -47,7 +47,7 @@
                             <Ellipse Grid.Row="2" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
                         </Grid>
 
-                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis"/>
 
@@ -76,7 +76,7 @@
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <TextBlock x:Name="RowQuickNavList" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_QuickNavListTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
 
                 <ItemsControl ItemsSource="{Binding General.QuickNavigationOrder.Items}" ItemTemplate="{StaticResource QuickNavItemTemplate}" helpers:DragReorder.IsEnabled="True">
                     <ItemsControl.ItemsPanel>

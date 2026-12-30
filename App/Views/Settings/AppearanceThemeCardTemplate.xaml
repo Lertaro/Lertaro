@@ -8,6 +8,9 @@
          and nest their own clipped, colored Border inside this one. -->
     <Style x:Key="PreviewCardShadowWrapperStyle" TargetType="Border">
         <Setter Property="Background" Value="Transparent"/>
+        <!-- Cache only the shadowed thumbnail, which is shapes and a small logo, never text: the
+             theme-name label sits outside this wrapper so it stays vector-crisp at every DPI. -->
+        <Setter Property="CacheMode" Value="BitmapCache"/>
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1.5" Opacity="0.18" Color="{DynamicResource ShadowColor}"/>
@@ -67,11 +70,11 @@
                 </Border>
             </Border>
             <Grid Margin="2,8,0,0">
-                <TextBlock Text="{Binding DisplayName}" FontSize="12"
+                <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBodySmall}"
                            Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                 <Border x:Name="SelectedBadge" Width="14" Height="14" CornerRadius="7"
                         Background="{Binding Accent}" HorizontalAlignment="Right" Visibility="Collapsed">
-                    <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="7"
+                    <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeGlyphTiny}"
                                Foreground="{Binding AccentText}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>

@@ -31,8 +31,8 @@
                     <DockPanel Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_StatusTitle]}"
-                                       FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0">
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_StatusRunningDesc]}"/>
@@ -69,7 +69,7 @@
                                         </Style>
                                     </Ellipse.Style>
                                 </Ellipse>
-                                <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center">
+                                <TextBlock FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_StatusRunning]}"/>
@@ -92,9 +92,9 @@
                     <DockPanel x:Name="RowLocalSendEnable" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Enable]}"
-                                       FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_EnableDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding Enabled}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                     </DockPanel>
@@ -109,17 +109,17 @@
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_DeviceAlias]}"
-                                           FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextPrimary}"/>
                                 <Border Margin="6,0,0,0" Padding="5,1,5,1" CornerRadius="3"
                                         Background="{DynamicResource ControlBackground}"
                                         BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1"
                                         VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding DeviceHashtag}" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="{Binding DeviceHashtag}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextSecondary}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_DeviceAliasDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <Grid Grid.Column="1">
                             <TextBox Style="{StaticResource SettingsTextBox}"
@@ -134,7 +134,7 @@
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="Transparent" SnapsToDevicePixels="True">
-                                            <TextBlock x:Name="BtnIcon" Text="&#x21BA;" FontSize="13"
+                                            <TextBlock x:Name="BtnIcon" Text="&#x21BA;" FontSize="{DynamicResource FontSizeBody}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource TextSecondary}"/>
                                         </Border>
@@ -156,9 +156,9 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_DiscoveryTimeout]}"
-                                       FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_DiscoveryTimeoutDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}"
                                  Text="{Binding DiscoveryTimeout, UpdateSourceTrigger=PropertyChanged}"/>
@@ -171,9 +171,9 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Port]}"
-                                       FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_PortDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}"
                                  Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}"/>
@@ -188,9 +188,9 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_ReceivePin]}"
-                                       FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_ReceivePinDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}"
                                  Text="{Binding ReceivePin, UpdateSourceTrigger=PropertyChanged}"/>
@@ -201,9 +201,9 @@
                     <DockPanel x:Name="RowLocalSendEnableHttps" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_EnableHttps]}"
-                                       FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_EnableHttpsDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding EnableHttps}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                     </DockPanel>
@@ -213,9 +213,9 @@
                     <DockPanel x:Name="RowLocalSendCreateChecksums" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_CreateChecksums]}"
-                                       FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_CreateChecksumsDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding CreateChecksums}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                     </DockPanel>
@@ -225,9 +225,9 @@
                     <DockPanel x:Name="RowLocalSendVerifyChecksums" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_VerifyChecksums]}"
-                                       FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_VerifyChecksumsDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding VerifyChecksums}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                     </DockPanel>
@@ -237,9 +237,9 @@
                     <DockPanel x:Name="RowLocalSendQuickSave" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_QuickSave]}"
-                                       FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_QuickSaveDesc]}"
-                                       FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding QuickSave}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                     </DockPanel>
@@ -261,8 +261,8 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_DownloadDir]}"
-                                       FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="{Binding DownloadDirectoryDisplay}" FontSize="11"
+                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{Binding DownloadDirectoryDisplay}" FontSize="{DynamicResource FontSizeCaption}"
                                        Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource SettingsButton}"

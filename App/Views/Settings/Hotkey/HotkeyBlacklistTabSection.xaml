@@ -47,7 +47,7 @@
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_QuickPanelBlacklistMovedHint]}"
                                Style="{StaticResource SettingsHintText}" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="12"
+                <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeBodySmall}"
                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_GoToQuickPanelBlacklist]}"
                         Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="Windows/QuickPanel#RowQuickPanelBlacklist"/>

@@ -41,12 +41,12 @@
                 <!-- Label & Description for simple inputs -->
                 <StackPanel Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Margin="0,0,12,0"
                             Visibility="{Binding IsSimpleField, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" HorizontalAlignment="Left" Visibility="{Binding Label, Converter={StaticResource StringToVis}}"/>
-                    <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,2,0,0" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
+                    <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" HorizontalAlignment="Left" Visibility="{Binding Label, Converter={StaticResource StringToVis}}"/>
+                    <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,2,0,0" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
                     <!-- Two features answering to one trigger word: both answer to it and the file search
                          strips the word once, so nothing here is silently wrong, it is just ambiguous. Named
                          at the field where the collision is being created, and never enforced. -->
-                    <TextBlock Text="{Binding ConflictWarning}" FontSize="10" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,2,0,0" Visibility="{Binding ConflictWarning, Converter={StaticResource StringToVis}}"/>
+                    <TextBlock Text="{Binding ConflictWarning}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,2,0,0" Visibility="{Binding ConflictWarning, Converter={StaticResource StringToVis}}"/>
                 </StackPanel>
 
                 <!-- Custom Control layout for embedded plugin host panels -->
@@ -63,9 +63,9 @@
                 <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Margin="4,4,4,4"
                             Visibility="{Binding IsObject, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                        <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
+                    <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
 
                     <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="1,0,0,0" Margin="8,0,0,0" Padding="12,0,0,0">
                         <!-- Collapsed layouts still create children. Only the matching layout may
@@ -88,9 +88,9 @@
                 <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Margin="4,4,4,4"
                             Visibility="{Binding IsGroup, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}"/>
+                        <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
+                    <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
 
                     <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="1,0,0,0" Margin="8,0,0,0" Padding="12,0,0,0">
                         <ItemsControl>
@@ -111,8 +111,8 @@
                      scalar-array list below it. -->
                 <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Margin="4,4,4,4"
                             Visibility="{Binding IsArray, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,6"/>
-                    <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
+                    <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
 
                     <!-- Object-array master/detail: a compact selectable list on the left,
                          the selected item's full editable fields on the right.
@@ -228,11 +228,11 @@
                                                 <Path Data="{Binding IconField.Value}" Fill="{DynamicResource DefaultPluginIconColor}" Width="11" Height="11" Stretch="Uniform"/>
                                             </Border>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding TitleField.Value, Converter={StaticResource EmptyOrPlaceholder}}" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding TitleField.Value, Converter={StaticResource EmptyOrPlaceholder}}" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
                                                 <Border Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1"
                                                         CornerRadius="4" Padding="5,0,5,1" Margin="0,3,0,0" HorizontalAlignment="Left"
                                                         Visibility="{Binding BadgeField, Converter={StaticResource BadgeFieldToVis}}">
-                                                    <TextBlock Text="{Binding BadgeField.Value}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}"/>
+                                                    <TextBlock Text="{Binding BadgeField.Value}" FontSize="{DynamicResource FontSizeCaptionSmall}" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}"/>
                                                 </Border>
                                             </StackPanel>
                                             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
@@ -297,7 +297,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <Button Command="{Binding AddCommand}" Style="{StaticResource PrimarySettingsButton}" Height="24" MinWidth="80" Padding="8,0" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Add]}" FontSize="11" Cursor="Hand" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                            <Button Command="{Binding AddCommand}" Style="{StaticResource PrimarySettingsButton}" Height="24" MinWidth="80" Padding="8,0" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Add]}" FontSize="{DynamicResource FontSizeCaption}" Cursor="Hand" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

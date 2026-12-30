@@ -52,12 +52,10 @@
             <Style x:Key="ThemeCardListBox" TargetType="ListBox">
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Background" Value="Transparent"/>
-                <!-- The card grid is static while the page scrolls (it only changes when the user picks
-                     a theme), so caching the whole list to a bitmap makes the outer ScrollViewer pan one
-                     pre-rendered surface instead of re-laying out about twenty nested drop-shadow cards
-                     every frame: the difference between smooth and visibly stuttering scroll. WPF
-                     invalidates the cache on the rare content change (selection, mode switch). -->
-                <Setter Property="CacheMode" Value="BitmapCache"/>
+                <!-- No BitmapCache on the list itself: its item template includes the theme-name text, and
+                     caching that text into a bitmap is what made the labels soft at non-100% DPI. The
+                     expensive part is the shadowed preview card, which is cached on its own wrapper in
+                     AppearanceThemeCardTemplate.xaml where no text lives. -->
                 <Setter Property="ItemContainerStyle" Value="{StaticResource ThemeCardContainerStyle}"/>
                 <Setter Property="ItemTemplate" Value="{StaticResource ThemeCardTemplate}"/>
                 <Setter Property="SelectedValuePath" Value="Id"/>
@@ -138,12 +136,12 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBlock Text="&#xE706;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="20"
+                                <TextBlock Text="&#xE706;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitleLarge}"
                                            Foreground="{DynamicResource AccentBlue}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                         </Border>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_ModeLight]}"
-                                   FontSize="12" Margin="2,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
+                                   FontSize="{DynamicResource FontSizeBodySmall}" Margin="2,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
 
                     <!-- Dark -->
@@ -164,12 +162,12 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBlock Text="&#xE708;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="20"
+                                <TextBlock Text="&#xE708;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitleLarge}"
                                            Foreground="{DynamicResource AccentBlue}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                         </Border>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_ModeDark]}"
-                                   FontSize="12" Margin="2,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
+                                   FontSize="{DynamicResource FontSizeBodySmall}" Margin="2,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
 
                     <!-- Follow System: half-light, half-dark, so the split itself explains the mode. -->
@@ -206,7 +204,7 @@
                                     <Polygon Points="104,0 104,60 0,60" Fill="#1E1E1E"/>
                                     <Border Width="26" Height="26" CornerRadius="13"
                                             Background="{DynamicResource AccentBlue}" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock Text="&#xE895;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                        <TextBlock Text="&#xE895;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                                    Foreground="{DynamicResource PrimaryButtonText}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
@@ -214,7 +212,7 @@
                             </Border>
                         </Border>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_ModeFollowSystem]}"
-                                   FontSize="12" Margin="2,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
+                                   FontSize="{DynamicResource FontSizeBodySmall}" Margin="2,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -268,11 +266,11 @@
                                         </Grid.ColumnDefinitions>
                                         <Border Width="20" Height="20" CornerRadius="10" VerticalAlignment="Center"
                                                 Background="{DynamicResource ControlBackground}">
-                                            <TextBlock Text="{Binding Position}" FontSize="11"
+                                            <TextBlock Text="{Binding Position}" FontSize="{DynamicResource FontSizeCaption}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource TextSecondary}"/>
                                         </Border>
-                                        <TextBlock Grid.Column="1" Margin="8,0" FontSize="13" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="1" Margin="8,0" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -289,7 +287,7 @@
                                         </TextBlock>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                             <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontChoose]}"
-                                                    Style="{StaticResource LinkButton}" FontSize="12"
+                                                    Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeBodySmall}"
                                                     IsEnabled="{Binding CanChoose}"
                                                     Tag="{Binding DataContext.Appearance.Fonts, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     Click="ChooseFont_Click"/>

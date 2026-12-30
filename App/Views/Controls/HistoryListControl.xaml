@@ -18,7 +18,7 @@
             <Style x:Key="HistorySearchTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                 <Setter Property="Height" Value="34"/>
                 <Setter Property="Padding" Value="10,0"/>
-                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
                 <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
@@ -37,7 +37,7 @@
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
@@ -67,13 +67,13 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" FontSize="14" Text="{Binding IconGlyph}"
+                        <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Text="{Binding IconGlyph}"
                                    Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
 
                         <StackPanel Grid.Column="1" Orientation="Vertical" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Primary}" ToolTip="{Binding PrimaryToolTip}" FontSize="13" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding Primary}" ToolTip="{Binding PrimaryToolTip}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary2}" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Secondary}" FontSize="11"
+                            <TextBlock Text="{Binding Secondary}" FontSize="{DynamicResource FontSizeCaption}"
                                        Foreground="{DynamicResource TextSecondary2}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -89,7 +89,7 @@
                         </StackPanel>
 
                         <!-- Usage count, right-aligned, immediately left of the delete button. -->
-                        <TextBlock Grid.Column="2" Text="{Binding UsageCount}" FontSize="12"
+                        <TextBlock Grid.Column="2" Text="{Binding UsageCount}" FontSize="{DynamicResource FontSizeBodySmall}"
                                    Visibility="{Binding DataContext.HasUsageCounts, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowWhenCounted}}"
                                    Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
                                    Margin="12,0,6,0" HorizontalAlignment="Right"/>
@@ -127,7 +127,7 @@
                      tabs share this one control with different History DataContexts. -->
                 <TextBlock Grid.Row="0" Margin="10,0,0,8"
                            Foreground="{DynamicResource TextSecondary}"
-                           FontSize="13"
+                           FontSize="{DynamicResource FontSizeBody}"
                            VerticalAlignment="Center" HorizontalAlignment="Left"
                            IsHitTestVisible="False"
                            Text="{Binding PlaceholderText, RelativeSource={RelativeSource AncestorType=UserControl}}">

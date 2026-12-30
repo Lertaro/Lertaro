@@ -52,7 +52,7 @@
                                            Style="{StaticResource SettingsHintText}"/>
                             </StackPanel>
                         </Expander>
-                        <Button Grid.Column="1" Style="{StaticResource LinkButton}" FontSize="11" VerticalAlignment="Top" Margin="12,4,0,0"
+                        <Button Grid.Column="1" Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Top" Margin="12,4,0,0"
                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_JumpProgramOrder]}"
                                 Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/Matching"/>
                     </Grid>
@@ -83,10 +83,10 @@
                     <TextBlock Style="{StaticResource SettingsHintText}" TextWrapping="Wrap" Margin="0,0,0,4"
                                Text="{Binding Exclusions.NewRuleResolvedPath}"
                                Visibility="{Binding Exclusions.HasNewRuleResolvedPath, Converter={StaticResource BoolToVis}}"/>
-                    <TextBlock Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"
+                    <TextBlock Foreground="{DynamicResource ErrorBrush}" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Text="{Binding Exclusions.NewRuleError}"
                                Visibility="{Binding Exclusions.HasNewRuleError, Converter={StaticResource BoolToVis}}"/>
-                    <TextBlock Foreground="{DynamicResource AccentBlue}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"
+                    <TextBlock Foreground="{DynamicResource AccentBlue}" FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Text="{Binding Exclusions.StatusMessage}"
                                Visibility="{Binding Exclusions.HasStatusMessage, Converter={StaticResource BoolToVis}}"/>
 
@@ -174,12 +174,12 @@
                             Visibility="{Binding Exclusions.HasConflicts, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="13"
+                                <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="{Binding Exclusions.ConflictSummary}" FontSize="12" FontWeight="SemiBold"
+                                <TextBlock Text="{Binding Exclusions.ConflictSummary}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold"
                                            Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding Exclusions.ConflictDetails}" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                            <TextBlock Text="{Binding Exclusions.ConflictDetails}" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource TextSecondary}"
                                        TextWrapping="Wrap" Margin="21,4,0,0"/>
                         </StackPanel>
                     </Border>

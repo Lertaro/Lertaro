@@ -16,14 +16,14 @@
                 </Grid.RowDefinitions>
                 <Grid>
                     <TextBox x:Name="Search" Style="{DynamicResource SettingsTextBox}"
-                             Height="34" Padding="32,0,8,0" FontSize="13" TextChanged="Search_TextChanged"
+                             Height="34" Padding="32,0,8,0" FontSize="{DynamicResource FontSizeBody}" TextChanged="Search_TextChanged"
                              AutomationProperties.Name="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSearch]}"/>
-                    <TextBlock Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="14"
+                    <TextBlock Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}"
                                Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"
                                Foreground="{DynamicResource TextSecondary}"/>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSearch]}"
                                Margin="33,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                               Foreground="{DynamicResource TextSecondary}" FontSize="13">
+                               Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeBody}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -48,10 +48,10 @@
                             <DataTemplate>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="Aa 123" FontFamily="{Binding Family}" VerticalAlignment="Center"
-                                               FontSize="16" Width="76" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                               FontSize="{DynamicResource FontSizeTitleSmall}" Width="76" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
                                     <StackPanel VerticalAlignment="Center" ToolTip="{Binding Family.Source}">
-                                        <TextBlock Text="{Binding DisplayName}" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock x:Name="SourceName" Text="{Binding Family.Source}" FontSize="11"
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="SourceName" Text="{Binding Family.Source}" FontSize="{DynamicResource FontSizeCaption}"
                                                    Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </DockPanel>
@@ -81,13 +81,13 @@
                 <Grid x:Name="Preview" Grid.Row="2" Height="92" ClipToBounds="True" Visibility="Collapsed">
                     <Border Background="{DynamicResource TextPrimary}" Opacity="0.08" CornerRadius="6"/>
                     <StackPanel Margin="12,8" VerticalAlignment="Center">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"
+                        <TextBlock FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"
                                    Margin="0,0,0,4"
                                    Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontPreview]}"/>
                         <StackPanel x:Name="Sample" TextElement.Foreground="{DynamicResource TextPrimary}">
-                            <TextBlock FontSize="17" TextTrimming="CharacterEllipsis"
+                            <TextBlock FontSize="{DynamicResource FontSizeTitleSmall}" TextTrimming="CharacterEllipsis"
                                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSample]}"/>
-                            <TextBlock FontSize="15" Text="Lertaro  AaBbCc  0123456789" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock FontSize="{DynamicResource FontSizeSubtitle}" Text="Lertaro  AaBbCc  0123456789" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>

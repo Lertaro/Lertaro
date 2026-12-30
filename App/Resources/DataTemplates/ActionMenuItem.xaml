@@ -5,6 +5,7 @@
                     xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals">
 	<ResourceDictionary.MergedDictionaries>
 		<ResourceDictionary Source="../Styles/Tokens/Colors.xaml"/>
+		<ResourceDictionary Source="../Styles/Tokens/Typography.xaml"/>
 	</ResourceDictionary.MergedDictionaries>
 
 	<!-- ═══════════ Self-Drawn Action Context Menu Item Template ═══════════ -->
@@ -35,7 +36,7 @@
                        Margin="0">
 					<TextBlock.Style>
 						<Style TargetType="TextBlock">
-							<Setter Property="FontSize" Value="12"/>
+							<Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
 							<Style.Triggers>
 								<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=Title}" Value="Lertaro">
 									<Setter Property="FontSize" Value="{Binding ScaledSectionFontSize}"/>
@@ -88,12 +89,12 @@
                            helpers:MarqueeBehavior.EnableMarquee="{Binding IsSelected}">
 					<TextBlock.Style>
 						<Style TargetType="TextBlock">
-							<Setter Property="FontSize" Value="13"/>
+							<Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
 							<Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
 							<Style.Triggers>
 								<DataTrigger Binding="{Binding IsGroupAction}" Value="True">
 									<Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
-									<Setter Property="FontSize" Value="12"/>
+									<Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
 								</DataTrigger>
 								<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=Title}" Value="Lertaro">
 									<Setter Property="FontSize" Value="{Binding ScaledTextFontSize}"/>
@@ -103,7 +104,7 @@
 								     on 13 and make the trigger do nothing. Whole numbers are the rule; the upward
 								     direction is the part that has to give way here. -->
 								<DataTrigger Binding="{Binding IsCompact}" Value="True">
-									<Setter Property="FontSize" Value="12"/>
+									<Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
 								</DataTrigger>
 							</Style.Triggers>
 						</Style>
@@ -173,7 +174,7 @@
                                Foreground="{DynamicResource ShortcutColor}">
 							<TextBlock.Style>
 								<Style TargetType="TextBlock">
-									<Setter Property="FontSize" Value="11"/>
+									<Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}"/>
 									<Style.Triggers>
 										<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=Title}" Value="Lertaro">
 											<Setter Property="FontSize" Value="{Binding ScaledShortcutFontSize}"/>

@@ -25,7 +25,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Local_IndexStatus]}"
-                               FontWeight="SemiBold" FontSize="13" />
+                               FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" />
                     <TextBlock Text="{Binding LocalDrive.IndexSummary}"
                                Foreground="{DynamicResource TextSecondary2}" Margin="0,5,0,0"/>
                 </StackPanel>
@@ -61,8 +61,8 @@
                 <Border Background="{DynamicResource EmptyPlaceholderBackground}" BorderBrush="{DynamicResource EmptyPlaceholderBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="24,32" Margin="0,8,0,0"
                         Visibility="{Binding LocalDrive.IsLocalDrivesEmpty, Converter={StaticResource BoolToVis}}">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE783;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="36" Foreground="{DynamicResource EmptyPlaceholderIcon}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                        <TextBlock Text="{Binding LocalDrive.DrivesPlaceholderText}" FontSize="13" Foreground="{DynamicResource TextSecondary2}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE783;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeDisplayLarge}" Foreground="{DynamicResource EmptyPlaceholderIcon}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                        <TextBlock Text="{Binding LocalDrive.DrivesPlaceholderText}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextSecondary2}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
 

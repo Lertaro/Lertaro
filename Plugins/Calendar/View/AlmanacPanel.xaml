@@ -9,7 +9,7 @@
              borders are left out, since a TextBlock carries no border of its own and the shaded bands and
              the gaps between sections already say which cells belong together. -->
         <Style x:Key="CellStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Padding" Value="2,3"/>
@@ -75,14 +75,14 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock x:Name="AlmanacLunarText" Grid.Row="0" Grid.ColumnSpan="3" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center"
+            <TextBlock x:Name="AlmanacLunarText" Grid.Row="0" Grid.ColumnSpan="3" FontSize="{DynamicResource FontSizeTitle}" VerticalAlignment="Center" HorizontalAlignment="Center"
                        FontWeight="SemiBold" MinHeight="34" Style="{StaticResource ValueStyle}"/>
 
             <UniformGrid x:Name="PillarRow" Grid.Row="1" Grid.ColumnSpan="3" Columns="4">
-                <TextBlock x:Name="AlmanacYearText" FontSize="13" Style="{StaticResource ValueStyle}"/>
-                <TextBlock x:Name="AlmanacMonthText" FontSize="13" Style="{StaticResource ValueStyle}"/>
-                <TextBlock x:Name="AlmanacDayText" FontSize="13" Style="{StaticResource ValueStyle}"/>
-                <TextBlock x:Name="AlmanacWeekdayText" FontSize="13" Style="{StaticResource ValueStyle}"/>
+                <TextBlock x:Name="AlmanacYearText" FontSize="{DynamicResource FontSizeBody}" Style="{StaticResource ValueStyle}"/>
+                <TextBlock x:Name="AlmanacMonthText" FontSize="{DynamicResource FontSizeBody}" Style="{StaticResource ValueStyle}"/>
+                <TextBlock x:Name="AlmanacDayText" FontSize="{DynamicResource FontSizeBody}" Style="{StaticResource ValueStyle}"/>
+                <TextBlock x:Name="AlmanacWeekdayText" FontSize="{DynamicResource FontSizeBody}" Style="{StaticResource ValueStyle}"/>
             </UniformGrid>
 
             <TextBlock x:Name="FiveElementsLabelText" Grid.Row="3" Style="{StaticResource BandStyle}"/>

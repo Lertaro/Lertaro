@@ -41,7 +41,7 @@
                             <Ellipse Grid.Row="2" Grid.Column="1" Width="2.5" Height="2.5" Fill="{DynamicResource TextSecondary2}" Margin="1"/>
                         </Grid>
 
-                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
@@ -67,7 +67,7 @@
                         </StackPanel>
 
                         <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                                   Text="{Binding ConflictWarning}" FontSize="10"
+                                   Text="{Binding ConflictWarning}" FontSize="{DynamicResource FontSizeCaptionSmall}"
                                    Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
                                    Margin="0,4,0,0" HorizontalAlignment="Left"
                                    Visibility="{Binding ConflictWarning, Converter={StaticResource StringToVis}}"/>
@@ -218,7 +218,7 @@
                     <Border Style="{StaticResource SettingsCard}" Margin="0">
                         <StackPanel>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardMatchingTitle]}"
-                                       FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                                       FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
                             <CheckBox x:Name="RowEnableFuzzyMatch"
                                       Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_EnableFuzzyMatch]}"
                                       IsChecked="{Binding General.EnableFuzzyMatch, Mode=TwoWay}" Margin="0,4"/>
@@ -237,7 +237,7 @@
                         <StackPanel>
                             <TextBlock x:Name="RowResultTypeOrderList"
                                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeOrderTitle]}"
-                                       FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
+                                       FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,4"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_ResultTypeOrderHint]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,0,0,8"/>
                             <ItemsControl x:Name="ResultTypes" ItemsSource="{Binding General.ResultTypeOrder.Items}"
@@ -288,7 +288,7 @@
                     <Border x:Name="RowProjectedPortableApps" Style="{StaticResource SettingsCard}" Margin="0">
                         <StackPanel>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardPortableTitle]}"
-                                       FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4"/>
+                                       FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,4"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_CardPortableDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,0,0,8"/>
                             <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="CustomFoldersGroup"/>

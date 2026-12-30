@@ -7,6 +7,9 @@
 - 有内容的窗口采用不透明表面，避免分层透明窗口带来的文字渲染代价；不透明只是提供渲染条件，不能承诺所有硬件都使用 ClearType。
 - 不再全局强制 `TextFormattingMode=Display`。文本测量与实际排版必须一致；只改渲染模式、不改 `FormattedText` 的测量方式，会造成宽度偏差。
 - 根节点通过 `AppTypography` 开启 `UseLayoutRounding / SnapsToDevicePixels`。计算字号使用 `SnapFontSize` 向上取档或取整；这首先是尺寸约定，不应再解释成 Ideal 模式下清晰度的充分条件。
+- 静态字号统一走 [Typography.xaml](../App/Resources/Styles/Tokens/Typography.xaml) 的 `FontSize*` token（XAML 用 `DynamicResource`，代码用 `AppTypography.ResolveFontSize` 并带回退值）；XAML 不再写字面量字号，`TypographyTokenTests` 守护。调整全局字号或做字号预设时只改这一份 token，不要逐处改值。
+- 文本不要落在 `BitmapCache`、`Effect` 或 `Opacity < 1` 的子树里：位图缓存在非 100% DPI 下会重采样，元素透明度低于 1 会关闭 ClearType。主题卡片只缓存不含文字的阴影缩略图；需要弱化文字时用与背景混合后的实色画刷，不要用 Opacity。
+- 有文字的弹出层必须是 `AllowsTransparency=false` 的不透明 HWND（菜单统一走 `MenuPopup`）；`AllowsTransparency=true` 只留给无内容的托盘/菜单锚点窗口，分层窗口无法使用 ClearType。
 - 顶层轮廓用 `CornerRadiusWindow=8`、内层带区 7 的资源约定。最大化后还原也读资源，不写第二份常量。DWM 请求需要 HWND，构造期调用应延后到 `SourceInitialized`。
 - 不透明 Popup 的内容必须填满整个客户区，直接给 Border 画圆角会留下黑角。[MenuPopup](../App/Helpers/Visuals/MenuPopup.cs) 每次打开时从子元素取得当前 HWND，向 DWM 请求圆角并同步主题边框色。系统不支持时保留矩形边界。
 - 整窗或内容根淡出不能用于掩盖首帧；内部高亮动画与整窗透明度是不同层。文字模糊还要检查容器缩放、位图缓存和分数滚动偏移。

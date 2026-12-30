@@ -30,7 +30,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="24"/><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" FontSize="14" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center">
+                    <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Text" Value="&#xE8A5;"/>
@@ -42,7 +42,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBlock Grid.Column="1" Text="{Binding EffectText}" FontSize="12" VerticalAlignment="Center">
+                    <TextBlock Grid.Column="1" Text="{Binding EffectText}" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
@@ -62,7 +62,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="13" Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
                         <!-- Only a high rule can pin, so the box appears and disappears with the level. -->
                         <CheckBox x:Name="RowAlwaysTop" IsChecked="{Binding AlwaysTop, Mode=TwoWay}" IsEnabled="{Binding CanPin}"
@@ -70,10 +70,10 @@
                                   VerticalAlignment="Center" Margin="0,0,6,0"
                                   ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_AlwaysTopTooltip]}">
                             <CheckBox.Content>
-                                <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" FontSize="13" Text="&#xE718;"/>
+                                <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBody}" Text="&#xE718;"/>
                             </CheckBox.Content>
                         </CheckBox>
-                        <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="13" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,4,0"
+                        <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,4,0"
                                    ToolTip="{Binding ConflictTooltip}" Visibility="{Binding IsConflict, Converter={StaticResource BoolToVis}}"/>
                         <Button Content="&#xE70F;" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_EditTooltip]}" Style="{StaticResource RuleIconButtonAccent}" Command="{Binding DataContext.Exclusions.EditRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                         <Button Content="&#xE74D;" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Exclusions_RemoveTooltip]}" Style="{StaticResource RuleIconButtonAccent}" Command="{Binding DataContext.Exclusions.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
@@ -95,7 +95,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="24"/><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="1" Text="&#xE8B7;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="14" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="&#xE8B7;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
                     <ComboBox Grid.Column="1" Margin="0,0,8,0" Height="28" Style="{StaticResource SettingsComboBox}"
                               ItemsSource="{Binding DataContext.Exclusions.EffectOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
                               SelectedValuePath="Value" DisplayMemberPath="Label"
@@ -117,7 +117,7 @@
                     <ColumnDefinition Width="40"/><ColumnDefinition Width="70"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEditEnabled}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding Kind}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="4" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
@@ -148,7 +148,7 @@
                 <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}"
                           IsEnabled="{Binding CanEditEnabled}"
                           VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding Drive, StringFormat={}{0}:}" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding Drive, StringFormat={}{0}:}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
                 <ComboBox x:Name="RowRefreshMode" Grid.Column="4"
@@ -188,7 +188,7 @@
                 <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}"
                           IsEnabled="{Binding CanEditEnabled}"
                           VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding DistroName}" FontSize="13" VerticalAlignment="Center" ToolTip="{Binding UncPath}"/>
+                <TextBlock Grid.Column="1" Text="{Binding DistroName}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" ToolTip="{Binding UncPath}"/>
                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
                 <ComboBox x:Name="RowRefreshMode" Grid.Column="4"
@@ -228,7 +228,7 @@
                 <CheckBox x:Name="RowIndexEnabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}"
                           IsEnabled="{Binding CanEditEnabled}"
                           VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="13" VerticalAlignment="Center" ToolTip="{Binding Path}"/>
+                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" ToolTip="{Binding Path}"/>
                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding ItemCount}" VerticalAlignment="Center"/>
                 <ComboBox x:Name="RowRefreshMode" Grid.Column="4"

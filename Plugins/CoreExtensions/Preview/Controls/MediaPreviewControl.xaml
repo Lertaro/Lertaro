@@ -53,14 +53,14 @@
                 <Path Width="56" Height="56" Stretch="Uniform" HorizontalAlignment="Center"
                       Fill="{DynamicResource EmptyPlaceholderIcon}"
                       Data="M9,3 L9,15.55 A3.5,3.5 0 1 0 11,18.7 L11,7 L18,5 L18,13.55 A3.5,3.5 0 1 0 20,16.7 L20,1 Z"/>
-                <TextBlock x:Name="TxtAudioTitle" Margin="0,12,0,0" FontSize="13" HorizontalAlignment="Center"
+                <TextBlock x:Name="TxtAudioTitle" Margin="0,12,0,0" FontSize="{DynamicResource FontSizeBody}" HorizontalAlignment="Center"
                            TextTrimming="CharacterEllipsis" MaxWidth="300" Foreground="{DynamicResource TextSecondary}"/>
             </StackPanel>
 
             <!-- Playback failed and no shell thumbnail could be recovered either -->
             <StackPanel x:Name="ErrorPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
                 <Image x:Name="ImgErrorIcon" Width="48" Height="48" HorizontalAlignment="Center"/>
-                <TextBlock x:Name="TxtError" Margin="0,10,0,0" FontSize="12" HorizontalAlignment="Center"
+                <TextBlock x:Name="TxtError" Margin="0,10,0,0" FontSize="{DynamicResource FontSizeBodySmall}" HorizontalAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="300" TextAlignment="Center"
                            Foreground="{DynamicResource ErrorBrush}"/>
             </StackPanel>
@@ -80,7 +80,7 @@
                 <Path x:Name="IconPlayPause" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextPrimary}"/>
             </Button>
 
-            <TextBlock x:Name="TxtCurrentTime" Grid.Column="1" Text="0:00" FontSize="11" VerticalAlignment="Center"
+            <TextBlock x:Name="TxtCurrentTime" Grid.Column="1" Text="0:00" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center"
                        Margin="6,0,8,0" Foreground="{DynamicResource TextSecondary}"/>
 
             <Grid x:Name="ScrubTrack" Grid.Column="2" VerticalAlignment="Center" Height="16" Cursor="Hand" Background="Transparent"
@@ -90,7 +90,7 @@
                         Width="0" Background="{DynamicResource AccentBlue}"/>
             </Grid>
 
-            <TextBlock x:Name="TxtDuration" Grid.Column="3" Text="0:00" FontSize="11" VerticalAlignment="Center"
+            <TextBlock x:Name="TxtDuration" Grid.Column="3" Text="0:00" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center"
                        Margin="8,0,4,0" Foreground="{DynamicResource TextSecondary}"/>
 
             <Button x:Name="BtnMute" Grid.Column="4" Style="{StaticResource TransportButton}" Click="BtnMute_Click">

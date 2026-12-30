@@ -51,7 +51,7 @@
     <Style TargetType="TextBox" BasedOn="{StaticResource ThemedTextBox}">
         <Setter Property="Padding" Value="6,2"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
     </Style>
     <DataTemplate x:Key="PluginInlineEditorTemplate">
         <Grid>
@@ -173,7 +173,7 @@
             <!-- Button fields: a plain action button (e.g. rebuild the plugin's index). The schema's
                  OnClick delegate runs on click; nothing is stored for the field itself. -->
             <DataTrigger Binding="{Binding IsButton}" Value="True">
-                <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><Button Command="{Binding ButtonClickCommand}" Content="{Binding Label}" Style="{StaticResource PrimarySettingsButton}" Height="26" MinWidth="96" Padding="10,0" FontSize="11" Cursor="Hand" VerticalAlignment="Center"/></DataTemplate></Setter.Value></Setter>
+                <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><Button Command="{Binding ButtonClickCommand}" Content="{Binding Label}" Style="{StaticResource PrimarySettingsButton}" Height="26" MinWidth="96" Padding="10,0" FontSize="{DynamicResource FontSizeCaption}" Cursor="Hand" VerticalAlignment="Center"/></DataTemplate></Setter.Value></Setter>
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -193,7 +193,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -247,16 +247,16 @@
          awkward gap between them; stacking keeps each field readable at any window width. -->
     <DataTemplate x:Key="ArrayDetailStackedFieldTemplate">
         <StackPanel Margin="0,0,0,14">
-            <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+            <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                        TextWrapping="Wrap" Margin="0,0,0,4" Visibility="{Binding Label, Converter={StaticResource StringToVis}}"/>
-            <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+            <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
                        Margin="0,0,0,6" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
             <!-- Two features answering to one trigger word, named at the field that is creating the
                  collision. An array item's sub-fields render through THIS template rather than the
                  implicit PluginConfigFieldViewModel one, so without this line every trigger word a plugin
                  configures inside an array (a web-search engine's keyword, a custom command, a file
                  filter) warned about nothing. -->
-            <TextBlock Text="{Binding ConflictWarning}" FontSize="10" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+            <TextBlock Text="{Binding ConflictWarning}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
                        Margin="0,0,0,6" Visibility="{Binding ConflictWarning, Converter={StaticResource StringToVis}}"/>
             <ctrl:InlineEditorHost AutoExpandEnabled="{Binding SupportsInlineEditing}"
                                    EditorTemplate="{StaticResource PluginInlineEditorTemplate}"
@@ -279,9 +279,9 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                            TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" Visibility="{Binding Label, Converter={StaticResource StringToVis}}"/>
-                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
                            MaxWidth="320" HorizontalAlignment="Left" Margin="0,2,0,0" Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
             </StackPanel>
             <CheckBox Grid.Column="1" IsChecked="{Binding Value, Mode=TwoWay}" VerticalAlignment="Center"/>

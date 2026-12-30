@@ -72,7 +72,7 @@
                                                            local:TextHighlighter.Text="{Binding Name}"
                                                            local:TextHighlighter.HighlightText="{Binding SearchQuery}"
                                                            local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
-                                                           FontSize="13"
+                                                           FontSize="{DynamicResource FontSizeBody}"
                                                            VerticalAlignment="Center"
                                                            helpers:MarqueeBehavior.EnableMarquee="True"/>
                                             </ScrollViewer>
@@ -92,7 +92,7 @@
                                                            local:TextHighlighter.Text="{Binding ParentDir}"
                                                            local:TextHighlighter.HighlightText="{Binding SearchQuery}"
                                                            local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
-                                                           FontSize="12"
+                                                           FontSize="{DynamicResource FontSizeBodySmall}"
                                                            VerticalAlignment="Center"
                                                            helpers:MarqueeBehavior.EnableMarquee="True"/>
                                             </ScrollViewer>
@@ -108,7 +108,7 @@
                                                    Background="Transparent"
                                                    VerticalAlignment="Stretch"
                                                    Foreground="{DynamicResource TextSecondary2}"
-                                                   FontSize="12"/>
+                                                   FontSize="{DynamicResource FontSizeBodySmall}"/>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
@@ -157,14 +157,14 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_ActionsTargetTitle]}" Foreground="{DynamicResource AccentBlue}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_ActionsTargetTitle]}" Foreground="{DynamicResource AccentBlue}" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <!-- ScrollViewer clips the target label while MarqueeBehavior reveals its natural width. -->
                             <ScrollViewer Grid.Column="1" Margin="0,0,12,0" Background="Transparent" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False"
                                           local:ScrollViewerHelper.BubbleMouseWheel="True">
-                                <TextBlock x:Name="TxtActionsTarget" Text="" Foreground="{DynamicResource TextPrimary}" FontSize="12" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtActionsTarget" Text="" Foreground="{DynamicResource TextPrimary}" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center"
                                            helpers:MarqueeBehavior.EnableMarquee="True"/>
                             </ScrollViewer>
-                            <TextBlock Grid.Column="2" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_EscBack]}" Foreground="{DynamicResource TextSecondary}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_EscBack]}" Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <!-- Quick-window-only action filter. It keeps the main query untouched. -->
@@ -179,15 +179,15 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                            Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="8,0,4,0"/>
                                 <Grid Grid.Column="1">
-                                    <TextBox x:Name="TxtActionsSearch" Background="Transparent" BorderThickness="0" FontSize="12"
+                                    <TextBox x:Name="TxtActionsSearch" Background="Transparent" BorderThickness="0" FontSize="{DynamicResource FontSizeBodySmall}"
                                              Foreground="{DynamicResource TextPrimary}"
                                              CaretBrush="{DynamicResource TextPrimary}"
                                              Padding="0,0,8,0" VerticalContentAlignment="Center"/>
                                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_ActionsSearchPlaceholder]}"
-                                               IsHitTestVisible="False" FontSize="12" VerticalAlignment="Center"
+                                               IsHitTestVisible="False" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextSecondary}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -222,7 +222,7 @@
                                Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_NoResult]}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               FontSize="13"
+                               FontSize="{DynamicResource FontSizeBody}"
                                Foreground="{DynamicResource TextSecondary2}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">

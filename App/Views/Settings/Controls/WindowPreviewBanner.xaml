@@ -31,7 +31,7 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Title, ElementName=RootBanner}"
-                               FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                               FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                VerticalAlignment="Center"/>
                     <Button Command="{Binding HotkeyLinkCommand, ElementName=RootBanner}"
                             CommandParameter="{Binding HotkeyLinkRoute, ElementName=RootBanner}"
@@ -43,7 +43,7 @@
                                         Background="{DynamicResource BadgeBackground}"
                                         BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
                                     <TextBlock Text="{Binding HotkeyText, ElementName=RootBanner}"
-                                               FontSize="11" Foreground="{DynamicResource BadgeText}"/>
+                                               FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource BadgeText}"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">

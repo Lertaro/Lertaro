@@ -153,7 +153,9 @@
                      Visibility="{Binding CategoryBarVisibility}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding DisplayName}" Opacity="0.85"/>
+                        <!-- No Opacity: the category foreground already carries the emphasis, and an
+                             element opacity below 1 drops the label out of ClearType. -->
+                        <TextBlock Text="{Binding DisplayName}"/>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

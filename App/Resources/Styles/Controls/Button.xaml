@@ -4,6 +4,7 @@
         <ResourceDictionary Source="../Tokens/Colors.xaml"/>
         <ResourceDictionary Source="../Tokens/Spacing.xaml"/>
         <ResourceDictionary Source="../Tokens/Motion.xaml"/>
+        <ResourceDictionary Source="../Tokens/Typography.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <!-- ═══════════ Settings Button Styles ═══════════ -->
@@ -18,7 +19,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
 
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>

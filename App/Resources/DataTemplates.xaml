@@ -6,6 +6,7 @@
                     xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Styles/Tokens/Colors.xaml"/>
+        <ResourceDictionary Source="Styles/Tokens/Typography.xaml"/>
         <ResourceDictionary Source="DataTemplates/ShortcutHintBadge.xaml"/>
         <ResourceDictionary Source="DataTemplates/InlineSearchResult.xaml"/>
         <ResourceDictionary Source="DataTemplates/ActionMenuItem.xaml"/>
@@ -14,7 +15,7 @@
     <!-- ═══════════ Search Result Item Template ═══════════ -->
     <DataTemplate x:Key="SearchResultTemplate" DataType="{x:Type app:AppSearchResult}">
         <DockPanel LastChildFill="True">
-            <TextBlock FontSize="12"
+            <TextBlock FontSize="{DynamicResource FontSizeBodySmall}"
                        Foreground="{DynamicResource AccentBlue}"
                        VerticalAlignment="Center"
                        Text="{Binding Name}">
@@ -64,7 +65,7 @@
                  inline search window's 12pt version. Docked to the Right so long title text in the
                  center never compresses or clips the badge. -->
             <ContentPresenter DockPanel.Dock="Right"
-                               TextElement.FontSize="11"
+                               TextElement.FontSize="{DynamicResource FontSizeCaption}"
                                Content="{Binding}"
                                ContentTemplate="{StaticResource ShortcutHintBadgeTemplate}"/>
 
@@ -80,7 +81,7 @@
                     <Border CornerRadius="4" IsHitTestVisible="False" Background="{DynamicResource HoverBackground}" Opacity="0.5"/>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_ResultFrequent]}"
                                Padding="7,2,7,2"
-                               FontSize="10"
+                               FontSize="{DynamicResource FontSizeCaptionSmall}"
                                Foreground="{DynamicResource TextSecondary}"
                                VerticalAlignment="Center"/>
                 </Grid>
@@ -121,7 +122,7 @@
                                         <Setter Property="FontSize" Value="{Binding ScaledNameFontSize}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsEmptyResult}" Value="True">
-                                        <Setter Property="FontSize" Value="24"/>
+                                        <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplaySmall}"/>
                                         <Setter Property="TextAlignment" Value="Center"/>
                                         <Setter Property="HorizontalAlignment" Value="Stretch"/>
                                     </DataTrigger>

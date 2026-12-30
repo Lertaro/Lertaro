@@ -14,7 +14,7 @@ internal static class SpaceAnalyzerBreadcrumbFactory
     {
         Text = "\uE76C",
         FontFamily = AppTypography.IconFont,
-        FontSize = 9,
+        FontSize = AppTypography.ResolveFontSize("FontSizeGlyphSmall", 9),
         Foreground = (Brush)resourceOwner.FindResource("TextSecondary"),
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(1, 0, 1, 0)

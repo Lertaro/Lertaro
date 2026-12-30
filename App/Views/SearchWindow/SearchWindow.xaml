@@ -83,7 +83,7 @@
                             <!-- No dedicated drag grip: the header itself is the grab area now, and the
                                  logo has its own click handler now, so it stays out of the drag gesture. -->
                             <!-- Shared SearchBoxControl component -->
-                            <app:SearchBoxControl x:Name="SearchBox" FontSize="15" Padding="0" Height="26"
+                            <app:SearchBoxControl x:Name="SearchBox" FontSize="{DynamicResource FontSizeSubtitle}" Padding="0" Height="26"
                                                   LeftIconSize="26" RightIconSize="26"
                                                   IsIconOnLeft="True" IsIconClickable="True" IconClickHint="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[SearchWindow_LogoClickHint]}" SearchText="{Binding AdvancedQuery, Mode=TwoWay}" IsServiceRunning="{Binding IsServiceConnected}"/>
                         </Grid>
@@ -202,7 +202,7 @@
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_NoResult]}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
-                                   FontSize="16"
+                                   FontSize="{DynamicResource FontSizeTitleSmall}"
                                    Foreground="{DynamicResource TextSecondary2}"
                                    >
                             <TextBlock.Style>
@@ -247,12 +247,12 @@
                             <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentColor}"
                                      Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtResultCount" Text="{Binding ResultCountText}"
-                                       FontSize="12" FontWeight="Medium"
+                                       FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Medium"
                                        Foreground="{DynamicResource TextSecondary2}"
                                        
                                        VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtSelectedResultCount"
-                                       FontSize="12" FontWeight="Medium"
+                                       FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="Medium"
                                        Foreground="{DynamicResource TextSecondary2}"
                                        Visibility="Collapsed"
                                        Margin="12,0,0,0"
@@ -261,7 +261,7 @@
                         <!-- Keyboard hint -->
                         <TextBlock Grid.Column="2"
                                    Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Search_HintKeyboard]}"
-                                   FontSize="11"
+                                   FontSize="{DynamicResource FontSizeCaption}"
                                    Foreground="{DynamicResource TextSecondary2}"
                                    
                                    VerticalAlignment="Center"/>

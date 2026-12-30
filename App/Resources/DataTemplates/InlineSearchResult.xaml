@@ -7,6 +7,7 @@
                     xmlns:services="clr-namespace:Lertaro.App.Services">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="../Styles/Tokens/Colors.xaml"/>
+        <ResourceDictionary Source="../Styles/Tokens/Typography.xaml"/>
         <ResourceDictionary Source="ShortcutHintBadge.xaml"/>
     </ResourceDictionary.MergedDictionaries>
     <local:SplitColumnsConverter x:Key="SplitColumnsConverter"/>
@@ -45,7 +46,7 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <TextBlock FontSize="12"
+                <TextBlock FontSize="{DynamicResource FontSizeBodySmall}"
                        Foreground="{DynamicResource AccentBlue}"
                        VerticalAlignment="Center"
                        Text="{Binding Name}"/>
@@ -139,7 +140,7 @@
                                    local:TextHighlighter.HighlightText="{Binding SearchQuery}"
                                    local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
                                    helpers:MarqueeBehavior.EnableMarquee="True"
-                                   FontSize="14"
+                                   FontSize="{DynamicResource FontSizeBodyLarge}"
                                    VerticalAlignment="Center">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -177,7 +178,7 @@
                             </Style>
                         </ScrollViewer.Style>
                         <TextBlock 
-                                   FontSize="11"
+                                   FontSize="{DynamicResource FontSizeCaption}"
                                    Foreground="{DynamicResource TextSecondary}"
                                    VerticalAlignment="Center"
                                    helpers:MarqueeBehavior.EnableMarquee="True"
@@ -224,7 +225,7 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
                                     <!-- Separator line (hidden for the first column) -->
-                                    <TextBlock Text="  │  " Foreground="{DynamicResource TextSecondary}" Opacity="0.4" VerticalAlignment="Center" FontSize="13">
+                                    <TextBlock Text="  │  " Foreground="{DynamicResource TextSecondary}" Opacity="0.4" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeBody}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>
@@ -237,7 +238,7 @@
                                     </TextBlock>
                                     <!-- Column text -->
                                     <TextBlock 
-                                               FontSize="14"
+                                               FontSize="{DynamicResource FontSizeBodyLarge}"
                                                Foreground="{DynamicResource TextPrimary}"
                                                VerticalAlignment="Center"
                                                local:TextHighlighter.Text="{Binding}"
@@ -252,7 +253,7 @@
                 <!-- Empty Result View -->
                 <TextBlock Text="{Binding Name}"
                            Foreground="{DynamicResource TextPrimary}"
-                           FontSize="14"
+                           FontSize="{DynamicResource FontSizeBodyLarge}"
                            TextAlignment="Center"
                            HorizontalAlignment="Stretch">
                     <TextBlock.Style>
@@ -280,7 +281,7 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border Background="Transparent">
                                         <TextBlock FontFamily="{DynamicResource AppIconFontFamily}" Text="&#xE8B7;"
-                                                   FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                   FontSize="{DynamicResource FontSizeSubtitle}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                     </Border>
                                 </ControlTemplate>
                             </Setter.Value>
@@ -307,7 +308,7 @@
                  12pt badge text stays exactly what it was before the badge was shared with the
                  full/quick search window's 11pt version. -->
             <ContentPresenter Grid.Column="3"
-                               TextElement.FontSize="12"
+                               TextElement.FontSize="{DynamicResource FontSizeBodySmall}"
                                Content="{Binding}"
                                ContentTemplate="{StaticResource ShortcutHintBadgeTemplate}"/>
         </Grid>

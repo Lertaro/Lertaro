@@ -58,7 +58,7 @@
                                              smallest tabs in the app, and the padding is the target now
                                              that the style's template actually hit-tests it. The gap
                                              between tabs absorbs the width, so nothing moves. -->
-                                        <Setter Property="FontSize" Value="12"/>
+                                        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
                                         <Setter Property="Padding" Value="6,3,6,8"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -74,7 +74,7 @@
                                  strip, not about them. Same glyph and the same treatment the startup
                                  panel's own close carries. -->
                             <Button Content="&#xE711;" Command="{Binding CloseCommand}"
-                                    Margin="6,0,0,7" Width="13" Height="13" FontSize="8"
+                                    Margin="6,0,0,7" Width="13" Height="13" FontSize="{DynamicResource FontSizeGlyphExtraSmall}"
                                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_CloseWorkspaceTooltip]}"
                                     VerticalAlignment="Bottom"
                                     Style="{StaticResource QuickPanelTabCloseStyle}"/>

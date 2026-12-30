@@ -11,7 +11,7 @@
                     <Border x:Name="Bar" Background="Transparent" CornerRadius="6" Padding="8,3,8,3">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name="Chevron" Grid.Column="0" Text="&#xE70D;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="9"
+                            <TextBlock x:Name="Chevron" Grid.Column="0" Text="&#xE70D;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeGlyphSmall}"
                                        Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
                         </Grid>
@@ -48,14 +48,14 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlue}"
+                        <TextBlock FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlue}"
                                    VerticalAlignment="Center" Text="{Binding Title}"
                                    Visibility="{Binding ShowsHeading, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock FontSize="11" Margin="6,0,0,0" Foreground="{DynamicResource TextSecondary2}"
+                        <TextBlock FontSize="{DynamicResource FontSizeCaption}" Margin="6,0,0,0" Foreground="{DynamicResource TextSecondary2}"
                                    VerticalAlignment="Center" Text="{Binding Count, StringFormat=({0})}"
                                    Visibility="{Binding ShowsHeading, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" FontSize="11" Margin="10,0,0,0"
+                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FontSizeCaption}" Margin="10,0,0,0"
                                Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Text="{Binding FolderPath}"/>
                     <Border Grid.Column="2" Height="1" Margin="10,0,10,0" VerticalAlignment="Center"

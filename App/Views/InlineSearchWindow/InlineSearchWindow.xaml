@@ -57,7 +57,7 @@
                             Visibility="Collapsed">
                         <TextBlock x:Name="PathPreviewTextBlock"
                                    Foreground="{DynamicResource TextSecondary2}"
-                                   FontSize="12"
+                                   FontSize="{DynamicResource FontSizeBodySmall}"
                                    TextWrapping="Wrap"
                                    LineHeight="16"/>
                     </Border>
@@ -88,7 +88,7 @@
                             CornerRadius="{StaticResource CornerRadiusWindowBottom}"
                             Padding="12,8,12,8">
                         <StackPanel>
-                            <local:SearchBoxControl x:Name="SearchBox" FontSize="14" Padding="0" IsIconOnLeft="False"
+                            <local:SearchBoxControl x:Name="SearchBox" FontSize="{DynamicResource FontSizeBodyLarge}" Padding="0" IsIconOnLeft="False"
                                                     SearchText="{Binding SearchQuery, Mode=TwoWay}" IsServiceRunning="{Binding IsServiceConnected}"/>
                             <!-- First-time dismissible gesture hint; hides permanently once dismissed. -->
                             <Border x:Name="GestureHintBar" Visibility="Collapsed" Margin="0,6,0,0" Padding="8,4" CornerRadius="4"
@@ -98,7 +98,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                    <TextBlock Grid.Column="0" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}"
                                                TextWrapping="Wrap" VerticalAlignment="Center"
                                                Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[InlineSearch_GestureHintBanner]}"/>
                                     <Button x:Name="BtnDismissGestureHint" Grid.Column="1" Width="20" Height="20" Margin="6,0,0,0"
@@ -108,7 +108,7 @@
                                         <Button.Template>
                                             <ControlTemplate TargetType="Button">
                                                 <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
-                                                    <TextBlock x:Name="Glyph" Text="&#xE711;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="9"
+                                                    <TextBlock x:Name="Glyph" Text="&#xE711;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeGlyphSmall}"
                                                                Foreground="{DynamicResource TextSecondary}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>

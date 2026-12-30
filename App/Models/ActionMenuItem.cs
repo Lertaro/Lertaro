@@ -84,9 +84,9 @@ public class ActionMenuItem : INotifyPropertyChanged
     // Base content sizes (match ActionMenuItem.xaml) and their scaled variants, used only by
     // the quick window so its action list scales with the configured search box height.
     private const double BaseIconSize = 16;
-    private const double BaseTextFontSize = 13;
-    private const double BaseSectionFontSize = 12;
-    private const double BaseShortcutFontSize = 11;
+    private static readonly double BaseTextFontSize = Services.AppTypography.ResolveFontSize("FontSizeBody", 13);
+    private static readonly double BaseSectionFontSize = Services.AppTypography.ResolveFontSize("FontSizeBodySmall", 12);
+    private static readonly double BaseShortcutFontSize = Services.AppTypography.ResolveFontSize("FontSizeCaption", 11);
 
     // Was UiMetrics.ScaledNormalRowHeight as-is (matching the results list's own row height, so the two
     // lists read as the same size when flipping between them) -- deliberately broken by request: a

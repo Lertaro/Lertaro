@@ -28,7 +28,7 @@
     <Border x:Name="Surface" Height="36" Padding="12,0" Background="{DynamicResource ContentBg}"
             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
         <TextBlock x:Name="Line"
-                   FontSize="12"
+                   FontSize="{DynamicResource FontSizeBodySmall}"
                    VerticalAlignment="Center"
                    TextTrimming="CharacterEllipsis"
                    Foreground="{DynamicResource TextPrimary}"/>

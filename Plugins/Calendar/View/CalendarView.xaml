@@ -37,7 +37,7 @@
                     <ColumnDefinition Width="280"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="MonthTitleText" FontSize="16" FontWeight="SemiBold"
+                <TextBlock x:Name="MonthTitleText" FontSize="{DynamicResource FontSizeTitleSmall}" FontWeight="SemiBold"
                            VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}"/>
 
                 <!-- Star sizing needs a container whose width is already known, which a StackPanel never
@@ -55,16 +55,16 @@
                     </Grid.ColumnDefinitions>
 
                     <Button x:Name="PinButton" Grid.Column="0" MinWidth="0" Margin="0"
-                            Content="&#xE718;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="20"
+                            Content="&#xE718;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitleLarge}"
                             Style="{DynamicResource SettingsButton}" Padding="8,2" Click="Pin_Click"/>
                     <Button x:Name="PrevMonthButton" Grid.Column="1" MinWidth="0" Margin="6,0,0,0"
-                            Content="&#xE76B;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="16"
+                            Content="&#xE76B;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitleSmall}"
                             Style="{DynamicResource SettingsButton}" Padding="8,2" Click="PrevMonth_Click"/>
                     <Button x:Name="TodayButton" Grid.Column="2" MinWidth="0" Margin="6,0,0,0"
-                            FontSize="16" Style="{DynamicResource SettingsButton}"
+                            FontSize="{DynamicResource FontSizeTitleSmall}" Style="{DynamicResource SettingsButton}"
                             Padding="10,2" Click="Today_Click"/>
                     <Button x:Name="NextMonthButton" Grid.Column="3" MinWidth="0" Margin="6,0,0,0"
-                            Content="&#xE76C;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="16"
+                            Content="&#xE76C;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitleSmall}"
                             Style="{DynamicResource SettingsButton}" Padding="8,2" Click="NextMonth_Click"/>
                 </Grid>
             </Grid>
@@ -111,7 +111,7 @@
                                                      Fill="{DynamicResource AccentBlue}"
                                                      Visibility="{Binding IsToday, Converter={StaticResource BoolToVis}}"/>
                                             <TextBlock x:Name="DayNumber" Text="{Binding Day}"
-                                                       FontSize="16" HorizontalAlignment="Center"
+                                                       FontSize="{DynamicResource FontSizeTitleSmall}" HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"
                                                        Foreground="{DynamicResource TextPrimary}"/>
                                         </Grid>
@@ -128,7 +128,7 @@
                                                  both read through it. BadgeText is the pack's own
                                                  on-BadgeBackground text colour, so it stays strong in all
                                                  five, where the muted TextSecondary it used is not. -->
-                                            <TextBlock Text="{Binding DutyBadgeText}" FontSize="11"
+                                            <TextBlock Text="{Binding DutyBadgeText}" FontSize="{DynamicResource FontSizeCaption}"
                                                        FontWeight="SemiBold"
                                                        HorizontalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"
@@ -136,7 +136,7 @@
                                         </Border>
 
                                         <TextBlock x:Name="SubLabel" Grid.Row="1" Text="{Binding SubLabel}"
-                                                   FontSize="13" Margin="0,1,0,0"
+                                                   FontSize="{DynamicResource FontSizeBody}" Margin="0,1,0,0"
                                                    HorizontalAlignment="Center"
                                                    Foreground="{DynamicResource TextSecondary}"/>
                                     </Grid>
@@ -191,7 +191,7 @@
                 <Grid>
                     <TextBlock x:Name="SelectedDateText" Margin="0,0,0,4"
                                VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}"/>
-                    <TextBlock x:Name="FootnoteText" HorizontalAlignment="Right" FontSize="11"
+                    <TextBlock x:Name="FootnoteText" HorizontalAlignment="Right" FontSize="{DynamicResource FontSizeCaption}"
                                VerticalAlignment="Center" Visibility="Collapsed"
                                Foreground="{DynamicResource TextSecondary}"/>
                 </Grid>
@@ -295,7 +295,7 @@
                     <TextBox x:Name="ReminderText" Grid.Column="2" Margin="6,0"
                              VerticalContentAlignment="Center" KeyDown="ReminderText_KeyDown"/>
                     <Button x:Name="AddReminderButton" Grid.Column="3" IsDefault="True"
-                            Style="{DynamicResource PrimarySettingsButton}" FontSize="12" Padding="12,4"
+                            Style="{DynamicResource PrimarySettingsButton}" FontSize="{DynamicResource FontSizeBodySmall}" Padding="12,4"
                             Click="AddReminder_Click"/>
                 </Grid>
             </Grid>

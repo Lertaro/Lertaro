@@ -68,7 +68,7 @@
                         <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource ErrorBackground}"
                                 Visibility="{Binding Service.ErrorIconVisibility}">
                             <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                       Foreground="{DynamicResource ErrorBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource ErrorBrush}" FontSize="{DynamicResource FontSizeBodyLarge}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource SuccessBadgeBackground}">
                             <Border.Style>
@@ -82,14 +82,14 @@
                                 </Style>
                             </Border.Style>
                             <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                       Foreground="{DynamicResource SuccessBadgeText}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource SuccessBadgeText}" FontSize="{DynamicResource FontSizeBodyLarge}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Service.LoadingTitle}" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding Service.LoadingTitle}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}"/>
-                        <TextBlock Text="{Binding Service.LoadingStats}" FontSize="11"
+                        <TextBlock Text="{Binding Service.LoadingStats}" FontSize="{DynamicResource FontSizeCaption}"
                                    Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     </StackPanel>
 
@@ -98,7 +98,7 @@
                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Service_ActionInstall]}"
                                 Command="{Binding Service.InstallServiceCommand}"
                                 Visibility="{Binding Service.InstallButtonVisibility}"/>
-                        <Button Style="{StaticResource LinkButton}" FontSize="12"
+                        <Button Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeBodySmall}"
                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_OpenDiagnostics]}"
                                 Command="{Binding Navigation.NavigateCommand}" CommandParameter="System/Diagnostics"/>
                     </StackPanel>
@@ -116,17 +116,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE765;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="18"
+                        <TextBlock Text="&#xE765;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitle}"
                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardHotkeyTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardHotkeyDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <Border Grid.Column="2" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="8,0,0,0"
                                 Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
-                            <TextBlock Text="{Binding Hotkeys.ToggleHotkeyDisplayValue}" FontSize="11" Foreground="{DynamicResource BadgeText}"/>
+                            <TextBlock Text="{Binding Hotkeys.ToggleHotkeyDisplayValue}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource BadgeText}"/>
                         </Border>
                     </Grid>
                 </Button>
@@ -139,11 +139,11 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE7E8;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="18"
+                        <TextBlock Text="&#xE7E8;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitle}"
                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardStartupTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardStartupDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,3,8,0"/>
                         </StackPanel>
@@ -160,11 +160,11 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE790;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="18"
+                        <TextBlock Text="&#xE790;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitle}"
                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardAppearanceTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardAppearanceDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,3,0,0"/>
                         </StackPanel>
@@ -179,11 +179,11 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="18"
+                        <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitle}"
                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardContentSearchTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardContentSearchDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,3,0,0"/>
                         </StackPanel>
@@ -198,11 +198,11 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE74C;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="18"
+                        <TextBlock Text="&#xE74C;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitle}"
                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardPortableAppsTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardPortableAppsDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,3,0,0"/>
                         </StackPanel>
@@ -217,11 +217,11 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE8CB;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="18"
+                        <TextBlock Text="&#xE8CB;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeTitle}"
                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardRulesTitle]}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                       FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_CardRulesDesc]}"
                                        Style="{StaticResource SettingsHintText}" Margin="0,3,0,0"/>
                         </StackPanel>
@@ -238,7 +238,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_QuickGuideTitle]}"
-                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                   FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Home_QuickGuideDesc]}"
                                    Style="{StaticResource SettingsHintText}" Margin="0,2,12,0"/>
                     </StackPanel>

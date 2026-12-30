@@ -69,7 +69,7 @@ internal static class QuickNavigationMenuContentExtensions
         {
             Text = text,
             Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("AccentBlue"),
-            FontSize = 11,
+            FontSize = AppTypography.ResolveFontSize("FontSizeCaption", 11),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };

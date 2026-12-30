@@ -27,7 +27,7 @@
         <Border Style="{StaticResource SettingsCard}" Margin="0">
             <StackPanel>
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardStartupTitle]}"
-                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                           FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
 
                 <CheckBox x:Name="RowStartup"
                           Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_Startup]}"
@@ -44,7 +44,7 @@
                     <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
                             Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_EffectHookReload]}"
-                                   FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                   FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource BadgeText}"/>
                     </Border>
                 </StackPanel>
                 <Expander Style="{StaticResource SettingsHintExpander}" Margin="24,0,0,4"
@@ -64,8 +64,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CardUpdatesTitle]}"
-                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" Style="{StaticResource LinkButton}" FontSize="12"
+                               FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeBodySmall}"
                             Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[System_CheckUpdateNow]}"
                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="System/BackupAbout"/>
                 </Grid>

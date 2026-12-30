@@ -67,7 +67,7 @@
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                             <Image x:Name="TitleBarLogo" Width="20" Height="20" Margin="0,0,10,0"/>
                             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Title]}"
-                                        FontSize="14" FontWeight="SemiBold"
+                                        FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"/>
                         </StackPanel>
 
@@ -83,17 +83,17 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                            Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="8,0,4,0"/>
                                 <Grid Grid.Column="1">
-                                    <TextBox x:Name="TxtSettingsSearch" Background="Transparent" BorderThickness="0" FontSize="12"
+                                    <TextBox x:Name="TxtSettingsSearch" Background="Transparent" BorderThickness="0" FontSize="{DynamicResource FontSizeBodySmall}"
                                              Foreground="{DynamicResource TextPrimary}"
                                              CaretBrush="{DynamicResource TextPrimary}"
                                              Padding="0,0,8,0" VerticalContentAlignment="Center"
                                              TextChanged="TxtSettingsSearch_TextChanged"
                                              PreviewKeyDown="TxtSettingsSearch_KeyDown"/>
                                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SearchPlaceholder]}"
-                                               IsHitTestVisible="False" FontSize="12" VerticalAlignment="Center"
+                                               IsHitTestVisible="False" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextSecondary}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -157,20 +157,20 @@
                                                            local:TextHighlighter.Text="{Binding Label}"
                                                            local:TextHighlighter.HighlightText="{Binding Text, ElementName=TxtSettingsSearch}"
                                                            local:TextHighlighter.HighlightBrush="{DynamicResource AccentBlue}"
-                                                           FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                           FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                                 <Border Grid.Column="1" Margin="8,0,0,0" Padding="6,1" CornerRadius="4"
                                                         Background="{DynamicResource BadgeBackground}"
                                                         BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1"
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding MatchedAlias, Converter={StaticResource StringToVis}}">
-                                                    <TextBlock Text="{Binding MatchedAlias}" FontSize="10" Foreground="{DynamicResource BadgeText}"/>
+                                                    <TextBlock Text="{Binding MatchedAlias}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource BadgeText}"/>
                                                 </Border>
                                             </Grid>
-                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                            <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeCaption}"
                                                        Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"
                                                        TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding Description, Converter={StaticResource StringToVis}}"/>
-                                            <TextBlock Text="{Binding SectionLabel}" FontSize="10"
+                                            <TextBlock Text="{Binding SectionLabel}" FontSize="{DynamicResource FontSizeCaptionSmall}"
                                                        Foreground="{DynamicResource TextSecondary2}" Margin="0,2,0,0"
                                                        TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
@@ -181,25 +181,25 @@
                                 <TextBlock x:Name="TxtSearchNoResults"
                                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_SearchNoResults]}"
                                            TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextSecondary2}" FontSize="12"/>
+                                           Foreground="{DynamicResource TextSecondary2}" FontSize="{DynamicResource FontSizeBodySmall}"/>
                                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_NoResultsTipTitle]}"
-                                           Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,8,0,6"/>
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeCaption}" Margin="0,8,0,6"/>
                                 <WrapPanel>
                                     <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_PortableApps]}"
                                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/AppSources"
-                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="{DynamicResource FontSizeCaption}"/>
                                     <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_ContentSearch]}"
                                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="Index/ContentSearch"
-                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="{DynamicResource FontSizeCaption}"/>
                                     <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_Ranking]}"
                                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="Index/Exclusions"
-                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="{DynamicResource FontSizeCaption}"/>
                                     <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_Hotkey]}"
                                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="Hotkeys/Global"
-                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="{DynamicResource FontSizeCaption}"/>
                                     <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_QuickJump_Elevated]}"
                                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="System/StartupUpdates"
-                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="11"/>
+                                            Style="{StaticResource SettingsButton}" Margin="0,0,6,6" Padding="8,4" FontSize="{DynamicResource FontSizeCaption}"/>
                                 </WrapPanel>
                             </StackPanel>
                         </StackPanel>
@@ -216,7 +216,7 @@
                         <DockPanel LastChildFill="True">
                             <ListBox x:Name="LstSectionsBottom" DockPanel.Dock="Bottom" BorderThickness="0" Background="Transparent"
                                      Margin="0,0,0,8"
-                                     FontSize="15"
+                                     FontSize="{DynamicResource FontSizeSubtitle}"
                                      ItemContainerStyle="{StaticResource SettingsSidebarItemStyle}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
@@ -236,7 +236,7 @@
                             </ListBox>
                             <Border DockPanel.Dock="Bottom" Height="1" Background="{DynamicResource BorderColor}" Margin="8,4"/>
                             <ListBox x:Name="LstSections" BorderThickness="0" Background="Transparent" Margin="0,8"
-                                 FontSize="15"
+                                 FontSize="{DynamicResource FontSizeSubtitle}"
                                  ItemContainerStyle="{StaticResource SettingsSidebarItemStyle}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -314,11 +314,11 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding ApplyErrorMessage}" Foreground="{DynamicResource ErrorBrush}"
-                                               FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                    <Button Grid.Column="1" Style="{StaticResource SettingsButton}" Padding="10,4" FontSize="11" Margin="0,0,6,0"
+                                               FontSize="{DynamicResource FontSizeBodySmall}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Grid.Column="1" Style="{StaticResource SettingsButton}" Padding="10,4" FontSize="{DynamicResource FontSizeCaption}" Margin="0,0,6,0"
                                             Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_RetryApply]}"
                                             Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}"/>
-                                    <Button Grid.Column="2" Style="{StaticResource LinkButton}" FontSize="11" VerticalAlignment="Center"
+                                    <Button Grid.Column="2" Style="{StaticResource LinkButton}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center"
                                             Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Close]}"
                                             Command="{Binding DismissApplyErrorCommand}"/>
                                 </Grid>

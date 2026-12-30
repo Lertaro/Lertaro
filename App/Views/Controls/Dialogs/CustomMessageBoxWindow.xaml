@@ -46,7 +46,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                             <Image x:Name="TitleBarLogo" Width="16" Height="16" Margin="0,0,8,0"/>
                             <TextBlock x:Name="TxtTitle" Text="Lertaro"
-                                        FontSize="13" FontWeight="SemiBold"
+                                        FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <!-- Title Bar (no close button needed for simple alert message boxes) -->
@@ -62,7 +62,7 @@
 
                     <!-- Icon -->
                     <TextBlock x:Name="TxtIcon" Grid.Column="0" 
-                               FontFamily="{DynamicResource AppIconFontFamily}" FontSize="28"
+                               FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeDisplayMedium}"
                                VerticalAlignment="Top" Margin="0,2,0,0"/>
 
                     <!-- Message Text: scrolls instead of growing the window past the screen for long
@@ -70,7 +70,7 @@
                     <ScrollViewer Grid.Column="1" MaxHeight="400" VerticalScrollBarVisibility="Auto"
                                   VerticalAlignment="Center" Margin="14,0,0,0">
                         <TextBlock x:Name="TxtMessage"
-                                   TextWrapping="Wrap" FontSize="14" LineHeight="20"
+                                   TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBodyLarge}" LineHeight="20"
                                    Foreground="{DynamicResource TextPrimary2}"/>
                     </ScrollViewer>
                 </Grid>

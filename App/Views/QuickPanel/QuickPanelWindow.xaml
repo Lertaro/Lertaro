@@ -115,7 +115,7 @@
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
-                                    <TextBlock x:Name="Glyph" Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                    <TextBlock x:Name="Glyph" Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                                Foreground="{DynamicResource TextSecondary2}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
@@ -240,7 +240,7 @@
                              covers the case where nothing anywhere has anything; this covers the one
                              where it opened for another tab's sake and this one is bare. -->
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickPanel_Empty]}"
-                                   Foreground="{DynamicResource TextSecondary2}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondary2}" FontSize="{DynamicResource FontSizeBodySmall}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">

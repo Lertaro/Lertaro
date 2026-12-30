@@ -33,7 +33,7 @@ internal static class ResultsControlColumns
                 var textBlockFactory = new FrameworkElementFactory(typeof(TextBlock));
                 textBlockFactory.SetBinding(TextBlock.TextProperty, binding);
                 textBlockFactory.SetValue(TextBlock.ForegroundProperty, new DynamicResourceExtension("TextSecondary2"));
-                textBlockFactory.SetValue(TextBlock.FontSizeProperty, 12.0);
+                textBlockFactory.SetValue(TextBlock.FontSizeProperty, AppTypography.ResolveFontSize("FontSizeBodySmall", 12));
                 textBlockFactory.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
                 // A TextBlock with no Background is only hit-testable over its rendered glyphs (WPF's
                 // usual "empty space in an unpainted element passes mouse input through" rule), which is

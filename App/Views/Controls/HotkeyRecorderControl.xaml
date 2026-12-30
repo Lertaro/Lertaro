@@ -9,7 +9,7 @@
             <VisualBrush.Visual>
                 <Label Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_RecorderPlaceholder]}"
                        Foreground="{DynamicResource TextSecondary}"
-                       FontSize="12"/>
+                       FontSize="{DynamicResource FontSizeBodySmall}"/>
             </VisualBrush.Visual>
         </VisualBrush>
         <Style x:Key="RecorderBoxStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -17,7 +17,7 @@
             <Setter Property="Padding" Value="6,2,20,2"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
             <Style.Triggers>
                 <Trigger Property="Text" Value="">
                     <Setter Property="Background" Value="{StaticResource PlaceholderBrush}"/>
@@ -46,7 +46,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <TextBlock Text="&#x2715;" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        <TextBlock Text="&#x2715;" FontSize="{DynamicResource FontSizeCaptionSmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Foreground="{TemplateBinding Foreground}"/>
                     </ControlTemplate>
                 </Setter.Value>
@@ -65,7 +65,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <TextBlock Text="&#x21BA;" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        <TextBlock Text="&#x21BA;" FontSize="{DynamicResource FontSizeBodySmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Foreground="{TemplateBinding Foreground}"/>
                     </ControlTemplate>
                 </Setter.Value>

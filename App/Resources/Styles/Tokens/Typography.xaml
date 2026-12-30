@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ═══════════ Typography Tokens ═══════════
+         Every literal font size in App XAML resolves to one of these tokens (DIPs). XAML references
+         them with DynamicResource so a future text-scale preference can replace the values live;
+         code-behind reads them through AppTypography.ResolveFontSize with the same value as fallback.
+         Computed sizes (search-bar-driven result rows, treemap labels) still go through
+         AppTypography.SnapFontSize / UiMetrics and are not part of this static scale.
+         The two off-scale sizes that used to exist (17 in the font preview, 34 in the empty-state
+         icon) fold onto 16 and 36 so the scale has no one-off rungs. -->
+
+    <!-- Decorative glyph sizes for the icon font (chevrons, badges, empty-state marks). -->
+    <sys:Double x:Key="FontSizeGlyphTiny">7</sys:Double>
+    <sys:Double x:Key="FontSizeGlyphExtraSmall">8</sys:Double>
+    <sys:Double x:Key="FontSizeGlyphSmall">9</sys:Double>
+
+    <!-- Small supporting text: badges, dense metadata, compact control labels. -->
+    <sys:Double x:Key="FontSizeCaptionSmall">10</sys:Double>
+    <sys:Double x:Key="FontSizeCaption">11</sys:Double>
+
+    <!-- Main text scale: secondary copy, default controls, emphasis, group headings. -->
+    <sys:Double x:Key="FontSizeBodySmall">12</sys:Double>
+    <sys:Double x:Key="FontSizeBody">13</sys:Double>
+    <sys:Double x:Key="FontSizeBodyLarge">14</sys:Double>
+    <sys:Double x:Key="FontSizeSubtitle">15</sys:Double>
+    <sys:Double x:Key="FontSizeTitleSmall">16</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">18</sys:Double>
+    <sys:Double x:Key="FontSizeTitleLarge">20</sys:Double>
+    <sys:Double x:Key="FontSizeHeadline">22</sys:Double>
+
+    <!-- Display sizes: empty states, large glyphs, page-level headings. -->
+    <sys:Double x:Key="FontSizeDisplaySmall">24</sys:Double>
+    <sys:Double x:Key="FontSizeDisplayMedium">28</sys:Double>
+    <sys:Double x:Key="FontSizeDisplay">32</sys:Double>
+    <sys:Double x:Key="FontSizeDisplayLarge">36</sys:Double>
+
+</ResourceDictionary>

@@ -58,8 +58,8 @@
                 </Grid.ColumnDefinitions>
                 <Image x:Name="ImgFileIcon" Grid.Column="0" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtFileName" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="TxtFilePath" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="TxtFileName" FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="TxtFilePath" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                 </StackPanel>
                 <Button x:Name="BtnQuickLookSettings" Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0"
                         Focusable="False" VerticalAlignment="Center" Cursor="Hand"
@@ -69,7 +69,7 @@
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
-                                <TextBlock x:Name="Glyph" Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                <TextBlock x:Name="Glyph" Text="&#xE713;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                            Foreground="{DynamicResource TextSecondary}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
@@ -84,7 +84,7 @@
                 </Button>
                 <!-- Affordance only; the drag target is the whole row above, not just these bars. -->
                 <TextBlock x:Name="TxtDragGrip" Grid.Column="3" Text="&#xE76F;" FontFamily="{DynamicResource AppIconFontFamily}"
-                           FontSize="14" Foreground="{DynamicResource TextSecondary}" Opacity="0.5"
+                           FontSize="{DynamicResource FontSizeBodyLarge}" Foreground="{DynamicResource TextSecondary}" Opacity="0.5"
                            VerticalAlignment="Center" Margin="6,0,0,0" IsHitTestVisible="False"/>
             </Grid>
 
@@ -105,8 +105,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Border Grid.ColumnSpan="2" Height="1" VerticalAlignment="Top" Background="{DynamicResource SeparatorBrush}" Margin="0,-8,0,8"/>
-                <TextBlock x:Name="TxtFooterSize" Grid.Column="0" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
-                <TextBlock x:Name="TxtFooterDate" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
+                <TextBlock x:Name="TxtFooterSize" Grid.Column="0" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock x:Name="TxtFooterDate" Grid.Column="1" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
             </Grid>
         </Grid>
     </Border>

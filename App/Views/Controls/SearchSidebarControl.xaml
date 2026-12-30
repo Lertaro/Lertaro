@@ -49,7 +49,7 @@
                                             </Style>
                                         </Button.Style>
                                     </Button>
-                                    <TextBlock Text="{Binding Header}" FontSize="11" FontWeight="Bold"
+                                    <TextBlock Text="{Binding Header}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
                                                Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <!-- ItemsControl (not ListBox): each item toggles its own IsSelected
@@ -66,16 +66,16 @@
                                                           IsChecked="{Binding IsSelected, Mode=TwoWay}">
                                                 <DockPanel LastChildFill="True">
                                                     <Grid DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,10,0" Width="14" Height="14">
-                                                        <TextBlock x:Name="TxtIcon" Text="{Binding IconString}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtIcon" Text="{Binding IconString}" FontSize="{DynamicResource FontSizeBodyLarge}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         <Path x:Name="PathIcon" Data="{Binding IconData}" Stretch="Uniform" Visibility="Collapsed"
                                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                                                     </Grid>
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}"
-                                                               Width="48" Margin="10,0,0,0" FontSize="11"
+                                                               Width="48" Margin="10,0,0,0" FontSize="{DynamicResource FontSizeCaption}"
                                                                Foreground="{DynamicResource TextSecondary}"
                                                                TextAlignment="Right"
                                                                VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding DisplayName}" helpers:TrimmedTextToolTip.Text="{Binding DisplayName}" FontSize="13"
+                                                    <TextBlock Text="{Binding DisplayName}" helpers:TrimmedTextToolTip.Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeBody}"
                                                                VerticalAlignment="Center"
                                                                TextWrapping="NoWrap"
                                                                TextTrimming="CharacterEllipsis"/>

@@ -24,7 +24,7 @@
             <Style x:Key="WindowsSubNavButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
-                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
                 <Setter Property="Padding" Value="10,8"/>
                 <Setter Property="Margin" Value="0,0,0,2"/>
                 <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -251,7 +251,7 @@
                             <Border x:Name="RowProjectedThumbnailExt" Style="{StaticResource SettingsCard}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Windows_CardThumbnailExtTitle]}"
-                                               FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                                               FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
                                     <sctrl:ProjectedPluginFieldsHost PluginDllName="Lertaro.Plugins.CoreExtensions.dll" GroupKey="ThumbnailGroup"/>
                                 </StackPanel>
                             </Border>

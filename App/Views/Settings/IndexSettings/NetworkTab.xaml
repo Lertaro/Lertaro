@@ -25,7 +25,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Network_IndexStatus]}"
-                               FontWeight="SemiBold" FontSize="13" />
+                               FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" />
                     <TextBlock Text="{Binding NetworkDrive.NetworkIndexSummary}"
                                Foreground="{DynamicResource TextSecondary2}" Margin="0,5,0,0"/>
                 </StackPanel>
@@ -66,9 +66,9 @@
                         Padding="24,32" Margin="0,8,0,0"
                         Visibility="{Binding NetworkDrive.IsNetworkDrivesEmpty, Converter={StaticResource BoolToVis}}">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE968;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="36"
+                        <TextBlock Text="&#xE968;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeDisplayLarge}"
                                    Foreground="{DynamicResource EmptyPlaceholderIcon}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                        <TextBlock Text="{Binding NetworkDrive.DrivesPlaceholderText}" FontSize="13"
+                        <TextBlock Text="{Binding NetworkDrive.DrivesPlaceholderText}" FontSize="{DynamicResource FontSizeBody}"
                                    Foreground="{DynamicResource TextSecondary2}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>

@@ -52,7 +52,7 @@
                     <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
                         <!-- Loading Ring -->
                         <TextBlock Text="&#xE895;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                   Foreground="{DynamicResource AccentBlue}" FontSize="32" 
+                                   Foreground="{DynamicResource AccentBlue}" FontSize="{DynamicResource FontSizeDisplay}" 
                                    RenderTransformOrigin="0.5,0.5"
                                    Visibility="{Binding Service.ProgressBarVisibility}">
                             <TextBlock.RenderTransform>
@@ -80,7 +80,7 @@
                         <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource ErrorBackground}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Visibility="{Binding Service.ErrorIconVisibility}">
                             <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                       Foreground="{DynamicResource ErrorBrush}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource ErrorBrush}" FontSize="{DynamicResource FontSizeTitleLarge}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         
                         <!-- Normal Checkmark (when not loading and error is collapsed) -->
@@ -100,14 +100,14 @@
                                 </Style>
                             </Border.Style>
                             <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                       Foreground="{DynamicResource SuccessBadgeText}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource SuccessBadgeText}" FontSize="{DynamicResource FontSizeTitleLarge}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                     
                     <!-- Title & description -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Service.LoadingTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary2}" Margin="0,0,0,6"/>
-                        <TextBlock Text="{Binding Service.LoadingStats}" FontSize="12" Foreground="{DynamicResource TextSecondary2}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Service.LoadingTitle}" FontSize="{DynamicResource FontSizeSubtitle}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary2}" Margin="0,0,0,6"/>
+                        <TextBlock Text="{Binding Service.LoadingStats}" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource TextSecondary2}" TextWrapping="Wrap"/>
                     </StackPanel>
                     
                     <!-- Action Button -->
@@ -116,7 +116,7 @@
                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Service_ActionInstall]}"
                                 Height="38"
                                 Padding="22,0"
-                                FontSize="13"
+                                FontSize="{DynamicResource FontSizeBody}"
                                 FontWeight="SemiBold"
                                 Command="{Binding Service.InstallServiceCommand}" 
                                 Visibility="{Binding Service.InstallButtonVisibility}"/>
@@ -220,13 +220,13 @@
                         Background="{DynamicResource ControlBackground}"
                         BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1">
                     <Grid>
-                        <TextBox Background="Transparent" BorderThickness="0" FontSize="12"
+                        <TextBox Background="Transparent" BorderThickness="0" FontSize="{DynamicResource FontSizeBodySmall}"
                                  Foreground="{DynamicResource TextPrimary}"
                                  CaretBrush="{DynamicResource TextPrimary}"
                                  Padding="10,0" VerticalContentAlignment="Center"
                                  Text="{Binding Log.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Service_LogSearchPlaceholder]}"
-                                   IsHitTestVisible="False" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   IsHitTestVisible="False" FontSize="{DynamicResource FontSizeBodySmall}" Margin="10,0,0,0" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextSecondary}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -262,7 +262,7 @@
             <RichTextBox x:Name="LogTextBox" IsReadOnly="True" IsReadOnlyCaretVisible="True"
                          Background="Transparent" BorderThickness="0" Padding="12,10"
                          CaretBrush="{DynamicResource TextPrimary}"
-                         FontFamily="{DynamicResource AppMonospaceFontFamily}" FontSize="11"
+                         FontFamily="{DynamicResource AppMonospaceFontFamily}" FontSize="{DynamicResource FontSizeCaption}"
                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                          PreviewMouseWheel="LogTextBox_PreviewMouseWheel">
                 <!-- The app's TextBox style gives every plain TextBox this same themed context menu

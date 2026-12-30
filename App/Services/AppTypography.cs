@@ -137,6 +137,15 @@ internal static class AppTypography
         return Math.Ceiling(size);
     }
 
+    /// <summary>
+    /// Reads a size from the Typography token dictionary for code-built visuals, falling back to the
+    /// token's design value when no application resources exist (unit tests, design-time).
+    /// </summary>
+    internal static double ResolveFontSize(string key, double fallback) =>
+        System.Windows.Application.Current?.TryFindResource(key) is double value && double.IsFinite(value) && value > 0
+            ? value
+            : fallback;
+
     private static void OnRootLoaded(object sender, RoutedEventArgs e)
     {
         var root = (FrameworkElement)sender;

@@ -44,12 +44,12 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ProjectedReadOnlyTitle]}"
-                                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                   FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_ProjectedReadOnlyDesc]}"
-                                   FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                   FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     </StackPanel>
                     <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource PrimarySettingsButton}"
-                            Padding="12,5" FontSize="11"
+                            Padding="12,5" FontSize="{DynamicResource FontSizeCaption}"
                             Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_GoToMainSettings]}"
                             Visibility="{Binding HasProjectedSettingsRoute, Converter={StaticResource BoolToVis}}"
                             Command="{Binding DataContext.Navigation.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -73,11 +73,11 @@
                                                 Background="{DynamicResource SettingsCardBackground}"
                                                 BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold"
+                                                <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
                                                            Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                                <TextBlock Text=" → " FontSize="10" Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
+                                                <TextBlock Text=" → " FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center"
                                                            Visibility="{Binding TargetPageLabel, Converter={StaticResource StringToVis}}"/>
-                                                <TextBlock Text="{Binding TargetPageLabel}" FontSize="10" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"
+                                                <TextBlock Text="{Binding TargetPageLabel}" FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"
                                                            Visibility="{Binding TargetPageLabel, Converter={StaticResource StringToVis}}"/>
                                             </StackPanel>
                                         </Border>

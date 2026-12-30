@@ -117,7 +117,7 @@
                     <Border CornerRadius="4" Background="{DynamicResource BadgeBackground}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1" Margin="8,0,0,0" Padding="5,1,5,2" VerticalAlignment="Center"
                             Cursor="Hand" MouseLeftButtonUp="SdkBadge_MouseLeftButtonUp"
                             ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_DevGuideTooltip]}">
-                        <TextBlock Text="{Binding HostSdkVersion, StringFormat='SDK v{0}'}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}" />
+                        <TextBlock Text="{Binding HostSdkVersion, StringFormat='SDK v{0}'}" FontSize="{DynamicResource FontSizeCaptionSmall}" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}" />
                     </Border>
                 </StackPanel>
 
@@ -171,10 +171,10 @@
                 <Grid Grid.Row="0" Margin="8,0,8,4" Background="Transparent"
                       Cursor="Hand" MouseLeftButtonUp="PluginColumnHeader_Click">
                     <StackPanel Orientation="Horizontal" IsHitTestVisible="False">
-                        <TextBlock Text="↑↓" FontSize="10"
+                        <TextBlock Text="↑↓" FontSize="{DynamicResource FontSizeCaptionSmall}"
                                    Foreground="{DynamicResource TextSecondary2}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                         <TextBlock Text="{Binding PluginSortLabel}"
-                                   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary2}"
+                                   FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary2}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
@@ -233,12 +233,12 @@
                                     </Border.Style>
                                 </Border>
                                 <TextBlock Text="&#xE71D;" FontFamily="{DynamicResource AppIconFontFamily}"
-                                           FontSize="16" Foreground="{DynamicResource AccentBlue}"
+                                           FontSize="{DynamicResource FontSizeTitleSmall}" Foreground="{DynamicResource AccentBlue}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeBody}" TextTrimming="CharacterEllipsis"/>
                                 <Border CornerRadius="4" BorderThickness="1" BorderBrush="Transparent"
                                         Margin="0,3,0,0" HorizontalAlignment="Left">
                                     <Grid>
@@ -257,7 +257,7 @@
                                                 </Style>
                                             </Border.Style>
                                         </Border>
-                                        <TextBlock Text="{Binding Version, StringFormat='v{0}'}" FontSize="10"
+                                        <TextBlock Text="{Binding Version, StringFormat='v{0}'}" FontSize="{DynamicResource FontSizeCaptionSmall}"
                                                    Padding="7,2,7,2" Foreground="{DynamicResource ShortcutColor}"/>
                                     </Grid>
                                 </Border>

@@ -5,6 +5,7 @@
                     xmlns:pconv="clr-namespace:Lertaro.App.Views.Settings.Plugins">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="../Tokens/Colors.xaml"/>
+        <ResourceDictionary Source="../Tokens/Typography.xaml"/>
         <!-- Controls.xaml supplies the shared TextBox base needed by the settings styles below. -->
         <ResourceDictionary Source="../Controls/Controls.xaml"/>
         <!-- ComboBox chrome is kept separate because its popup template is self-contained. -->
@@ -13,7 +14,7 @@
 
     <Style x:Key="SettingsSectionTitle" TargetType="TextBlock">
         
-        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
@@ -21,7 +22,7 @@
 
     <Style x:Key="SettingsHintText" TargetType="TextBlock">
 
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodySmall}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
@@ -44,14 +45,14 @@
     </Style>
 
     <Style x:Key="SettingsGroupTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
         <Setter Property="Margin" Value="0,20,0,10"/>
     </Style>
 
     <Style x:Key="SettingsSubHeading" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
         <Setter Property="Margin" Value="0,14,0,8"/>
@@ -68,7 +69,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
         <Setter Property="FontWeight" Value="Normal"/>
         <Setter Property="Padding" Value="0,0,0,10"/>
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
@@ -137,7 +138,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -168,7 +169,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -191,7 +192,7 @@
     <Style x:Key="RuleTextBox" TargetType="TextBox" BasedOn="{StaticResource ThemedTextBox}">
         <Setter Property="Height" Value="34"/>
         <Setter Property="Padding" Value="10,6"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
@@ -218,7 +219,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontFamily" Value="{DynamicResource AppIconFontFamily}"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -250,9 +251,9 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="&#xEA18;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="14"
+                <TextBlock Text="&#xEA18;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}"
                            Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13"
+                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="{DynamicResource FontSizeBody}"
                            Foreground="{DynamicResource TextPrimary2}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" Margin="8,0,0,0"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
@@ -331,7 +332,7 @@
                                                                   TextElement.Foreground="{TemplateBinding Foreground}"
                                                                   VerticalAlignment="Center"/>
                                                 <TextBlock x:Name="Chevron" Grid.Column="1" Text="&#xE70D;"
-                                                           FontFamily="{DynamicResource AppIconFontFamily}" FontSize="12"
+                                                           FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodySmall}"
                                                            Foreground="{DynamicResource TextSecondary2}"
                                                            VerticalAlignment="Center" Margin="12,0,0,0"/>
                                             </Grid>
@@ -348,7 +349,7 @@
                                 </ToggleButton.Template>
                                 <ContentPresenter ContentSource="Header"
                                                   TextElement.Foreground="{DynamicResource TextPrimary}"
-                                                  TextElement.FontSize="13" TextElement.FontWeight="SemiBold"/>
+                                                  TextElement.FontSize="{DynamicResource FontSizeBody}" TextElement.FontWeight="SemiBold"/>
                             </ToggleButton>
                             <Border x:Name="ContentDivider" Height="1" Background="{DynamicResource SettingsRowBorderBrush}"
                                     Margin="16,0" Visibility="Collapsed"/>
@@ -381,9 +382,9 @@
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,2">
-                                        <TextBlock Text="&#xE946;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="11"
+                                        <TextBlock Text="&#xE946;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeCaption}"
                                                    Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                        <ContentPresenter x:Name="Hdr" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"/>
+                                        <ContentPresenter x:Name="Hdr" TextElement.FontSize="{DynamicResource FontSizeCaption}" TextElement.Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </ControlTemplate>
                             </ToggleButton.Template>

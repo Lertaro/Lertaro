@@ -17,7 +17,7 @@
                          Margin="0,0,6,0" VerticalAlignment="Center"/>
                 <TextBlock x:Name="TxtStatusInfo"
                            Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Status_Ready]}"
-                           FontSize="11"
+                           FontSize="{DynamicResource FontSizeCaption}"
                            
                            Foreground="{DynamicResource TextSecondary}"
                            VerticalAlignment="Center"/>
