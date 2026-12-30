@@ -37,6 +37,31 @@ public sealed class TessoaTests
     }
 
     [TestMethod]
+    public void ApiVersionDistinguishesTabAndDialogCapabilities()
+    {
+        Assert.AreEqual(3, TessoaQuery.ApiVersion("api 3\ntab 27 c G:\\\n"));
+        Assert.AreEqual(2, TessoaQuery.ApiVersion("api 2\n"));
+        Assert.AreEqual(0, TessoaQuery.ApiVersion(""));
+        Assert.AreEqual(0, TessoaQuery.ApiVersion(null));
+        Assert.AreEqual(0, TessoaQuery.ApiVersion("api 2x\n"));
+        Assert.AreEqual(0, TessoaQuery.ApiVersion("tab 1 c C:\\"));
+        Assert.IsTrue(TessoaQuery.SupportsDialogs("api 3\n"));
+        Assert.IsTrue(TessoaQuery.SupportsDialogs("api 4\n"));
+        Assert.IsFalse(TessoaQuery.SupportsDialogs("api 2\n"));
+        Assert.IsFalse(TessoaQuery.SupportsDialogs(""));
+    }
+
+    [TestMethod]
+    public void PickerWindowsStayWithTheDialogAdapter()
+    {
+        Assert.IsTrue(TessoaWindow.IsPickerClass("tessoa.picker"));
+        Assert.IsFalse(TessoaWindow.IsPickerClass("Window Class"));
+        Assert.IsFalse(TessoaWindow.IsPickerClass("Tessoa.Picker"));
+        Assert.IsFalse(TessoaWindow.IsPickerClass(null));
+        Assert.IsFalse(new TessoaAdapter().CanHandle(1, "tessoa.picker", "tessoa"));
+    }
+
+    [TestMethod]
     [DataRow(0, true, 1)]
     [DataRow(1, true, 2)]
     [DataRow(2, false, 1)]
@@ -76,6 +101,44 @@ public sealed class TessoaTests
     [DataRow("unexpected response")]
     public void MissingOrInvalidWindowReplyDoesNotLaunch(string? tabs) => Assert.IsFalse(TessoaNavigation.Send("tessoa.exe", @"C:\", false, 42, tabs,
             _ => throw new AssertFailedException("An unconfirmed window must not trigger program-wide navigation.")));
+
+    [TestMethod]
+    [DataRow(0, true)]
+    [DataRow(1, false)]
+    [DataRow(2, false)]
+    public void DialogNavigationNeverRetriesWithoutScope(int exit, bool expected)
+    {
+        var calls = new List<string[]>();
+        var result = TessoaNavigation.SendDialog("tessoa.exe", @"D:\My Work\资料.txt", true, 42, "api 3\n", info =>
+        {
+            Assert.IsFalse(info.UseShellExecute);
+            calls.Add(info.ArgumentList.ToArray());
+            return exit;
+        });
+        Assert.AreEqual(expected, result);
+        Assert.HasCount(1, calls);
+        CollectionAssert.AreEqual(new[] { @"--reveal-window=D:\My Work\资料.txt", "--in-tab=42" }, calls[0]);
+    }
+
+    [TestMethod]
+    public void DialogFolderRequestUsesOpenWindowAndKeepsTheRoot()
+    {
+        var calls = new List<string[]>();
+        Assert.IsTrue(TessoaNavigation.SendDialog("tessoa.exe", @"C:\", false, 42, "api 3\n", info =>
+        {
+            calls.Add(info.ArgumentList.ToArray());
+            return 0;
+        }));
+        CollectionAssert.AreEqual(new[] { @"--open-window=C:\", "--in-tab=42" }, calls[0]);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow("api 2\n")]
+    public void DialogNavigationRequiresRunningApi3(string? tabs) =>
+        Assert.IsFalse(TessoaNavigation.SendDialog("tessoa.exe", @"C:\", false, 42, tabs,
+            _ => throw new AssertFailedException("An older tessoa must not be asked to move its dialog.")));
 
     [TestMethod]
     public void ExplicitMissingPathNeverFallsBackToDiscovery()
@@ -167,5 +230,18 @@ public sealed class TessoaTests
         Assert.IsNotNull(tabs, "The window did not answer query-tabs.");
         Assert.IsTrue(tabs.Length == 0 || TessoaQuery.SupportsTabs(tabs));
         Assert.AreEqual("", TessoaQuery.Read(window with { Handle = -1 }, "query-cwd"), "A foreign HWND must not return another window's path.");
+    }
+
+    [TestMethod, TestCategory("TessoaIntegration")]
+    public void RunningDialogAnswersReadOnlyQueries()
+    {
+        var dialog = TessoaWindow.Visible().FirstOrDefault(candidate => candidate.IsPicker);
+        if (dialog == null) Assert.Inconclusive("No running tessoa file dialog.");
+        var cwd = TessoaQuery.Read(dialog, "query-cwd");
+        Assert.IsNotNull(cwd, "The dialog did not answer query-cwd.");
+        Assert.IsTrue(cwd.Length == 0 || TessoaQuery.IsPath(cwd));
+        var tabs = TessoaQuery.Read(dialog, "query-tabs");
+        Assert.IsNotNull(tabs, "The dialog did not answer query-tabs.");
+        Assert.IsTrue(tabs.Length == 0 || TessoaQuery.SupportsDialogs(tabs));
     }
 }

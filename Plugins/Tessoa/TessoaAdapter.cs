@@ -12,7 +12,9 @@ public sealed class TessoaAdapter : IInlineSearchAdapter, IActivePathCollector
     public bool NavigateInUserApp => true;
     public bool CanHandle(string className) => false;
     public bool CanHandle(nint hwnd, string className, string processName) =>
-        hwnd != 0 && processName.Equals("tessoa", StringComparison.OrdinalIgnoreCase) && TessoaWindow.From(hwnd) != null;
+        hwnd != 0 && !TessoaWindow.IsPickerClass(className)
+        && processName.Equals("tessoa", StringComparison.OrdinalIgnoreCase)
+        && TessoaWindow.From(hwnd) is { IsPicker: false };
 
     public bool CanTrigger(nint focusedHwnd, string className) => focusedHwnd != 0
         && PluginSettingsService.GetSetting(TessoaPlugin.Id, "TriggerOnTyping", false);
@@ -20,20 +22,18 @@ public sealed class TessoaAdapter : IInlineSearchAdapter, IActivePathCollector
     public bool CanEnterActionsMode(nint hwnd) => true;
     public bool GetDockBounds(nint hwnd, out AdapterRect rect) { rect = default; return false; }
 
-    public string? GetSearchScope(nint hwnd) => TessoaWindow.From(hwnd) is { } window ? CurrentFolder(window) : null;
+    public string? GetSearchScope(nint hwnd) =>
+        TessoaWindow.From(hwnd) is { IsPicker: false } window ? TessoaQuery.CurrentFolder(window) : null;
     public string? TryGetPath(nint activeHwnd, string activeClassName, nint windowHwnd, string windowClassName, string processName) =>
         GetSearchScope(windowHwnd != 0 ? windowHwnd : activeHwnd);
-
-    private static string? CurrentFolder(TessoaWindow window) =>
-        TessoaQuery.Read(window, "query-cwd") is { } path && TessoaQuery.IsPath(path) ? path : null;
 
     public IReadOnlyList<OpenedFolder> GetOpenedFolders()
     {
         var folders = new List<OpenedFolder>();
-        foreach (var window in TessoaWindow.Visible())
+        foreach (var window in TessoaWindow.Visible().Where(window => !window.IsPicker))
         {
             var reply = TessoaQuery.Read(window, "query-tabs");
-            if (reply == "" && CurrentFolder(window) is { } current)
+            if (reply == "" && TessoaQuery.CurrentFolder(window) is { } current)
                 folders.Add(new(current, window.Handle));
             else if (reply != null)
                 folders.AddRange(TessoaQuery.TabPaths(reply).Select(path => new OpenedFolder(path, window.Handle)));
@@ -41,8 +41,8 @@ public sealed class TessoaAdapter : IInlineSearchAdapter, IActivePathCollector
         return folders;
     }
 
-    public bool ExecuteItem(nint hwnd, string path, string searchInput) => TessoaWindow.From(hwnd) is { } window
+    public bool ExecuteItem(nint hwnd, string path, string searchInput) => TessoaWindow.From(hwnd) is { IsPicker: false } window
         && TessoaNavigation.Navigate(window, path, reveal: !Path.EndsInDirectorySeparator(path));
-    public bool LocateItem(nint hwnd, string path) => TessoaWindow.From(hwnd) is { } window
+    public bool LocateItem(nint hwnd, string path) => TessoaWindow.From(hwnd) is { IsPicker: false } window
         && TessoaNavigation.Navigate(window, path, reveal: true);
 }

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using Microsoft.Win32;
+using Lertaro.PluginSdk;
 using Lertaro.PluginSdk.Services;
 
 namespace Lertaro.Plugins.Tessoa;
@@ -62,6 +63,31 @@ internal static class TessoaNavigation
         catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException or UnauthorizedAccessException) { return false; }
     }
 
+    internal static bool NavigateDialog(TessoaWindow window, string path, bool reveal)
+    {
+        if (!window.IsPicker || !TessoaWindow.Exists(window.Handle)) return false;
+        var tabs = TessoaQuery.Read(window, "query-tabs");
+        if (!TessoaQuery.SupportsDialogs(tabs))
+        {
+            Logger.Log("[tessoa] The running tessoa cannot move its file dialog. Update tessoa to use Lertaro in it.", LogLevel.Warn);
+            return false;
+        }
+        if (!TessoaQuery.IsPath(path)) return false;
+        var exe = ResolveExecutable(window);
+        path = Path.TrimEndingDirectorySeparator(path);
+        if (exe == null || !(Directory.Exists(path) || (reveal && File.Exists(path)))) return false;
+        try
+        {
+            return SendDialog(exe, path, reveal, window.Handle, tabs, info =>
+            {
+                using var process = Process.Start(info);
+                if (process == null) return -1;
+                return process.WaitForExit(3500) ? process.ExitCode : 0;
+            });
+        }
+        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException or UnauthorizedAccessException) { return false; }
+    }
+
     internal static bool Send(string exe, string path, bool reveal, nint window, string? tabs, Func<ProcessStartInfo, int> run)
     {
         var info = new ProcessStartInfo(exe) { UseShellExecute = false };
@@ -72,6 +98,17 @@ internal static class TessoaNavigation
         var code = run(info);
         if (code != 1) return code == 0;
         info.ArgumentList.RemoveAt(1);
+        return run(info) == 0;
+    }
+
+    // A file dialog is moved only in place. Exit code 1 means it did not move; retrying without the
+    // scope would open the folder in a main window behind the dialog instead.
+    internal static bool SendDialog(string exe, string path, bool reveal, nint window, string? tabs, Func<ProcessStartInfo, int> run)
+    {
+        if (window == 0 || !TessoaQuery.SupportsDialogs(tabs)) return false;
+        var info = new ProcessStartInfo(exe) { UseShellExecute = false };
+        info.ArgumentList.Add((reveal ? "--reveal-window=" : "--open-window=") + path);
+        info.ArgumentList.Add("--in-tab=" + window.ToInt64().ToString(CultureInfo.InvariantCulture));
         return run(info) == 0;
     }
 }

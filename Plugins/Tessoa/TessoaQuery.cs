@@ -14,6 +14,9 @@ internal static class TessoaQuery
     internal static string? Read(TessoaWindow window, string operation) =>
         QueryAsync($"tessoa.q.{window.Pid}", window.Handle, operation).GetAwaiter().GetResult();
 
+    internal static string? CurrentFolder(TessoaWindow window) =>
+        Read(window, "query-cwd") is { } path && IsPath(path) ? path : null;
+
     internal static async Task<string?> QueryAsync(string pipeName, nint hwnd, string operation)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(1));
@@ -42,15 +45,19 @@ internal static class TessoaQuery
     internal static bool IsPath(string? path) => !string.IsNullOrEmpty(path) && path.IndexOfAny(['\0', '\r', '\n']) < 0
         && Path.IsPathFullyQualified(path);
 
-    internal static bool SupportsTabs(string? response)
+    internal static int ApiVersion(string? response)
     {
-        if (response == null) return false;
+        if (string.IsNullOrEmpty(response)) return 0;
         var header = response.AsSpan();
         var newline = header.IndexOf('\n');
         if (newline >= 0) header = header[..newline];
         return header.StartsWith("api ", StringComparison.Ordinal)
-            && int.TryParse(header[4..].TrimEnd('\r'), NumberStyles.None, CultureInfo.InvariantCulture, out var version) && version >= 2;
+            && int.TryParse(header[4..].TrimEnd('\r'), NumberStyles.None, CultureInfo.InvariantCulture, out var version) ? version : 0;
     }
+
+    internal static bool SupportsTabs(string? response) => ApiVersion(response) >= 2;
+
+    internal static bool SupportsDialogs(string? response) => ApiVersion(response) >= 3;
 
     internal static IEnumerable<string> TabPaths(string response)
     {
