@@ -58,6 +58,7 @@ ArchitecturesInstallIn64BitMode={#SetupArchitectures}
 SetupArchitecture=x64
 #endif
 PrivilegesRequired=admin
+ChangesEnvironment=yes
 VersionInfoVersion={#AppVersion4}
 VersionInfoTextVersion={#AppVersion}
 ; The maintenance helper handles all sessions, including disconnected desktops.
