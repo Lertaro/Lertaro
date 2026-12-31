@@ -70,7 +70,7 @@ public sealed class ArkeFavoritesTests
 
     private sealed class Result(string path) : ISearchResult
     {
-        public string Name => System.IO.Path.GetFileName(path);
+        public string Name => Path.GetFileName(path);
         public string FullPath => path;
         public string ContextDirectory => string.Empty;
         public bool IsDir => false;

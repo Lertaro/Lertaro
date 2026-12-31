@@ -9,7 +9,7 @@ internal static class ArkeFavorites
 {
     internal sealed record Favorite(string Path, string Name);
 
-    internal static string SettingsPath => System.IO.Path.Combine(
+    internal static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Arke", "settings.json");
 
     internal static IReadOnlyList<Favorite> Load()
@@ -43,7 +43,7 @@ internal static class ArkeFavorites
                 if (entry.Value.ValueKind != JsonValueKind.String) continue;
                 // Favorites are stored trimmed; a name key saved with a trailing separator still belongs to it.
                 if (entry.Value.GetString() is { Length: > 0 } name)
-                    names[System.IO.Path.TrimEndingDirectorySeparator(entry.Name.Trim())] = name;
+                    names[Path.TrimEndingDirectorySeparator(entry.Name.Trim())] = name;
             }
         }
 
@@ -53,10 +53,10 @@ internal static class ArkeFavorites
             if (element.ValueKind != JsonValueKind.String) continue;
             if (element.GetString() is not { } raw) continue;
 
-            var path = System.IO.Path.TrimEndingDirectorySeparator(raw.Trim());
-            if (path.Length == 0 || !System.IO.Path.IsPathFullyQualified(path)) continue;
+            var path = Path.TrimEndingDirectorySeparator(raw.Trim());
+            if (path.Length == 0 || !Path.IsPathFullyQualified(path)) continue;
 
-            var name = names.TryGetValue(path, out var custom) ? custom : System.IO.Path.GetFileName(path);
+            var name = names.TryGetValue(path, out var custom) ? custom : Path.GetFileName(path);
             favorites.Add(new Favorite(path, string.IsNullOrEmpty(name) ? path : name));
         }
 
