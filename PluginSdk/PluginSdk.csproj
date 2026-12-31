@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Lertaro.PluginSdk</AssemblyName>
     <RootNamespace>Lertaro.PluginSdk</RootNamespace>
-    <Version>2.7.12</Version>
+    <Version>2.7.13</Version>
     <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
 
