@@ -34,9 +34,9 @@
         <Border CornerRadius="{StaticResource CornerRadiusWindow}" helpers:RoundedClip.IsEnabled="True">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="38"/>
+                    <RowDefinition Height="{DynamicResource AppDialogTitleBarRowHeight}"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="52"/>
+                    <RowDefinition Height="{DynamicResource AppDialogFooterRowHeight}"/>
                 </Grid.RowDefinitions>
 
                 <!-- Title Bar -->
@@ -70,7 +70,7 @@
                     <ScrollViewer Grid.Column="1" MaxHeight="400" VerticalScrollBarVisibility="Auto"
                                   VerticalAlignment="Center" Margin="14,0,0,0">
                         <TextBlock x:Name="TxtMessage"
-                                   TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBodyLarge}" LineHeight="20"
+                                   TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBodyLarge}"
                                    Foreground="{DynamicResource TextPrimary2}"/>
                     </ScrollViewer>
                 </Grid>
@@ -80,7 +80,7 @@
                     <Grid Margin="12,0">
                         <Button x:Name="BtnCopyError" Style="{StaticResource SettingsButton}"
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
-                                Width="28" Height="28" Padding="0" Visibility="Collapsed"
+                                Width="{DynamicResource AppCompactControlHeight}" Height="{DynamicResource AppCompactControlHeight}" Padding="0" Visibility="Collapsed"
                                 FontFamily="{DynamicResource AppIconFontFamily}" Content="&#xE8C8;"
                                 ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_CopyError]}"
                                 AutomationProperties.Name="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_CopyError]}"
@@ -88,16 +88,16 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button x:Name="BtnYes" Style="{StaticResource PrimarySettingsButton}" 
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Yes]}" 
-                                    Width="80" Height="28" Margin="0,0,8,0" Click="BtnYes_Click"/>
+                                    Width="{DynamicResource AppDialogButtonWidth}" Height="{DynamicResource AppCompactControlHeight}" Margin="0,0,8,0" Click="BtnYes_Click"/>
                             <Button x:Name="BtnNo" Style="{StaticResource SettingsButton}" 
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_No]}" 
-                                    Width="80" Height="28" Margin="0,0,8,0" Click="BtnNo_Click"/>
+                                    Width="{DynamicResource AppDialogButtonWidth}" Height="{DynamicResource AppCompactControlHeight}" Margin="0,0,8,0" Click="BtnNo_Click"/>
                             <Button x:Name="BtnOK" Style="{StaticResource PrimarySettingsButton}" 
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_OK]}" 
-                                    Width="80" Height="28" Margin="0,0,8,0" Click="BtnOK_Click"/>
+                                    Width="{DynamicResource AppDialogButtonWidth}" Height="{DynamicResource AppCompactControlHeight}" Margin="0,0,8,0" Click="BtnOK_Click"/>
                             <Button x:Name="BtnCancel" Style="{StaticResource SettingsButton}" 
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Cancel]}" 
-                                    Width="80" Height="28" Click="BtnCancel_Click"/>
+                                    Width="{DynamicResource AppDialogButtonWidth}" Height="{DynamicResource AppCompactControlHeight}" Click="BtnCancel_Click"/>
                         </StackPanel>
                     </Grid>
                 </Border>

@@ -250,7 +250,7 @@
                          typable, which the themed ComboBox could not offer: its template is a ToggleButton
                          with no editable text box part. The corner radius is a literal like its neighbours
                          above rather than the CornerRadiusControl token, matching how this view is written. -->
-                    <Border x:Name="TimeFieldBorder" Grid.Column="1" Height="30" Padding="4,0"
+                    <Border x:Name="TimeFieldBorder" Grid.Column="1" Height="{DynamicResource AppControlHeightSmall}" Padding="4,0"
                             CornerRadius="6" BorderThickness="1">
                         <Border.Style>
                             <!-- All three brushes on the Style, never as attributes on the element: a local

@@ -60,7 +60,7 @@
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBox x:Name="RowResultTypeTrigger" Text="{Binding TriggerChar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      MaxLength="1"
-                                     Width="32" Height="32"
+                                     Width="{DynamicResource AppControlHeight}" Height="{DynamicResource AppControlHeight}"
                                      Padding="0"
                                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                      Style="{StaticResource SettingsTextBox}"

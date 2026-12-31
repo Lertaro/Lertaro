@@ -5,7 +5,6 @@
                     xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals">
 	<ResourceDictionary.MergedDictionaries>
 		<ResourceDictionary Source="../Styles/Tokens/Colors.xaml"/>
-		<ResourceDictionary Source="../Styles/Tokens/Typography.xaml"/>
 	</ResourceDictionary.MergedDictionaries>
 
 	<!-- ═══════════ Self-Drawn Action Context Menu Item Template ═══════════ -->

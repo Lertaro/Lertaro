@@ -42,7 +42,7 @@
         <Border CornerRadius="{StaticResource CornerRadiusWindow}" helpers:RoundedClip.IsEnabled="True">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="{DynamicResource AppWindowTitleBarRowHeight}"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
@@ -65,7 +65,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="54"/>
+                        <RowDefinition Height="{DynamicResource AppWindowFooterRowHeight}"/>
                     </Grid.RowDefinitions>
 
                     <!-- Header Row: Sender Info & Select All Button -->
@@ -180,17 +180,17 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <Button x:Name="BtnDecline" Grid.Column="0" Height="30" HorizontalAlignment="Left"
+                                <Button x:Name="BtnDecline" Grid.Column="0" Height="{DynamicResource AppControlHeightSmall}" HorizontalAlignment="Left"
                                         Style="{StaticResource SettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Decline]}"
                                         Click="BtnDecline_Click"/>
 
-                                <Button x:Name="BtnSaveTo" Grid.Column="1" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                <Button x:Name="BtnSaveTo" Grid.Column="1" Height="{DynamicResource AppControlHeightSmall}" Padding="12,0" Margin="0,0,8,0"
                                         Style="{StaticResource SettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_SaveTo]}"
                                         Click="BtnSaveTo_Click"/>
 
-                                <Button x:Name="BtnAcceptDefault" Grid.Column="2" Height="30" Padding="16,0"
+                                <Button x:Name="BtnAcceptDefault" Grid.Column="2" Height="{DynamicResource AppControlHeightSmall}" Padding="16,0"
                                         Style="{StaticResource PrimarySettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AcceptDefault]}"
                                         Click="BtnAcceptDefault_Click"/>
@@ -198,23 +198,23 @@
 
                             <!-- Step 2 Footer Buttons -->
                             <StackPanel x:Name="PanelStep2Footer" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button x:Name="BtnOpenFolder" Height="30" Padding="12,0" Margin="0,0,8,0" Visibility="Collapsed"
+                                <Button x:Name="BtnOpenFolder" Height="{DynamicResource AppControlHeightSmall}" Padding="12,0" Margin="0,0,8,0" Visibility="Collapsed"
                                         Style="{StaticResource PrimarySettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_OpenFolder]}"
                                         Click="BtnOpenFolder_Click"/>
 
-                                <Button x:Name="BtnCloseProgress" Height="30" Padding="16,0"
+                                <Button x:Name="BtnCloseProgress" Height="{DynamicResource AppControlHeightSmall}" Padding="16,0"
                                         Style="{StaticResource SettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Cancel]}"
                                         Click="BtnCloseProgress_Click"/>
                             </StackPanel>
 
                             <StackPanel x:Name="PanelTextFooter" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button x:Name="BtnCopyText" Height="30" Padding="16,0" Margin="0,0,8,0"
+                                <Button x:Name="BtnCopyText" Height="{DynamicResource AppControlHeightSmall}" Padding="16,0" Margin="0,0,8,0"
                                         Style="{StaticResource PrimarySettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Copy]}"
                                         Click="BtnCopyText_Click"/>
-                                <Button x:Name="BtnCloseText" Height="30" Padding="16,0"
+                                <Button x:Name="BtnCloseText" Height="{DynamicResource AppControlHeightSmall}" Padding="16,0"
                                         Style="{StaticResource SettingsButton}"
                                         Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Close]}"
                                         Click="BtnCloseProgress_Click"/>

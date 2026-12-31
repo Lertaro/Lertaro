@@ -85,25 +85,25 @@
     <DataTemplate x:Key="HotkeyFieldTemplate">
         <ctrl:HotkeyRecorderControl Value="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     RequireModifier="{Binding HotkeyRequireModifier}"
-                                    Width="180" Height="26"/>
+                                    Width="180" Height="{DynamicResource AppSmallControlHeight}"/>
     </DataTemplate>
     <DataTemplate x:Key="FilePathFieldTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBox x:Name="PathEditor" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" Width="150" Height="26"/>
-            <Button Content="..." Style="{StaticResource SettingsButton}" MinWidth="0" Padding="4,0" Width="28" Height="26" Margin="4,0,0,0" Tag="File" Click="BrowsePath_Click"/>
+            <TextBox x:Name="PathEditor" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" Width="150" Height="{DynamicResource AppSmallControlHeight}"/>
+            <Button Content="..." Style="{StaticResource SettingsButton}" MinWidth="0" Padding="4,0" Width="28" Height="{DynamicResource AppSmallControlHeight}" Margin="4,0,0,0" Tag="File" Click="BrowsePath_Click"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="FolderPathFieldTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBox x:Name="PathEditor" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" Width="150" Height="26"/>
-            <Button Content="..." Style="{StaticResource SettingsButton}" MinWidth="0" Padding="4,0" Width="28" Height="26" Margin="4,0,0,0" Tag="Folder" Click="BrowsePath_Click"/>
+            <TextBox x:Name="PathEditor" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" Width="150" Height="{DynamicResource AppSmallControlHeight}"/>
+            <Button Content="..." Style="{StaticResource SettingsButton}" MinWidth="0" Padding="4,0" Width="28" Height="{DynamicResource AppSmallControlHeight}" Margin="4,0,0,0" Tag="Folder" Click="BrowsePath_Click"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="IconTextFieldTemplate">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" Width="{Binding EditorWidth}" TextAlignment="{Binding TextAlignment}" Height="26" DataObject.Pasting="IconTextBox_OnPasting" LostFocus="IconTextBox_OnLostFocus">
+            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" Width="{Binding EditorWidth}" TextAlignment="{Binding TextAlignment}" Height="{DynamicResource AppSmallControlHeight}" DataObject.Pasting="IconTextBox_OnPasting" LostFocus="IconTextBox_OnLostFocus">
                 <TextBox.ToolTip>
                     <ToolTip>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_IconInputTooltip]}" TextWrapping="Wrap" MaxWidth="360"/>
@@ -141,7 +141,7 @@
                     <Setter.Value>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" local:PluginConfigTemplates.ApplyInitialSelection="True" Width="{Binding EditorWidth}" TextAlignment="{Binding TextAlignment}" Height="26"/>
+                                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MaxLength="{Binding MaxLength}" local:PluginConfigTemplates.ApplyInitialSelection="True" Width="{Binding EditorWidth}" TextAlignment="{Binding TextAlignment}" Height="{DynamicResource AppSmallControlHeight}"/>
                                 <Border Width="24" Height="24" Margin="8,0,0,0" CornerRadius="4" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Visibility="{Binding IsIconField, Converter={StaticResource InvertBoolToVis}}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                 <Border Width="24" Height="24" Margin="8,0,0,0" CornerRadius="4" Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1" Visibility="{Binding IsIconField, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <Path Data="{Binding Value}" Fill="{DynamicResource DefaultPluginIconColor}" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -161,7 +161,7 @@
             </DataTrigger>
             <!-- Integer fields -->
             <DataTrigger Binding="{Binding IsInteger}" Value="True">
-                <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Width="80" Height="26"/></DataTemplate></Setter.Value></Setter>
+                <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Width="80" Height="{DynamicResource AppSmallControlHeight}"/></DataTemplate></Setter.Value></Setter>
             </DataTrigger>
             <!-- Hotkey / Path / Choice fields -->
             <DataTrigger Binding="{Binding IsHotkey}" Value="True"><Setter Property="ContentTemplate" Value="{StaticResource HotkeyFieldTemplate}"/></DataTrigger>
@@ -173,7 +173,7 @@
             <!-- Button fields: a plain action button (e.g. rebuild the plugin's index). The schema's
                  OnClick delegate runs on click; nothing is stored for the field itself. -->
             <DataTrigger Binding="{Binding IsButton}" Value="True">
-                <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><Button Command="{Binding ButtonClickCommand}" Content="{Binding Label}" Style="{StaticResource PrimarySettingsButton}" Height="26" MinWidth="96" Padding="10,0" FontSize="{DynamicResource FontSizeCaption}" Cursor="Hand" VerticalAlignment="Center"/></DataTemplate></Setter.Value></Setter>
+                <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><Button Command="{Binding ButtonClickCommand}" Content="{Binding Label}" Style="{StaticResource PrimarySettingsButton}" Height="{DynamicResource AppSmallControlHeight}" MinWidth="96" Padding="10,0" FontSize="{DynamicResource FontSizeCaption}" Cursor="Hand" VerticalAlignment="Center"/></DataTemplate></Setter.Value></Setter>
             </DataTrigger>
         </Style.Triggers>
     </Style>

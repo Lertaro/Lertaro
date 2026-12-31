@@ -67,9 +67,9 @@
         <Border CornerRadius="8" helpers:PluginWindowClip.IsEnabled="True">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="38"/>
+                    <RowDefinition Height="{DynamicResource AppDialogTitleBarRowHeight}"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition x:Name="FooterRow" Height="52"/>
+                    <RowDefinition x:Name="FooterRow" Height="{DynamicResource AppDialogFooterRowHeight}"/>
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0" Background="{DynamicResource HeaderBg}"

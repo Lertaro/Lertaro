@@ -12,8 +12,8 @@
                 <ResourceDictionary Source="../../../Resources/Styles/Windows/SettingsWindow.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="QuickLaunchIconButton" TargetType="Button" BasedOn="{StaticResource RuleIconButton}">
-                <Setter Property="Width" Value="30"/>
-                <Setter Property="Height" Value="30"/>
+                <Setter Property="Width" Value="{DynamicResource AppControlHeightSmall}"/>
+                <Setter Property="Height" Value="{DynamicResource AppControlHeightSmall}"/>
                 <Setter Property="Margin" Value="4,0,0,0"/>
             </Style>
             <DataTemplate x:Key="QuickLaunchItemTemplate">
@@ -51,7 +51,7 @@
                             </Grid.ColumnDefinitions>
                             <settings:PathEntryEditor Grid.Column="2" Grid.ColumnSpan="2" EntryName="{Binding EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" EntryPath="{Binding EditPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" BrowseFolderCommand="{Binding DataContext.BrowseEditFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" BrowseFileCommand="{Binding DataContext.BrowseEditFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                             <StackPanel Grid.Column="4" Orientation="Horizontal">
-                                <Button Content="&#xE73E;" Style="{StaticResource PrimarySettingsButton}" Width="30" MinWidth="30" Height="30" Padding="0" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                <Button Content="&#xE73E;" Style="{StaticResource PrimarySettingsButton}" Width="{DynamicResource AppControlHeightSmall}" MinWidth="{DynamicResource AppControlHeightSmall}" Height="{DynamicResource AppControlHeightSmall}" Padding="0" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                 <Button Content="&#xE711;" Style="{StaticResource QuickLaunchIconButton}" Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                             </StackPanel>
                         </Grid>
@@ -147,7 +147,7 @@
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="3.5*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <settings:PathEntryEditor Grid.Column="0" Grid.ColumnSpan="3" EntryName="{Binding NewName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" EntryPath="{Binding NewPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" BrowseFolderCommand="{Binding BrowseFolderCommand}" BrowseFileCommand="{Binding BrowseFileCommand}"/>
-                            <Button Grid.Column="3" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLaunch_Add]}" Style="{StaticResource PrimarySettingsButton}" Command="{Binding AddCommand}" Height="34" MinWidth="56" Padding="12,0" Margin="8,0,0,0"/>
+                            <Button Grid.Column="3" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLaunch_Add]}" Style="{StaticResource PrimarySettingsButton}" Command="{Binding AddCommand}" Height="{DynamicResource AppFieldHeight}" MinWidth="56" Padding="12,0" Margin="8,0,0,0"/>
                         </Grid>
                         <Separator Background="{DynamicResource SettingsRowBorderBrush}" Height="1" Margin="0,0,0,12"/>
                         <Grid Margin="0,0,0,8">

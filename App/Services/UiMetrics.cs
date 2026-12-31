@@ -205,18 +205,22 @@ public static class UiMetrics
     }
 
     // ── Base metrics (used everywhere by default: inline window, full window, action menu) ──
-    public static double SearchResultItemHeight => BaseSearchResultItemHeight;
-    public static double ListItemHeight => BaseListItemHeight;
-    public static double SearchSectionHeaderHeight => BaseSearchSectionHeaderHeight;
-    public static double MenuItemHeight => ListItemHeight * 0.8;
+    // Row heights follow the active text tier: a Large row keeps the same line of text from being
+    // clipped and leaves the same visual breathing room. Read at runtime by XAML bindings and code.
+    public static double SearchResultItemHeight => AppTypography.ScaleDimension(BaseSearchResultItemHeight);
+    public static double ListItemHeight => AppTypography.ScaleDimension(BaseListItemHeight);
+    public static double SearchSectionHeaderHeight => AppTypography.ScaleDimension(BaseSearchSectionHeaderHeight);
+    public static double MenuItemHeight => AppTypography.ScaleDimension(BaseListItemHeight * 0.8);
 
     // A row with no path subtitle (applications, blank ParentDir) gives the whole name/path line-
     // height budget to the name alone instead of splitting it with an empty second line -- shares
     // BaseResultNameFontSize's value structurally (not just numerically) so a single-line row and a
     // dual-line row's name can never drift apart again the way they did across #65 and #91.
-    public static double ResultNameFontSize => BaseResultNameFontSize;
-    public static double ResultNameFontSizeSingleLine => BaseResultNameFontSize;
-    public static double ResultPathFontSize => BaseResultPathFontSize;
+    // Computed result fonts: the base design sizes stay constants, and the active UI text-size tier scales
+    // them at read time so the search rows follow the same Normal/Large choice as the XAML tokens.
+    public static double ResultNameFontSize => AppTypography.ScaleFontSize(BaseResultNameFontSize);
+    public static double ResultNameFontSizeSingleLine => AppTypography.ScaleFontSize(BaseResultNameFontSize);
+    public static double ResultPathFontSize => AppTypography.ScaleFontSize(BaseResultPathFontSize);
     public static double ResultIconSize => BaseResultIconSize;
 
     // The inline window's own row metrics -- literal design values, NOT derived by scaling
@@ -226,9 +230,11 @@ public static class UiMetrics
     // InlineRowHeight must stay >= InlineIconSize + ResultRowVerticalMargin for the icon to actually
     // fit (see AppSearchResult.InlineItemHeight, which assumes this and no longer needs its own
     // Math.Max to enforce it).
-    public const double InlineRowHeight = 36;
+    public const double BaseInlineRowHeight = 36;
+    public const double BaseInlineContentHeight = 32;
     public const double InlineIconSize = 27;
-    public const double InlineContentHeight = InlineRowHeight - ResultRowVerticalMargin;
+    public static double InlineRowHeight => AppTypography.ScaleDimension(BaseInlineRowHeight);
+    public static double InlineContentHeight => AppTypography.ScaleDimension(BaseInlineContentHeight);
 
     // ── Scaled metrics — consumed ONLY by the quick window (opted in via window title),
     //    so the inline/full windows never scale with the search-bar height. ──
@@ -238,9 +244,9 @@ public static class UiMetrics
     //    just at the default -- rather than each metric scaling off its own independent setting.
     //    ScaledListItemHeight/ScaledSearchSectionHeaderHeight are unrelated rows (list items, section
     //    headers) and still scale off the separate Scale factor.
-    public static double ScaledSearchResultItemHeight => Math.Round(FlowResultItemHeight * _flowRowScale);
-    public static double ScaledListItemHeight => Math.Round(BaseListItemHeight * _scale);
-    public static double ScaledSearchSectionHeaderHeight => Math.Round(BaseSearchSectionHeaderHeight * _scale);
+    public static double ScaledSearchResultItemHeight => AppTypography.ScaleDimension(Math.Round(FlowResultItemHeight * _flowRowScale));
+    public static double ScaledListItemHeight => AppTypography.ScaleDimension(Math.Round(BaseListItemHeight * _scale));
+    public static double ScaledSearchSectionHeaderHeight => AppTypography.ScaleDimension(Math.Round(BaseSearchSectionHeaderHeight * _scale));
 
     public static double ScaledResultIconSize => Math.Round(FlowResultIconSize * _flowRowScale);
 
@@ -261,7 +267,7 @@ public static class UiMetrics
     // Rounded onto the font-size ladder (AppTypography.SnapFontSize): the row grows with the search bar, so
     // these are the computed sizes the app actually renders, and a fractional one shows Display metrics'
     // whole-pixel glyph snapping as uneven letter spacing.
-    public static double ScaledResultNameFontSize => AppTypography.SnapFontSize(Math.Max(MinScaledResultNameFontSize, FlowResultNameFontSize * _flowRowScale));
+    public static double ScaledResultNameFontSize => AppTypography.ScaleFontSize(AppTypography.SnapFontSize(Math.Max(MinScaledResultNameFontSize, FlowResultNameFontSize * _flowRowScale)));
     public static double ScaledResultNameFontSizeSingleLine => ScaledResultNameFontSize;
-    public static double ScaledResultPathFontSize => AppTypography.SnapFontSize(Math.Max(MinScaledResultPathFontSize, FlowResultPathFontSize * _flowRowScale));
+    public static double ScaledResultPathFontSize => AppTypography.ScaleFontSize(AppTypography.SnapFontSize(Math.Max(MinScaledResultPathFontSize, FlowResultPathFontSize * _flowRowScale)));
 }

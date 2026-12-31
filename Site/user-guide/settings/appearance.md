@@ -35,6 +35,10 @@ Each preview uses its own accent color for the magnifying glass. Applying a them
 
 All themes adhere to the standard UI theme specifications provided by `Lertaro.PluginSdk`. Third-party developers can create and distribute custom theme plugins to register new palettes in this grid.
 
-## 3. UI Font Fallback Chain
+## 3. Font Size
+
+Under "Font Size", choose between **Normal** and **Large**; the default is **Normal**. Choosing **Large** immediately enlarges all text across the interface, including search results, settings pages, menus, notifications, and plugin windows, and already-open windows update live. This setting is independent of the UI font fallback chain and requires no restart.
+
+## 4. UI Font Fallback Chain
 
 Configure an ordered list of UI font families below the theme grid. Each font covers glyphs the preceding family lacks, and Lertaro's built-in Segoe UI / Global User Interface fallback remains at the end. Leave the list empty to use the default system UI fonts.

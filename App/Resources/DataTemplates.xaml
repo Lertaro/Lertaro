@@ -6,7 +6,6 @@
                     xmlns:helpers="clr-namespace:Lertaro.App.Helpers.Visuals">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Styles/Tokens/Colors.xaml"/>
-        <ResourceDictionary Source="Styles/Tokens/Typography.xaml"/>
         <ResourceDictionary Source="DataTemplates/ShortcutHintBadge.xaml"/>
         <ResourceDictionary Source="DataTemplates/InlineSearchResult.xaml"/>
         <ResourceDictionary Source="DataTemplates/ActionMenuItem.xaml"/>

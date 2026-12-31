@@ -340,6 +340,8 @@ public static class SettingsSearchIndex
             IsVisible: vm => vm.Appearance.FollowSystem),
         new("General_ThemeDarkSelect", "Appearance", TargetElementName: "RowThemeDarkCards",
             IsVisible: vm => vm.Appearance.FollowSystem),
+        new("Appearance_FontSizeGroupTitle", "Appearance", TargetElementName: "RowUiFontSize",
+            DescriptionKey: "Appearance_FontSizeHint", AliasKey: "SettingsAlias_FontSize"),
         new("Appearance_FontGroupTitle", "Appearance", TargetElementName: "RowUiFontSettings",
             DescriptionKey: "Appearance_FontHint", AliasKey: "SettingsAlias_Font"),
 

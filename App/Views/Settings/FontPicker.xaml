@@ -16,7 +16,7 @@
                 </Grid.RowDefinitions>
                 <Grid>
                     <TextBox x:Name="Search" Style="{DynamicResource SettingsTextBox}"
-                             Height="34" Padding="32,0,8,0" FontSize="{DynamicResource FontSizeBody}" TextChanged="Search_TextChanged"
+                             Height="{DynamicResource AppFieldHeight}" Padding="32,0,8,0" FontSize="{DynamicResource FontSizeBody}" TextChanged="Search_TextChanged"
                              AutomationProperties.Name="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSearch]}"/>
                     <TextBlock Text="&#xE721;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}"
                                Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"
@@ -78,7 +78,7 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </Grid>
-                <Grid x:Name="Preview" Grid.Row="2" Height="92" ClipToBounds="True" Visibility="Collapsed">
+                <Grid x:Name="Preview" Grid.Row="2" Height="{DynamicResource AppFontPreviewHeight}" ClipToBounds="True" Visibility="Collapsed">
                     <Border Background="{DynamicResource TextPrimary}" Opacity="0.08" CornerRadius="6"/>
                     <StackPanel Margin="12,8" VerticalAlignment="Center">
                         <TextBlock FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"

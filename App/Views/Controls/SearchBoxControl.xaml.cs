@@ -138,12 +138,38 @@ public partial class SearchBoxControl : UserControl
             new FrameworkPropertyMetadata(35.0));
     }
 
+    private bool _fontScaleSubscribed;
+
     public SearchBoxControl()
     {
         InitializeComponent();
         Composition = new SearchBoxComposition(this);
         SizeChanged += SearchBoxControl_SizeChanged;
+        Loaded += SearchBoxControl_Loaded;
+        Unloaded += SearchBoxControl_Unloaded;
         DataObject.AddPastingHandler(TxtSearch, SearchBoxPasteHandler.Handle);
+    }
+
+    private void SearchBoxControl_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (_fontScaleSubscribed) return;
+        _fontScaleSubscribed = true;
+        Services.AppTypography.FontSizeScaleChanged += OnFontSizeScaleChanged;
+    }
+
+    private void SearchBoxControl_Unloaded(object sender, RoutedEventArgs e)
+    {
+        if (!_fontScaleSubscribed) return;
+        _fontScaleSubscribed = false;
+        Services.AppTypography.FontSizeScaleChanged -= OnFontSizeScaleChanged;
+    }
+
+    private void OnFontSizeScaleChanged()
+    {
+        if (!IsDynamicScalingEnabled) return;
+        var height = ActualHeight;
+        if (double.IsNaN(height) || height <= 0) return;
+        UpdateDynamicFontSize(height);
     }
 
     private void SearchBoxControl_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -160,9 +186,9 @@ public partial class SearchBoxControl : UserControl
         // match, so the bigger text still fits) is what actually closes that gap; padding alone can't,
         // since content is vertically centered and just absorbs whatever padding leaves behind.
         //
-        // Snap computed sizes onto the whole-number font-size ladder (0.4 of an arbitrary bar height
-        // is usually fractional).
-        FontSize = Services.AppTypography.SnapFontSize(Math.Clamp(height * 0.4, 12.0, 36.0));
+        // Snap the computed size onto the whole-number font-size ladder first, then apply the active
+        // UI text-size tier, so the box follows the Normal/Large preference without ladder overshoot.
+        UpdateDynamicFontSize(height);
 
         // Vertical Padding:
         // Keep horizontal padding fixed at 21, scale vertical padding dynamically (e.g. 70px -> 7px, 50px -> 5px)
@@ -171,6 +197,10 @@ public partial class SearchBoxControl : UserControl
 
         // Each window chooses its icon size; XAML caps it to the available row height.
     }
+
+    private void UpdateDynamicFontSize(double height) =>
+        FontSize = Services.AppTypography.ScaleFontSize(
+            Services.AppTypography.SnapFontSize(Math.Clamp(height * 0.4, 12.0, 36.0)));
 
     internal SearchBoxComposition Composition { get; }
     public TextBox SearchTextBox => TxtSearch;

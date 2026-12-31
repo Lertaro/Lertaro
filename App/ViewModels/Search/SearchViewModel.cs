@@ -84,6 +84,7 @@ public class SearchViewModel : ViewModelBase, IDisposable
         _searchService = new SearchService();
         _searchEngine = new SearchExecutionEngine(_searchService);
         FilteredResults = new ObservableRangeCollection<AppSearchResult>();
+        AppTypography.FontSizeScaleChanged += RefreshResultFontSizes;
 
         _serviceStatus = new SearchServiceStatusViewModel(this, _searchService);
         _serviceStatus.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
@@ -377,8 +378,17 @@ public class SearchViewModel : ViewModelBase, IDisposable
 
     internal void PerformSearch(string query) => _dispatcher.PerformSearch(query);
 
+    // Result rows read their font sizes from UiMetrics at binding time; re-notify every existing row so an
+    // already-open full window resizes its text when the Normal/Large preference changes.
+    private void RefreshResultFontSizes()
+    {
+        foreach (var result in FilteredResults) result.RefreshScale();
+        foreach (var result in _allResults) result.RefreshScale();
+    }
+
     public void Dispose()
     {
+        AppTypography.FontSizeScaleChanged -= RefreshResultFontSizes;
         _dispatcher.Dispose();
         TranslationManager.Instance.PropertyChanged -= OnTranslationsChanged;
         _refreshWatcher.Dispose();

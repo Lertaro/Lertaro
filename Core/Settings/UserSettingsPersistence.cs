@@ -115,6 +115,7 @@ internal static class UserSettingsPersistence
             LegacyPluginSettingsMigration.ReadLegacy(json, settings);
             NormalizeHotkeys(settings);
             settings.UiFontFamilies = UiFontSettings.Normalize(settings.UiFontFamilies);
+            settings.UiFontSize = UiFontSizeModes.Normalize(settings.UiFontSize);
             settings.GitHubUpdateMirrors = UpdateMirrorSettings.Normalize(settings.GitHubUpdateMirrors);
             settings.GitHubUpdateToken = UpdateMirrorSettings.NormalizeToken(settings.GitHubUpdateToken);
             settings.GitLabUpdateToken = UpdateMirrorSettings.NormalizeToken(settings.GitLabUpdateToken);
@@ -143,6 +144,7 @@ internal static class UserSettingsPersistence
     {
         NormalizeHotkeys(settings);
         settings.UiFontFamilies = UiFontSettings.Normalize(settings.UiFontFamilies);
+        settings.UiFontSize = UiFontSizeModes.Normalize(settings.UiFontSize);
         settings.GitHubUpdateMirrors = UpdateMirrorSettings.Normalize(settings.GitHubUpdateMirrors);
         settings.GitHubUpdateToken = UpdateMirrorSettings.NormalizeToken(settings.GitHubUpdateToken);
         settings.GitLabUpdateToken = UpdateMirrorSettings.NormalizeToken(settings.GitLabUpdateToken);

@@ -51,6 +51,7 @@ public class ThemeSettingsViewModel : ViewModelBase
             // ThemeCardOption.DisplayName is also a TranslationService lookup, so the card grid needs
             // the same invalidate-and-rebuild treatment as the combobox option lists above.
             _themeCards = null;
+            Fonts.NotifyLanguageChanged();
             OnPropertyChanged(nameof(ThemeOptions));
             OnPropertyChanged(nameof(LightThemeOptions));
             OnPropertyChanged(nameof(DarkThemeOptions));

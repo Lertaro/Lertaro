@@ -1,8 +1,11 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using Lertaro.App.Services;
 using Lertaro.App.Views.Settings;
+using Lertaro.Core;
 
 namespace Lertaro.App.Tests.Helpers.Visuals;
 
@@ -81,14 +84,68 @@ public sealed class TypographyTokenTests
     }
 
     [StaTestMethod]
-    public void StylesDictionaryResolvesTypographyTokens()
+    public void SharedStylesDictionaryDoesNotShadowTypographyTokens()
     {
         var styles = new ResourceDictionary
         {
             Source = new Uri("pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml", UriKind.Absolute)
         };
-        Assert.AreEqual(13.0, styles["FontSizeBody"]);
-        Assert.AreEqual(11.0, styles["FontSizeCaption"]);
+        // A local merged copy of the tokens would win over the application-level values that the live
+        // Normal/Large switch replaces, leaving pages stuck at the Normal sizes.
+        Assert.IsFalse(styles.Contains("FontSizeBody"));
+        Assert.IsFalse(styles.Contains("FontSizeCaption"));
+    }
+
+    [StaTestMethod]
+    public void RuntimeTokensFollowTheTierAndOverrideLocalStyleMerges()
+    {
+        var root = new Window();
+        try
+        {
+            AppTypography.Initialize(root.Resources, "zh-CN");
+            foreach (var (key, expected) in ExpectedTokens)
+                Assert.AreEqual(expected, (double)root.Resources[key], 0.001, key);
+            Assert.AreEqual(12.0, root.Resources[AppTypography.DefaultFontSizeKey]);
+
+            // Simulates a page that merges the shared styles into its own resources: the token must still
+            // come from the root dictionary so the live switch reaches already-open content.
+            var page = new UserControl();
+            page.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Lertaro.App;component/Resources/Styles.xaml", UriKind.Absolute)
+            });
+            var text = new TextBlock();
+            text.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
+            var inherited = new TextBlock { Text = "inherited" };
+            var panel = new StackPanel();
+            panel.Children.Add(text);
+            panel.Children.Add(inherited);
+            page.Content = panel;
+            root.Content = page;
+            root.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+            Assert.AreEqual(13.0, text.FontSize);
+            Assert.AreEqual(12.0, inherited.FontSize);
+
+            AppTypography.ApplyFontSize(root.Resources, UiFontSizeModes.Large);
+            Assert.AreEqual(15.0, text.FontSize, "open content must follow the live tier switch");
+            Assert.AreEqual(14.0, inherited.FontSize, "inherited text without a token must grow too");
+            foreach (var (key, normal) in ExpectedTokens)
+            {
+                var large = (double)root.Resources[key];
+                Assert.AreEqual(Math.Round(large), large, 0.001, $"{key} must stay a whole number");
+                Assert.IsGreaterThan(normal, large, $"{key} must increase in Large");
+            }
+            Assert.AreEqual(14.0, root.Resources[AppTypography.DefaultFontSizeKey]);
+
+            AppTypography.ApplyFontSize(root.Resources, UiFontSizeModes.Normal);
+            Assert.AreEqual(13.0, text.FontSize);
+            Assert.AreEqual(12.0, root.Resources[AppTypography.DefaultFontSizeKey]);
+        }
+        finally
+        {
+            root.Close();
+            AppTypography.ApplyFontSize(new ResourceDictionary(), UiFontSizeModes.Normal);
+        }
     }
 
     [StaTestMethod]

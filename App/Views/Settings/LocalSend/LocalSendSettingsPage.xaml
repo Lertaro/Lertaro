@@ -267,7 +267,7 @@
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource SettingsButton}"
                                 Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Browse]}"
-                                Command="{Binding SelectDownloadDirectoryCommand}" Padding="12,0" Height="30"/>
+                                Command="{Binding SelectDownloadDirectoryCommand}" Padding="12,0" Height="{DynamicResource AppControlHeightSmall}"/>
                     </Grid>
                 </StackPanel>
             </Border>

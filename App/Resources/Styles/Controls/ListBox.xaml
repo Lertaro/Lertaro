@@ -164,7 +164,7 @@
         <Style.Triggers>
             <!-- Inline actions use the same 36 DIP row as the inline result list. -->
             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=Title}" Value="Lertaro Inline">
-                <Setter Property="MinHeight" Value="{x:Static services:UiMetrics.InlineRowHeight}"/>
+                <Setter Property="MinHeight" Value="{DynamicResource AppInlineRowHeight}"/>
             </DataTrigger>
             <!-- Quick window only: action rows scale with the configured search box height. -->
             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=Title}" Value="Lertaro">
@@ -177,7 +177,7 @@
                     <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Path=UseRoomyActionRows}" Value="True"/>
                     <Condition Binding="{Binding IsSeparator}" Value="False"/>
                 </MultiDataTrigger.Conditions>
-                <Setter Property="MinHeight" Value="{x:Static services:UiMetrics.ListItemHeight}"/>
+                <Setter Property="MinHeight" Value="{DynamicResource AppListItemHeight}"/>
             </MultiDataTrigger>
         </Style.Triggers>
     </Style>

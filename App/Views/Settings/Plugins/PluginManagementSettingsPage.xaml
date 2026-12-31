@@ -216,7 +216,7 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- Icon tile at 80% of its former height so the rows sit tighter. -->
-                            <Grid Grid.Column="0" Width="34" Height="34" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Grid Grid.Column="0" Width="{DynamicResource AppFieldHeight}" Height="{DynamicResource AppFieldHeight}" Margin="0,0,8,0" VerticalAlignment="Center">
                                 <Border CornerRadius="8" IsHitTestVisible="False"
                                         Background="{DynamicResource HoverBackground}" Opacity="0.5"/>
                                 <Border CornerRadius="8" IsHitTestVisible="False">

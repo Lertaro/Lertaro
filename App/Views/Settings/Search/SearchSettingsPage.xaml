@@ -46,7 +46,7 @@
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBox x:Name="RowResultTypeTrigger" Text="{Binding TriggerChar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     MaxLength="1" Width="32" Height="32" Padding="0"
+                                     MaxLength="1" Width="{DynamicResource AppControlHeight}" Height="{DynamicResource AppControlHeight}" Padding="0"
                                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                      Style="{StaticResource SettingsTextBox}" Margin="0,0,6,0">
                                 <TextBox.ToolTip>
@@ -261,7 +261,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[General_GlobalTokenPrefix]}"
                                            Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}" Width="36" Height="26" MaxLength="1"
+                                <TextBox Grid.Column="1" Style="{StaticResource SettingsTextBox}" Width="36" Height="{DynamicResource AppSmallControlHeight}" MaxLength="1"
                                          TextAlignment="Center" HorizontalContentAlignment="Center"
                                          Text="{Binding General.GlobalTokenPrefix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          VerticalAlignment="Center"/>

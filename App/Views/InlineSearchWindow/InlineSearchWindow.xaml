@@ -58,8 +58,7 @@
                         <TextBlock x:Name="PathPreviewTextBlock"
                                    Foreground="{DynamicResource TextSecondary2}"
                                    FontSize="{DynamicResource FontSizeBodySmall}"
-                                   TextWrapping="Wrap"
-                                   LineHeight="16"/>
+                                   TextWrapping="Wrap"/>
                     </Border>
 
                     <!-- 2. Results Container -->

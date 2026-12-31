@@ -96,7 +96,7 @@
                         <ColumnDefinition Width="24"/><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="1" Text="&#xE8B7;" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
-                    <ComboBox Grid.Column="1" Margin="0,0,8,0" Height="28" Style="{StaticResource SettingsComboBox}"
+                    <ComboBox Grid.Column="1" Margin="0,0,8,0" Height="{DynamicResource AppCompactControlHeight}" Style="{StaticResource SettingsComboBox}"
                               ItemsSource="{Binding DataContext.Exclusions.EffectOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
                               SelectedValuePath="Value" DisplayMemberPath="Label"
                               SelectedValue="{Binding EditEffectValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -124,7 +124,7 @@
                 <Button Grid.Column="5"
                         Style="{StaticResource SettingsButton}"
                         MinWidth="72"
-                        Height="28"
+                        Height="{DynamicResource AppCompactControlHeight}"
                         Padding="10,0"
                         Content="{Binding RowActionText}"
                         Command="{Binding RowActionCommand}"
@@ -164,7 +164,7 @@
                 <Button Grid.Column="5"
                         Style="{StaticResource SettingsButton}"
                         MinWidth="72"
-                        Height="28"
+                        Height="{DynamicResource AppCompactControlHeight}"
                         Padding="10,0"
                         Content="{Binding RowActionText}"
                         Command="{Binding RowActionCommand}"
@@ -204,7 +204,7 @@
                 <Button Grid.Column="5"
                         Style="{StaticResource SettingsButton}"
                         MinWidth="72"
-                        Height="28"
+                        Height="{DynamicResource AppCompactControlHeight}"
                         Padding="10,0"
                         Content="{Binding RowActionText}"
                         Command="{Binding RowActionCommand}"
@@ -244,7 +244,7 @@
                 <Button Grid.Column="5"
                         Style="{StaticResource SettingsButton}"
                         MinWidth="72"
-                        Height="28"
+                        Height="{DynamicResource AppCompactControlHeight}"
                         Padding="10,0"
                         Content="{Binding RowActionText}"
                         Command="{Binding RowActionCommand}"

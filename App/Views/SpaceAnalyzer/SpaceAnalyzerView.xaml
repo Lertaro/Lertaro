@@ -121,7 +121,7 @@
                         <TextBlock x:Name="SizeHeader" Grid.Column="1" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_Size]}"
                                    FontSize="{DynamicResource FontSizeBodySmall}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
                     </Grid>
-                    <Button x:Name="ParentListButton" Grid.Row="1" Height="34" Margin="0,0,0,3"
+                    <Button x:Name="ParentListButton" Grid.Row="1" Height="{DynamicResource AppFieldHeight}" Margin="0,0,0,3"
                             Style="{StaticResource SpaceBreadcrumbButton}" HorizontalContentAlignment="Left"
                             Visibility="Collapsed" Click="Back_Click">
                         <StackPanel Orientation="Horizontal" Margin="10,0">

@@ -17,7 +17,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="FontChoiceRow" TargetType="ListBoxItem" BasedOn="{StaticResource SidebarItemStyle}">
-                <Setter Property="Height" Value="46"/>
+                <Setter Property="Height" Value="{DynamicResource AppFontChoiceRowHeight}"/>
                 <Setter Property="Padding" Value="12,2"/>
             </Style>
 
@@ -247,6 +247,27 @@
                 </Border>
             </StackPanel>
 
+            <!-- UI text size: Normal keeps the design scale, Large raises every typography token. -->
+            <TextBlock Style="{StaticResource SettingsGroupTitle}"
+                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSizeGroupTitle]}"/>
+            <TextBlock Style="{StaticResource SettingsHintText}"
+                        Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSizeHint]}"/>
+            <Border x:Name="RowUiFontSize" Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto" MinWidth="180"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontSizeLabel]}"
+                               Margin="0,0,16,0" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="FontSizeComboBox" Grid.Column="1" Style="{StaticResource SettingsComboBox}"
+                              ItemsSource="{Binding Appearance.Fonts.FontSizeOptions}"
+                              DisplayMemberPath="Label"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding Appearance.Fonts.UiFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+            </Border>
+
             <!-- UI font fallback chain: custom families are tried in order, then the app's default. -->
             <TextBlock Style="{StaticResource SettingsGroupTitle}"
                         Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontGroupTitle]}"/>
@@ -291,7 +312,7 @@
                                                     IsEnabled="{Binding CanChoose}"
                                                     Tag="{Binding DataContext.Appearance.Fonts, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     Click="ChooseFont_Click"/>
-                                            <Button Content="&#xE74D;" Width="26" Height="26" Margin="10,0,0,0"
+                                            <Button Content="&#xE74D;" Width="{DynamicResource AppSmallControlHeight}" Height="{DynamicResource AppSmallControlHeight}" Margin="10,0,0,0"
                                                     Style="{StaticResource RuleIconButton}"
                                                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Appearance_FontRemove]}"
                                                     Visibility="{Binding HasFamily, Converter={StaticResource BoolToVis}}"

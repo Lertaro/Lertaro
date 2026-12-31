@@ -3,11 +3,16 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <!-- ═══════════ Typography Tokens ═══════════
-         Every literal font size in App XAML resolves to one of these tokens (DIPs). XAML references
-         them with DynamicResource so a future text-scale preference can replace the values live;
-         code-behind reads them through AppTypography.ResolveFontSize with the same value as fallback.
-         Computed sizes (search-bar-driven result rows, treemap labels) still go through
-         AppTypography.SnapFontSize / UiMetrics and are not part of this static scale.
+         Every literal font size in App XAML resolves to one of these tokens (DIPs). This dictionary is the
+         single source of the Normal-scale design values: AppTypography.Initialize loads it at startup and
+         writes the active tier's values into the application resources (replacing them live when the
+         Normal/Large preference changes), and code-behind reads the same values through
+         AppTypography.ResolveFontSize with the Normal value as fallback.
+         Do NOT merge this dictionary into component/page dictionaries: a local merged copy would shadow the
+         application-level values, so already-open windows and live Normal/Large switches would keep the old
+         sizes. XAML references use DynamicResource so they follow those application-level values.
+         Computed sizes (search-bar-driven result rows, treemap labels) go through AppTypography.SnapFontSize /
+         ScaleFontSize and UiMetrics and are scaled by the same tier, not by this static scale.
          The two off-scale sizes that used to exist (17 in the font preview, 34 in the empty-state
          icon) fold onto 16 and 36 so the scale has no one-off rungs. -->
 

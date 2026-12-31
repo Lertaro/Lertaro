@@ -54,14 +54,14 @@
         <Border CornerRadius="{StaticResource CornerRadiusWindow}" helpers:RoundedClip.IsEnabled="True">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="38"/>
+                    <RowDefinition Height="{DynamicResource AppDialogTitleBarRowHeight}"/>
                     <!-- Auto here (not *) so SizeToContent can compute a real, finite height on first
                          open: a Star row measured against SizeToContent's infinite available space is
                          also unconstrained, sizing the window to nearly the full screen. Window_Loaded
                          switches this to Star once SizeToContent has already locked in a real size,
                          mirroring PluginConfigWindow's own fix for the same issue. -->
                     <RowDefinition x:Name="ContentRow" Height="Auto"/>
-                    <RowDefinition Height="52"/>
+                    <RowDefinition Height="{DynamicResource AppDialogFooterRowHeight}"/>
                 </Grid.RowDefinitions>
 
                 <!-- Title Bar -->
@@ -105,7 +105,7 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button Style="{StaticResource PrimarySettingsButton}"
                                     Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_OK]}"
-                                    Width="80" Height="28" Click="BtnOK_Click" IsDefault="True"/>
+                                    Width="{DynamicResource AppDialogButtonWidth}" Height="{DynamicResource AppCompactControlHeight}" Click="BtnOK_Click" IsDefault="True"/>
                         </StackPanel>
                     </Grid>
                 </Border>

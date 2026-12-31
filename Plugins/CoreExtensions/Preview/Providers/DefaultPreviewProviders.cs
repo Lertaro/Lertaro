@@ -121,10 +121,10 @@ public class TextPreviewProvider : IFilePreviewProvider
         };
         var txt = new TextBlock
         {
-            FontSize = 13,
             Margin = new Thickness(4),
             TextWrapping = TextWrapping.Wrap
         };
+        txt.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
         txt.SetResourceReference(TextBlock.FontFamilyProperty, "AppMonospaceFontFamily");
         txt.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
         scroll.Content = txt;

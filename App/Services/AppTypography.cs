@@ -18,6 +18,57 @@ internal static class AppTypography
     internal const string IconFontKey = "AppIconFontFamily";
     internal const string LanguageKey = "AppUiLanguage";
     internal const string UiFontWeightKey = "AppUiFontWeight";
+    internal const string DefaultFontSizeKey = "AppDefaultFontSize";
+    internal const string FontSizeTokenPrefix = "FontSize";
+    internal const double LargeFontSizeScale = 1.15;
+
+    private static readonly Lazy<Dictionary<string, double>> DefaultFontSizes = new(LoadDefaultFontSizes);
+
+    // Fixed control dimensions that grow with the text tier so larger labels are not clipped and rows
+    // do not read as cramped. Written into the same root dictionary as the typography tokens; styles and
+    // XAML reference them via {DynamicResource ...}. Values are the Normal (design) sizes.
+    internal static readonly (string Key, double Base)[] ControlMetrics =
+    [
+        ("AppControlHeight", 32),
+        ("AppControlHeightSmall", 30),
+        ("AppControlMinWidth", 92),
+        ("AppInputHeight", 30),
+        ("AppFieldHeight", 34),
+        ("AppComboBoxItemHeight", 32),
+        ("AppComboBoxPopupMaxHeight", 180),
+        ("AppCompactControlHeight", 28),
+        ("AppSmallControlHeight", 26),
+        ("AppMenuRowHeight", UiMetrics.BaseListItemHeight * 0.8),
+        ("AppMenuSectionHeaderHeight", UiMetrics.MinSectionHeaderHeight),
+        ("AppListItemHeight", UiMetrics.BaseListItemHeight),
+        ("AppSearchResultItemHeight", UiMetrics.BaseSearchResultItemHeight),
+        ("AppSectionHeaderHeight", UiMetrics.BaseSearchSectionHeaderHeight),
+        ("AppInlineRowHeight", UiMetrics.BaseInlineRowHeight),
+        ("AppInlineContentHeight", UiMetrics.BaseInlineContentHeight),
+        ("AppDialogButtonWidth", 80),
+        ("AppNotificationCardWidth", 360),
+        ("AppNotificationCardMaxHeight", 260),
+        ("AppNotificationNoticeHeight", 36),
+        ("AppLaunchCardHeight", 92),
+        ("AppLaunchCardNameWidth", 94),
+        ("AppLaunchTabStripHeight", 38),
+        ("AppFontChoiceRowHeight", 46),
+        ("AppFontPreviewHeight", 92),
+        ("AppTitleBarButtonSize", 24),
+    ];
+
+    // RowDefinition.Height takes a GridLength, and a DynamicResource does not run type converters, so
+    // window/dialog title bars and footers get their own GridLength resources rather than reusing the
+    // double-valued control metrics above.
+    internal static readonly (string Key, double Base)[] RowMetrics =
+    [
+        ("AppTitleBarRowHeight", 44),
+        ("AppWindowTitleBarRowHeight", 40),
+        ("AppWindowFooterRowHeight", 54),
+        ("AppDialogTitleBarRowHeight", 38),
+        ("AppDialogFooterRowHeight", 52),
+        ("AppNotificationTitleRowHeight", 28),
+    ];
 
     // WPF's built-in composite selects Windows fonts by script AND Language, including regional
     // CJK glyphs. Keep that maintained fallback table instead of ordering CJK families ourselves.
@@ -28,9 +79,20 @@ internal static class AppTypography
     internal static FontFamily IconFont { get; } = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     private static bool _registered;
 
-    internal static void Initialize(ResourceDictionary resources, string? culture, IEnumerable<string?>? uiFontFamilies = null)
+    // WPF registers its pack: URI scheme when the Application type is first touched, and unit tests
+    // exercise typography without creating one. Loading the token dictionary below needs it registered.
+    static AppTypography() => _ = System.Windows.Application.ResourceAssembly;
+
+    /// <summary>Current UI text-size multiplier: 1 for Normal, <see cref="LargeFontSizeScale"/> for Large.</summary>
+    internal static double FontSizeScale { get; private set; } = 1.0;
+
+    /// <summary>Raised after <see cref="FontSizeScale"/> changes so code-computed sizes can refresh live.</summary>
+    internal static event Action? FontSizeScaleChanged;
+
+    internal static void Initialize(ResourceDictionary resources, string? culture, IEnumerable<string?>? uiFontFamilies = null, string? uiFontSize = null)
     {
         ApplyUiFont(resources, uiFontFamilies);
+        ApplyFontSize(resources, uiFontSize);
         resources[MonospaceFontKey] = MonospaceFont;
         resources[IconFontKey] = IconFont;
         UpdateLanguage(resources, culture);
@@ -71,6 +133,59 @@ internal static class AppTypography
     /// </summary>
     internal static void ApplyUiFont(ResourceDictionary resources, IEnumerable<string?>? uiFontFamilies)
         => resources[UiFontKey] = BuildUiFont(uiFontFamilies);
+
+    /// <summary>
+    /// Replaces every typography token in <paramref name="resources"/> with the tier's sizes. The tokens live
+    /// only in the application (or test root) dictionary: component dictionaries deliberately do not merge
+    /// Typography.xaml, because a local merged copy would shadow these overrides and keep already-open
+    /// windows at the old size. DynamicResource references pick the new values up live.
+    /// </summary>
+    internal static void ApplyFontSize(ResourceDictionary resources, string? mode)
+    {
+        var large = UiFontSizeModes.Normalize(mode) == UiFontSizeModes.Large;
+        foreach (var (key, normal) in DefaultFontSizes.Value)
+            resources[key] = large ? ScaleByLargeFactor(normal) : normal;
+        // Text with no explicit token (code-created preview rows, inherited Window defaults) follows this.
+        resources[DefaultFontSizeKey] = large ? ScaleByLargeFactor(12.0) : 12.0;
+        foreach (var (key, normal) in ControlMetrics)
+            resources[key] = large ? ScaleByLargeFactor(normal) : normal;
+        foreach (var (key, normal) in RowMetrics)
+            resources[key] = new GridLength(large ? ScaleByLargeFactor(normal) : normal);
+
+        var scale = large ? LargeFontSizeScale : 1.0;
+        if (FontSizeScale == scale) return;
+        FontSizeScale = scale;
+        FontSizeScaleChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Scales a whole-number design size for the current tier, rounding away from zero so every size stays a
+    /// whole number (the app's sizing convention) and the smallest tokens still move up by one.
+    /// </summary>
+    internal static double ScaleFontSize(double size) => ScaleDimension(size);
+
+    /// <summary>
+    /// Scales a fixed layout dimension (row height, control height, button width) for the current tier.
+    /// Whole numbers only, rounded away from zero, matching <see cref="ScaleFontSize"/>.
+    /// </summary>
+    internal static double ScaleDimension(double size) =>
+        FontSizeScale == 1.0 || !double.IsFinite(size) ? size : Math.Round(size * FontSizeScale, MidpointRounding.AwayFromZero);
+
+    private static double ScaleByLargeFactor(double size) =>
+        Math.Round(size * LargeFontSizeScale, MidpointRounding.AwayFromZero);
+
+    private static Dictionary<string, double> LoadDefaultFontSizes()
+    {
+        var dictionary = new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Lertaro.App;component/Resources/Styles/Tokens/Typography.xaml", UriKind.Absolute)
+        };
+        var sizes = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var key in dictionary.Keys)
+            if (key is string name && name.StartsWith(FontSizeTokenPrefix, StringComparison.Ordinal))
+                sizes[name] = (double)dictionary[key];
+        return sizes;
+    }
 
     private static void OnControlLoaded(object sender, RoutedEventArgs e)
     {
@@ -144,7 +259,7 @@ internal static class AppTypography
     internal static double ResolveFontSize(string key, double fallback) =>
         System.Windows.Application.Current?.TryFindResource(key) is double value && double.IsFinite(value) && value > 0
             ? value
-            : fallback;
+            : ScaleFontSize(fallback);
 
     private static void OnRootLoaded(object sender, RoutedEventArgs e)
     {
@@ -159,6 +274,8 @@ internal static class AppTypography
         // code fonts likewise take precedence over the inherited UI font.
         if (root.ReadLocalValue(TextElement.FontFamilyProperty) == DependencyProperty.UnsetValue)
             root.SetResourceReference(TextElement.FontFamilyProperty, UiFontKey);
+        if (root.ReadLocalValue(TextElement.FontSizeProperty) == DependencyProperty.UnsetValue)
+            root.SetResourceReference(TextElement.FontSizeProperty, DefaultFontSizeKey);
         if (root.ReadLocalValue(FrameworkElement.LanguageProperty) == DependencyProperty.UnsetValue)
             root.SetResourceReference(FrameworkElement.LanguageProperty, LanguageKey);
         var weightSource = DependencyPropertyHelper.GetValueSource(root, TextElement.FontWeightProperty).BaseValueSource;

@@ -36,7 +36,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_ToggleLabel]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding ToggleHotkeyValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" AllowBareModifier="True" DefaultValue="Ctrl"/>
             <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0"
@@ -64,7 +64,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_QuickSwitchLabel]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding QuickSwitchComboHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue="Ctrl+G"/>
         </Grid>
@@ -75,7 +75,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_QuickNavHotkey]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding QuickNavigationHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue=""/>
         </Grid>
@@ -89,7 +89,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectNextItem]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding NextItemHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Ctrl+N"/>
         </Grid>
@@ -99,7 +99,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectPreviousItem]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding PreviousItemHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Ctrl+P"/>
         </Grid>
@@ -110,7 +110,7 @@
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectJumpItem]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <ctrl:HotkeyRecorderControl Width="90" Height="26"
+                <ctrl:HotkeyRecorderControl Width="90" Height="{DynamicResource AppSmallControlHeight}"
                     Value="{Binding SelectJumpModifier, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     ModifierOnly="True" DefaultValue="Ctrl"/>
                 <TextBlock Text=" + 1~9" FontSize="{DynamicResource FontSizeBodySmall}" VerticalAlignment="Center" Margin="6,0,0,0"/>
@@ -122,7 +122,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectActions]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding ActionsMenuHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Ctrl+O"/>
         </Grid>
@@ -132,7 +132,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectComplete]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding CompleteFromSelectionHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Ctrl+Tab"/>
         </Grid>
@@ -142,7 +142,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_SelectQuickLook]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding QuickLookHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Alt+P"/>
         </Grid>
@@ -152,7 +152,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_CycleCategory]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding CycleCategoryHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Tab"/>
         </Grid>
@@ -162,7 +162,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_KeywordHistoryPrevious]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding KeywordHistoryPreviousHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Alt+Up"/>
         </Grid>
@@ -172,7 +172,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_KeywordHistoryNext]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding KeywordHistoryNextHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 DefaultValue="Alt+Down"/>
         </Grid>
@@ -182,7 +182,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_KeywordHistoryDelete]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding KeywordHistoryDeleteHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue="Ctrl+Delete"/>
         </Grid>
@@ -192,7 +192,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_OpenFullWindow]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding OpenFullWindowHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue="Ctrl+F"/>
         </Grid>
@@ -202,7 +202,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_LocalSendSendWindow]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding LocalSendSendWindowHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue="Ctrl+S"/>
         </Grid>
@@ -212,7 +212,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_StayOpen]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding StayOpenHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue="Ctrl+T"/>
         </Grid>
@@ -223,7 +223,7 @@
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Hotkeys_QuickPanel]}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="26"
+            <ctrl:HotkeyRecorderControl Grid.Column="1" Width="200" Height="{DynamicResource AppSmallControlHeight}"
                 Value="{Binding QuickPanelHotkey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 RequireModifier="True" DefaultValue="Ctrl+F2"/>
         </Grid>

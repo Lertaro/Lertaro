@@ -38,6 +38,7 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
         _previewSupport = new SpaceAnalyzerPreviewSupport(this, () => (ItemsList.SelectedItem as SpaceDisplayItem)?.Path);
         SpaceAnalyzerMiddleClick.Attach(ItemsList);
         ThemeManager.Instance.ThemeChanged += OnThemeChanged;
+        AppTypography.FontSizeScaleChanged += OnThemeChanged;
         TranslationManager.Instance.PropertyChanged += OnLanguageChanged;
         IsVisibleChanged += OnIsVisibleChanged;
         Unloaded += (_, _) => Dispose();
@@ -286,6 +287,7 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
         _previewSupport.Dispose();
         _searchService.Dispose();
         ThemeManager.Instance.ThemeChanged -= OnThemeChanged;
+        AppTypography.FontSizeScaleChanged -= OnThemeChanged;
         TranslationManager.Instance.PropertyChanged -= OnLanguageChanged;
         IsVisibleChanged -= OnIsVisibleChanged;
         ItemsList.ItemsSource = null;

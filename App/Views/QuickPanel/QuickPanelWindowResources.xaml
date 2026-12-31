@@ -39,7 +39,7 @@
              other candidate, is sized for a large icon plus breathing room and made the rows
              tower over everything. MinHeight rather than Height so a row can still grow if its
              own content ever needs to. -->
-        <Setter Property="MinHeight" Value="{x:Static services:UiMetrics.ListItemHeight}"/>
+        <Setter Property="MinHeight" Value="{DynamicResource AppListItemHeight}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>

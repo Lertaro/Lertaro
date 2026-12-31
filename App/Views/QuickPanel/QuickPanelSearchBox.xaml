@@ -23,7 +23,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Height="26" CornerRadius="{StaticResource CornerRadiusControl}"
+    <Border Height="{DynamicResource AppSmallControlHeight}" CornerRadius="{StaticResource CornerRadiusControl}"
             Background="{DynamicResource ControlBackground}"
             BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1">
         <Grid>

@@ -58,6 +58,7 @@ public class QuickSearchViewModel : ViewModelBase, IDisposable
         // the setting is saved, instead of only picking up the new scale the next time this window is
         // shown or a fresh search rebuilds its rows from scratch.
         Services.UiMetrics.ScaleChanged += RefreshScaleBindings;
+        Services.AppTypography.FontSizeScaleChanged += RefreshScaleBindings;
     }
 
     public SearchExecutionViewModel Search { get; }
@@ -351,6 +352,7 @@ public class QuickSearchViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         Services.UiMetrics.ScaleChanged -= RefreshScaleBindings;
+        Services.AppTypography.FontSizeScaleChanged -= RefreshScaleBindings;
         Monitor.StopStatusTimer();
         _searchService.Dispose();
         Search.Dispose();

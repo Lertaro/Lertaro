@@ -10,7 +10,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="54"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="{DynamicResource AppWindowFooterRowHeight}"/></Grid.RowDefinitions>
         <Grid Grid.Row="0" Margin="16,14,16,12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Device]}" FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" Foreground="{DynamicResource TextPrimary2}" Margin="0,0,0,8"/>
             <Border Grid.Row="1" Background="{DynamicResource FieldBackground}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="8">
@@ -65,7 +65,7 @@
                                     <TextBlock FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"><Run Text="#"/><Run Text="{Binding FingerprintTag, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding DeviceModel, Mode=OneWay}"/></TextBlock>
                                 </StackPanel>
                                 <TextBlock Grid.Column="2" Text="{Binding EndpointText}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <TextBox Grid.Column="3" Text="{Binding Pin, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ThemeTextBoxStyle}" Height="26" VerticalAlignment="Center"
+                                <TextBox Grid.Column="3" Text="{Binding Pin, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ThemeTextBoxStyle}" Height="{DynamicResource AppSmallControlHeight}" VerticalAlignment="Center"
                                          AutomationProperties.Name="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_TargetPin]}"/>
                             </Grid>
                         </DataTemplate>
@@ -75,10 +75,10 @@
         </Grid>
         <Border Grid.Row="1" Background="{DynamicResource FooterBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0" Padding="16,0">
             <Grid VerticalAlignment="Center">
-                <Button x:Name="SelectAllButton" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_SelectAll], Mode=OneWay}" Click="SelectAll_Click" Style="{StaticResource SettingsButton}" HorizontalAlignment="Left" Height="30"/>
+                <Button x:Name="SelectAllButton" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_SelectAll], Mode=OneWay}" Click="SelectAll_Click" Style="{StaticResource SettingsButton}" HorizontalAlignment="Left" Height="{DynamicResource AppControlHeightSmall}"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Cancel]}" Click="Cancel_Click" Style="{StaticResource SettingsButton}" Margin="0,0,8,0" Height="30"/>
-                    <Button x:Name="SendButton" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Send]}" Click="Send_Click" Style="{StaticResource PrimarySettingsButton}" IsDefault="True" Height="30" IsEnabled="False"/>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Cancel]}" Click="Cancel_Click" Style="{StaticResource SettingsButton}" Margin="0,0,8,0" Height="{DynamicResource AppControlHeightSmall}"/>
+                    <Button x:Name="SendButton" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Send]}" Click="Send_Click" Style="{StaticResource PrimarySettingsButton}" IsDefault="True" Height="{DynamicResource AppControlHeightSmall}" IsEnabled="False"/>
                 </StackPanel>
             </Grid>
         </Border>

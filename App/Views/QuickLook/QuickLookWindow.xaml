@@ -61,7 +61,7 @@
                     <TextBlock x:Name="TxtFileName" FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock x:Name="TxtFilePath" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                 </StackPanel>
-                <Button x:Name="BtnQuickLookSettings" Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0"
+                <Button x:Name="BtnQuickLookSettings" Grid.Column="2" Width="{DynamicResource AppTitleBarButtonSize}" Height="{DynamicResource AppTitleBarButtonSize}" Margin="6,0,0,0"
                         Focusable="False" VerticalAlignment="Center" Cursor="Hand"
                         ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[QuickLook_OpenSettingsTooltip]}"
                         PreviewMouseLeftButtonDown="BtnQuickLookSettings_PreviewMouseLeftButtonDown"

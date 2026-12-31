@@ -297,7 +297,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <Button Command="{Binding AddCommand}" Style="{StaticResource PrimarySettingsButton}" Height="24" MinWidth="80" Padding="8,0" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Add]}" FontSize="{DynamicResource FontSizeCaption}" Cursor="Hand" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                            <Button Command="{Binding AddCommand}" Style="{StaticResource PrimarySettingsButton}" Height="{DynamicResource AppTitleBarButtonSize}" MinWidth="80" Padding="8,0" Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Add]}" FontSize="{DynamicResource FontSizeCaption}" Cursor="Hand" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

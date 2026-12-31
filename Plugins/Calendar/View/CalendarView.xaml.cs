@@ -251,9 +251,9 @@ public partial class CalendarView : UserControl
             {
                 Text = format.GetAbbreviatedDayName(day),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                FontSize = 13,
                 FontWeight = FontWeights.SemiBold
             };
+            label.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
             label.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
             WeekdayHeader.Children.Add(label);
         }

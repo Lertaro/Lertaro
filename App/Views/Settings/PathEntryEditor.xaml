@@ -24,11 +24,11 @@
         <TextBox Grid.Column="1" Margin="8,0,8,0"
                  Text="{Binding EntryPath, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
-            <Button Content="&#xED25;" Style="{StaticResource RuleIconButton}" Width="30" Height="30" Margin="0,0,4,0"
+            <Button Content="&#xED25;" Style="{StaticResource RuleIconButton}" Width="{DynamicResource AppControlHeightSmall}" Height="{DynamicResource AppControlHeightSmall}" Margin="0,0,4,0"
                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_BrowseFolderTooltip]}"
                     Command="{Binding BrowseFolderCommand, ElementName=Root}"
                     CommandParameter="{Binding DataContext, ElementName=Root}"/>
-            <Button Content="&#xE8A5;" Style="{StaticResource RuleIconButton}" Width="30" Height="30"
+            <Button Content="&#xE8A5;" Style="{StaticResource RuleIconButton}" Width="{DynamicResource AppControlHeightSmall}" Height="{DynamicResource AppControlHeightSmall}"
                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_BrowseFileTooltip]}"
                     Command="{Binding BrowseFileCommand, ElementName=Root}"
                     CommandParameter="{Binding DataContext, ElementName=Root}"/>

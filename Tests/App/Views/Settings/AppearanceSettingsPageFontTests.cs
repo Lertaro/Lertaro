@@ -43,6 +43,10 @@ public sealed class AppearanceSettingsPageFontTests
             Assert.IsTrue(slots[0].CanChoose);
             Assert.IsTrue(slots[1].CanChoose, "the next empty slot must accept a font");
             Assert.IsFalse(slots[2].CanChoose, "a slot beyond the next empty one must stay disabled");
+
+            var sizeCombo = Assert.IsInstanceOfType<ComboBox>(page.FindName("FontSizeComboBox"));
+            Assert.HasCount(2, sizeCombo.Items);
+            Assert.AreEqual(UiFontSizeModes.Normal, sizeCombo.SelectedValue);
         }
         finally
         {

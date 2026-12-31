@@ -107,10 +107,10 @@ public class PePreviewProvider : IFilePreviewProvider
             {
                 Text = title,
                 TextAlignment = TextAlignment.Center,
-                FontSize = 13,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 0, 4)
             };
+            titleText.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
             titleText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             panel.Children.Add(titleText);
         }
@@ -119,9 +119,9 @@ public class PePreviewProvider : IFilePreviewProvider
             var detailsText = new TextBlock
             {
                 Text = details,
-                TextAlignment = TextAlignment.Center,
-                FontSize = 12
+                TextAlignment = TextAlignment.Center
             };
+            detailsText.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBodySmall");
             detailsText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
             panel.Children.Add(detailsText);
         }

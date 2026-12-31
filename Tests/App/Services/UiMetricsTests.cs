@@ -1,4 +1,5 @@
 using Lertaro.App.Services;
+using Lertaro.Core;
 
 namespace Lertaro.App.Tests.Services;
 
@@ -18,6 +19,49 @@ public sealed class UiMetricsTests
         UiMetrics.PreviewWindowHeight = 529;
         UiMetrics.MainWindowWidth = UiMetrics.DefaultMainWindowWidth;
         UiMetrics.MainWindowHeight = UiMetrics.DefaultMainWindowHeight;
+        AppTypography.ApplyFontSize(new System.Windows.ResourceDictionary(), UiFontSizeModes.Normal);
+    }
+
+    [TestMethod]
+    public void ResultRowFontsKeepDesignSizesInNormalAndRiseInLarge()
+    {
+        Assert.AreEqual(16, UiMetrics.ResultNameFontSize);
+        Assert.AreEqual(13, UiMetrics.ResultPathFontSize);
+        Assert.AreEqual(16, UiMetrics.ScaledResultNameFontSize);
+        Assert.AreEqual(14, UiMetrics.ScaledResultPathFontSize);
+
+        AppTypography.ApplyFontSize(new System.Windows.ResourceDictionary(), UiFontSizeModes.Large);
+
+        Assert.AreEqual(18, UiMetrics.ResultNameFontSize);
+        Assert.AreEqual(15, UiMetrics.ResultPathFontSize);
+        Assert.AreEqual(18, UiMetrics.ScaledResultNameFontSize);
+        Assert.AreEqual(16, UiMetrics.ScaledResultPathFontSize);
+    }
+
+    [TestMethod]
+    public void ResultRowHeightsKeepDesignSizesInNormalAndRiseInLarge()
+    {
+        Assert.AreEqual(51, UiMetrics.SearchResultItemHeight);
+        Assert.AreEqual(34, UiMetrics.ListItemHeight);
+        Assert.AreEqual(28, UiMetrics.SearchSectionHeaderHeight);
+        Assert.AreEqual(27.2, UiMetrics.MenuItemHeight, 0.0001);
+        Assert.AreEqual(36, UiMetrics.InlineRowHeight);
+        Assert.AreEqual(32, UiMetrics.InlineContentHeight);
+        // Scaled* rows also carry the user's search-bar scale, so compare against the value they have
+        // right before the tier flips rather than assuming that scale is 1.
+        var scaledResultNormal = UiMetrics.ScaledSearchResultItemHeight;
+        var scaledListNormal = UiMetrics.ScaledListItemHeight;
+
+        AppTypography.ApplyFontSize(new System.Windows.ResourceDictionary(), UiFontSizeModes.Large);
+
+        Assert.AreEqual(59, UiMetrics.SearchResultItemHeight);
+        Assert.AreEqual(39, UiMetrics.ListItemHeight);
+        Assert.AreEqual(32, UiMetrics.SearchSectionHeaderHeight);
+        Assert.AreEqual(31, UiMetrics.MenuItemHeight);
+        Assert.AreEqual(41, UiMetrics.InlineRowHeight);
+        Assert.AreEqual(37, UiMetrics.InlineContentHeight);
+        Assert.IsGreaterThan(scaledResultNormal, UiMetrics.ScaledSearchResultItemHeight);
+        Assert.IsGreaterThan(scaledListNormal, UiMetrics.ScaledListItemHeight);
     }
 
     [TestMethod]

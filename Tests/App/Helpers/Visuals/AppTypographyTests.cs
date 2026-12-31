@@ -295,6 +295,61 @@ public sealed class AppTypographyTests
     public void SnapFontSizePutsAComputedSizeOnTheLadder(double computed, double expected) =>
         Assert.AreEqual(expected, AppTypography.SnapFontSize(computed), 0.001);
 
+    [TestMethod]
+    public void LargeTierScalesComputedSizesToWholeNumbers()
+    {
+        try
+        {
+            AppTypography.ApplyFontSize(new ResourceDictionary(), UiFontSizeModes.Large);
+
+            Assert.AreEqual(15.0, AppTypography.ScaleFontSize(13));
+            Assert.AreEqual(13.0, AppTypography.ScaleFontSize(11));
+            Assert.AreEqual(41.0, AppTypography.ScaleFontSize(36));
+            Assert.IsTrue(double.IsNaN(AppTypography.ScaleFontSize(double.NaN)));
+        }
+        finally
+        {
+            AppTypography.ApplyFontSize(new ResourceDictionary(), UiFontSizeModes.Normal);
+        }
+
+        Assert.AreEqual(13.0, AppTypography.ScaleFontSize(13));
+    }
+
+    // Fixed control dimensions (button/input heights, row heights, dialog bars, notification card) are
+    // published into the same root dictionary as the typography tokens so every style can grow with the
+    // Large tier. Each one must actually increase and stay a whole number of DIPs.
+    [TestMethod]
+    public void ControlMetricsGrowInLargeAndStayWholeNumbers()
+    {
+        var normal = new ResourceDictionary();
+        var large = new ResourceDictionary();
+        try
+        {
+            AppTypography.ApplyFontSize(normal, UiFontSizeModes.Normal);
+            AppTypography.ApplyFontSize(large, UiFontSizeModes.Large);
+
+            foreach (var (key, _) in AppTypography.ControlMetrics)
+            {
+                var normalValue = Assert.IsInstanceOfType<double>(normal[key]);
+                var largeValue = Assert.IsInstanceOfType<double>(large[key]);
+                Assert.AreEqual(largeValue, Math.Round(largeValue), $"{key} must stay whole");
+                Assert.IsGreaterThan(normalValue, largeValue, $"{key} must grow in Large");
+            }
+
+            foreach (var (key, _) in AppTypography.RowMetrics)
+            {
+                var normalLength = Assert.IsInstanceOfType<GridLength>(normal[key]);
+                var largeLength = Assert.IsInstanceOfType<GridLength>(large[key]);
+                Assert.AreEqual(largeLength.Value, Math.Round(largeLength.Value), $"{key} must stay whole");
+                Assert.IsGreaterThan(normalLength.Value, largeLength.Value, $"{key} must grow in Large");
+            }
+        }
+        finally
+        {
+            AppTypography.ApplyFontSize(new ResourceDictionary(), UiFontSizeModes.Normal);
+        }
+    }
+
     // The ladder is the only place a computed size becomes a rendered one, so it is also the only place a
     // fraction could still escape. Stepped through in tenths rather than trusted from the two Ceiling calls.
     [TestMethod]

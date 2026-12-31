@@ -198,6 +198,7 @@ public partial class QuickSearchWindow : Window, ISearchWindow, IHasVisibleConte
         // CollectionChanged, so the subscription above alone wouldn't resize the window to match.
         _scaleChangedHandler = () => _layoutManager.QueueResultsLayoutUpdate();
         UiMetrics.ScaleChanged += _scaleChangedHandler;
+        AppTypography.FontSizeScaleChanged += _scaleChangedHandler;
         LstResults.SelectionChanged += (s, e) =>
         {
             if (LstResults.SelectedItem is AppSearchResult result && result.CanPreview)
@@ -338,7 +339,10 @@ public partial class QuickSearchWindow : Window, ISearchWindow, IHasVisibleConte
     protected override void OnClosed(EventArgs e)
     {
         if (_scaleChangedHandler != null)
+        {
             UiMetrics.ScaleChanged -= _scaleChangedHandler;
+            AppTypography.FontSizeScaleChanged -= _scaleChangedHandler;
+        }
         _viewModel.Dispose();
         _trayService?.Dispose();
         _menuPresenter?.Dispose();

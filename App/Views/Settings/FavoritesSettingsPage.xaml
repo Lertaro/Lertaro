@@ -18,8 +18,8 @@
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="FavIconButton" TargetType="Button">
-                <Setter Property="Width" Value="32"/>
-                <Setter Property="Height" Value="32"/>
+                <Setter Property="Width" Value="{DynamicResource AppControlHeight}"/>
+                <Setter Property="Height" Value="{DynamicResource AppControlHeight}"/>
                 <Setter Property="Margin" Value="6,0,0,0"/>
                 <Setter Property="Padding" Value="0"/>
                 <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>
@@ -97,7 +97,7 @@
                             <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Grid.Style>
                             <settings:PathEntryEditor Grid.Column="2" Grid.ColumnSpan="2" EntryName="{Binding EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" EntryPath="{Binding EditPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" BrowseFolderCommand="{Binding DataContext.BrowseEditFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" BrowseFileCommand="{Binding DataContext.BrowseEditFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                             <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="&#xE73E;" Style="{StaticResource PrimarySettingsButton}" Width="30" MinWidth="30" Height="30" Padding="0" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                <Button Content="&#xE73E;" Style="{StaticResource PrimarySettingsButton}" Width="{DynamicResource AppControlHeightSmall}" MinWidth="{DynamicResource AppControlHeightSmall}" Height="{DynamicResource AppControlHeightSmall}" Padding="0" FontFamily="{DynamicResource AppIconFontFamily}" FontSize="{DynamicResource FontSizeBodyLarge}" Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                 <Button Content="&#xE711;" Style="{StaticResource FavIconButton}" Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                             </StackPanel>
                         </Grid>
@@ -141,9 +141,9 @@
                         <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Margin="4,0,0,0">
                             <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_AddBtn]}"
                                     Style="{StaticResource PrimarySettingsButton}"
-                                    Command="{Binding AddCommand}" Height="34" MinWidth="56" Padding="12,0"/>
+                                    Command="{Binding AddCommand}" Height="{DynamicResource AppFieldHeight}" MinWidth="56" Padding="12,0"/>
 
-                            <Button Content="&#xE70D;" Style="{StaticResource FavIconButton}" Height="34" Margin="4,0,0,0"
+                            <Button Content="&#xE70D;" Style="{StaticResource FavIconButton}" Height="{DynamicResource AppFieldHeight}" Margin="4,0,0,0"
                                     ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Favorites_AddPresetTooltip]}"
                                     Click="OpenPresetMenu_Click">
                                 <Button.ContextMenu>

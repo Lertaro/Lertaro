@@ -6,12 +6,17 @@ internal static class QuickSearchLaunchPanelHeightCalculator
     // margin and padding on both vertical sides. The old estimate counted only the card margin,
     // making the calculated panel height smaller than the rendered UniformGrid rows and showing a
     // scrollbar even when all items technically fit.
-    private const double LaunchItemSlotHeight = 104;
+    private const double BaseLaunchItemSlotHeight = 104;
     // Keep a small bottom buffer for the ListView's content presenter so an exactly fitting last row
     // does not become a fractional overflow and reveal the overlay scrollbar.
     private const double ItemsVerticalPadding = 16;
-    private const double SourceTabsHeight = 38;
+    private const double BaseSourceTabsHeight = 38;
     private const double SourceTabsBottomMargin = 2;
+
+    // The card and tab strip grow with the UI text-size tier, so the panel's height estimate and its
+    // whole-row scale follow the same scaled metrics as the XAML that renders them.
+    private static double LaunchItemSlotHeight => Services.AppTypography.ScaleDimension(BaseLaunchItemSlotHeight);
+    private static double SourceTabsHeight => Services.AppTypography.ScaleDimension(BaseSourceTabsHeight);
 
     public static double Calculate(IReadOnlyCollection<LaunchPanelSourceViewModel> sources, int columns,
         double maximumHeight)

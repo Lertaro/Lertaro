@@ -13,7 +13,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="54"/>
+            <RowDefinition Height="{DynamicResource AppWindowFooterRowHeight}"/>
         </Grid.RowDefinitions>
         <Grid Grid.Row="0" Margin="16,12,16,8">
             <Grid.RowDefinitions>
@@ -32,9 +32,9 @@
                 </Grid.Style>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,2">
-                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddFiles], Mode=OneWay}" Click="AddFiles_Click" Style="{StaticResource SettingsButton}" Height="28" Padding="12,0" Margin="0,0,8,6"/>
-                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddFolder], Mode=OneWay}" Click="AddFolder_Click" Style="{StaticResource SettingsButton}" Height="28" Padding="12,0" Margin="0,0,8,6"/>
-                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddClipboard], Mode=OneWay}" Click="AddClipboard_Click" Style="{StaticResource SettingsButton}" Height="28" Padding="12,0" Margin="0,0,0,6" AutomationProperties.AcceleratorKey="Ctrl+V" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddClipboardHint], Mode=OneWay}"/>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddFiles], Mode=OneWay}" Click="AddFiles_Click" Style="{StaticResource SettingsButton}" Height="{DynamicResource AppCompactControlHeight}" Padding="12,0" Margin="0,0,8,6"/>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddFolder], Mode=OneWay}" Click="AddFolder_Click" Style="{StaticResource SettingsButton}" Height="{DynamicResource AppCompactControlHeight}" Padding="12,0" Margin="0,0,8,6"/>
+                    <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddClipboard], Mode=OneWay}" Click="AddClipboard_Click" Style="{StaticResource SettingsButton}" Height="{DynamicResource AppCompactControlHeight}" Padding="12,0" Margin="0,0,0,6" AutomationProperties.AcceleratorKey="Ctrl+V" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_AddClipboardHint], Mode=OneWay}"/>
                 </WrapPanel>
                 <Border Grid.Row="1" Background="{DynamicResource FieldBackground}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="8">
                     <ListBox ItemsSource="{Binding CollectedItems}" Background="Transparent" BorderThickness="0" Margin="4" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -77,8 +77,8 @@
         </Grid>
         <Border Grid.Row="1" Background="{DynamicResource FooterBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0" Padding="16,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Cancel]}" Click="Cancel_Click" Style="{StaticResource SettingsButton}" Margin="0,0,8,0" Height="30"/>
-                <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Next], Mode=OneWay}" Click="Next_Click" Style="{StaticResource PrimarySettingsButton}" IsEnabled="{Binding CanGoNextStep}" Height="30"/>
+                <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Common_Cancel]}" Click="Cancel_Click" Style="{StaticResource SettingsButton}" Margin="0,0,8,0" Height="{DynamicResource AppControlHeightSmall}"/>
+                <Button Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_LocalSend_Next], Mode=OneWay}" Click="Next_Click" Style="{StaticResource PrimarySettingsButton}" IsEnabled="{Binding CanGoNextStep}" Height="{DynamicResource AppControlHeightSmall}"/>
             </StackPanel>
         </Border>
     </Grid>

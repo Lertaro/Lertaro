@@ -214,7 +214,7 @@
                                      needs off the right. -->
                                 <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" Visibility="{Binding IsFolderSource, Converter={StaticResource BoolToVis}}">
                                     <Button DockPanel.Dock="Right" Content="..." Style="{StaticResource SettingsButton}"
-                                            MinWidth="0" Padding="4,0" Width="28" Height="26" Margin="4,0,0,0"
+                                            MinWidth="0" Padding="4,0" Width="28" Height="{DynamicResource AppSmallControlHeight}" Margin="4,0,0,0"
                                             Command="{Binding BrowseCommand}"/>
                                     <TextBox x:Name="RowSourcePath" Style="{StaticResource RuleTextBox}"
                                              Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>

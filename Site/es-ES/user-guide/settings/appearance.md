@@ -35,6 +35,10 @@ La lupa de cada vista previa usa el color de énfasis de ese tema. Al aplicarlo,
 
 Todos los temas cumplen las especificaciones estándar de `Lertaro.PluginSdk`. Los desarrolladores pueden crear y distribuir plugins de temas propios para añadir nuevas paletas a esta cuadrícula.
 
-## 3. Cadena de respaldo de fuentes de interfaz
+## 3. Tamaño de fuente
+
+En «Tamaño de fuente» puedes elegir entre **Normal** y **Grande**; el valor predeterminado es **Normal**. Al elegir **Grande**, todo el texto de la interfaz se amplía al instante, incluidos los resultados de búsqueda, las páginas de ajustes, los menús, las notificaciones y las ventanas de plugins, y las ventanas ya abiertas se actualizan en tiempo real. Esta opción es independiente de la cadena de respaldo de fuentes y no requiere reiniciar la aplicación.
+
+## 4. Cadena de respaldo de fuentes de interfaz
 
 Debajo de la cuadrícula de temas puedes configurar una lista ordenada de familias tipográficas para la interfaz. Cada fuente cubre los glifos que falten en la anterior y el respaldo predeterminado Segoe UI / Global User Interface permanece al final. Déjala vacía para usar las fuentes predeterminadas del sistema.

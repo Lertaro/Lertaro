@@ -6,13 +6,15 @@ using Lertaro.Core;
 namespace Lertaro.App.ViewModels.Settings.General;
 
 /// <summary>
-/// The Appearance page's UI font fallback chain: up to <see cref="UiFontSettings.MaxFamilies"/> custom
-/// families tried in order, ahead of the app's built-in default. Changes apply live, like theme picks.
+/// The Appearance page's UI typography: up to <see cref="UiFontSettings.MaxFamilies"/> custom families
+/// tried in order ahead of the app's built-in default, plus the Normal/Large text-size tier. Changes apply
+/// live, like theme picks.
 /// </summary>
 public sealed class UiFontSettingsViewModel : ViewModelBase
 {
     private readonly UserSettings _userSettings;
     private IReadOnlyList<UiFontSlot> _slots;
+    private IReadOnlyList<FontSizeOption>? _fontSizeOptions;
 
     public UiFontSettingsViewModel(UserSettings userSettings)
     {
@@ -23,6 +25,39 @@ public sealed class UiFontSettingsViewModel : ViewModelBase
 
     public IReadOnlyList<UiFontSlot> Slots => _slots;
     public ICommand ClearFontCommand { get; }
+
+    public IReadOnlyList<FontSizeOption> FontSizeOptions => _fontSizeOptions ??=
+    [
+        new(UiFontSizeModes.Normal, TranslationManager.Instance["Appearance_FontSizeNormal"]),
+        new(UiFontSizeModes.Large, TranslationManager.Instance["Appearance_FontSizeLarge"])
+    ];
+
+    // Live-applied and saved immediately, matching the theme and font-family choices on this page.
+    public string UiFontSize
+    {
+        get => UiFontSizeModes.Normalize(_userSettings.UiFontSize);
+        set
+        {
+            var normalized = UiFontSizeModes.Normalize(value);
+            if (UiFontSize == normalized) return;
+            _userSettings.UiFontSize = normalized;
+            _userSettings.Save();
+            if (System.Windows.Application.Current is { } app)
+                AppTypography.ApplyFontSize(app.Resources, normalized);
+            OnPropertyChanged();
+        }
+    }
+
+    // The option labels are captured translations, so the Appearance view model's language handler
+    // rebuilds the list and re-selects the current value once WPF has rebound ItemsSource.
+    internal void NotifyLanguageChanged()
+    {
+        _fontSizeOptions = null;
+        OnPropertyChanged(nameof(FontSizeOptions));
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(
+            new Action(() => OnPropertyChanged(nameof(UiFontSize))),
+            System.Windows.Threading.DispatcherPriority.Loaded);
+    }
 
     internal void ChooseFont(int position, string family)
     {
@@ -70,3 +105,5 @@ public sealed record UiFontSlot(int Position, string? Family, bool CanChoose)
 {
     public bool HasFamily => !string.IsNullOrWhiteSpace(Family);
 }
+
+public sealed record FontSizeOption(string Value, string Label);

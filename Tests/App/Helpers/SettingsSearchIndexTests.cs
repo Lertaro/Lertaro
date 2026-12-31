@@ -58,6 +58,16 @@ public sealed class SettingsSearchIndexTests
     }
 
     [TestMethod]
+    public void TheFontSizeSettingIsSearchable()
+    {
+        var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "Appearance_FontSizeGroupTitle");
+
+        Assert.IsNotNull(entry, "the UI font size setting has no search index entry");
+        Assert.AreEqual("Appearance", entry!.Section);
+        Assert.AreEqual("RowUiFontSize", entry.TargetElementName);
+    }
+
+    [TestMethod]
     public void TheQuickWindowPositionLockIsSearchable()
     {
         var entry = SettingsSearchIndex.Entries.SingleOrDefault(e => e.LabelKey == "General_LayoutLockPosition");

@@ -21,7 +21,7 @@
             <Style x:Key="LaunchItemCardStyle" TargetType="Border">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="92"/>
+            <Setter Property="Height" Value="{DynamicResource AppLaunchCardHeight}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Style.Triggers>
@@ -126,7 +126,7 @@
                                             </Border>
                                         </Grid>
                                     </Border>
-                                    <ScrollViewer Width="94" Height="30" Margin="0,5,0,0"
+                                    <ScrollViewer Width="{DynamicResource AppLaunchCardNameWidth}" Height="{DynamicResource AppControlHeightSmall}" Margin="0,5,0,0"
                                                   HorizontalContentAlignment="Center"
                                                   HorizontalScrollBarVisibility="Hidden"
                                                   VerticalScrollBarVisibility="Disabled" Focusable="False"
@@ -162,7 +162,7 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
-            <ctrl:TabStripScrollView Grid.Row="1" Height="38" Margin="8,0,8,2"
+            <ctrl:TabStripScrollView Grid.Row="1" Height="{DynamicResource AppLaunchTabStripHeight}" Margin="8,0,8,2"
                                      Visibility="{Binding HasMultipleLaunchSources, Converter={StaticResource BoolToVis}}">
                 <ItemsControl ItemsSource="{Binding LaunchSources}" HorizontalAlignment="Center">
                     <ItemsControl.ItemsPanel>
@@ -172,8 +172,8 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Width="32" Height="38" Margin="2,0" ClipToBounds="False">
-                                <Button x:Name="LaunchSourceButton" Width="32" Height="38"
+                            <Grid Width="32" Height="{DynamicResource AppLaunchTabStripHeight}" Margin="2,0" ClipToBounds="False">
+                                <Button x:Name="LaunchSourceButton" Width="32" Height="{DynamicResource AppLaunchTabStripHeight}"
                                         HorizontalAlignment="Left" Panel.ZIndex="1" ClipToBounds="False"
                                         MouseEnter="SourceButton_MouseEnter" MouseLeave="SourceButton_MouseLeave"
                                         Command="{Binding DataContext.SelectLaunchSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"

@@ -50,9 +50,9 @@ public class FolderPreviewProvider : IFilePreviewProvider
                 {
                     Text = TranslationService.Get("QuickLook_MoreItems"),
                     Margin = new Thickness(24, 4, 0, 0),
-                    FontSize = 11,
                     FontStyle = FontStyles.Italic
                 };
+                moreItemsText.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeCaption");
                 moreItemsText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
                 panel.Children.Add(moreItemsText);
             }
@@ -105,9 +105,9 @@ public class FolderPreviewProvider : IFilePreviewProvider
         rowPanel.Children.Add(img);
         var nameText = new TextBlock
         {
-            Text = row.Name,
-            FontSize = 12
+            Text = row.Name
         };
+        nameText.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBodySmall");
         nameText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
         rowPanel.Children.Add(nameText);
 

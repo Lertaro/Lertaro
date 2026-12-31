@@ -49,9 +49,9 @@
         <Border x:Name="ClippingBorder" CornerRadius="{StaticResource CornerRadiusWindow}" helpers:RoundedClip.IsEnabled="True">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="44"/>
+                    <RowDefinition Height="{DynamicResource AppTitleBarRowHeight}"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="52"/>
+                    <RowDefinition Height="{DynamicResource AppDialogFooterRowHeight}"/>
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0" Background="{DynamicResource HeaderBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1"
@@ -74,7 +74,7 @@
                         <!-- Centered in the remaining space between the title and the window buttons,
                              not the sidebar, so the sidebar stays full-width and the search box lives
                              in the title bar as requested. -->
-                        <Border x:Name="SearchBoxBorder" Grid.Column="1" Width="380" Height="28" CornerRadius="{StaticResource CornerRadiusControl}"
+                        <Border x:Name="SearchBoxBorder" Grid.Column="1" Width="380" Height="{DynamicResource AppCompactControlHeight}" CornerRadius="{StaticResource CornerRadiusControl}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Background="{DynamicResource ControlBackground}"
                                 BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1">

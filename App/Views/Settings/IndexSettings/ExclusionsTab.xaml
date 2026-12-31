@@ -66,7 +66,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0" Style="{StaticResource RuleTextBox}"
                                  Text="{Binding Exclusions.NewRuleText, UpdateSourceTrigger=PropertyChanged}"/>
-                        <ComboBox Grid.Column="1" Width="104" Margin="10,0,0,0" Height="30"
+                        <ComboBox Grid.Column="1" Width="104" Margin="10,0,0,0" Height="{DynamicResource AppControlHeightSmall}"
                                   Style="{StaticResource SettingsComboBox}"
                                   ItemsSource="{Binding Exclusions.EffectOptions}"
                                   SelectedValuePath="Value" DisplayMemberPath="Label"

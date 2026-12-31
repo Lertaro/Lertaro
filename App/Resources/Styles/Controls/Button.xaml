@@ -4,13 +4,12 @@
         <ResourceDictionary Source="../Tokens/Colors.xaml"/>
         <ResourceDictionary Source="../Tokens/Spacing.xaml"/>
         <ResourceDictionary Source="../Tokens/Motion.xaml"/>
-        <ResourceDictionary Source="../Tokens/Typography.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <!-- ═══════════ Settings Button Styles ═══════════ -->
     <Style x:Key="SettingsButton" TargetType="Button">
-        <Setter Property="Height" Value="32"/>
-        <Setter Property="MinWidth" Value="92"/>
+        <Setter Property="Height" Value="{DynamicResource AppControlHeight}"/>
+        <Setter Property="MinWidth" Value="{DynamicResource AppControlMinWidth}"/>
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="Margin" Value="8,0,0,0"/>
         <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>

@@ -74,7 +74,7 @@ internal sealed class NotificationWindowManager(
         // WPF's cascade position, which an outside sampler caught twice at y=26 and y=182 before the card leapt
         // 570 to 730px into the stack. The stack cannot know a card's height until the window exists, so there is
         // no correct position to place it at here; there is only a position nobody can see.
-        window.Left = isCard ? area.Right - CardWidthDip - EdgeMarginDip : area.X + area.Width / 2;
+        window.Left = isCard ? area.Right - AppTypography.ScaleDimension(CardWidthDip) - EdgeMarginDip : area.X + area.Width / 2;
         window.Top = OffScreenParkTopDip;
         AltTabExcluder.Attach(window);
         window.Show();
@@ -166,7 +166,7 @@ internal sealed class NotificationWindowManager(
         {
             var notice = runner.Window;
             notice.Left = area.X + (area.Width - notice.ActualWidth) / 2;
-            notice.Top = area.Bottom - NoticeHeightDip - NoticeBottomGapDip;
+            notice.Top = area.Bottom - AppTypography.ScaleDimension(NoticeHeightDip) - NoticeBottomGapDip;
         }
 
         var bottom = area.Bottom - EdgeMarginDip;
@@ -180,8 +180,9 @@ internal sealed class NotificationWindowManager(
             // What is left here is the rarer half-the-screen guard for a work area so short that a card could not
             // be read at all, and that changes only when the display does -- so the layout is flushed just then,
             // rather than once per card per restack, which is forced synchronous layout on the UI thread's clock.
-            var cap = Math.Min(CardMaxHeightDip, area.Height * 0.5);
-            if (cap < CardMaxHeightDip && card.MaxHeight != cap)
+            var maxHeight = AppTypography.ScaleDimension(CardMaxHeightDip);
+            var cap = Math.Min(maxHeight, area.Height * 0.5);
+            if (cap < maxHeight && card.MaxHeight != cap)
             {
                 card.MaxHeight = cap;
                 card.UpdateLayout();
@@ -195,7 +196,7 @@ internal sealed class NotificationWindowManager(
                 continue;
             }
 
-            card.Left = area.Right - CardWidthDip - EdgeMarginDip;
+            card.Left = area.Right - AppTypography.ScaleDimension(CardWidthDip) - EdgeMarginDip;
             var top = bottom - card.ActualHeight;
             // A card that has never been on screen drops into its slot from above rather than blinking there.
             // Consumed here, on the first pass that places it, so the flag says "this one is arriving" to exactly
