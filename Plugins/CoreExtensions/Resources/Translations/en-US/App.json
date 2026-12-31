@@ -30,6 +30,7 @@
   "Plugins_EntryIoError": "Could not read or write the entry file: {0}",
   "Plugins_EntryConflict": "The entry was appended. Its keyword or hotkey conflicts with an existing entry or feature. Review the fields before applying; duplicates are allowed.",
   "Plugins_EnableAssembly": "Enable plugin",
+  "Plugins_CoreBadge": "Core plugin",
   "Plugins_RestartPending": "Plugin changes are saved. Lertaro will restart silently when Settings closes.",
   "Plugins_AssemblyRestartHint": "Disabling all features disables the entire plugin. Save with Apply, then close Settings, or click OK: Lertaro will restart silently.",
   "Plugins_DisabledUntilRestart": "Plugin not loaded. Enable it and click OK, or Apply then close Settings, to restart silently and load its components and settings.",

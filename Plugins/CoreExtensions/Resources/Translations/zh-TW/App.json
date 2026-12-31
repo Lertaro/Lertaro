@@ -30,6 +30,7 @@
   "Plugins_EntryIoError": "無法讀取或寫入項目檔案：{0}",
   "Plugins_EntryConflict": "項目已新增，但關鍵字或快速鍵與現有項目或功能衝突。請在套用前檢查欄位；允許保留重複設定。",
   "Plugins_EnableAssembly": "啟用外掛",
+  "Plugins_CoreBadge": "核心外掛",
   "Plugins_RestartPending": "外掛修改已儲存。關閉設定後，程式將自動靜默重新啟動。",
   "Plugins_AssemblyRestartHint": "關閉全部功能即停用整個外掛。按「套用」後關閉設定，或按「確認」，程式將自動靜默重新啟動。",
   "Plugins_DisabledUntilRestart": "外掛未載入。啟用後按「確認」，或按「套用」後關閉設定，程式將自動靜默重新啟動並載入元件與設定。",

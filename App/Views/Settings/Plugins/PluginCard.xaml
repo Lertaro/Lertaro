@@ -47,7 +47,17 @@
                 </Border>
                 <!-- Name + meta -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeBodyLarge}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <Border CornerRadius="4" BorderThickness="1" Margin="8,0,0,0" Padding="6,1,6,2"
+                                Background="{DynamicResource BadgeBackground}"
+                                BorderBrush="{DynamicResource BadgeBorderBrush}"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding IsCorePlugin, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_CoreBadge]}"
+                                       FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource BadgeText}"/>
+                        </Border>
+                    </StackPanel>
                     <CheckBox IsChecked="{Binding IsPluginEnabled}" Margin="0,8,0,0"
                               Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_EnableAssembly]}"/>
                     <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_AssemblyRestartHint]}"

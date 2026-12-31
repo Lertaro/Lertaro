@@ -30,6 +30,7 @@
   "Plugins_EntryIoError": "无法读取或写入条目文件：{0}",
   "Plugins_EntryConflict": "条目已追加，但关键词或快捷键与现有条目或功能冲突。请在应用前检查字段；允许保留重复配置。",
   "Plugins_EnableAssembly": "启用插件",
+  "Plugins_CoreBadge": "核心插件",
   "Plugins_RestartPending": "插件修改已保存。关闭设置后，程序将自动静默重启。",
   "Plugins_AssemblyRestartHint": "关闭全部功能即禁用整个插件。点击“应用”后关闭设置，或点击“确认”，程序将自动静默重启。",
   "Plugins_DisabledUntilRestart": "插件未加载。启用后点击“确认”，或点击“应用”后关闭设置，程序将自动静默重启并加载组件与配置。",

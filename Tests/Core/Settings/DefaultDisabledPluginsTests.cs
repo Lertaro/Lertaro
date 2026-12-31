@@ -9,25 +9,35 @@ public sealed class DefaultDisabledPluginsTests
         var settings = new UserSettings();
 
         CollectionAssert.AreEqual(DefaultDisabledPlugins.Assemblies.ToList(), settings.DisabledPluginAssemblies);
-        Assert.AreEqual(0, settings.DefaultDisabledPluginsVersion);
-        DefaultDisabledPlugins.Ensure(settings);
-        Assert.AreEqual(DefaultDisabledPlugins.CurrentVersion, settings.DefaultDisabledPluginsVersion);
     }
 
     [TestMethod]
-    public void TryParse_OlderProfile_SeedsDefaultsOnceWithoutOverridingLaterEnablement()
+    public void TryParse_ExistingProfile_KeepsItsCurrentPluginState()
     {
-        const string reEnabled = "Lertaro.Plugins.Arke.dll";
-        var legacy = """{"DisabledPluginAssemblies":["Lertaro.Plugins.Arke.dll"]}""";
+        const string legacy = """{"DisabledPluginAssemblies":[]}""";
 
         var settings = UserSettings.TryParse(legacy)!;
-        CollectionAssert.AreEquivalent(DefaultDisabledPlugins.Assemblies.ToList(), settings.DisabledPluginAssemblies);
-        Assert.AreEqual(DefaultDisabledPlugins.CurrentVersion, settings.DefaultDisabledPluginsVersion);
+        Assert.IsEmpty(settings.DisabledPluginAssemblies);
+    }
 
-        // Once migrated, a plugin the user turns back on stays enabled across reloads.
-        settings.DisabledPluginAssemblies.Remove(reEnabled);
-        var reloaded = UserSettings.TryParse(System.Text.Json.JsonSerializer.Serialize(settings))!;
-        Assert.DoesNotContain(reEnabled, reloaded.DisabledPluginAssemblies);
-        Assert.HasCount(DefaultDisabledPlugins.Assemblies.Count - 1, reloaded.DisabledPluginAssemblies);
+    [TestMethod]
+    public void CorePlugins_AndDefaultDisabled_CoverEveryBuiltInPluginWithoutOverlap()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "AGENTS.md")))
+            root = root.Parent;
+        Assert.IsNotNull(root, "could not locate the repository root");
+
+        var builtIn = Directory.EnumerateFiles(Path.Combine(root!.FullName, "Plugins"), "*.csproj", SearchOption.AllDirectories)
+            .Select(File.ReadAllText)
+            .SelectMany(text => System.Text.RegularExpressions.Regex.Matches(text, "<AssemblyName>([^<]+)</AssemblyName>").Select(m => m.Groups[1].Value))
+            .Where(name => name.StartsWith("Lertaro.Plugins.", StringComparison.Ordinal))
+            .Select(name => name + ".dll")
+            .ToList();
+
+        Assert.IsEmpty(CorePlugins.Assemblies.Intersect(DefaultDisabledPlugins.Assemblies, StringComparer.OrdinalIgnoreCase));
+        CollectionAssert.AreEquivalent(builtIn, CorePlugins.Assemblies.Concat(DefaultDisabledPlugins.Assemblies).ToList());
+        Assert.IsTrue(CorePlugins.IsCore("lertaro.plugins.coreextensions.DLL"));
+        Assert.IsFalse(CorePlugins.IsCore("Lertaro.Plugins.Translator.dll"));
     }
 }

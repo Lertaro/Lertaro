@@ -30,6 +30,7 @@
   "Plugins_EntryIoError": "항목 파일을 읽거나 쓸 수 없습니다: {0}",
   "Plugins_EntryConflict": "항목을 추가했지만 키워드 또는 단축키가 기존 항목이나 기능과 충돌합니다. 적용 전에 필드를 확인하세요. 중복 설정은 허용됩니다.",
   "Plugins_EnableAssembly": "플러그인 사용",
+  "Plugins_CoreBadge": "핵심 플러그인",
   "Plugins_RestartPending": "플러그인 변경 사항이 저장되었습니다. 설정을 닫으면 자동으로 조용히 다시 시작합니다.",
   "Plugins_AssemblyRestartHint": "모든 기능을 끄면 플러그인 전체가 비활성화됩니다. 적용 후 설정을 닫거나 확인을 누르면 자동으로 조용히 다시 시작합니다.",
   "Plugins_DisabledUntilRestart": "플러그인이 로드되지 않았습니다. 활성화하고 확인을 누르거나 적용 후 설정을 닫으면 자동으로 다시 시작하여 구성 요소와 설정을 로드합니다.",

@@ -239,28 +239,38 @@
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeBody}" TextTrimming="CharacterEllipsis"/>
-                                <Border CornerRadius="4" BorderThickness="1" BorderBrush="Transparent"
-                                        Margin="0,3,0,0" HorizontalAlignment="Left">
-                                    <Grid>
-                                        <Border CornerRadius="4" IsHitTestVisible="False"
-                                                Background="{DynamicResource HoverBackground}" Opacity="0.5"/>
-                                        <Border CornerRadius="4" IsHitTestVisible="False">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{DynamicResource AccentBlue}"/>
-                                                    <Setter Property="Opacity" Value="0"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}" Value="True">
-                                                            <Setter Property="Opacity" Value="0.05"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                        <TextBlock Text="{Binding Version, StringFormat='v{0}'}" FontSize="{DynamicResource FontSizeCaptionSmall}"
-                                                   Padding="7,2,7,2" Foreground="{DynamicResource ShortcutColor}"/>
-                                    </Grid>
-                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border CornerRadius="4" BorderThickness="1" BorderBrush="Transparent"
+                                            Margin="0,3,0,0" HorizontalAlignment="Left">
+                                        <Grid>
+                                            <Border CornerRadius="4" IsHitTestVisible="False"
+                                                    Background="{DynamicResource HoverBackground}" Opacity="0.5"/>
+                                            <Border CornerRadius="4" IsHitTestVisible="False">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentBlue}"/>
+                                                        <Setter Property="Opacity" Value="0"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}" Value="True">
+                                                                <Setter Property="Opacity" Value="0.05"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                            <TextBlock Text="{Binding Version, StringFormat='v{0}'}" FontSize="{DynamicResource FontSizeCaptionSmall}"
+                                                       Padding="7,2,7,2" Foreground="{DynamicResource ShortcutColor}"/>
+                                        </Grid>
+                                    </Border>
+                                    <Border CornerRadius="4" BorderThickness="1" Margin="4,3,0,0" Padding="6,1,6,2"
+                                            Background="{DynamicResource BadgeBackground}"
+                                            BorderBrush="{DynamicResource BadgeBorderBrush}"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding IsCorePlugin, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Plugins_CoreBadge]}"
+                                                   FontSize="{DynamicResource FontSizeCaptionSmall}" Foreground="{DynamicResource BadgeText}"/>
+                                    </Border>
+                                </StackPanel>
                             </StackPanel>
                         </Grid>
                     </DataTemplate>

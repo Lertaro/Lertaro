@@ -30,6 +30,7 @@
   "Plugins_EntryIoError": "No se pudo leer o escribir el archivo de entrada: {0}",
   "Plugins_EntryConflict": "Se añadió la entrada, pero su palabra clave o atajo coincide con otra entrada o función. Revisa los campos antes de aplicar; se permiten duplicados.",
   "Plugins_EnableAssembly": "Activar complemento",
+  "Plugins_CoreBadge": "Complemento principal",
   "Plugins_RestartPending": "Los cambios se han guardado. Lertaro se reiniciará automáticamente sin avisos al cerrar Ajustes.",
   "Plugins_AssemblyRestartHint": "Desactivar todas las funciones desactiva el complemento completo. Pulse Aplicar y cierre Ajustes, o pulse Aceptar: Lertaro se reiniciará automáticamente sin avisos.",
   "Plugins_DisabledUntilRestart": "Complemento no cargado. Actívelo y pulse Aceptar, o Aplicar y cierre Ajustes, para reiniciar automáticamente y cargar sus componentes y ajustes.",

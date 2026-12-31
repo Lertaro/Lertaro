@@ -30,6 +30,7 @@
   "Plugins_EntryIoError": "項目ファイルを読み書きできません：{0}",
   "Plugins_EntryConflict": "項目を追加しましたが、キーワードまたはホットキーが既存の項目や機能と競合しています。適用前に確認してください。重複は許可されます。",
   "Plugins_EnableAssembly": "プラグインを有効にする",
+  "Plugins_CoreBadge": "コアプラグイン",
   "Plugins_RestartPending": "プラグインの変更は保存されました。設定を閉じると自動で静かに再起動します。",
   "Plugins_AssemblyRestartHint": "すべての機能を無効にするとプラグイン全体が無効になります。「適用」後に設定を閉じるか「OK」を押すと、自動で静かに再起動します。",
   "Plugins_DisabledUntilRestart": "プラグインは未読み込みです。有効にして「OK」を押すか「適用」後に設定を閉じると、自動で再起動して読み込みます。",

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Lertaro.App.Helpers;
 using Lertaro.App.Services;
+using Lertaro.Core;
 
 namespace Lertaro.App.ViewModels.Settings.Plugins;
 
@@ -144,6 +145,7 @@ public class PluginInfoViewModel : ViewModelBase
     public string Description { get; }
     public string Version { get; }
     public string DllFileName { get; }
+    public bool IsCorePlugin => CorePlugins.IsCore(DllFileName);
     private bool _isPluginEnabled;
     public bool IsPluginEnablementDirty { get; private set; }
     public bool IsPluginEnabled

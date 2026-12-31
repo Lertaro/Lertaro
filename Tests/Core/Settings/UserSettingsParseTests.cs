@@ -128,7 +128,6 @@ public sealed class UserSettingsParseTests
     {
         var settings = new UserSettings
         {
-            DefaultDisabledPluginsVersion = DefaultDisabledPlugins.CurrentVersion,
             DisabledPluginAssemblies = ["Lertaro.Plugins.A.dll"],
             DisabledPluginComponents = ["Lertaro.Plugins.A.dll::Action::One"]
         };

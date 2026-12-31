@@ -1,10 +1,9 @@
 namespace Lertaro.Core;
 
-/// <summary>Plugins that start disabled by default, seeded once into existing profiles.</summary>
+/// <summary>Non-core plugins that start disabled by default on fresh installs only. Existing profiles
+/// keep whatever state they already have. Core plugins are listed in <see cref="CorePlugins"/>.</summary>
 public static class DefaultDisabledPlugins
 {
-    public const int CurrentVersion = 1;
-
     public static readonly IReadOnlyList<string> Assemblies =
     [
         "Lertaro.Plugins.FlowLauncherBridge.dll",
@@ -27,19 +26,4 @@ public static class DefaultDisabledPlugins
         "Lertaro.Plugins.Xplorer2.dll",
         "Lertaro.Plugins.Xyplorer.dll",
     ];
-
-    /// <summary>
-    /// Seeds defaults once for profiles created before this list existed. In-memory only, like
-    /// <see cref="IndexRuleMigration.Ensure"/>: startup never writes settings; the next save persists it.
-    /// ponytail: version-gated one-time seed; bump <see cref="CurrentVersion"/> to add future defaults
-    /// without re-disabling a plugin the user explicitly turned back on.
-    /// </summary>
-    public static void Ensure(UserSettings settings)
-    {
-        if (settings.DefaultDisabledPluginsVersion >= CurrentVersion) return;
-        foreach (var dll in Assemblies)
-            if (!settings.DisabledPluginAssemblies.Contains(dll, StringComparer.OrdinalIgnoreCase))
-                settings.DisabledPluginAssemblies.Add(dll);
-        settings.DefaultDisabledPluginsVersion = CurrentVersion;
-    }
 }

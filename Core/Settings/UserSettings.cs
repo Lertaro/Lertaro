@@ -187,10 +187,10 @@ public class UserSettings
     /// </summary>
     public List<string> DisabledPluginComponents { get; set; } = new();
 
-    /// <summary>Whole plugin DLL filenames excluded before loading. Changes take effect after restart.</summary>
+    /// <summary>Whole plugin DLL filenames excluded before loading. Changes take effect after restart.
+    /// The initializer only applies to a brand-new profile; an existing settings file always carries
+    /// its own list and is never re-seeded on upgrade.</summary>
     public List<string> DisabledPluginAssemblies { get; set; } = DefaultDisabledPlugins.Assemblies.ToList();
-    /// <summary>Version of the one-time default disabled plugin seed; 0 for profiles predating it.</summary>
-    public int DefaultDisabledPluginsVersion { get; set; }
 
     /// <summary>
     /// User-chosen display order for IQuickNavigationProvider entries in the quick-navigation menu's
