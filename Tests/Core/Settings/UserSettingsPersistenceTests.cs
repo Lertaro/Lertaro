@@ -25,18 +25,19 @@ public sealed class UserSettingsPersistenceTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public void LoadFromPath_SizeOnDiskStartsDisabledAndRespectsLaterOptIn(bool upgrade)
+    public void LoadFromPath_SizeOnDiskStartsEnabledAndRespectsLaterOptOut(bool upgrade)
     {
         const string column = "Lertaro.Plugins.CoreExtensions.dll::ColumnProvider::SizeOnDisk";
         if (upgrade)
             File.WriteAllText(_path, """{"DisabledPluginComponents":["Other.dll::Action::One"]}""");
 
         var settings = UserSettingsPersistence.LoadFromPath(_path, out _);
-        Assert.IsTrue(settings.DisabledPluginComponents.Remove(column));
+        Assert.DoesNotContain(column, settings.DisabledPluginComponents);
+        settings.DisabledPluginComponents.Add(column);
         File.WriteAllText(_path, System.Text.Json.JsonSerializer.Serialize(settings));
 
         var reloaded = UserSettingsPersistence.LoadFromPath(_path, out _);
-        Assert.DoesNotContain(column, reloaded.DisabledPluginComponents);
+        Assert.Contains(column, reloaded.DisabledPluginComponents);
         Assert.AreEqual(upgrade, reloaded.DisabledPluginComponents.Contains("Other.dll::Action::One"));
     }
 

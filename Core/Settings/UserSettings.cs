@@ -185,9 +185,6 @@ public class UserSettings
     /// </summary>
     public List<string> DisabledPluginComponents { get; set; } = new();
 
-    [System.Text.Json.Serialization.JsonInclude]
-    internal int PluginComponentDefaultsVersion { get; set; }
-
     /// <summary>Whole plugin DLL filenames excluded before loading. Changes take effect after restart.</summary>
     public List<string> DisabledPluginAssemblies { get; set; } = new();
 
