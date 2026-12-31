@@ -112,30 +112,6 @@ public sealed class SnapshotWriterTests
     }
 
     [TestMethod]
-    public void Open_V14WithoutAllocationColumn_PreservesLogicalSizes()
-    {
-        using var dir = new TempDirectory();
-        var path = Path.Combine(dir.Path, "legacy.idx");
-        var store = BuildStore(4);
-        store.Records.Add(new FileRecord(12, 1, "known", FileRecordFlags.None, 123, allocatedSize: 4096));
-        SnapshotWriter.Write(store, path);
-        var meta = SnapshotFormat.TryReadHeaderFromFile(path)!;
-        var end = SnapshotFormat.ComputeSectionOffsets(meta, out _)[(int)SnapshotSection.AllocatedSizes];
-        using (var stream = File.OpenWrite(path))
-        {
-            stream.Position = sizeof(ulong);
-            stream.Write(BitConverter.GetBytes(14));
-            stream.SetLength(end);
-        }
-
-        using var snapshot = Snapshot.Open(path);
-        var row = snapshot.FirstRowForId(12);
-        Assert.AreEqual(123L, snapshot.Sizes[row]);
-        Assert.AreEqual(-1L, snapshot.AllocatedSizeAt(row));
-    }
-
-    // Versions before v14 have incompatible search columns.
-    [TestMethod]
     public void Open_OlderSnapshotVersion_ThrowsInvalidDataException()
     {
         using var dir = new TempDirectory();
@@ -145,7 +121,7 @@ public sealed class SnapshotWriterTests
         using (var stream = new FileStream(path, FileMode.Open, FileAccess.Write))
         {
             stream.Position = sizeof(ulong); // the version int, right after Magic
-            stream.Write(BitConverter.GetBytes(SnapshotFormat.Version - 2));
+            stream.Write(BitConverter.GetBytes(SnapshotFormat.Version - 1));
         }
 
         Assert.ThrowsExactly<InvalidDataException>(() => Snapshot.Open(path));

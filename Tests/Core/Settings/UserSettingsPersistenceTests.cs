@@ -23,6 +23,24 @@ public sealed class UserSettingsPersistenceTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void LoadFromPath_SizeOnDiskStartsDisabledAndRespectsLaterOptIn(bool upgrade)
+    {
+        const string column = "Lertaro.Plugins.CoreExtensions.dll::ColumnProvider::SizeOnDisk";
+        if (upgrade)
+            File.WriteAllText(_path, """{"DisabledPluginComponents":["Other.dll::Action::One"]}""");
+
+        var settings = UserSettingsPersistence.LoadFromPath(_path, out _);
+        Assert.IsTrue(settings.DisabledPluginComponents.Remove(column));
+        File.WriteAllText(_path, System.Text.Json.JsonSerializer.Serialize(settings));
+
+        var reloaded = UserSettingsPersistence.LoadFromPath(_path, out _);
+        Assert.DoesNotContain(column, reloaded.DisabledPluginComponents);
+        Assert.AreEqual(upgrade, reloaded.DisabledPluginComponents.Contains("Other.dll::Action::One"));
+    }
+
+    [TestMethod]
     public void TryPersist_WritesNewContent_AndKeepsPreviousAsBackup()
     {
         File.WriteAllText(_path, "old");

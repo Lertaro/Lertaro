@@ -39,6 +39,7 @@ public static class UsnIndexerExtensions
         var isReplay = origin == UsnApplyOrigin.Replay;
 
         LiveIndex? live;
+        UsnIndexer.DriveRuntimeMetadata? metadata;
         lock (indexer.LockObj)
         {
             if (!indexer._recordIndexes.TryGetValue(drive, out live))
@@ -52,11 +53,12 @@ public static class UsnIndexerExtensions
                 Logger.Log($"[UsnIndexer] Dropped {records.Count} USN record(s) for drive {drive}: no live index ({(rebuildOwnsDrive ? "a rebuild owns this drive" : "the drive is unloaded")}); its journal watermark is pinned so the next cold start replays them.", LogLevel.Warn);
                 return false;
             }
+            indexer._driveMetadata.TryGetValue(drive, out metadata);
         }
 
         var namePool = new FileRecordNamePool();
         var pendingMetadataFrns = new HashSet<UInt128>();
-        var hardLinks = new List<ParsedUsnRecord>();
+        var hasLinkChanges = false;
         // Removal records that matched no link the index held. Benign when a cold-start catch-up replays
         // a delete this session already applied (which idle compaction deliberately allows, see
         // UsnIndexerDurabilityExtensions.CompactIdleDeltas), but otherwise exactly how a stale row is
@@ -87,10 +89,9 @@ public static class UsnIndexerExtensions
                         changedParentFrns.Add(frn);
                 }
 
-                if ((record.Reason & Win32Api.USN_REASON_HARD_LINK_CHANGE) != 0
-                    && (record.Reason & (Win32Api.USN_REASON_FILE_CREATE | Win32Api.USN_REASON_FILE_DELETE)) == 0)
+                if (UsnHardLinkReconciler.IsLinkChange(record))
                 {
-                    hardLinks.Add(record);
+                    hasLinkChanges = true;
                 }
                 else if ((record.Reason & Win32Api.USN_REASON_RENAME_OLD_NAME) != 0)
                 {
@@ -129,15 +130,10 @@ public static class UsnIndexerExtensions
             Logger.Log($"[UsnIndexer] {drive}: {unmatchedRemovals} of {records.Count} USN removal record(s) matched no indexed link (harmless for a replayed delete; otherwise the rows they named stay visible until a rebuild)",
                 isReplay ? LogLevel.Debug : LogLevel.Warn);
 
-        // A parent deleted in this batch already took its links with it during the cascade.
-        if (hardLinks.Count > 0)
-        {
-            var deletedDirectories = records
-                .Where(record => record.IsDirectory && (record.Reason & Win32Api.USN_REASON_FILE_DELETE) != 0)
-                .Select(record => record.FileReferenceNumber).ToHashSet();
-            hardLinks.RemoveAll(record => deletedDirectories.Contains(record.ParentFileReferenceNumber));
-        }
-        var (incompleteLinks, retryLinks) = UsnHardLinkReconciler.Apply(live, hardLinks, pendingMetadataFrns);
+        var unresolved = metadata?.UnresolvedLinks ?? [];
+        var retryLinks = false;
+        if (hasLinkChanges || unresolved.Length != 0)
+            (unresolved, retryLinks) = UsnHardLinkReconciler.Apply(live, records, pendingMetadataFrns, unresolved);
         // Catch-up only needs the changed files themselves. Parent directories have no stream allocation.
         if (!isReplay)
             pendingMetadataFrns.UnionWith(changedParentFrns);
@@ -145,8 +141,6 @@ public static class UsnIndexerExtensions
         // Refresh outside locks before publishing. Otherwise an observer can cache the old
         // allocation under the new directory revision, including after a same-EOF rewrite.
         var metadataResolved = pendingMetadataFrns.Count == 0 || UsnMetadataReader.Refresh(live, pendingMetadataFrns);
-        if (!metadataResolved || retryLinks)
-            indexer.PinJournalWatermark(drive);
 
         // Resolved before taking LockObj, never inside it: reading a path takes the LiveIndex's own
         // lock, and taking the two in this order here and the other order anywhere else is a deadlock.
@@ -158,8 +152,12 @@ public static class UsnIndexerExtensions
 
         lock (indexer.LockObj)
         {
-            if (incompleteLinks && indexer._driveMetadata.TryGetValue(drive, out var metadata))
-                metadata.HasUnresolvedLinks = true;
+            if (metadata != null)
+            {
+                metadata.UnresolvedLinks = unresolved;
+                if (!metadataResolved || retryLinks)
+                    metadata.JournalWatermarkPinned = true;
+            }
             indexer.UpdateTotalsFromRuntime();
             indexer.UpdateDriveCounts(drive);
         }

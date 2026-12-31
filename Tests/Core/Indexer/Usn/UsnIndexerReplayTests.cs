@@ -87,6 +87,66 @@ public sealed class UsnIndexerReplayTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ApplyUsnRecords_LateParentResolvesLinkWithoutClearingOtherPins(bool pinSeparately)
+    {
+        using var temp = new TempDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "late"));
+        var path = Path.Combine(folder.FullName, "link.bin");
+        File.WriteAllBytes(path, new byte[5000]);
+        using var handle = Win32Api.CreateFileW(path, 0, 7, IntPtr.Zero,
+            Win32Api.OPEN_EXISTING, Win32Api.FILE_FLAG_OPEN_REPARSE_POINT, IntPtr.Zero);
+        Assert.IsTrue(Win32Api.GetFileInformationByHandleEx(handle, 18, out var info, 24));
+        var id = new UInt128(info.FileId.High, info.FileId.Low);
+        using var fixture = LiveIndexFixture.Build(temp.Path, [LiveIndexFixture.Root()], fileSystemType: "NTFS");
+        var indexer = Loaded(fixture);
+        indexer._driveMetadata["C"].JournalId = 42;
+        indexer.AdvanceJournalWatermark("C", 42, 100);
+        var link = CreateRecord((ulong)id, 99, "link.bin");
+        link.Reason = Win32Api.USN_REASON_HARD_LINK_CHANGE;
+        indexer.ApplyReplayBatch("C", [link], 200);
+        Assert.IsTrue(indexer.IsJournalWatermarkPinned("C"));
+        if (pinSeparately) indexer.PinJournalWatermark("C");
+
+        var parent = CreateRecord(99, 1, "late");
+        parent.FileAttributes = (uint)FileAttributes.Directory;
+        indexer.ApplyUsnRecords("C", [parent]);
+        indexer.AdvanceJournalWatermark("C", 42, 300);
+
+        var root = indexer.GetSpaceEntries(null, filters: SpaceEntryFilters.SizeOnDisk).Single();
+        Assert.IsFalse(root.IsPartial);
+        Assert.IsGreaterThan(0L, root.Size);
+        Assert.AreEqual(pinSeparately, indexer.IsJournalWatermarkPinned("C"));
+        Assert.AreEqual(pinSeparately ? 100L : 300L, indexer._driveMetadata["C"].NextUsn);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ApplyUsnRecords_RemovingOneMissingLinkKeepsTheOtherPinnedUntilItsParentIsDeleted(bool sameBatch)
+    {
+        using var temp = new TempDirectory();
+        using var fixture = LiveIndexFixture.Build(temp.Path, [LiveIndexFixture.Root()], fileSystemType: "NTFS");
+        var indexer = Loaded(fixture);
+        var first = CreateRecord(2, 99, "first");
+        var second = CreateRecord(2, 98, "second");
+        first.Reason = second.Reason = Win32Api.USN_REASON_HARD_LINK_CHANGE;
+        var deleted = first;
+        deleted.Reason = Win32Api.USN_REASON_FILE_DELETE;
+        indexer.ApplyReplayBatch("C", sameBatch ? [first, second, deleted] : [first, second], 200);
+        if (!sameBatch) indexer.ApplyUsnRecords("C", [deleted]);
+        Assert.IsTrue(indexer.IsJournalWatermarkPinned("C"));
+        Assert.AreEqual("second", indexer._driveMetadata["C"].UnresolvedLinks.Single().FileName);
+
+        var parent = CreateRecord(98, 1, "removed");
+        parent.Reason = Win32Api.USN_REASON_FILE_DELETE;
+        parent.FileAttributes = (uint)FileAttributes.Directory;
+        indexer.ApplyUsnRecords("C", [parent]);
+        Assert.IsFalse(indexer.IsJournalWatermarkPinned("C"));
+    }
+
+    [TestMethod]
     public void ApplyUsnRecords_Replay_VanishedPathInvalidatesAllocationWithoutPinningJournal()
     {
         using var temp = new TempDirectory();

@@ -35,6 +35,9 @@ internal static class UsnIndexerDurabilityExtensions
                 return;
             }
 
+            if (metadata.HasUnresolvedLinks)
+                return;
+
             metadata.JournalId = journalId;
             metadata.NextUsn = nextUsn;
         }
@@ -53,7 +56,7 @@ internal static class UsnIndexerDurabilityExtensions
     public static bool IsJournalWatermarkPinned(this UsnIndexer indexer, string drive)
     {
         lock (indexer.LockObj)
-            return indexer._driveMetadata.TryGetValue(drive, out var metadata) && metadata.JournalWatermarkPinned;
+            return indexer._driveMetadata.TryGetValue(drive, out var metadata) && metadata.CheckpointBlocked;
     }
 
     // Caller holds LockObj and has verified that this is still the drive's current LiveIndex/metadata.
@@ -66,7 +69,7 @@ internal static class UsnIndexerDurabilityExtensions
         catch (ObjectDisposedException) { return false; }
         if (recovery is not { } stamp) return false;
         var nextUsn = stamp.NextUsn!.Value;
-        if (metadata.JournalWatermarkPinned && metadata.JournalId == stamp.JournalId)
+        if (metadata.CheckpointBlocked && metadata.JournalId == stamp.JournalId)
             nextUsn = Math.Min(nextUsn, metadata.NextUsn);
         metadata.JournalId = stamp.JournalId!.Value;
         metadata.NextUsn = nextUsn;

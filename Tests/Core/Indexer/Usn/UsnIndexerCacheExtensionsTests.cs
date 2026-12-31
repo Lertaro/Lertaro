@@ -5,12 +5,42 @@ using Lertaro.Core.Tests.IndexV2;
 
 namespace Lertaro.Core.Tests.Indexer.Usn;
 
-// TryOpenV2/LoadDrivesFromCache/TryLoadDriveFromCache/DropDriveFromRuntime all need a real V2 cache file on
-// disk (SnapshotWriter.Write + Snapshot.Open), so they aren't covered here -- see LiveIndexFixture-based
-// tests elsewhere for that. IsDriveIndexComplete is pure dictionary bookkeeping and gets direct coverage.
 [TestClass]
 public sealed class UsnIndexerCacheExtensionsTests
 {
+    [TestMethod]
+    public void LoadDrivesFromCache_V14RequiresRebuild_ThenLoadsCurrentSnapshot()
+    {
+        var drive = Path.GetPathRoot(Environment.SystemDirectory)![0].ToString();
+        var cache = Directory.CreateTempSubdirectory("lertaro-rebuild-");
+        try
+        {
+            var path = LocalDriveCacheLocator.GetCachePath(cache.FullName, drive);
+            var store = IndexCacheManager.CreateEmptyStore(drive, 1, 200, 7);
+            store.IsComplete = true;
+            store.Records.Add(new FileRecord(12, 1, "known", FileRecordFlags.None, 123, allocatedSize: 4096));
+            SnapshotWriter.Write(store, path);
+            var header = SnapshotFormat.TryReadHeaderFromFile(path)!;
+            var end = SnapshotFormat.ComputeSectionOffsets(header, out _)[(int)SnapshotSection.AllocatedSizes];
+            using (var stream = File.OpenWrite(path))
+            {
+                stream.Position = sizeof(ulong);
+                stream.Write(BitConverter.GetBytes(14));
+                stream.SetLength(end);
+            }
+
+            using var indexer = new UsnIndexer();
+            Assert.IsEmpty(indexer.LoadDrivesFromCache(cache.FullName, [drive]));
+            Assert.IsFalse(indexer._recordIndexes.ContainsKey(drive));
+            SnapshotWriter.Write(store, path);
+            Assert.HasCount(1, indexer.LoadDrivesFromCache(cache.FullName, [drive]));
+            var row = indexer._recordIndexes[drive].ToStore().Records.Single(r => r.Id == 12);
+            Assert.AreEqual(123L, row.Size);
+            Assert.AreEqual(4096L, row.AllocatedSize);
+        }
+        finally { cache.Delete(true); }
+    }
+
     [TestMethod]
     public void LoadDrivesFromCache_OnDiskTotalsStayPartialUntilSuccessfulReplay()
     {

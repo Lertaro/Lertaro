@@ -113,8 +113,7 @@ public sealed unsafe class Snapshot : IDisposable
     // Cold sections -- paged in for result display, sorting, recency and USN maintenance.
     public ReadOnlySpan<UInt128> Ids => new(Section(SnapshotSection.Ids), Count);
 
-    internal long AllocatedSizeAt(int row) => Meta.FormatVersion < 15
-        ? -1 : new ReadOnlySpan<long>(Section(SnapshotSection.AllocatedSizes), Count)[row];
+    internal long AllocatedSizeAt(int row) => new ReadOnlySpan<long>(Section(SnapshotSection.AllocatedSizes), Count)[row];
 
     public ReadOnlySpan<long> Sizes => new(Section(SnapshotSection.Sizes), Count);
     public ReadOnlySpan<long> RecursiveSizes => new(Section(SnapshotSection.RecursiveSizes), Count);

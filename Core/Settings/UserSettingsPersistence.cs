@@ -53,6 +53,20 @@ internal static class UserSettingsPersistence
 
     internal static UserSettings LoadFromPath(string path, out string? persistedJson)
     {
+        var settings = ReadProfile(path, out persistedJson);
+        // Seed new components once, so enabling the column survives subsequent loads.
+        if (settings.PluginComponentDefaultsVersion < 1)
+        {
+            const string column = "Lertaro.Plugins.CoreExtensions.dll::ColumnProvider::SizeOnDisk";
+            if (!settings.DisabledPluginComponents.Contains(column, StringComparer.OrdinalIgnoreCase))
+                settings.DisabledPluginComponents.Add(column);
+            settings.PluginComponentDefaultsVersion = 1;
+        }
+        return settings;
+    }
+
+    private static UserSettings ReadProfile(string path, out string? persistedJson)
+    {
         var json = SettingsFileReader.ReadIfPresent(path);
         var settings = json == null ? null : TryParse(json);
         var hasPersistedData = json != null;
@@ -104,6 +118,7 @@ internal static class UserSettingsPersistence
         {
             var settings = JsonSerializer.Deserialize<UserSettings>(json);
             if (settings?.DisabledPluginAssemblies is null) return null;
+            settings.DisabledPluginComponents ??= [];
             var legacyDisplay = string.Empty;
             if (settings.AdditionalSettings is { } additional && additional.Remove("DefaultSearchDisplay", out var display))
                 legacyDisplay = display.GetString() ?? string.Empty;

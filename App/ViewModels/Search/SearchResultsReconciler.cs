@@ -53,6 +53,7 @@ internal static class SearchResultsReconciler
         string.Equals(a.ResultKind, b.ResultKind, StringComparison.Ordinal) &&
         (a.ResultKind != "MatchingFileFolder" || a.ParentDir == b.ParentDir) &&
         a.IsDir == b.IsDir &&
+        a.AllocatedSize == b.AllocatedSize &&
         a.Metadata.Equals(b.Metadata);
 
     /// <summary>

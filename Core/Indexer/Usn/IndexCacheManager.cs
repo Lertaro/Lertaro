@@ -88,7 +88,7 @@ internal static class IndexCacheManager
 
             if (recordIndexes.TryGetValue(meta.Drive, out var live))
             {
-                if (!metadata.JournalWatermarkPinned)
+                if (!metadata.CheckpointBlocked)
                 {
                     metadata.JournalId = meta.JournalId;
                     metadata.NextUsn = meta.NextUsn;
