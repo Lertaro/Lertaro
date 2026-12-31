@@ -10,6 +10,7 @@ namespace Lertaro.Plugins.Arke;
 internal static class ArkeLauncher
 {
     internal static nint FrontWindow => ArkeApi.FindWindow("ArkeWindow", null);
+    internal static bool IsAvailable => FrontWindow != 0 || Executable() is not null;
 
     internal static string? Target(IReadOnlyList<ISearchResult> results)
     {
@@ -72,7 +73,7 @@ internal static class ArkeLauncher
             {
                 try
                 {
-                    if (process.MainModule?.FileName is { Length: > 0 } path) return path;
+                    if (process.MainModule?.FileName is { } path && File.Exists(path)) return path;
                 }
                 catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
                 {
@@ -82,10 +83,20 @@ internal static class ArkeLauncher
 
         foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
         {
-            using var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\arke.exe");
-            if (key?.GetValue(null) is string path) return path;
+            try
+            {
+                using var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\arke.exe");
+                if (key?.GetValue(null) is string value && RegisteredPath(value) is { } path) return path;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
         }
 
         return null;
+    }
+
+    internal static string? RegisteredPath(string value)
+    {
+        var path = value.Trim().Trim('"');
+        return Path.IsPathFullyQualified(path) && File.Exists(path) ? path : null;
     }
 }

@@ -10,7 +10,7 @@ public sealed class ArkeOpenAction : ISearchResultAction
     public string DisplayName => TranslationService.Get("Plugins_Arke_Action_Open");
     public ImageSource? Icon => null;
 
-    public bool CanExecute(IReadOnlyList<ISearchResult> results) => ArkeLauncher.Target(results) is not null;
+    public bool CanExecute(IReadOnlyList<ISearchResult> results) => ArkeLauncher.Target(results) is not null && ArkeLauncher.IsAvailable;
 
     public void Execute(IReadOnlyList<ISearchResult> results, IPluginSearchWindow view)
     {
@@ -32,7 +32,7 @@ public sealed class ArkeLocateAction : ISearchResultAction
     public string DisplayName => TranslationService.Get("Plugins_Arke_Action_Locate");
     public ImageSource? Icon => null;
 
-    public bool CanExecute(IReadOnlyList<ISearchResult> results) => ArkeLauncher.Target(results) is not null;
+    public bool CanExecute(IReadOnlyList<ISearchResult> results) => ArkeLauncher.Target(results) is not null && ArkeLauncher.IsAvailable;
 
     public void Execute(IReadOnlyList<ISearchResult> results, IPluginSearchWindow view)
     {

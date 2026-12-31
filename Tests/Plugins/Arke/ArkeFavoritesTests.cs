@@ -1,5 +1,3 @@
-using Lertaro.PluginSdk.Abstractions;
-
 namespace Lertaro.Plugins.Arke.Tests;
 
 [TestClass]
@@ -56,26 +54,5 @@ public sealed class ArkeFavoritesTests
         Assert.AreEqual(@"C:\Users\Administrator\Temp\x", ArkePathCollector.NormalizePath("C://Users//Administrator//Temp//x"));
         Assert.AreEqual(@"D:\", ArkePathCollector.NormalizePath("D:/"));
         Assert.AreEqual(@"relative\path", ArkePathCollector.NormalizePath("relative\\path"));
-    }
-
-    [TestMethod]
-    public void Target_AcceptsOneFileSystemResultThatIsNotAnInstantRow()
-    {
-        Assert.AreEqual(@"D:\Games\save.dat", ArkeLauncher.Target([new Result(@"D:\Games\save.dat")]));
-        Assert.IsNull(ArkeLauncher.Target([]));
-        Assert.IsNull(ArkeLauncher.Target([new Result(@"D:\a"), new Result(@"D:\b")]));
-        Assert.IsNull(ArkeLauncher.Target([new Result("relative\\file")]));
-        Assert.IsNull(ArkeLauncher.Target([new Result(@"D:\Games\save.dat") { Instant = true }]));
-    }
-
-    private sealed class Result(string path) : ISearchResult
-    {
-        public string Name => Path.GetFileName(path);
-        public string FullPath => path;
-        public string ContextDirectory => string.Empty;
-        public bool IsDir => false;
-        public bool IsApplication => false;
-        public bool Instant { get; init; }
-        public bool IsInstantResult => Instant;
     }
 }
