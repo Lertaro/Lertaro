@@ -86,7 +86,7 @@ public sealed class PluginManagementViewModelTests
         var plugins = Enumerable.Range(0, 25).Select(i => new PluginInfoViewModel("P", "1", $"p{i}.dll", "1",
             [new($"p{i}.dll::Action::One", PluginComponentType.Action, "One", true)], [])).ToList();
         foreach (var plugin in plugins) plugin.RawComponents[0].IsEnabled = false;
-        var settings = new UserSettings();
+        var settings = new UserSettings { DefaultDisabledPluginsVersion = DefaultDisabledPlugins.CurrentVersion, DisabledPluginAssemblies = [] };
         PluginManagementViewModel.SavePluginEnablement(settings, plugins);
         Assert.HasCount(25, settings.DisabledPluginAssemblies);
         Assert.IsTrue(plugins.All(p => !p.IsPluginEnabled));

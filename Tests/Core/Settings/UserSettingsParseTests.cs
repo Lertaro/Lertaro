@@ -128,6 +128,7 @@ public sealed class UserSettingsParseTests
     {
         var settings = new UserSettings
         {
+            DefaultDisabledPluginsVersion = DefaultDisabledPlugins.CurrentVersion,
             DisabledPluginAssemblies = ["Lertaro.Plugins.A.dll"],
             DisabledPluginComponents = ["Lertaro.Plugins.A.dll::Action::One"]
         };
@@ -135,6 +136,6 @@ public sealed class UserSettingsParseTests
         Assert.IsNotNull(restored);
         CollectionAssert.AreEqual(settings.DisabledPluginAssemblies, restored.DisabledPluginAssemblies);
         CollectionAssert.AreEqual(settings.DisabledPluginComponents, restored.DisabledPluginComponents);
-        Assert.IsEmpty(UserSettings.TryParse("{}")!.DisabledPluginAssemblies);
+        CollectionAssert.AreEqual(DefaultDisabledPlugins.Assemblies.ToList(), UserSettings.TryParse("{}")!.DisabledPluginAssemblies);
     }
 }
