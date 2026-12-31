@@ -17,6 +17,7 @@
   "Filter_SizeSmall": "Small (< 1MB)",
   "Column_HeaderSize": "Size",
   "Column_HeaderSizeOnDisk": "Size on disk",
+  "Column_HeaderSizeOnDisk_Hint": "Only NTFS volumes provide size on disk; this column stays empty for exFAT, FAT32, ReFS, network shares and other volumes.",
   "Column_HeaderType": "Type",
   "Column_TypeFolder": "Folder",
   "Column_TypeFile": "File",

@@ -26,6 +26,13 @@ public class ResultColumnDefinition
     public double Width { get; set; } = 120;
 
     /// <summary>
+    /// Optional localized explanation of what the column shows. Shown as the column header tooltip in
+    /// the results grid and as the component description in Settings. Set it when the column's values
+    /// are only available for some sources, so empty cells are explained instead of left to guesswork.
+    /// </summary>
+    public string? Description { get; set; }
+
+    /// <summary>
     /// Optional predicate to determine if this column should be visible for a search result context.
     /// </summary>
     public Func<ISearchResult, bool>? VisibilityPredicate { get; set; }

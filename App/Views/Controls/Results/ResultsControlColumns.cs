@@ -25,6 +25,7 @@ internal static class ResultsControlColumns
                     Width = colDef.Width
                 };
                 ColumnIdentity.SetId(gvc, colDef.ColumnId);
+                ApplyColumnHint(gvc, lstGridResults, colDef.Description);
 
                 var binding = new System.Windows.Data.Binding($"[{colDef.ColumnId}]")
                 {
@@ -45,6 +46,22 @@ internal static class ResultsControlColumns
                 gridView.Columns.Add(gvc);
             }
         }
+    }
+
+    // Gives a column header a hover hint without replacing its Header string: sorting and language
+    // switches keep rewriting Header (see RefreshAllColumnHeaders), so the hint rides on a header
+    // style derived from the implicit GridViewColumnHeader style instead of a HeaderTemplate.
+    internal static void ApplyColumnHint(GridViewColumn column, FrameworkElement scope, string? hint)
+    {
+        if (string.IsNullOrWhiteSpace(hint)) return;
+        var style = scope.TryFindResource(typeof(GridViewColumnHeader)) is Style baseStyle
+            ? new Style(typeof(GridViewColumnHeader), baseStyle)
+            : new Style(typeof(GridViewColumnHeader));
+        style.Setters.Add(new Setter(ToolTipService.ToolTipProperty, hint));
+        // The hint explains why the column can stay empty, so it has to show while the header is
+        // disabled too (for example while the results list is busy).
+        style.Setters.Add(new Setter(ToolTipService.ShowOnDisabledProperty, true));
+        column.HeaderContainerStyle = style;
     }
 
     // Reorders the already-populated columns (built-in + plugin) to match UserSettings.ColumnOrder --

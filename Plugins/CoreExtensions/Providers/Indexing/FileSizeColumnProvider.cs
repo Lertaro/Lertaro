@@ -24,6 +24,7 @@ public class FileSizeColumnProvider : IResultColumnProvider
                 ColumnId = "SizeOnDisk",
                 HeaderText = TranslationService.Get("Column_HeaderSizeOnDisk"),
                 Width = 110,
+                Description = TranslationService.Get("Column_HeaderSizeOnDisk_Hint"),
                 SortComparer = (a, b) => Nullable.Compare(a.AllocatedSize, b.AllocatedSize)
             },
             new ResultColumnDefinition

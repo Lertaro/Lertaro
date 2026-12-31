@@ -182,6 +182,7 @@
                                Foreground="{DynamicResource TextSecondary}" FontSize="{DynamicResource FontSizeBodySmall}"/>
                     <CheckBox x:Name="OnDisk" Click="OnDisk_Click" FontSize="{DynamicResource FontSizeBodySmall}" Foreground="{DynamicResource TextSecondary}"
                               Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_OnDisk]}"
+                              ToolTipService.ShowOnDisabled="True"
                               ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_AllocationHint]}"/>
                 </StackPanel>
             </Grid>

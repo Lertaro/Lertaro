@@ -19,6 +19,7 @@
   "Filter_SizeSmall": "小文件 (< 1MB)",
   "Column_HeaderSize": "大小",
   "Column_HeaderSizeOnDisk": "占用空间",
+  "Column_HeaderSizeOnDisk_Hint": "仅 NTFS 卷提供占用空间；exFAT、FAT32、ReFS、网络共享等卷此列留空。",
   "Column_HeaderType": "类型",
   "Column_TypeFolder": "文件夹",
   "Column_TypeFile": "文件",

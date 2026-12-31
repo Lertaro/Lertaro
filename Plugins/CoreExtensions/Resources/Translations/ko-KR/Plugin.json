@@ -17,6 +17,7 @@
   "Filter_SizeSmall": "작음 (< 1MB)",
   "Column_HeaderSize": "크기",
   "Column_HeaderSizeOnDisk": "디스크 할당 크기",
+  "Column_HeaderSizeOnDisk_Hint": "디스크 할당 크기는 NTFS 볼륨에서만 제공됩니다. exFAT, FAT32, ReFS, 네트워크 공유 등 다른 볼륨에서는 이 열이 비어 있습니다.",
   "Column_HeaderType": "유형",
   "Column_TypeFolder": "폴더",
   "Column_TypeFile": "파일",

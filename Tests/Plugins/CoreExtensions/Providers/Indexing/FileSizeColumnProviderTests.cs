@@ -42,6 +42,15 @@ public sealed class FileSizeColumnProviderTests
     }
 
     [TestMethod]
+    public void SizeOnDiskColumn_CarriesTheNtfsOnlyHint()
+    {
+        var column = Provider.GetColumns().Single(c => c.ColumnId == "SizeOnDisk");
+
+        Assert.AreEqual("[Column_HeaderSizeOnDisk_Hint]", column.Description);
+        Assert.IsNull(Provider.GetColumns().Single(c => c.ColumnId == "FileSize").Description);
+    }
+
+    [TestMethod]
     public void GetCellValue_Directory_FileSizeColumnIsEmpty() =>
         Assert.AreEqual("", Provider.GetCellValue(new FakeResult { IsDir = true }, "FileSize"));
 

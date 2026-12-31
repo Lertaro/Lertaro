@@ -27,11 +27,13 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
     private bool _isLoading;
     private bool _loadFailed;
     private bool _incompleteListing;
+    private readonly SpaceAnalyzerSizeOnDiskToggle _sizeOnDiskToggle;
     private bool _initialized;
     private bool _disposed;
     public SpaceAnalyzerView()
     {
         InitializeComponent();
+        _sizeOnDiskToggle = new SpaceAnalyzerSizeOnDiskToggle(OnDisk);
         _refreshWatcher = new SpaceAnalyzerRefreshWatcher(Dispatcher, ReloadFromEventAsync, ValidateLocationFromEventAsync);
         _previewSupport = new SpaceAnalyzerPreviewSupport(this, () => (ItemsList.SelectedItem as SpaceDisplayItem)?.Path);
         SpaceAnalyzerMiddleClick.Attach(ItemsList);
@@ -73,6 +75,9 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
     private Task ValidateLocationFromEventAsync() => _isLoading || !IsVisible ? Task.CompletedTask : ReloadAsync(true, true);
     private async Task ReloadAsync(bool background = false, bool onlyIfLocationUnavailable = false)
     {
+        var location = _history[^1].Path;
+        _sizeOnDiskToggle.ApplyLocation(location);
+        _sizeOnDiskToggle.DisableIfUnsupported();
         var filters = OnDisk.IsChecked == true ? SpaceEntryFilters.SizeOnDisk : SpaceEntryFilters.None;
         var selectedPath = background ? (ItemsList.SelectedItem as SpaceDisplayItem)?.Path : null;
         _loadCts?.Cancel();
@@ -92,6 +97,15 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
                 return;
             var (entries, incomplete) = await _searchService.GetSpaceListingAsync(_history[^1].Path, token, filters);
             token.ThrowIfCancellationRequested();
+            if (location == null && _sizeOnDiskToggle.ApplyHomeEntries(entries) && filters == SpaceEntryFilters.SizeOnDisk)
+            {
+                // Home lists every indexed source; with no NTFS source listed, size on disk is not
+                // offered at all, so the pending on-disk listing is replaced by logical sizes.
+                filters = SpaceEntryFilters.None;
+                (entries, incomplete) = await _searchService.GetSpaceListingAsync(_history[^1].Path, token, filters);
+                token.ThrowIfCancellationRequested();
+            }
+            UpdateSizeOnDiskToggle();
             _incompleteListing = incomplete;
             var totalSize = entries.Aggregate(0L, static (sum, entry) => sum > long.MaxValue - entry.Size ? long.MaxValue : sum + entry.Size);
             _items = entries.Select(entry => new SpaceDisplayItem
@@ -238,12 +252,14 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
     private void SetLoading(bool loading)
     {
         _isLoading = loading;
-        OnDisk.IsEnabled = !loading;
+        UpdateSizeOnDiskToggle();
         BackButton.IsEnabled = !loading && _history.Count > 1;
         ParentListButton.IsEnabled = !loading && _history.Count > 1;
         ItemsList.IsEnabled = !loading;
         UpdateEmptyState();
     }
+
+    private void UpdateSizeOnDiskToggle() => _sizeOnDiskToggle.Update(_isLoading);
 
     private void OnThemeChanged() => RenderTreemap();
 
@@ -255,6 +271,7 @@ public partial class SpaceAnalyzerView : UserControl, IDisposable
         RebuildBreadcrumbs();
         UpdateEmptyState();
         UpdateSummary();
+        UpdateSizeOnDiskToggle();
         RenderTreemap();
     }
 

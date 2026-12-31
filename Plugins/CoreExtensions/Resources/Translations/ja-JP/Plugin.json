@@ -17,6 +17,7 @@
   "Filter_SizeSmall": "小（1MB 未満）",
   "Column_HeaderSize": "サイズ",
   "Column_HeaderSizeOnDisk": "ディスク上のサイズ",
+  "Column_HeaderSizeOnDisk_Hint": "ディスク上のサイズは NTFS ボリュームでのみ提供されます。exFAT、FAT32、ReFS、ネットワーク共有などのボリュームではこの列は空のままです。",
   "Column_HeaderType": "種類",
   "Column_TypeFolder": "フォルダー",
   "Column_TypeFile": "ファイル",

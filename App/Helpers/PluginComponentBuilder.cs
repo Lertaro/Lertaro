@@ -95,7 +95,8 @@ internal static class PluginComponentBuilder
                          () => prov.GetColumns()?.ToList() ?? new List<ResultColumnDefinition>()))
             {
                 var id = PluginLoaderHelper.MakeId(dllName, PluginComponentType.ColumnProvider, col.ColumnId);
-                components.Add(new PluginComponentViewModel(id, PluginComponentType.ColumnProvider, col.HeaderText, !disabledSet.Contains(id), GetDescriptionWithFallback(prov)));
+                var description = string.IsNullOrWhiteSpace(col.Description) ? GetDescriptionWithFallback(prov) : col.Description;
+                components.Add(new PluginComponentViewModel(id, PluginComponentType.ColumnProvider, col.HeaderText, !disabledSet.Contains(id), description));
             }
         }
         foreach (var prov in manager.AllFilePreviewProviders.Where(p => p.GetType().Assembly == assembly))

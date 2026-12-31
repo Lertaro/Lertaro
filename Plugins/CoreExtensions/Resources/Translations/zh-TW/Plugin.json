@@ -19,6 +19,7 @@
   "Filter_SizeSmall": "小檔案 (< 1MB)",
   "Column_HeaderSize": "大小",
   "Column_HeaderSizeOnDisk": "磁碟大小",
+  "Column_HeaderSizeOnDisk_Hint": "僅 NTFS 磁碟區提供磁碟大小；exFAT、FAT32、ReFS、網路共用等磁碟區此欄留空。",
   "Column_HeaderType": "類型",
   "Column_TypeFolder": "資料夾",
   "Column_TypeFile": "檔案",
