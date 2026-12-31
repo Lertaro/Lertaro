@@ -234,6 +234,7 @@ internal static class SettingsWindowSearchExtensions
         window.PanelSearchNoResults.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         window.SearchResultsPopup.IsOpen = true;
         window.LstSearchResults.SelectedIndex = results.Count > 0 ? 0 : -1;
+        window.ScrollSelectedResultIntoView();
     }
 
     public static void OnSettingsSearchKeyDown(this SettingsWindow window, System.Windows.Input.KeyEventArgs e)

@@ -139,7 +139,10 @@
                                      ItemContainerStyle="{StaticResource SidebarItemStyle}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                     ScrollViewer.CanContentScroll="False"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling"
+                                     VirtualizingPanel.ScrollUnit="Pixel"
                                      MouseUp="LstSearchResults_MouseUp">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
