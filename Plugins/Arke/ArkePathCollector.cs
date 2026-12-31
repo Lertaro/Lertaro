@@ -30,10 +30,13 @@ public sealed class ArkePathCollector : IActivePathCollector
             if (window.Hwnd is not { } hex || !hex.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
                 || !nint.TryParse(hex.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hwnd)
                 || hwnd == 0 || (activePaneOf != 0 && activePaneOf != hwnd)) continue;
-            foreach (var tab in window.Tabs ?? [])
+            // A window's tabs and panes share one HWND, so Quick Switch's window Z-order cannot tell
+            // which of them is current. Keep the active tab and active pane first for each window;
+            // the remaining folders stay available after it, just as other collectors do.
+            foreach (var tab in (window.Tabs ?? []).OrderByDescending(tab => tab.Active))
             {
                 if (activePaneOf != 0 && !tab.Active) continue;
-                foreach (var pane in tab.Panes ?? [])
+                foreach (var pane in (tab.Panes ?? []).OrderByDescending(pane => pane.Active))
                     if ((activePaneOf == 0 || pane.Active) && pane.Location is { Kind: "folder", Path: { } path }
                         && Path.IsPathFullyQualified(path))
                         yield return new OpenedFolder(NormalizePath(path), hwnd);
