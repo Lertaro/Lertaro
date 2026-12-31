@@ -11,7 +11,7 @@ English | [简体中文](Readmes/zh-CN.md) | [繁體中文（香港）](Readmes/
 
 Lertaro is an open-source file search and productivity launcher for Windows, built with .NET 10 / WPF. A background index helps you find files, folders, and applications, with search, previews, and folder navigation built into your daily workflow.
 
-[User manual](https://lertaro.github.io/user-guide/) · [Developer manual](https://lertaro.github.io/dev-guide/) · [Releases](https://github.com/Lertaro/Lertaro/releases) · [Report an issue](https://github.com/Lertaro/Lertaro/issues)
+[User manual](https://lertaro.github.io/user-guide/) · [Developer manual](https://lertaro.github.io/dev-guide/) · [Privacy Policy](https://lertaro.github.io/privacy/) · [Releases](https://github.com/Lertaro/Lertaro/releases) · [Report an issue](https://github.com/Lertaro/Lertaro/issues)
 
 ## Features
 

@@ -59,4 +59,5 @@ export const navSchema = [
       { id: 'dgPackaging', slug: 'dev-guide/packaging' },
     ],
   },
+  { id: 'privacy', slug: 'privacy/' },
 ]

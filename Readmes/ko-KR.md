@@ -11,7 +11,7 @@
 
 Lertaro는 .NET 10 / WPF로 개발된 Windows용 오픈소스 파일 검색 및 생산성 런처입니다. 백그라운드 인덱스를 통해 파일, 폴더, 앱을 빠르게 찾고 검색, 미리보기, 폴더 이동을 일상 작업 흐름에 통합합니다.
 
-[사용자 매뉴얼](https://lertaro.github.io/ko-KR/user-guide/) · [개발자 매뉴얼](https://lertaro.github.io/ko-KR/dev-guide/) · [릴리스](https://github.com/Lertaro/Lertaro/releases) · [이슈 제보](https://github.com/Lertaro/Lertaro/issues)
+[사용자 매뉴얼](https://lertaro.github.io/ko-KR/user-guide/) · [개발자 매뉴얼](https://lertaro.github.io/ko-KR/dev-guide/) · [개인정보 처리방침](https://lertaro.github.io/ko-KR/privacy/) · [릴리스](https://github.com/Lertaro/Lertaro/releases) · [이슈 제보](https://github.com/Lertaro/Lertaro/issues)
 
 ## 주요 기능
 

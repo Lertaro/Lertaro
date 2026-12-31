@@ -11,7 +11,7 @@
 
 Lertaro 是面向 Windows 的開源檔案搜尋與效率啟動工具，基於 .NET 10 / WPF。透過背景索引快速尋找檔案、資料夾與應用程式，並將搜尋、預覽與目錄跳轉融入日常工作。
 
-[使用者手冊](https://lertaro.github.io/zh-TW/user-guide/) · [開發手冊](https://lertaro.github.io/zh-TW/dev-guide/) · [發行下載](https://github.com/Lertaro/Lertaro/releases) · [問題回報](https://github.com/Lertaro/Lertaro/issues)
+[使用者手冊](https://lertaro.github.io/zh-TW/user-guide/) · [開發手冊](https://lertaro.github.io/zh-TW/dev-guide/) · [隱私權政策](https://lertaro.github.io/zh-TW/privacy/) · [發行下載](https://github.com/Lertaro/Lertaro/releases) · [問題回報](https://github.com/Lertaro/Lertaro/issues)
 
 ## 主要功能
 

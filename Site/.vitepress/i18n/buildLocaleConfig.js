@@ -11,6 +11,7 @@ export function buildLocaleConfig(prefix, dict) {
 
   const sidebar = {}
   for (const top of navSchema) {
+    if (!top.children) continue
     sidebar[prefix + top.slug] = buildItems(top.children, dict, prefix)
   }
 
