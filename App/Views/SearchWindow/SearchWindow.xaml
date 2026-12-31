@@ -206,7 +206,7 @@
                         <TextBlock Text="{Binding Hints.InvalidRegexHint}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
-                                   FontSize="13"
+                                   FontSize="{DynamicResource FontSizeBody}"
                                    TextWrapping="Wrap"
                                    MaxWidth="520"
                                    TextAlignment="Center"

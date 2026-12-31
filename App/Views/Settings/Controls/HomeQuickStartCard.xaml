@@ -87,7 +87,7 @@
                 <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step3Desc]}"
                            Style="{StaticResource SettingsHintText}" Margin="0,4,0,10"/>
                 <WrapPanel>
-                    <Button Style="{StaticResource SettingsButton}" Margin="0,0,8,4" Padding="10,5" FontSize="12"
+                    <Button Style="{StaticResource SettingsButton}" Margin="0,0,8,4" Padding="10,5" FontSize="{DynamicResource FontSizeBodySmall}"
                             Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Onboarding_Step3SyntaxBtn]}"
                             Command="{Binding Navigation.NavigateCommand}" CommandParameter="Search/Syntax"/>
                 </WrapPanel>
