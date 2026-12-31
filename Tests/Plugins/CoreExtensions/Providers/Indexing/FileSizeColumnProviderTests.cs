@@ -34,7 +34,7 @@ public sealed class FileSizeColumnProviderTests
         var resident = new FakeResult { AllocatedSize = 0 };
         var small = new FakeResult { AllocatedSize = 900 };
         var large = new FakeResult { AllocatedSize = 4096 };
-        Assert.AreEqual("—", Provider.GetCellValue(unknown, "SizeOnDisk"));
+        Assert.AreEqual(string.Empty, Provider.GetCellValue(unknown, "SizeOnDisk"));
         Assert.AreEqual("0 B", Provider.GetCellValue(resident, "SizeOnDisk"));
         Assert.AreEqual("4 KB", Provider.GetCellValue(large, "SizeOnDisk"));
         var column = Provider.GetColumns().Single(c => c.ColumnId == "SizeOnDisk");

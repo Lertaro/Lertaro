@@ -42,7 +42,7 @@ public class FileSizeColumnProvider : IResultColumnProvider
         }
 
         if (columnId == "SizeOnDisk")
-            return result.AllocatedSize is long bytes ? FormatSize(bytes) : "—";
+            return result.AllocatedSize is long bytes ? FormatSize(bytes) : string.Empty;
 
         if (columnId == "FileSize")
         {
