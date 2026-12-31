@@ -23,7 +23,8 @@ internal sealed class LiveIndexFixture : IDisposable
 
     // driveKey mirrors FileRecordStore.SourceKey (e.g. "C" for a local drive) -- becomes Snapshot.SourceKey
     // and, via PathHelpers.BuildSourceRoot, Snapshot.SourceRoot (e.g. "C:\").
-    public static LiveIndexFixture Build(string driveKey, IEnumerable<FileRecord> records, bool isComplete = false)
+    public static LiveIndexFixture Build(string driveKey, IEnumerable<FileRecord> records, bool isComplete = false,
+        string fileSystemType = "")
     {
         var tempDir = System.IO.Directory.CreateTempSubdirectory("lertaro-tests-").FullName;
         var path = System.IO.Path.Combine(tempDir, "test.idx");
@@ -35,6 +36,7 @@ internal sealed class LiveIndexFixture : IDisposable
             IdKind = FileRecordIdKind.MftFrn,
             RootId = 1,
             IsComplete = isComplete,
+            FileSystemType = fileSystemType,
         };
         store.Records.AddRange(records);
 

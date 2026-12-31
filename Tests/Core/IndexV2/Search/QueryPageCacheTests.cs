@@ -19,11 +19,14 @@ public sealed class QueryPageCacheTests
     {
         var cache = new QueryPageCache();
         var key = QueryPageCache.KeyFor("a", null, null, SearchCategoryFilter.Video);
-        cache.Store(key, [Row("a.mp4")], requestLimit: 10, revision: 7);
+        var file = Row("a.mp4");
+        file.AllocatedSize = 8192;
+        cache.Store(key, [file], requestLimit: 10, revision: 7);
 
         var replay = new List<SearchResult>();
         Assert.IsTrue(cache.TryReplay(key, 10, replay.Add, CancellationToken.None, revision: 7));
         Assert.AreEqual(1, replay.Count);
+        Assert.AreEqual(8192L, replay[0].AllocatedSize);
     }
 
     [TestMethod]

@@ -1,5 +1,6 @@
 using Lertaro.Core.Indexer.Usn;
 using Lertaro.Core.IndexV2.Persistence;
+using Lertaro.Core.IndexV2.Space;
 using Lertaro.Core.Tests.IndexV2;
 
 namespace Lertaro.Core.Tests.Indexer.Usn;
@@ -10,6 +11,33 @@ namespace Lertaro.Core.Tests.Indexer.Usn;
 [TestClass]
 public sealed class UsnIndexerCacheExtensionsTests
 {
+    [TestMethod]
+    public void LoadDrivesFromCache_OnDiskTotalsStayPartialUntilSuccessfulReplay()
+    {
+        var drive = Path.GetPathRoot(Environment.SystemDirectory)![0].ToString();
+        var cache = Directory.CreateTempSubdirectory("lertaro-replay-").FullName;
+        try
+        {
+            var store = IndexCacheManager.CreateEmptyStore(drive, 1, 200, 7);
+            store.IsComplete = true;
+            SnapshotWriter.Write(store, LocalDriveCacheLocator.GetCachePath(cache, drive));
+            using var indexer = new UsnIndexer();
+            Assert.HasCount(1, indexer.LoadDrivesFromCache(cache, [drive]));
+            bool Partial() => indexer.GetSpaceEntries(null, filters: SpaceEntryFilters.SizeOnDisk).Single().IsPartial;
+
+            Assert.IsTrue(Partial());
+            Assert.IsFalse(indexer.GetSpaceEntries(null).Single().IsPartial);
+            indexer.ApplyReplayBatch(drive, [], -1);
+            Assert.IsTrue(Partial());
+            indexer.ApplyReplayBatch(drive, [], 200);
+            Assert.IsFalse(Partial());
+        }
+        finally
+        {
+            Directory.Delete(cache, true);
+        }
+    }
+
     [TestMethod]
     public void TryLoadDriveFromCache_ReplacesPinnedRuntime_ReleasesOldIndexAndRestoresPersistedPosition()
     {

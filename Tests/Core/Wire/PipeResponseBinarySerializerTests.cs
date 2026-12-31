@@ -170,11 +170,21 @@ public sealed class PipeResponseBinarySerializerTests
     }
 
     [TestMethod]
+    public async Task RoundTrip_EmptySpaceListingCanStillBePartial()
+    {
+        var response = new PipeResponse { Kind = PipeResponseKind.SpaceEntries, SpaceEntries = [], SpaceIsPartial = true };
+        var result = await RoundTripAsync(stream => Core.Services.UsnServicePipeServer.WriteControlResponseAsync(stream, response, default));
+
+        Assert.IsTrue(result.SpaceIsPartial);
+        Assert.IsEmpty(result.SpaceEntries!);
+    }
+
+    [TestMethod]
     public async Task RoundTrip_SpaceEntries_PreservesEntryFields()
     {
         var entries = new[]
         {
-            new SpaceIndexEntry(@"C:\Projects", "Projects", 4096, true, false),
+            new SpaceIndexEntry(@"C:\Projects", "Projects", 4096, true, false) { IsPartial = true, IsSizeOnDisk = true },
             new SpaceIndexEntry(@"C:\shared.bin", "shared.bin", 0, false, true)
         };
 

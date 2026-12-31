@@ -117,13 +117,15 @@ public readonly struct FileRecord
         long size = 0,
         uint creationTimeUnixSeconds = 0,
         uint lastWriteTimeUnixSeconds = 0,
-        uint lastAccessTimeUnixSeconds = 0)
+        uint lastAccessTimeUnixSeconds = 0,
+        long allocatedSize = -1)
     {
         Id = id;
         ParentId = parentId;
         Name = name;
         Flags = flags;
         Size = size;
+        AllocatedSize = allocatedSize;
         CreationTimeUnixSeconds = creationTimeUnixSeconds;
         LastWriteTimeUnixSeconds = lastWriteTimeUnixSeconds;
         LastAccessTimeUnixSeconds = lastAccessTimeUnixSeconds;
@@ -135,6 +137,8 @@ public readonly struct FileRecord
     public FileRecordFlags Flags { get; }
     // Logical (apparent) size in bytes. Always 0 for directories.
     public long Size { get; }
+    // Unnamed stream allocation in bytes. -1 means unavailable, including unsupported sources.
+    public long AllocatedSize { get; }
     // Whole-second Unix time (UTC). See FileTimeHelper for the precision/range trade-off.
     public uint CreationTimeUnixSeconds { get; }
     public uint LastWriteTimeUnixSeconds { get; }

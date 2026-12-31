@@ -25,7 +25,7 @@ internal static class SpaceEntriesResponseCodec
             BinaryPrimitives.WriteInt64LittleEndian(span.Slice(offset), entry.Size);
             offset += sizeof(long);
             span[offset++] = entry.IsDirectory ? (byte)1 : (byte)0;
-            span[offset++] = entry.IsHardLinkDuplicate ? (byte)1 : (byte)0;
+            span[offset++] = (byte)((entry.IsHardLinkDuplicate ? 1 : 0) | (entry.IsPartial ? 2 : 0) | (entry.IsSizeOnDisk ? 4 : 0));
         }
     }
 
@@ -42,7 +42,13 @@ internal static class SpaceEntriesResponseCodec
             var name = PipeResponseBinarySerializer.ReadString(payload, ref offset);
             var size = BinaryPrimitives.ReadInt64LittleEndian(payload.AsSpan(offset));
             offset += sizeof(long);
-            entries.Add(new SpaceIndexEntry(path, name, size, payload[offset++] != 0, payload[offset++] != 0));
+            var isDirectory = payload[offset++] != 0;
+            var flags = payload[offset++];
+            entries.Add(new SpaceIndexEntry(path, name, size, isDirectory, (flags & 1) != 0)
+            {
+                IsPartial = (flags & 2) != 0,
+                IsSizeOnDisk = (flags & 4) != 0
+            });
         }
         return entries;
     }

@@ -6,6 +6,91 @@ namespace Lertaro.Core.Tests.IndexV2.Space;
 public sealed class LiveSpaceQueryTests
 {
     [TestMethod]
+    public void GetEntries_RootFlagRefreshNeverCountsTheVolumeAsItsOwnChild()
+    {
+        using var fixture = LiveIndexFixture.Build("C", [
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, "known", FileRecordFlags.None, 100, allocatedSize: 4096),
+        ]);
+        fixture.Index.Mutate((snapshot, delta) =>
+            Core.IndexV2.Delta.DeltaLinkOps.UpdateFlags(delta, snapshot.RootId, FileRecordFlags.Directory));
+        var root = LiveSpaceQuery.GetEntries(fixture.Index, null, filters: SpaceEntryFilters.SizeOnDisk).Entries.Single();
+        Assert.AreEqual(4096L, root.Size);
+        Assert.IsFalse(root.IsPartial);
+    }
+
+    [TestMethod]
+    public void GetEntries_AllocationCountsLinksOnceAndReflectsSameLengthUpdates()
+    {
+        using var fixture = LiveIndexFixture.Build("C", [
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, "first", FileRecordFlags.None, 100, allocatedSize: 4096),
+            new FileRecord(2, 1, "second", FileRecordFlags.None, 100, allocatedSize: 4096),
+            new FileRecord(3, 1, "resident", FileRecordFlags.None, 8, allocatedSize: 0),
+        ]);
+        long DiskTotal() => LiveSpaceQuery.GetEntries(fixture.Index, null,
+            filters: SpaceEntryFilters.SizeOnDisk).Entries.Single().Size;
+
+        Assert.AreEqual(108L, LiveSpaceQuery.GetEntries(fixture.Index, null).Entries.Single().Size);
+        Assert.AreEqual(4096L, DiskTotal());
+        fixture.Index.Mutate((_, delta) =>
+            Core.IndexV2.Delta.DeltaLinkOps.UpdateMetadata(delta, 2, 100, 0, 0, 0, 8192));
+        Assert.AreEqual(8192L, DiskTotal());
+        fixture.Index.Mutate((_, delta) => Core.IndexV2.Delta.DeltaLinkOps.RemoveLink(delta, 2, 1, "first"));
+        Assert.AreEqual(8192L, DiskTotal());
+    }
+
+    [TestMethod]
+    public void GetEntries_UnknownAllocationRetainsKnownSubtotalUntilRefresh()
+    {
+        using var fixture = LiveIndexFixture.Build("C", [
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, "known", FileRecordFlags.None, 100, allocatedSize: 4096),
+            new FileRecord(3, 1, "unknown", FileRecordFlags.None, 998),
+        ]);
+        SpaceIndexEntry Total() => LiveSpaceQuery.GetEntries(fixture.Index, null,
+            filters: SpaceEntryFilters.SizeOnDisk).Entries.Single();
+
+        Assert.IsTrue(Total().IsPartial);
+        Assert.AreEqual(4096L, Total().Size);
+        fixture.Index.Mutate((_, delta) =>
+            Core.IndexV2.Delta.DeltaLinkOps.UpdateMetadata(delta, 3, 998, 0, 0, 0, 8192));
+        Assert.IsFalse(Total().IsPartial);
+        Assert.AreEqual(12288L, Total().Size);
+    }
+
+    [TestMethod]
+    public void GetEntries_UnknownOrphanSurvivesCompactionAndRootRecalculation()
+    {
+        using var fixture = LiveIndexFixture.Build("C", [
+            LiveIndexFixture.Root(),
+            new FileRecord(2, 1, "known", FileRecordFlags.None, 100, allocatedSize: 4096),
+            new FileRecord(3, 99, "orphan", FileRecordFlags.None, 900),
+        ]);
+        SpaceIndexEntry Total() => LiveSpaceQuery.GetEntries(fixture.Index, null,
+            filters: SpaceEntryFilters.SizeOnDisk).Entries.Single();
+
+        Assert.IsTrue(Total().IsPartial);
+        fixture.Index.Mutate((_, delta) =>
+        {
+            Core.IndexV2.Delta.DeltaLinkOps.UpdateMetadata(delta, 2, 100, 0, 0, 0, 8192);
+            Core.IndexV2.Delta.DeltaLinkOps.UpdateFlags(delta, 3, FileRecordFlags.Hidden);
+        });
+        Assert.AreEqual(8192L, Total().Size);
+        Assert.IsTrue(Total().IsPartial);
+        fixture.Index.Mutate((_, delta) =>
+            Core.IndexV2.Delta.DeltaLinkOps.UpdateMetadata(delta, 3, 900, 0, 0, 0, 4096));
+        Assert.AreEqual(12288L, Total().Size);
+        Assert.IsFalse(Total().IsPartial);
+        fixture.Index.Compact(fixture.Path, force: true);
+        Assert.AreEqual(12288L, Total().Size);
+        Assert.IsFalse(Total().IsPartial);
+        var store = fixture.Index.ToStore();
+        Assert.AreEqual(8192L, store.Records.Single(file => file.Id == 2).AllocatedSize);
+        Assert.AreEqual(4096L, store.Records.Single(file => file.Id == 3).AllocatedSize);
+    }
+
+    [TestMethod]
     public void GetEntries_UsesRecursiveLogicalSizes()
     {
         using var fixture = BuildSample();

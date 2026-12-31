@@ -31,7 +31,7 @@ internal static class MftIndexScanner
         var recordSize = BitConverter.ToUInt32(vd, 48);
         var mftValidLen = BitConverter.ToInt64(vd, 56);
         var mftStartLcn = BitConverter.ToInt64(vd, 64);
-        if (recordSize == 0 || bytesPerCluster == 0)
+        if (recordSize < 0x30 || bytesPerCluster == 0)
             return null;
 
         var rec0 = new byte[recordSize];
@@ -68,6 +68,7 @@ internal static class MftIndexScanner
         }
 
         var store = IndexCacheManager.CreateEmptyStore(drive, rootFrn, nextUsn, journalId);
+        store.FileSystemType = "NTFS";
         // Sized from the volume's own MFT length rather than a fixed guess: the constant committed a
         // ~180 MB large-object-heap array (2.8M x ~64-byte FileRecord) for every NTFS drive before a single
         // record had been read -- including a 32 GB stick holding 50k files -- and IndexBuilder builds the
@@ -79,6 +80,8 @@ internal static class MftIndexScanner
         var records = store.Records;
         var baseMetadata = new Dictionary<ulong, MftMetadata>();
         var pendingExtensionRows = new Dictionary<ulong, List<int>>();
+        var extendedFiles = new Dictionary<ulong, List<int>>();
+        var extensionAllocations = new Dictionary<ulong, long>();
         var remainingMftBytes = mftValidLen > 0 ? mftValidLen : long.MaxValue;
 
         int files = 0, dirs = 0;
@@ -129,15 +132,21 @@ internal static class MftIndexScanner
                     var owner = ResolveRecordOwner(baseRef, seq, idx);
                     names.Clear();
                     var stdAttrs = MftParser.CollectNames(buf, r, (int)recordSize, names,
-                        out var creationTimeUtc, out var lastWriteTimeUtc, out var lastAccessTimeUtc);
+                        out var creationTimeUtc, out var lastWriteTimeUtc, out var lastAccessTimeUtc, out var allocatedSize, out var hasAttributeList);
 
-                    if (!isExtension && MftParser.HasAttribute(buf, r, (int)recordSize, 0x20))
+                    // An extension may carry the first unnamed DATA extent but no names at all.
+                    // Track only attribute-list owners, including extensions preceding their base.
+                    var hasExtensions = !isExtension && hasAttributeList;
+                    if (isExtension && allocatedSize >= 0)
+                        extensionAllocations[baseRef] = allocatedSize;
+                    var flags = FileRecordFlagsHelper.FromAttributes((FileAttributes)stdAttrs);
+                    if (hasExtensions)
                     {
                         var metadata = new MftMetadata(
-                            FileRecordFlagsHelper.FromAttributes((FileAttributes)stdAttrs),
+                            flags,
                             FileTimeHelper.FileTimeToUnixSeconds(creationTimeUtc),
                             FileTimeHelper.FileTimeToUnixSeconds(lastWriteTimeUtc),
-                            FileTimeHelper.FileTimeToUnixSeconds(lastAccessTimeUtc));
+                            FileTimeHelper.FileTimeToUnixSeconds(lastAccessTimeUtc), allocatedSize);
                         baseMetadata[(ulong)owner] = metadata;
                         ApplyPendingExtensionMetadata(records, pendingExtensionRows, (ulong)owner, metadata);
                     }
@@ -145,11 +154,7 @@ internal static class MftIndexScanner
                     if (names.Count == 0)
                         continue;
 
-                    var isDir = (headerFlags & 0x02) != 0 || (stdAttrs & (uint)FileAttributes.Directory) != 0;
-                    var attrs = (FileAttributes)stdAttrs;
-                    if (isDir)
-                        attrs |= FileAttributes.Directory;
-                    var flags = FileRecordFlagsHelper.FromAttributes(attrs);
+                    var isDir = (flags & FileRecordFlags.Directory) != 0;
                     var creationUnixSeconds = FileTimeHelper.FileTimeToUnixSeconds(creationTimeUtc);
                     var lastWriteUnixSeconds = FileTimeHelper.FileTimeToUnixSeconds(lastWriteTimeUtc);
                     var lastAccessUnixSeconds = FileTimeHelper.FileTimeToUnixSeconds(lastAccessTimeUtc);
@@ -161,13 +166,20 @@ internal static class MftIndexScanner
                         creationUnixSeconds = metadataFromBase.CreationTimeUnixSeconds;
                         lastWriteUnixSeconds = metadataFromBase.LastWriteTimeUnixSeconds;
                         lastAccessUnixSeconds = metadataFromBase.LastAccessTimeUnixSeconds;
+                        if (allocatedSize < 0) allocatedSize = metadataFromBase.AllocatedSize;
                     }
 
                     foreach (var (parent, name, size) in names)
                     {
                         var row = records.Count;
                         records.Add(new FileRecord(owner, parent, namePool.Get(name), flags, isDir ? 0 : size,
-                            creationUnixSeconds, lastWriteUnixSeconds, lastAccessUnixSeconds));
+                            creationUnixSeconds, lastWriteUnixSeconds, lastAccessUnixSeconds, isDir ? -1 : allocatedSize));
+                        if ((isExtension || hasExtensions) && !isDir && allocatedSize < 0)
+                        {
+                            if (!extendedFiles.TryGetValue((ulong)owner, out var links))
+                                extendedFiles[(ulong)owner] = links = [];
+                            links.Add(row);
+                        }
                         if (isExtension && !baseMetadata.ContainsKey(baseRef))
                         {
                             if (!pendingExtensionRows.TryGetValue(baseRef, out var rows))
@@ -186,6 +198,29 @@ internal static class MftIndexScanner
         }
 
         token.ThrowIfCancellationRequested();
+        foreach (var (owner, links) in extendedFiles)
+        {
+            if (extensionAllocations.TryGetValue(owner, out var bytes))
+            {
+                ApplyStreamAllocation(records, links, bytes);
+                continue;
+            }
+
+            // Only unresolved owners need another read. Never turn a missing extent into zero.
+            if (!baseMetadata.ContainsKey(owner) || !links.Any(row => !records[row].IsDirectory && records[row].AllocatedSize < 0))
+                continue;
+            token.ThrowIfCancellationRequested();
+            var offset = GetMftRecordVolumeOffset(owner & 0xFFFFFFFFFFFF, extents, bytesPerCluster, recordSize);
+            var record = new byte[recordSize];
+            if (offset < 0 || !ReadAt(handle, offset, record, record.Length)) continue;
+            MftParser.ApplyFixup(record, bytesPerSector, 0, record.Length);
+            if (!record.AsSpan(0, 4).SequenceEqual("FILE"u8) || (BitConverter.ToUInt16(record, 0x16) & 1) == 0
+                || BitConverter.ToUInt64(record, 0x20) != 0 || BitConverter.ToUInt16(record, 0x10) != (ushort)(owner >> 48))
+                continue;
+            var list = MftParser.ReadAttributeList(record, (off, target, count) => ReadAt(handle, off, target, count), bytesPerCluster);
+            if (MftParser.ExcludesUnnamedData(list))
+                ApplyStreamAllocation(records, links, 0);
+        }
         Logger.Log($"[MftIndexScanner] Drive {drive} $MFT scan complete: {records.Count - 1} rows (files={files}, dirs={dirs}).");
         // Unlike TreeBuilder/ReFsScanner, this scan has no partial/checkpoint output at all -- it's a
         // single-pass sequential parse that either returns a fully-finished store or null (see the
@@ -208,6 +243,17 @@ internal static class MftIndexScanner
     internal static long LimitExtentBytes(long extentBytes, long remainingValidBytes)
         => Math.Min(extentBytes, remainingValidBytes);
 
+    internal static void ApplyStreamAllocation(List<FileRecord> records, List<int> links, long bytes)
+    {
+        foreach (var row in links)
+        {
+            var file = records[row];
+            if (file.IsDirectory || file.AllocatedSize >= 0) continue;
+            records[row] = new FileRecord(file.Id, file.ParentId, file.Name, file.Flags, file.Size,
+                file.CreationTimeUnixSeconds, file.LastWriteTimeUnixSeconds, file.LastAccessTimeUnixSeconds, bytes);
+        }
+    }
+
     private static void ApplyPendingExtensionMetadata(
         List<FileRecord> records,
         Dictionary<ulong, List<int>> pendingRows,
@@ -221,8 +267,9 @@ internal static class MftIndexScanner
         {
             var existing = records[row];
             records[row] = new FileRecord(existing.Id, existing.ParentId, existing.Name, metadata.Flags,
-                existing.Size, metadata.CreationTimeUnixSeconds,
-                metadata.LastWriteTimeUnixSeconds, metadata.LastAccessTimeUnixSeconds);
+                (metadata.Flags & FileRecordFlags.Directory) != 0 ? 0 : existing.Size, metadata.CreationTimeUnixSeconds,
+                metadata.LastWriteTimeUnixSeconds, metadata.LastAccessTimeUnixSeconds,
+                existing.AllocatedSize >= 0 ? existing.AllocatedSize : metadata.AllocatedSize);
         }
     }
 
@@ -230,7 +277,8 @@ internal static class MftIndexScanner
         FileRecordFlags Flags,
         uint CreationTimeUnixSeconds,
         uint LastWriteTimeUnixSeconds,
-        uint LastAccessTimeUnixSeconds);
+        uint LastAccessTimeUnixSeconds,
+        long AllocatedSize);
 
     private static bool ReadAt(SafeFileHandle handle, long offset, byte[] buffer, int count)
     {

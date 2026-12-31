@@ -21,6 +21,13 @@ public class FileSizeColumnProvider : IResultColumnProvider
             },
             new ResultColumnDefinition
             {
+                ColumnId = "SizeOnDisk",
+                HeaderText = TranslationService.Get("Column_HeaderSizeOnDisk"),
+                Width = 110,
+                SortComparer = (a, b) => Nullable.Compare(a.AllocatedSize, b.AllocatedSize)
+            },
+            new ResultColumnDefinition
+            {
                 ColumnId = "Extension",
                 HeaderText = TranslationService.Get("Column_HeaderType"),
                 Width = 80
@@ -33,6 +40,9 @@ public class FileSizeColumnProvider : IResultColumnProvider
         {
             return columnId == "Extension" ? TranslationService.Get("Column_TypeFolder") : string.Empty;
         }
+
+        if (columnId == "SizeOnDisk")
+            return result.AllocatedSize is long bytes ? FormatSize(bytes) : "—";
 
         if (columnId == "FileSize")
         {

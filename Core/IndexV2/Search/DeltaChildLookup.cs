@@ -47,6 +47,8 @@ internal sealed class DeltaChildLookup
         return lookup;
     }
 
+    public IReadOnlyList<int> Unresolved => ChildrenOfRow(-1);
+
     public List<int> ChildrenOfRow(int row) => _byParentRow.TryGetValue(row, out var list) ? list : None;
 
     public List<int> ChildrenOfFrn(UInt128 frn) => _byParentFrn.TryGetValue(frn, out var list) ? list : None;
@@ -68,10 +70,9 @@ internal sealed class DeltaChildLookup
         }
         if (addedDirs.Contains(record.ParentFrn))
             Append(_byParentFrn, record.ParentFrn, entry);
-        // Else the parent doesn't resolve to any live directory yet (an out-of-order USN arrival whose
-        // parent record hasn't been applied): unreachable from every directory, exactly like the rows
-        // DeltaOverlay.ParentResolves already reports as unmatchable. It becomes reachable on its own
-        // as soon as the parent lands, since this lookup is rebuilt per enumeration.
+        else if (record.Id != delta.Snapshot.RootId)
+            // The root has no parent by design. Only unresolved descendants contribute to its total.
+            Append(_byParentRow, -1, entry);
     }
 
     private static void Append<TKey>(Dictionary<TKey, List<int>> map, TKey key, int entry) where TKey : notnull

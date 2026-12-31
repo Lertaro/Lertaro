@@ -16,6 +16,7 @@
   "Filter_SizeMedium": "Medium (1MB - 100MB)",
   "Filter_SizeSmall": "Small (< 1MB)",
   "Column_HeaderSize": "Size",
+  "Column_HeaderSizeOnDisk": "Size on disk",
   "Column_HeaderType": "Type",
   "Column_TypeFolder": "Folder",
   "Column_TypeFile": "File",

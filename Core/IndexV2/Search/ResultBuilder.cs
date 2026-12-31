@@ -24,11 +24,14 @@ internal static class ResultBuilder
                 Drive = snapshot.SourceKey,
                 Attributes = FileRecordFlagsHelper.ToAttributes((FileRecordFlags)record.Flags),
                 RankSortKey = rank.SortKey,
+                AllocatedSize = record.AllocatedSize >= 0 && (record.Flags & (ushort)FileRecordFlags.Directory) == 0
+                    ? record.AllocatedSize : null,
                 Metadata = ToMetadata(record.Size, record.Creation, record.LastWrite, record.LastAccess),
             };
         }
 
         var (size, creation, lastWrite, lastAccess) = delta.MetadataOf(entryIndex);
+        var allocated = delta.AllocatedSizeOf(entryIndex);
         var flags = delta.BaseOverrides.TryGetValue(entryIndex, out var o) ? (FileRecordFlags)o.Flags : (FileRecordFlags)snapshot.Flags[entryIndex];
         return new SearchResult
         {
@@ -38,6 +41,7 @@ internal static class ResultBuilder
             Drive = snapshot.SourceKey,
             Attributes = FileRecordFlagsHelper.ToAttributes(flags),
             RankSortKey = rank.SortKey,
+            AllocatedSize = allocated >= 0 && (flags & FileRecordFlags.Directory) == 0 ? allocated : null,
             Metadata = ToMetadata(size, creation, lastWrite, lastAccess),
         };
     }

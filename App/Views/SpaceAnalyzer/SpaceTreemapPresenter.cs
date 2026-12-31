@@ -28,11 +28,12 @@ internal static class SpaceTreemapPresenter
             return;
 
         var positive = items.Where(item => item.Size > 0).ToList();
-        var tiles = positive.Take(MaximumTiles).Select(item => new Tile(item, item.Name, item.Size)).ToList();
+        var tiles = positive.Take(MaximumTiles).Select(item => new Tile(item, item.Name, item.Size, item.Entry.IsPartial)).ToList();
         if (positive.Count > MaximumTiles)
         {
             var otherSize = positive.Skip(MaximumTiles).Aggregate(0L, static (sum, item) => SaturatingAdd(sum, item.Size));
-            tiles.Add(new Tile(null, TranslationManager.Instance["Space_Other"], otherSize));
+            tiles.Add(new Tile(null, TranslationManager.Instance["Space_Other"], otherSize,
+                positive.Skip(MaximumTiles).Any(item => item.Entry.IsPartial)));
         }
 
         var largestSize = tiles.Count == 0 ? 0 : tiles.Max(tile => tile.Size);
@@ -77,7 +78,7 @@ internal static class SpaceTreemapPresenter
             Cursor = tile.Item == null ? Cursors.Arrow : Cursors.Hand,
             Child = content
         };
-        TrimmedTextToolTip.SetText(border, $"{tile.Name}{Environment.NewLine}{SpaceSizeFormatter.Format(tile.Size)}");
+        TrimmedTextToolTip.SetText(border, $"{tile.Name}{Environment.NewLine}{SpaceSizeFormatter.Format(tile.Size, tile.IsPartial)}");
         Canvas.SetLeft(border, box.X + gap / 2);
         Canvas.SetTop(border, box.Y + gap / 2);
 
@@ -134,7 +135,7 @@ internal static class SpaceTreemapPresenter
         panel.Children.Add(name);
         panel.Children.Add(new TextBlock
         {
-            Text = SpaceSizeFormatter.Format(tile.Size),
+            Text = SpaceSizeFormatter.Format(tile.Size, tile.IsPartial),
             FontSize = 10,
             Opacity = 0.82,
             Foreground = name.Foreground,
@@ -185,5 +186,5 @@ internal static class SpaceTreemapPresenter
 
     private static long SaturatingAdd(long left, long right) => left > long.MaxValue - right ? long.MaxValue : left + right;
 
-    private sealed record Tile(SpaceDisplayItem? Item, string Name, long Size);
+    private sealed record Tile(SpaceDisplayItem? Item, string Name, long Size, bool IsPartial);
 }

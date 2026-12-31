@@ -40,12 +40,14 @@ internal static class LiveSpaceQuery
         if (root < 0)
             return SpaceQueryResult.NotFound;
 
+        var onDisk = (filters & SpaceEntryFilters.SizeOnDisk) != 0;
         var lookup = DeltaChildLookup.Build(snapshot, delta);
         var affected = BuildAffectedEntries(snapshot, delta, out var canonicalAddedLinks);
+        if (onDisk && lookup?.Unresolved.Count > 0) affected.Add(root);
         if (key == RootCacheKey)
         {
             var rootEntry = CreateEntry(snapshot, delta, lookup, affected, canonicalAddedLinks, root, snapshot.SourceRoot,
-                IsDirectory(snapshot, delta, root));
+                IsDirectory(snapshot, delta, root), onDisk);
             return new SpaceQueryResult(true, [rootEntry]);
         }
         if (!TryResolve(snapshot, delta, lookup, root, key, out var directory))
@@ -62,37 +64,67 @@ internal static class LiveSpaceQuery
             if ((filters & SpaceEntryFilters.IncludeSystemItems) == 0 && IsSystem(snapshot, delta, child))
                 continue;
             entries.Add(CreateEntry(snapshot, delta, lookup, affected, canonicalAddedLinks, child,
-                GetName(snapshot, delta, child), isDirectory));
+                GetName(snapshot, delta, child), isDirectory, onDisk));
         }
         entries.Sort(CompareEntries);
         return new SpaceQueryResult(true, entries);
     }
 
     private static SpaceIndexEntry CreateEntry(Snapshot snapshot, DeltaOverlay delta, DeltaChildLookup? lookup,
-        HashSet<int> affected, Dictionary<UInt128, int> canonicalAddedLinks, int entry, string name, bool isDirectory)
+        HashSet<int> affected, Dictionary<UInt128, int> canonicalAddedLinks, int entry, string name, bool isDirectory, bool onDisk)
     {
-        var size = GetRecursiveSize(snapshot, delta, lookup, affected, canonicalAddedLinks, entry);
-        var rawSize = isDirectory ? 0 : GetRawSize(snapshot, delta, entry);
+        var size = GetRecursiveSize(snapshot, delta, lookup, affected, canonicalAddedLinks, entry, onDisk);
         return new SpaceIndexEntry(
             GetPath(snapshot, delta, entry),
             name,
-            Math.Max(0, size),
+            size < 0 ? ~size : size,
             isDirectory,
-            !isDirectory && rawSize > 0 && size == 0);
+            !isDirectory && size == 0 && (onDisk || GetRawSize(snapshot, delta, entry) > 0)
+                && !IsCanonicalFileLink(snapshot, delta, canonicalAddedLinks, entry))
+        {
+            IsSizeOnDisk = onDisk,
+            IsPartial = size < 0
+        };
     }
 
     private static long GetRecursiveSize(Snapshot snapshot, DeltaOverlay delta, DeltaChildLookup? lookup,
-        HashSet<int> affected, Dictionary<UInt128, int> canonicalAddedLinks, int entry, int depth = 0)
+        HashSet<int> affected, Dictionary<UInt128, int> canonicalAddedLinks, int entry, bool onDisk, int depth = 0)
     {
         if (depth >= 512)
-            return 0;
+            return onDisk ? -1 : 0;
         if (!IsDirectory(snapshot, delta, entry))
-            return IsCanonicalFileLink(snapshot, delta, canonicalAddedLinks, entry) ? Math.Max(0, GetRawSize(snapshot, delta, entry)) : 0;
+        {
+            if (!IsCanonicalFileLink(snapshot, delta, canonicalAddedLinks, entry))
+                return 0;
+            if (!onDisk)
+                return Math.Max(0, GetRawSize(snapshot, delta, entry));
+            return entry < snapshot.Count
+                ? delta.AllocatedSizeOf(entry)
+                : delta.Added[entry - snapshot.Count].AllocatedSize;
+        }
         if (entry < snapshot.Count && !affected.Contains(entry))
-            return Math.Max(0, snapshot.RecursiveSizes[entry]);
+            return onDisk ? snapshot.AllocatedSizeAt(entry) : Math.Max(0, snapshot.RecursiveSizes[entry]);
         var total = 0L;
+        if (onDisk && entry < snapshot.Count && snapshot.Ids[entry] == snapshot.RootId)
+        {
+            // The overlay owns overridden rows, including files whose parent is still unknown.
+            foreach (var orphan in snapshot.OrphanRows)
+            {
+                if ((uint)orphan >= (uint)snapshot.Count || snapshot.IsDeleted(orphan) || delta.IsSuperseded(orphan))
+                    continue;
+                total = SnapshotWriterOps.AddAllocation(total,
+                    GetRecursiveSize(snapshot, delta, lookup, affected, canonicalAddedLinks, orphan, onDisk, depth + 1));
+            }
+            if (lookup != null)
+                foreach (var orphan in lookup.Unresolved)
+                    total = SnapshotWriterOps.AddAllocation(total,
+                        GetRecursiveSize(snapshot, delta, lookup, affected, canonicalAddedLinks, orphan, onDisk, depth + 1));
+        }
         foreach (var child in CollectChildren(snapshot, delta, lookup, entry))
-            total = SaturatingAdd(total, GetRecursiveSize(snapshot, delta, lookup, affected, canonicalAddedLinks, child, depth + 1));
+        {
+            var bytes = GetRecursiveSize(snapshot, delta, lookup, affected, canonicalAddedLinks, child, onDisk, depth + 1);
+            total = onDisk ? SnapshotWriterOps.AddAllocation(total, bytes) : SaturatingAdd(total, bytes);
+        }
         return total;
     }
 
@@ -122,7 +154,10 @@ internal static class LiveSpaceQuery
             MarkLinkPeerAncestors(snapshot, delta, addedDirectories, addedById, snapshot.Ids[row], affected);
         }
         foreach (var row in delta.RenamedAway.Keys)
+        {
             MarkBaseAncestors(snapshot, row, affected);
+            MarkLinkPeerAncestors(snapshot, delta, addedDirectories, addedById, snapshot.Ids[row], affected);
+        }
         foreach (var row in delta.MetadataOverrides.Keys)
             MarkBaseAncestors(snapshot, row, affected);
         foreach (var (row, record) in delta.BaseOverrides)
@@ -182,7 +217,10 @@ internal static class LiveSpaceQuery
         {
             var parent = snapshot.ParentIndexes[row];
             if (parent < 0 || parent == row)
+            {
+                affected.Add(snapshot.FirstRowForId(snapshot.RootId));
                 break;
+            }
             row = parent;
         }
     }

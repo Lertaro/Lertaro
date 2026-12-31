@@ -108,8 +108,8 @@ public class SearchEngine : IDisposable
 
     public List<SearchResult> GetRecentFiles(IReadOnlyList<string> directories, int limit, int maxAgeMinutes) => _indexer.GetRecentFiles(directories, limit, maxAgeMinutes);
     public List<SpaceIndexEntry> GetSpaceEntries(string? directory, SpaceEntryFilters filters = SpaceEntryFilters.None) => _indexer.GetSpaceEntries(directory, null, filters);
-    internal List<SpaceIndexEntry> GetSpaceEntries(string? directory, Func<string, bool> isVisible, SpaceEntryFilters filters = SpaceEntryFilters.None)
-        => _indexer.GetSpaceEntries(directory, isVisible, filters);
+    internal List<SpaceIndexEntry> GetSpaceEntries(out bool incomplete, string? directory, Func<string, bool> isVisible, SpaceEntryFilters filters)
+        => _indexer.GetSpaceEntries(out incomplete, directory, isVisible, filters);
 
     /// <summary>
     /// The status snapshot, composed in one place: <see cref="SearchEngineDriveMaintenance.BuildStatusSnapshot"/>

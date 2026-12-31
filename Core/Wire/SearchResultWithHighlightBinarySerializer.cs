@@ -72,7 +72,7 @@ public static class SearchResultWithHighlightBinarySerializer
         var driveLen = Encoding.UTF8.GetByteCount(drive);
         var rangeCount = Math.Min(highlightRanges.Count / 2, 255);
 
-        var maxPayloadSize = nameLen + pathLen + driveLen + 48 + 1 + rangeCount * 4;
+        var maxPayloadSize = nameLen + pathLen + driveLen + 56 + 1 + rangeCount * 4;
         var totalSize = 9 + maxPayloadSize;
 
         var buffer = ArrayPool<byte>.Shared.Rent(totalSize);
@@ -118,6 +118,11 @@ public static class SearchResultWithHighlightBinarySerializer
                 offset += 2;
             }
 
+            if (result.AllocatedSize is long allocated)
+            {
+                BinaryPrimitives.WriteInt64LittleEndian(span[offset..], allocated);
+                offset += sizeof(long);
+            }
             var payloadLength = offset - payloadStart;
             BinaryPrimitives.WriteInt32LittleEndian(span.Slice(payloadLengthOffset, 4), payloadLength);
 
@@ -231,6 +236,7 @@ public static class SearchResultWithHighlightBinarySerializer
             Drive = drive,
             Attributes = attributes,
             RankSortKey = rankSortKey,
+            AllocatedSize = SearchResultFrameCodec.ReadAllocation(payload.AsSpan(offset)),
             Metadata = new FileMetadata(
                 size,
                 FileTimeHelper.FromUnixSeconds(created).ToLocalTime(),

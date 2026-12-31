@@ -33,6 +33,117 @@ public sealed class MftParserTests
     }
 
     [TestMethod]
+    public void CollectNames_DirectoryWithExtensionNames_PreservesHeaderFlagInSharedMetadata()
+    {
+        var record = BuildFullRecord(out _);
+        WriteUInt16(record, 0x16, 3);
+        WriteUInt32(record, 128, 0xFFFFFFFF); // Names live in another record.
+
+        var attributes = MftParser.CollectNames(record, 0, record.Length, [], out _, out _, out _, out _, out _);
+
+        Assert.AreEqual(0x21u | (uint)FileAttributes.Directory, attributes);
+    }
+
+    [TestMethod]
+    public void CollectNames_OnlyNamedData_RequiresACompleteBaseRecord()
+    {
+        var record = new byte[128];
+        WriteUInt16(record, 0x14, 56);
+        WriteUInt16(record, 0x16, 1);
+        WriteUInt32(record, 56, 0x80);
+        WriteUInt32(record, 60, 40);
+        record[65] = 1;
+        WriteUInt16(record, 66, 24);
+        WriteUInt32(record, 96, uint.MaxValue);
+        long Allocation()
+        {
+            MftParser.CollectNames(record, 0, record.Length, [], out _, out _, out _, out var bytes, out _);
+            return bytes;
+        }
+
+        Assert.AreEqual(0L, Allocation());
+        WriteInt64(record, 0x20, 42); // An extension alone cannot prove absence.
+        Assert.AreEqual(-1L, Allocation());
+        WriteInt64(record, 0x20, 0);
+        WriteUInt32(record, 56, 0x20); // Another record may hold the stream.
+        Assert.AreEqual(-1L, Allocation());
+        WriteUInt32(record, 56, 0); // Malformed attribute chain.
+        WriteUInt32(record, 60, 0);
+        Assert.AreEqual(-1L, Allocation());
+    }
+
+    [TestMethod]
+    public void AttributeList_OnlyCompleteEntriesWithoutUnnamedDataProveAbsence()
+    {
+        var entries = new byte[64];
+        WriteUInt32(entries, 0, 0x30);
+        WriteUInt16(entries, 4, 32);
+        WriteUInt32(entries, 32, 0x80);
+        WriteUInt16(entries, 36, 32);
+        entries[38] = 1;
+        entries[39] = 26;
+        Assert.IsTrue(MftParser.ExcludesUnnamedData(entries));
+        Assert.IsFalse(MftParser.ExcludesUnnamedData(entries.AsSpan(0, 63)));
+        entries[39] = 0;
+        Assert.IsFalse(MftParser.ExcludesUnnamedData(entries));
+        entries[38] = 0;
+        Assert.IsFalse(MftParser.ExcludesUnnamedData(entries));
+        Assert.IsFalse(MftParser.ExcludesUnnamedData([]));
+    }
+
+    [TestMethod]
+    public void CollectNames_ResidentAlternateAndContinuationDataAreDistinct()
+    {
+        var record = new byte[128];
+        WriteUInt16(record, 0x14, 32);
+        WriteUInt32(record, 32, 0x80);
+        WriteUInt32(record, 36, 80);
+        WriteUInt32(record, 48, 3);
+        WriteUInt16(record, 52, 24);
+        long Allocation()
+        {
+            MftParser.CollectNames(record, 0, record.Length, [], out _, out _, out _, out var bytes, out _);
+            return bytes;
+        }
+
+        Assert.AreEqual(0L, Allocation());
+        WriteUInt32(record, 48, 57);
+        Assert.AreEqual(-1L, Allocation());
+        WriteUInt32(record, 48, 3);
+        record[41] = 1;
+        Assert.AreEqual(-1L, Allocation());
+        record[41] = 0;
+        record[40] = 1;
+        Assert.AreEqual(-1L, Allocation());
+        WriteInt64(record, 48, 0);
+        WriteUInt16(record, 44, 0x8000);
+        WriteUInt32(record, 36, 64);
+        Assert.AreEqual(-1L, Allocation());
+    }
+
+    [TestMethod]
+    [DataRow(0, 16384L)]
+    [DataRow(1, 4096L)]
+    [DataRow(0x8000, 4096L)]
+    public void CollectNames_UsesPhysicalBytesForUnnamedData(int flags, long expected)
+    {
+        var record = new byte[128];
+        const int offset = 32;
+        WriteUInt16(record, 0x14, offset);
+        WriteUInt32(record, offset, 0x80);
+        WriteUInt32(record, offset + 4, 88);
+        record[offset + 8] = 1;
+        WriteUInt16(record, offset + 32, 72);
+        WriteUInt16(record, offset + 12, (ushort)flags);
+        WriteInt64(record, offset + 40, 16384);
+        WriteInt64(record, offset + 48, 15000);
+        WriteInt64(record, offset + 64, 4096);
+
+        MftParser.CollectNames(record, 0, record.Length, [], out _, out _, out _, out var allocated, out _);
+        Assert.AreEqual(expected, allocated);
+    }
+
+    [TestMethod]
     public void ApplyFixup_EntryPastRecordBounds_StopsWithoutThrowing()
     {
         var buf = new byte[64];
@@ -85,15 +196,15 @@ public sealed class MftParserTests
         var buf = new byte[128];
         WriteUInt16(buf, 0x14, a);
         WriteUInt32(buf, a, 0x20); // $ATTRIBUTE_LIST
-        WriteUInt32(buf, a + 4, 64);
+        WriteUInt32(buf, a + 4, 72);
         buf[a + 8] = 1; // non-resident
-        WriteUInt16(buf, a + 0x20, 48); // mpOff (relative to a, so p = 32 + 48 = 80)
+        WriteUInt16(buf, a + 0x20, 64); // Run list follows the real-size field.
         WriteInt64(buf, a + 0x30, 0x18); // realSize = 24 bytes
 
-        // Data run at offset 80: len=1 cluster, lcn=10
-        buf[80] = 0x11;
-        buf[81] = 1; // runLen = 1 cluster
-        buf[82] = 10; // LCN delta = +10
+        // Data run at offset 96: len=1 cluster, lcn=10
+        buf[96] = 0x11;
+        buf[97] = 1; // runLen = 1 cluster
+        buf[98] = 10; // LCN delta = +10
 
         // Attribute list entry buffer (24 bytes): $DATA (0x80), mftRef = 99
         var attrListBuffer = new byte[24];
@@ -112,10 +223,26 @@ public sealed class MftParserTests
         Assert.IsTrue(readCalled);
         Assert.HasCount(1, indexes);
         Assert.AreEqual(99uL, indexes[0]);
+
+        WriteInt64(buf, a + 0x30, 4097);
+        Assert.IsTrue(MftParser.ReadAttributeList(buf, (_, _, _) => true, 4096).IsEmpty);
+        buf[99] = 0x11;
+        buf[100] = 1;
+        buf[101] = 2;
+        var reads = new List<(long offset, int count)>();
+        var list = MftParser.ReadAttributeList(buf, (offset, _, count) =>
+        {
+            reads.Add((offset, count));
+            return true;
+        }, 4096);
+        Assert.AreEqual(4097, list.Length);
+        CollectionAssert.AreEqual(new[] { (40960L, 4096), (49152L, 4096) }, reads);
+        WriteUInt16(buf, a + 0x20, 24);
+        Assert.IsTrue(MftParser.ReadAttributeList(buf, (_, _, _) => true, 4096).IsEmpty);
     }
 
     [TestMethod]
-    public void HasAttribute_AttributeTypeIsPresent_ReturnsTrue()
+    public void CollectNames_ReportsOnlyValidAttributeLists()
     {
         const int attributeOffset = 32;
         var buf = new byte[64];
@@ -123,22 +250,12 @@ public sealed class MftParserTests
         WriteUInt32(buf, attributeOffset, 0x20);
         WriteUInt32(buf, attributeOffset + 4, 32);
 
-        Assert.IsTrue(MftParser.HasAttribute(buf, 0, buf.Length, 0x20));
-        Assert.IsFalse(MftParser.HasAttribute(buf, 0, buf.Length, 0x80));
-    }
-
-    [TestMethod]
-    public void HasAttribute_MalformedAttributeList_ReturnsFalse()
-    {
-        const int attributeOffset = 32;
-        var buf = new byte[64];
-        WriteUInt16(buf, 0x14, attributeOffset);
-        WriteUInt32(buf, attributeOffset, 0x20);
+        MftParser.CollectNames(buf, 0, buf.Length, [], out _, out _, out _, out _, out var present);
+        Assert.IsTrue(present);
         WriteUInt32(buf, attributeOffset + 4, 8);
-
-        Assert.IsFalse(MftParser.HasAttribute(buf, 0, buf.Length, 0x20));
+        MftParser.CollectNames(buf, 0, buf.Length, [], out _, out _, out _, out _, out var malformed);
+        Assert.IsFalse(malformed);
     }
-
 
     [TestMethod]
     public void CollectNames_StandardInfoAndFileNameAndData_PopulatesNamesAndTimestamps()
@@ -147,7 +264,7 @@ public sealed class MftParserTests
 
         var names = new List<(UInt128 parent, string name, long size)>();
         var stdAttrs = MftParser.CollectNames(buf, 0, buf.Length, names,
-            out var creationTimeUtc, out var lastWriteTimeUtc, out var lastAccessTimeUtc);
+            out var creationTimeUtc, out var lastWriteTimeUtc, out var lastAccessTimeUtc, out _, out _);
 
         Assert.HasCount(1, names);
         Assert.AreEqual((UInt128)777, names[0].parent);
@@ -181,7 +298,7 @@ public sealed class MftParserTests
         WriteBytes(buf, vp + 0x42, Encoding.Unicode.GetBytes(name));
 
         var names = new List<(UInt128 parent, string name, long size)>();
-        MftParser.CollectNames(buf, 0, buf.Length, names, out _, out _, out _);
+        MftParser.CollectNames(buf, 0, buf.Length, names, out _, out _, out _, out _, out _);
 
         Assert.HasCount(1, names);
         Assert.AreEqual(name, names[0].name);

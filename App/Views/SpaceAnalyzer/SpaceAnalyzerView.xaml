@@ -118,7 +118,7 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_Name]}"
                                    FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_Size]}"
+                        <TextBlock x:Name="SizeHeader" Grid.Column="1" Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_Size]}"
                                    FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
                     </Grid>
                     <Button x:Name="ParentListButton" Grid.Row="1" Height="34" Margin="0,0,0,3"
@@ -176,8 +176,14 @@
                 BorderThickness="0,1,0,0" Padding="20,9">
             <Grid>
                 <TextBlock x:Name="SummaryText" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
-                <TextBlock Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_LogicalSize]}"
-                           HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock x:Name="PartialLabel" Visibility="Collapsed" Margin="0,0,14,0"
+                               Text="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_Partial]}"
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                    <CheckBox x:Name="OnDisk" Click="OnDisk_Click" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                              Content="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_OnDisk]}"
+                              ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Space_AllocationHint]}"/>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

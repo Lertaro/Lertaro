@@ -111,11 +111,30 @@ public sealed class SnapshotWriterTests
         Assert.ThrowsExactly<InvalidDataException>(() => Snapshot.Open(path));
     }
 
-    // The grid's two columns came off in v13, so a file that does not declare v13 has to be refused
-    // before a single byte is read as a column: the section table no longer carries the entries whose
-    // lengths the old header stated, so reading on would map every section after AliasProviderIds to the
-    // wrong offset -- a silently misindexed drive rather than a catchable exception. This is the gate the
-    // forced rebuild leans on, and it is the only thing standing between an old .idx and a corrupt one.
+    [TestMethod]
+    public void Open_V14WithoutAllocationColumn_PreservesLogicalSizes()
+    {
+        using var dir = new TempDirectory();
+        var path = Path.Combine(dir.Path, "legacy.idx");
+        var store = BuildStore(4);
+        store.Records.Add(new FileRecord(12, 1, "known", FileRecordFlags.None, 123, allocatedSize: 4096));
+        SnapshotWriter.Write(store, path);
+        var meta = SnapshotFormat.TryReadHeaderFromFile(path)!;
+        var end = SnapshotFormat.ComputeSectionOffsets(meta, out _)[(int)SnapshotSection.AllocatedSizes];
+        using (var stream = File.OpenWrite(path))
+        {
+            stream.Position = sizeof(ulong);
+            stream.Write(BitConverter.GetBytes(14));
+            stream.SetLength(end);
+        }
+
+        using var snapshot = Snapshot.Open(path);
+        var row = snapshot.FirstRowForId(12);
+        Assert.AreEqual(123L, snapshot.Sizes[row]);
+        Assert.AreEqual(-1L, snapshot.AllocatedSizeAt(row));
+    }
+
+    // Versions before v14 have incompatible search columns.
     [TestMethod]
     public void Open_OlderSnapshotVersion_ThrowsInvalidDataException()
     {
@@ -126,7 +145,7 @@ public sealed class SnapshotWriterTests
         using (var stream = new FileStream(path, FileMode.Open, FileAccess.Write))
         {
             stream.Position = sizeof(ulong); // the version int, right after Magic
-            stream.Write(BitConverter.GetBytes(SnapshotFormat.Version - 1));
+            stream.Write(BitConverter.GetBytes(SnapshotFormat.Version - 2));
         }
 
         Assert.ThrowsExactly<InvalidDataException>(() => Snapshot.Open(path));

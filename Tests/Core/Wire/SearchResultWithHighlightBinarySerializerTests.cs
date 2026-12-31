@@ -12,6 +12,7 @@ public sealed class SearchResultWithHighlightBinarySerializerTests
         Path = path,
         Drive = "C",
         Attributes = attributes,
+        AllocatedSize = 4096,
         Metadata = new FileMetadata(512, DateTime.UtcNow.ToLocalTime(), DateTime.UtcNow.ToLocalTime(), DateTime.UtcNow.ToLocalTime())
     };
 
@@ -40,6 +41,7 @@ public sealed class SearchResultWithHighlightBinarySerializerTests
         var (result, ranges) = await RoundTripSingleAsync(MakeResult("readme.txt", @"c:\readme.txt"), new[] { 0, 4, 7, 3 });
 
         Assert.AreEqual("readme.txt", result.Name);
+        Assert.AreEqual(4096L, result.AllocatedSize);
         Assert.AreEqual(@"c:\readme.txt", result.Path);
         CollectionAssert.AreEqual(new[] { 0, 4, 7, 3 }, ranges);
     }

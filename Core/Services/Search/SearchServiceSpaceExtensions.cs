@@ -10,6 +10,10 @@ public static class SearchServiceSpaceExtensions
     public static async Task<IReadOnlyList<SpaceIndexEntry>> GetSpaceEntriesAsync(
         this SearchService service, string? directory, CancellationToken token = default,
         SpaceEntryFilters filters = SpaceEntryFilters.None)
+        => (await service.GetSpaceListingAsync(directory, token, filters).ConfigureAwait(false)).Entries;
+
+    public static async Task<(IReadOnlyList<SpaceIndexEntry> Entries, bool Incomplete)> GetSpaceListingAsync(
+        this SearchService service, string? directory, CancellationToken token, SpaceEntryFilters filters)
     {
         var networkTask = Task.Run(() => GetNetworkSpaceEntries(directory, filters), token);
         var response = await service.SendPipeCommandAsync(new SearchRequestMessage
@@ -21,9 +25,18 @@ public static class SearchServiceSpaceExtensions
 
         var network = await networkTask.ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        if (response.Kind != PipeResponseKind.SpaceEntries && network.Count == 0)
+        return (MergeSpaceEntries(response, network, filters), response.SpaceIsPartial);
+    }
+
+    internal static IReadOnlyList<SpaceIndexEntry> MergeSpaceEntries(PipeResponse response,
+        IReadOnlyList<SpaceIndexEntry> network, SpaceEntryFilters filters)
+    {
+        if (response.Kind != PipeResponseKind.SpaceEntries && (network.Count == 0 || filters.HasFlag(SpaceEntryFilters.SizeOnDisk)))
             throw new IOException(response.Message);
         var local = response.SpaceEntries ?? Array.Empty<SpaceIndexEntry>();
+
+        if ((filters & SpaceEntryFilters.SizeOnDisk) != 0 && local.Any(entry => !entry.IsSizeOnDisk))
+            throw new InvalidDataException("This service does not support size on disk.");
 
         return local.Concat(network)
             .GroupBy(entry => entry.Path, StringComparer.OrdinalIgnoreCase)

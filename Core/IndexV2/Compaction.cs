@@ -54,13 +54,13 @@ public static class Compaction
             if (delta.BaseOverrides.TryGetValue(row, out var o))
             {
                 store.Records.Add(new FileRecord(snapshot.Ids[row], o.ParentFrn, o.Name, (FileRecordFlags)o.Flags,
-                    o.Size, o.Creation, o.LastWrite, o.LastAccess));
+                    o.Size, o.Creation, o.LastWrite, o.LastAccess, o.AllocatedSize));
             }
             else
             {
                 var (size, creation, lastWrite, lastAccess) = delta.MetadataOf(row);
                 store.Records.Add(new FileRecord(snapshot.Ids[row], snapshot.GetParentId(row), snapshot.GetName(row),
-                    (FileRecordFlags)snapshot.Flags[row], size, creation, lastWrite, lastAccess));
+                    (FileRecordFlags)snapshot.Flags[row], size, creation, lastWrite, lastAccess, delta.AllocatedSizeOf(row)));
             }
         }
 
@@ -69,7 +69,7 @@ public static class Compaction
             if (record.Removed)
                 continue;
             store.Records.Add(new FileRecord(record.Id, record.ParentFrn, record.Name, (FileRecordFlags)record.Flags,
-                record.Size, record.Creation, record.LastWrite, record.LastAccess));
+                record.Size, record.Creation, record.LastWrite, record.LastAccess, record.AllocatedSize));
         }
 
         return store;

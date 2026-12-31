@@ -48,6 +48,7 @@ public class SearchResult : ISearchResult
     // trip (see FileSizeFilterProvider/DateModifiedFilterProvider), and lets the UI show a modified date
     // without re-touching the filesystem (see AppSearchResult.DateModified). Default for results that
     // don't come from an index (plugin results, etc.) or genuinely have no recorded metadata.
+    public long? AllocatedSize { get; set; }
     public FileMetadata Metadata { get; set; }
 }
 

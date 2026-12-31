@@ -171,6 +171,7 @@ internal sealed class QueryPageCache
         RankOrderKey = source.RankOrderKey,
         HistoryTie = source.HistoryTie,
         Metadata = source.Metadata,
+        AllocatedSize = source.AllocatedSize,
     };
 
     private void EvictOldestLocked()

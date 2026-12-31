@@ -272,6 +272,8 @@ public class AppSearchResult : System.ComponentModel.INotifyPropertyChanged, Plu
         }
     }
 
+    public long? AllocatedSize => _source?.AllocatedSize;
+
     // Already known from the index (Core.SearchResult.Metadata) for most results; DateTime.MinValue
     // (see FileMetadata) falls back below.
     public PluginSdk.Abstractions.FileMetadata Metadata

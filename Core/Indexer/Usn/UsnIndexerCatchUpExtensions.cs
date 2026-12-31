@@ -39,19 +39,33 @@ public static class UsnIndexerCatchUpExtensions
             return -1;
         }
 
-        if (nextUsn >= 0 && changes.Count > 0)
+        return indexer.ApplyReplayBatch(drive, changes, nextUsn);
+    }
+
+    internal static long ApplyReplayBatch(this UsnIndexer indexer, string drive, IReadOnlyList<ParsedUsnRecord> changes, long nextUsn)
+    {
+        if (nextUsn < 0 || (changes.Count > 0 && !indexer.ApplyUsnRecords(drive, changes, UsnApplyOrigin.Replay)))
+            return nextUsn;
+
+        var notify = changes.Count > 0;
+        lock (indexer.LockObj)
         {
-            // One replay batch, one notification: the batch itself suppresses the per-batch directory
-            // fan-out that a live stream needs, because a catch-up is typically tens of thousands of
-            // records describing folders the app is not watching yet anyway. Only notify when the batch
-            // actually landed -- a drive whose LiveIndex is gone has nothing to tell subscribers about.
-            if (indexer.ApplyUsnRecords(drive, changes, UsnApplyOrigin.Replay))
+            if (indexer._driveMetadata.TryGetValue(drive, out var metadata) && metadata.InitialReplayPending)
             {
-                indexer.RaiseDirectoriesChanged(drive, null);
-                SearchCoordinator.ClearCaches();
+                metadata.InitialReplayPending = false;
+                notify = true;
             }
         }
 
+        // Even an empty replay can make a cached allocation total definitive.
+        if (notify)
+        {
+            indexer.RaiseDirectoriesChanged(drive, null);
+            SearchCoordinator.ClearCaches();
+        }
+
+        // The live monitor starts after the changes just applied. Cache writes separately
+        // respect the pinned checkpoint so unresolved metadata can be retried after restart.
         return nextUsn;
     }
 

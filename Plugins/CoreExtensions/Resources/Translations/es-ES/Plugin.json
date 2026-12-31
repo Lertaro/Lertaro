@@ -16,6 +16,7 @@
   "Filter_SizeMedium": "Mediano (1 MB - 100 MB)",
   "Filter_SizeSmall": "Pequeño (< 1 MB)",
   "Column_HeaderSize": "Tamaño",
+  "Column_HeaderSizeOnDisk": "Tamaño en disco",
   "Column_HeaderType": "Tipo",
   "Column_TypeFolder": "Carpeta",
   "Column_TypeFile": "Archivo",

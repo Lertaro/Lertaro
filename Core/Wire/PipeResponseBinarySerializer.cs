@@ -32,6 +32,7 @@ public readonly struct PipeResponse
     public MachineSettings? MachineSettings { get; init; }
     public Dictionary<string, FileMetadataEntry>? FileMetadata { get; init; }
     public List<SearchResult>? RecentFiles { get; init; }
+    public bool SpaceIsPartial { get; init; }
     public IReadOnlyList<SpaceIndexEntry>? SpaceEntries { get; init; }
     public int Pid { get; init; }
     public bool IsOk => Kind != PipeResponseKind.Error;
@@ -87,7 +88,12 @@ public static class PipeResponseBinarySerializer
             PipeResponseKind.RecentFiles => new PipeResponse { Kind = kind, RecentFiles = RecentFilesResponseCodec.ReadRecentFiles(payload, ref offset) },
             PipeResponseKind.HookLaunched => new PipeResponse { Kind = kind, Pid = ReadInt32(payload, ref offset) },
             PipeResponseKind.DirectoriesChanged => new PipeResponse { Kind = kind, ChangedDirectories = ReadDirectories(payload, ref offset) },
-            PipeResponseKind.SpaceEntries => new PipeResponse { Kind = kind, SpaceEntries = SpaceEntriesResponseCodec.Read(payload, ref offset) },
+            PipeResponseKind.SpaceEntries => new PipeResponse
+            {
+                Kind = kind,
+                SpaceEntries = SpaceEntriesResponseCodec.Read(payload, ref offset),
+                SpaceIsPartial = offset < payload.Length && payload[offset] != 0
+            },
             _ => throw new InvalidDataException($"Unknown pipe response kind: {kind}.")
         };
     }
@@ -122,6 +128,7 @@ public static class PipeResponseBinarySerializer
                     payloadSize += GetStringByteCount(directory) + 5;
                 break;
             case PipeResponseKind.SpaceEntries:
+                if (response.SpaceIsPartial) payloadSize++;
                 payloadSize += SpaceEntriesResponseCodec.CalculateSize(response.SpaceEntries ?? Array.Empty<SpaceIndexEntry>());
                 break;
         }
@@ -164,6 +171,8 @@ public static class PipeResponseBinarySerializer
                     break;
                 case PipeResponseKind.SpaceEntries:
                     SpaceEntriesResponseCodec.Write(span, ref offset, response.SpaceEntries ?? Array.Empty<SpaceIndexEntry>());
+                    // Optional tail: an unresolved name can leave a partial directory with no rows.
+                    if (response.SpaceIsPartial) span[offset++] = 1;
                     break;
             }
 
