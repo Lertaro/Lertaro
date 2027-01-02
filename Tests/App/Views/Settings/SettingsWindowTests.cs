@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using Lertaro.App.ViewModels.Settings;
 using Lertaro.App.ViewModels.Settings.Plugins;
 
@@ -46,6 +47,57 @@ public sealed class SettingsWindowTests
         finally
         {
             window.CloseSearchPopup();
+            (window.DataContext as SettingsViewModel)?.Cleanup();
+            window.Close();
+        }
+    }
+
+    [StaTestMethod]
+    public void SectionSwitch_LeavesExactlyTheTargetPageVisible()
+    {
+        var window = new SettingsWindow();
+        try
+        {
+            window.SelectSection("Home");
+            Assert.AreEqual(Visibility.Visible, window.PageHome.Visibility);
+
+            // Simulates a stale sibling left visible by an interrupted switch or a prewarm pass:
+            // the next switch must still leave only the target page visible, regardless of z-order.
+            window.PageSearch.Visibility = Visibility.Visible;
+            window.SelectSection("Appearance");
+
+            var visible = window.PagesHost.Children.OfType<UIElement>()
+                .Where(child => child.Visibility == Visibility.Visible)
+                .ToList();
+            Assert.HasCount(1, visible);
+            Assert.AreSame(window.PageAppearance, visible[0]);
+            Assert.AreEqual(Visibility.Collapsed, window.PageHome.Visibility);
+            Assert.AreEqual(Visibility.Collapsed, window.PageSearch.Visibility);
+        }
+        finally
+        {
+            (window.DataContext as SettingsViewModel)?.Cleanup();
+            window.Close();
+        }
+    }
+
+    [StaTestMethod]
+    public void SelectSection_ReappliesWhenTargetIsAlreadySelected()
+    {
+        var window = new SettingsWindow();
+        try
+        {
+            window.SelectSection("Appearance");
+            // Simulates the page having been hidden while its sidebar item stayed selected; clicking
+            // that same item again raises no SelectionChanged, so navigation must re-apply explicitly.
+            window.PageAppearance.Visibility = Visibility.Collapsed;
+
+            window.SelectSection("Appearance");
+
+            Assert.AreEqual(Visibility.Visible, window.PageAppearance.Visibility);
+        }
+        finally
+        {
             (window.DataContext as SettingsViewModel)?.Cleanup();
             window.Close();
         }

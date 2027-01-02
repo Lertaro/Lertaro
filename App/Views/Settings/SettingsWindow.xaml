@@ -220,6 +220,7 @@
                                      ItemContainerStyle="{StaticResource SettingsSidebarItemStyle}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     PreviewMouseLeftButtonDown="SidebarListBox_PreviewMouseLeftButtonDown"
                                      SelectionChanged="LstSectionsBottom_SelectionChanged">
                                 <ListBoxItem Tag="Appearance" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_AppearanceLang]}">
                                     <StackPanel Orientation="Horizontal">
@@ -241,6 +242,7 @@
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  ScrollViewer.CanContentScroll="False"
+                                 PreviewMouseLeftButtonDown="SidebarListBox_PreviewMouseLeftButtonDown"
                                  SelectionChanged="LstSections_SelectionChanged">
                             <ListBoxItem Tag="Home" ToolTip="{Binding Source={x:Static services:TranslationManager.Instance}, Path=[Settings_Home]}">
                                 <StackPanel Orientation="Horizontal">

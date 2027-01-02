@@ -97,7 +97,28 @@ internal sealed class SettingsPagePrewarmer
             return;
 
         page.Visibility = Visibility.Hidden;
-        _window.UpdateLayout();
-        page.Visibility = Visibility.Collapsed;
+        try
+        {
+            _window.UpdateLayout();
+        }
+        finally
+        {
+            RestoreAfterPrewarm(page);
+        }
+    }
+
+    /// <summary>
+    /// Returns a prewarmed page to its resting Collapsed state, unless it became the selected page
+    /// while layout was running.
+    /// </summary>
+    /// <remarks>
+    /// The trailing Collapsed must never overwrite a Visible set by ApplySelectedSection: that would
+    /// hide the page the user just selected while the sidebar still shows it selected, leaving the
+    /// previous page's frame on screen until the window is rebuilt.
+    /// </remarks>
+    internal static void RestoreAfterPrewarm(FrameworkElement page)
+    {
+        if (page.Visibility == Visibility.Hidden)
+            page.Visibility = Visibility.Collapsed;
     }
 }

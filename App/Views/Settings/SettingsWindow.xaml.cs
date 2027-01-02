@@ -47,7 +47,6 @@ public partial class SettingsWindow : Window
     private PluginManagementSettingsPage? _pagePlugins;
     private AppearanceSettingsPage? _pageAppearance;
     private SystemSettingsPage? _pageSystem;
-    private FrameworkElement? _currentPage;
     private readonly SettingsPagePrewarmer _pagePrewarmer;
 
     internal HomeSettingsPage PageHome => _pageHome ??= AddPage(new HomeSettingsPage());
@@ -221,8 +220,13 @@ public partial class SettingsWindow : Window
         {
             if (string.Equals(item.Tag as string, section, StringComparison.OrdinalIgnoreCase))
             {
+                var alreadySelected = ReferenceEquals(LstSections.SelectedItem, item);
                 LstSectionsBottom.SelectedItem = null;
                 LstSections.SelectedItem = item;
+                // SelectionChanged does not fire when the item is already selected; apply explicitly so a
+                // selected-but-not-visible page still comes back.
+                if (alreadySelected)
+                    ApplySelectedSection(section);
                 RevealAnchor();
                 return;
             }
@@ -231,8 +235,11 @@ public partial class SettingsWindow : Window
         {
             if (string.Equals(item.Tag as string, section, StringComparison.OrdinalIgnoreCase))
             {
+                var alreadySelected = ReferenceEquals(LstSectionsBottom.SelectedItem, item);
                 LstSections.SelectedItem = null;
                 LstSectionsBottom.SelectedItem = item;
+                if (alreadySelected)
+                    ApplySelectedSection(section);
                 RevealAnchor();
                 return;
             }
@@ -305,19 +312,30 @@ public partial class SettingsWindow : Window
         ApplySelectedSection((LstSectionsBottom.SelectedItem as ListBoxItem)?.Tag as string ?? "System");
     }
 
+    // Clicking the item that is already selected raises no SelectionChanged. Re-apply its section so a
+    // page that was left hidden while selected can be shown again by a normal click.
+    private void SidebarListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source
+            && ItemsControl.ContainerFromElement((ItemsControl)sender, source) is ListBoxItem { IsSelected: true, Tag: string tag })
+            ApplySelectedSection(tag);
+    }
+
     private void ApplySelectedSection(string tag)
     {
         // Covers navigating via the sidebar directly while a search popup happens to be open (typed a
         // query, then clicked a section instead of a result) -- clearing the text closes the popup too.
         TxtSettingsSearch.Text = string.Empty;
 
-        // Only ever touches the page being left (already built, cheap to hide) and the page being
-        // entered (this.GetSectionPage lazily constructs it on first visit) -- never the other, still
-        // untouched tabs, which is the whole point of the lazy PageXxx properties above.
-        _currentPage?.Visibility = Visibility.Collapsed;
-
+        // Only ever constructs the page being entered (this.GetSectionPage lazily builds it on first
+        // visit), never the other, still untouched tabs, which is the whole point of the lazy PageXxx
+        // properties above. Collapsing every other built page instead of trusting a single "current"
+        // pointer keeps the result correct even if an earlier switch was interrupted mid-way or a
+        // prewarm pass touched a page's visibility.
         var page = this.GetSectionPage(tag);
-        page?.Visibility = Visibility.Visible;
-        _currentPage = page;
+        if (page == null)
+            return;
+        foreach (UIElement child in PagesHost.Children)
+            child.Visibility = ReferenceEquals(child, page) ? Visibility.Visible : Visibility.Collapsed;
     }
 }
